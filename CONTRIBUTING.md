@@ -1,0 +1,72 @@
+# Contributing to PacketTriage
+
+Thank you for helping. Issues and pull requests are welcome, in English, Portuguese or Spanish. Code, comments and commit messages are written in English.
+
+## Before anything else: protect the data
+
+**Do not attach captures from real networks**, even if they look harmless. They carry addresses, names, cookies and passwords. Describe the sequence of packets, or write a synthetic capture with the helpers in `examples/gen.py`.
+
+## License of what you send
+
+PacketTriage is under the [AGPL-3.0](LICENSE), and contributions need the [Contributor License Agreement](CLA.md). In short: you keep the ownership of what you wrote, and you allow Daniel Oliveira to publish it under the AGPL and also under other terms, including commercial ones. Read the whole text, it is short.
+
+To accept it, mark the box in the description of your pull request. A pull request without it cannot be merged. Issues do not need it, unless you put code or text there to be included.
+
+## Set up
+
+```bash
+python3 build.py                    # writes dist/index.html
+pip install scapy cryptography      # only for the tests
+python3 tests/plant.py
+node tests/run.js
+node tests/intel.js
+node tests/readers.js
+node tests/map.js                   # investigation graph, GeoIP and the sums of the map
+node tests/streams.js
+node tests/fuzz.js
+node tests/real.js                  # downloads public captures
+node tests/cli.js                   # the command line, after build.py
+node tests/screens.js               # graph and map in a browser, after build.py (needs Playwright)
+```
+
+The engine must stay free of runtime dependencies and must never open a network connection.
+
+## Add a signature
+
+Suppose you want `dns-foo`.
+
+1. **`src/sigs.js`**: add a line with `id stage group severity traffic certainty explanation`.
+
+   | Field | Values |
+   |---|---|
+   | stage | 1 local network, 2 names, 3 path, 4 server, 5 application, 6 security, 7 capture |
+   | severity | `crit` something is broken, `warn` deserves attention, `info` a note |
+   | traffic | what the capture must contain for the signature to be evaluated, such as `dns` or `tcp` |
+   | certainty | 3 written in the packets, 2 fits what the packets show, 1 a clue. It is the starting point: the evidence of each capture raises or lowers it |
+   | explanation | a key of `LEARN` in `src/i18n.js` |
+
+2. **`src/analyze.js`**: find the conversations and call `F_('dns-foo', conversations, {parameters})`. Send data only, never text.
+
+3. **`src/catalog/en.txt`, `pt.txt`, `es.txt`**: one line in each, with the fields separated by `|`:
+
+   ```
+   id|name|looks for|title|what appeared|cause;;cause|next step;;next step
+   ```
+
+   `{srv}` inserts a value, `{t:ms}` formats it, `{n#query#queries}` makes the plural, and `{x?if set:otherwise}` chooses a text. Put the most common cause first, and use backticks for commands.
+
+4. **`tests/plant.py`**: build a small capture with the fault and finish with `case('dns-foo')`. Then build the closest healthy situation you can think of and finish with `near('dns-foo--why-it-is-healthy')`.
+
+Lists that complete the picture, in `src/analyze.js`: `ABSENT`, if the signature rests on something missing, and `AGREE`, if another signature on the same host supports it. In `src/intel.js`: `ATTACKS`, if the behavior resembles a MITRE ATT&CK technique, and `STEPS` or `LINKS`, if the fault can cause another one.
+
+Run the tests. They fail if the signature does not fire, if it fires on the near miss, if a language is missing, or if the clean capture starts to raise alarms.
+
+## What makes a good signature
+
+- It proves something with packets. If a healthy network can look the same, lower the certainty and say so in the causes.
+- It stays silent when the capture is not good enough, such as when only one direction was recorded.
+- The title says what is happening in words a manager understands. The next step says what to type or whom to call.
+
+## Publish a release
+
+Change `VERSION`, describe what is new in `docs/releases/<version>.md`, commit, then `git tag v<version>` and push the tag. The workflow tests everything, checks that the tag and `VERSION` agree, builds and publishes the files with their SHA-256. A version with a hyphen, such as `1.0.0-beta`, becomes a pre-release.

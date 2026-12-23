@@ -1,0 +1,38 @@
+# git tag v1.0.0 && git push origin v1.0.0, or publish a release with a new tag on the page of the repository.
+# Tests everything, builds from the tagged source and publishes the files with their SHA-256.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+  release:
+    needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: The tag and the version of the source must agree
+        run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+      - name: Package
+        run: python3 tools/package.py release
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="PacketTriage $(cat VERSION)"; notes="docs/releases/$(cat VERSION).md"
+          # published on the page of the repository: the release is there, and only the files and the notes are missing
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" release/* --clobber
+            if [ -f "$notes" ] && [ -z "$(gh release view "$GITHUB_REF_NAME" --json body --jq .body)" ]; then gh release edit "$GITHUB_REF_NAME" --notes-file "$notes"; fi
+            exit 0
+          fi
+          case "$GITHUB_REF_NAME" in *-*) pre=--prerelease;; *) pre=;; esac
+          if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
+          gh release create "$GITHUB_REF_NAME" release/* --verify-tag --title "$title" "$@" $pre

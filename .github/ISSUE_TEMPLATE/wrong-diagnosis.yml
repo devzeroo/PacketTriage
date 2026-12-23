@@ -1,0 +1,21 @@
+name: Wrong or incomplete diagnosis
+description: PacketTriage said something that is not true, or missed the point
+labels: [diagnosis]
+body:
+  - type: markdown
+    attributes: { value: "**Do not attach a capture from a real network.** Describe the packets, with addresses changed." }
+  - type: input
+    id: signature
+    attributes: { label: "Signature", description: "Filled in by the link in the page, such as tcp-loss" }
+    validations: { required: true }
+  - type: textarea
+    id: said
+    attributes: { label: "What did PacketTriage say?" }
+    validations: { required: true }
+  - type: textarea
+    id: real
+    attributes: { label: "What was really happening?", description: "How do you know? A Wireshark filter helps a lot" }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: "Version" }

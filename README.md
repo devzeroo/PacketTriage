@@ -1,0 +1,415 @@
+<div align="center">
+
+<img src="src/icon.svg" alt="" width="84">
+
+# PacketTriage
+
+### Open a PCAP. See what is wrong. Know what to do next.
+
+**Network troubleshooting and DFIR triage in plain language, running entirely in your browser.**
+
+[![CI](https://github.com/devzeroo/PacketTriage/actions/workflows/ci.yml/badge.svg)](https://github.com/devzeroo/PacketTriage/actions/workflows/ci.yml)
+[![Status](https://img.shields.io/badge/status-beta-F59E0B?style=flat-square)](#read-this-first)
+[![License](https://img.shields.io/badge/license-AGPL%203.0-0891B2?style=flat-square)](LICENSE)
+[![Signatures](https://img.shields.io/badge/signatures-206-31C277?style=flat-square)](#what-it-finds)
+[![Languages](https://img.shields.io/badge/UI-English%20%C2%B7%20Portugu%C3%AAs%20%C2%B7%20Espa%C3%B1ol-8B5CF6?style=flat-square)](#add-or-fix-a-translation)
+[![No upload](https://img.shields.io/badge/your%20capture-never%20uploaded-3F63F0?style=flat-square)](#your-capture-stays-with-you)
+
+**[See it](#see-it-in-action)** · **[Quick start](#quick-start)** · **[What it finds](#what-it-finds)** · **[Assets and evidence](#assets-hunting-and-evidence)** · **[Graph and map](#investigation-graph-and-global-traffic)** · **[Before and after](#compare-before-and-after)** · **[Command line](#command-line)** · **[Privacy](#your-capture-stays-with-you)** · **[Add a signature](#add-a-signature)** · **[FAQ](#faq)**
+
+<br>
+
+<img src="docs/media/traffic.gif" alt="Packets flying between clients and servers. Unanswered ones blow up in the middle, refused ones come back red, slow ones turn pink." width="860">
+
+</div>
+
+---
+
+## Why
+
+Wireshark shows you everything. That is the problem at 2 a.m., when the ERP is down, a change window has just closed and somebody hands you a capture with 300,000 packets.
+
+PacketTriage is the step **before** Wireshark. It reads the whole file, names what is broken, explains it to someone who is not a network specialist, shows the packets that prove it, and gives you the Wireshark filter to check it yourself.
+
+> **10.20.0.30:5432 (postgres) does not answer.** 7 connection attempts from 10.20.1.40, 28 SYNs sent, and nothing came back.
+>
+> *Opening a connection is like a phone call: one side calls, the other picks up. Here the phone rang and nobody picked up.*
+>
+> **Do this now:** capture on the server with `tcpdump -ni any host 10.20.1.40 and port 5432`. If the SYN arrives there, the problem is on the way back.
+
+## Read this first
+
+> [!WARNING]
+> **PacketTriage is in beta.**
+>
+> - Every signature has an automated test, but most of those tests use **synthetic traffic**, and only 42 public real captures. Real networks are messier. Expect some wrong or missing diagnoses, and please [report them](https://github.com/devzeroo/PacketTriage/issues/new/choose).
+> - A diagnosis is a **lead to confirm**, not forensic proof. Each case states how certain it is, what makes it more or less certain in this capture, and brings the filter to check it in Wireshark.
+> - Signs of attack are behaviors. Monitoring agents, updaters and CDNs can look the same.
+> - It does not capture live traffic. It reads a file you captured.
+
+## See it in action
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/diagnosis.png" alt="Diagnosis tab"></td>
+    <td width="50%"><img src="docs/media/case.png" alt="A case explained"></td>
+  </tr>
+  <tr>
+    <td><b>Where does it break?</b> One sentence sums up the capture. The strip follows a connection through local network, DNS, path, server and application.</td>
+    <td><b>One case at a time.</b> Plain words, how it should go, what happened here, causes, next steps and the Wireshark filter.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/root-cause.png" alt="Root cause of an intrusion"></td>
+    <td><img src="docs/media/performance.png" alt="Network performance"></td>
+  </tr>
+  <tr>
+    <td><b>From the finding to the cause.</b> Findings that share evidence become a chain, and each link says why it was made.</td>
+    <td><b>Performance in numbers.</b> Round trip, connection setup, first byte and DNS at P50, P95 and P99, over time and by service.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/graph.png" alt="Investigation graph"></td>
+    <td width="50%"><img src="docs/media/map.png" alt="Map of the external communication"></td>
+  </tr>
+  <tr>
+    <td><b>Follow the evidence.</b> The investigation graph links addresses, names, certificates, findings and indicators, and says what was seen and what was inferred.</td>
+    <td><b>Where the traffic goes.</b> Countries and operators on a map that works without internet. Synthetic traffic. <a href="https://db-ip.com/">IP Geolocation by DB-IP</a>.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/assets.png" alt="Assets tab"></td>
+    <td><img src="docs/media/security.png" alt="Security tab"></td>
+  </tr>
+  <tr>
+    <td><b>Who is on the network.</b> Likely system and role, card maker, services and findings of every host that spoke.</td>
+    <td><b>Triage of an intrusion.</b> Timeline with MITRE ATT&CK, indicators, outside contacts, DNS names and TLS fingerprints.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/reports.png" alt="Reports tab"></td>
+    <td><img src="docs/media/compare.png" alt="Compare tab"></td>
+  </tr>
+  <tr>
+    <td><b>Evidence you can trace.</b> SHA-256, case data, notes, and reports in HTML, PDF, JSON, Markdown and CSV.</td>
+    <td><b>What did the change break?</b> Every integration, before and after, with a verdict against your limits.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/topology.png" alt="Topology tab"></td>
+    <td><img src="docs/media/signatures.png" alt="Signatures tab"></td>
+  </tr>
+  <tr>
+    <td><b>Topology from the packets.</b> Who talks to whom, what fails, and how many hops away each network is.</td>
+    <td><b>All signatures.</b> What matched, what was checked and did not occur, and what could not be evaluated.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/packet.png" alt="A packet with its fields"></td>
+    <td><img src="docs/media/points.png" alt="Two capture points"></td>
+  </tr>
+  <tr>
+    <td><b>Down to the packet.</b> Fields, bytes and the Wireshark filter of each one, without leaving the page.</td>
+    <td><b>Where are packets lost?</b> The same traffic captured in two places: loss, delay and what was changed on the way.</td>
+  </tr>
+</table>
+
+## Three ways to watch the traffic
+
+**Packets**, the default, shows each packet crossing the network: it blows up in the middle when nobody answers, comes back red when refused, and flies slower when the connection is slow.
+
+**Flow** turns the same capture into a Sankey diagram. Thickness is the number of packets, and a cut ribbon means that nobody answered.
+
+**Journey** turns each conversation into a block that goes through the stages in order (local network, DNS, path, server, application) and stays where something went wrong.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/flow.png" alt="Flow view in light mode"></td>
+    <td width="50%"><img src="docs/media/journey.png" alt="Journey view"></td>
+  </tr>
+</table>
+
+## Quick start
+
+You need Python 3 to build it and a current browser to use it. There is nothing else to install.
+
+```bash
+git clone https://github.com/devzeroo/PacketTriage.git
+cd PacketTriage
+python3 build.py
+```
+
+Open `dist/index.html`. It works from the disk, with no server and no internet connection.
+
+No capture at hand? Four examples come built in, and there is a dark and a light mode. To make your own:
+
+```bash
+tcpdump -i eth0 -s 0 -w capture.pcap
+```
+
+It opens **pcap**, **pcapng**, either of them compressed with **gzip**, and the pasted text of **`tcpdump -n`**. Large files are read in parts, so the size on disk is not a limit. **Several files can be opened together** and are read as one capture, in the order of their clocks. A packet that two of them saw is counted once.
+
+### Host it
+
+The site is static: copy `dist/` to any web host. With `--app`, visitors can install it as an app from the browser, open captures from the file manager and use it without internet. If you pass the address of the site, the build also writes the canonical links, social image and sitemap:
+
+```bash
+python3 build.py --app
+python3 build.py --url https://your-domain.example
+```
+
+The [releases](https://github.com/devzeroo/PacketTriage/releases) bring the page and the command line ready to use, with their SHA-256.
+
+## What it finds
+
+206 signatures in 19 groups. A few from each:
+
+| Group | | Examples |
+|---|---:|---|
+| **TCP connection** | 12 | Port does not answer, connection refused, session dies after being idle, RST not sent by the server |
+| **TCP performance** | 9 | Packet loss, receiver is full, high or unstable latency |
+| **Packet size (MTU)** | 5 | Packet larger than the path allows, MTU black hole |
+| **Web and API** | 24 | HTTP 4xx and 5xx, slow replies, redirect loops, CORS, WebSocket, proxy, HTTP/2 and QUIC |
+| **Databases** | 8 | Login refused, out of connections, deadlock, lock timeout, read-only (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Redis) |
+| **Identity and login** | 8 | LDAP, Kerberos clock and SPN, RADIUS, RDP negotiation |
+| **Files and storage** | 9 | SMB, NFS, iSCSI, FTP |
+| **Mail and messaging** | 9 | SMTP, IMAP, AMQP, MQTT, Kafka |
+| **Voice** | 4 | SIP errors, lost voice packets, one-way audio |
+| **TLS and certificates** | 13 | Expired or rejected certificate, name that does not match, mutual TLS, old versions, weak ciphers |
+| **DNS** | 11 | Silent or slow server, SERVFAIL, servers that disagree, IPv6 queries ignored |
+| **Routing and IP** | 18 | Routing loop, blocked by ICMP, OSPF mismatch, BFD and BGP down, routes that come and go |
+| **Local network** | 11 | Duplicate IP, IPv6 neighbors and routers, broadcast storm, switching loop, spanning tree and gateway changes |
+| **DHCP, time and SNMP** | 9 | No DHCP offer, more than one DHCP server, clocks that do not match, SNMP refused |
+| **Cloud and containers** | 7 | Kubernetes DNS, pod without an answer, gRPC errors, VXLAN and Geneve |
+| **VPN** | 4 | IKE without an answer or refused, IPsec in one direction |
+| **Industrial networks** | 6 | Modbus, DNP3, S7 and BACnet errors, commands to equipment, exposure to the Internet |
+| **Security and forensics** | 34 | Scans, brute force, Kerberoasting, password spraying, beaconing, DNS and ICMP tunnels, random domains, lateral movement, large uploads, passwords in the clear |
+| **Capture quality** | 5 | One-way capture, duplicate or lost packets, truncated file |
+
+The last group matters more than it looks: PacketTriage says when the capture itself is not good enough to support a conclusion.
+
+## From the finding to the cause
+
+The **Diagnosis** tab does not stop at a list. When findings share a server, a client or a dependency, and the order in time agrees, PacketTriage draws the chain: **probable cause, observed effect, possible impact**. Each link shows why it was made. The links are hypotheses, and a cause is only confirmed when you fix it and the effects go away.
+
+Below it, **performance**: round trip, connection setup, first byte and DNS at P50, P95 and P99, retransmission, full receivers, useful speed and bandwidth-delay product of the largest transfers. The page says how long the capture is, how many samples each number has, and whether the capture point favors the client or the server.
+
+## Assets, hunting and evidence
+
+- **Assets.** Every host that spoke, with name, card maker, likely system and role, services that answered, volume and findings. The guess of the system shows its signs and how strong they are.
+- **Security and timeline.** Security events in order, with the evidence, the Wireshark filter and the MITRE ATT&CK techniques the behavior resembles. Add bookmarks and notes.
+- **Indicators.** Paste a list or open a CSV, JSON or STIX 2.1 file. Addresses, networks, domains, URLs and JA3 or JA4 fingerprints are compared inside the browser. The list never leaves it either.
+- **Outside contacts, regular contacts, DNS names and TLS fingerprints**, to look for what no signature has caught. Open a GeoIP or ASN database to see the country and the network of each outside address.
+- **What other tools saw.** Open logs of Zeek or Suricata EVE of the same period: each record is matched to its conversation, and the alerts join the timeline. NetFlow v5, v9 and IPFIX found inside the capture are listed too.
+- **Evidence.** SHA-256 of the capture, case number, examiner, version and hash of the engine and rules, and a log of the activity. Export a full report in HTML or PDF, a manifest in JSON that carries its own hash, and tables in CSV.
+
+The case and the notes live only in the open page: export before you close it. Evidence mode improves traceability. It does not replace the formal procedures of chain of custody.
+
+## Investigation graph and global traffic
+
+**Investigation graph.** Each link says whether it was **seen** in packets, and opens them, or **inferred**, and says why. A name resolves to an address only when a DNS answer says so, and two certificates are the same only when their whole content is the same. Search, filter, look around one entity, bookmark it, and export what is selected in JSON or CSV. The table below the graph has the same content, for the keyboard and for screen readers.
+
+<img src="docs/media/heatmap.png" alt="Heatmap of the traffic by country, from a synthetic capture. IP Geolocation by DB-IP">
+
+**Global traffic.** The map is part of the page and needs no internet. The databases that say where an address is are **not included**: you open the files and they are read only in the browser, never stored.
+
+1. Download a country database and, if you want the operators, an ASN one: [DB-IP Lite](https://db-ip.com/db/lite.php) (no account), [MaxMind GeoLite2](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data/) or [IPinfo Lite](https://ipinfo.io/lite). Prefer MMDB, which covers IPv6 too. CSV works for IPv4. Read the license of the one you choose.
+2. If the file ends in `.gz`, `.zip` or `.tar.gz`, extract it.
+3. In **Global traffic**, click **Open databases** and choose one or more files. The first one that knows a field answers, disagreements are shown, and you can change the order.
+
+A place is an estimate about a point of the network, never about a person. Private, documentation and other special addresses never go to the map. When the database knows only the country, the mark is a ring at a point that stands for the country, not a location. The place of your own network is never guessed: you can declare it.
+
+Limits: records of NetFlow are not in these two views, the direction of the bytes between two public addresses is not known, and the graph draws at most 1,000 entities at a time. The files export all that the filters select.
+
+## Packets, smaller captures and anonymized copies
+
+In **Traffic**, switch the table to **Packets** and click one to see its fields, its bytes and the Wireshark filter of each field. The bytes are read again from your file, so nothing is kept twice.
+
+**Export PCAP** writes only what matters: the conversations of a finding, the current filter or the whole file. The records are copied as they are, with their original times.
+
+To share a capture, export it **anonymized**. Addresses, names, accounts and contents are replaced, consistently, so that conversations, sizes, times, flags and error codes survive. PacketTriage analyzes the copy and tells you which findings it still shows. Review the copy before you send it: the pattern of the traffic remains, and it can say something about the network.
+
+## Your own rules
+
+What matters only in your network can become a signature, without code. In **Signatures**, open *Your own rules* and write conditions in JSON:
+
+```json
+{ "rules": [
+  { "name": "Database reached from a workstation",
+    "severity": "broken",
+    "when": { "all": [
+      { "field": "port", "op": "in", "value": [5432, 3306, 1433] },
+      { "field": "src", "op": "net", "value": "192.168.0.0/16" } ] },
+    "check": ["Find who changed the firewall rule"],
+    "mitre": ["T1021"] } ] }
+```
+
+The fields and comparisons are listed on the page. A rule can also count, such as one client that talks to more than eight servers in a minute.
+
+## Compare before and after
+
+Capture when everything works. Capture again after the change, repeating the same steps. PacketTriage lines up every integration and tells you which ones **broke**, got **slower**, **disappeared** or are **new**.
+
+It also looks underneath, at what usually explains the damage: a name that points to another server, a longer path, a smaller MSS, a different MAC address, another certificate. When a service fails because its own database is unreachable, it says so.
+
+**Approve or reject the change.** Each service is measured the same way on both sides, with rates and percentiles, so captures of different lengths can be compared. You set how much worse is acceptable and which services must work, and get a verdict with the reason of each one, in HTML, PDF or JSON.
+
+**Keep a baseline.** Save how the good capture behaves in a small JSON file, without packets, and compare with it months later.
+
+**Two points, same moment.** Capture on both sides of a firewall or a link at the same time. PacketTriage pairs the packets, even through address translation, discounts the difference of the clocks, and shows how many were lost in each direction, how long they took and what was changed on the way: TTL, addresses, MSS, window scale, VLAN.
+
+## Command line
+
+The build also writes `dist/cli/packettriage.js`: the same engine and the same texts in one file for Node.js 18 or newer, with nothing to install.
+
+```bash
+node packettriage.js analyze capture.pcap
+node packettriage.js analyze capture.pcap --fail-on broken --format json --out result.json
+node packettriage.js validate before.pcap after.pcap --require 10.20.0.30:5432 --out acceptance.pdf
+node packettriage.js points client-side.pcap server-side.pcap
+node packettriage.js export capture.pcap --finding dns-none --anonymize --out share.pcap
+```
+
+The exit code says how it ended, so it fits in a script or a pipeline. `--help` lists everything.
+
+## Your capture stays with you
+
+- **There is no server.** The page reads the file inside the browser.
+- **You choose what to export.** An exported PCAP holds the real content of the packets, and the page warns you before it writes one.
+- **What stays in the browser** is your settings: language, theme, focus, limits and rules. Never a capture, an address or a note.
+- **The browser enforces it.** The built page ships with a Content Security Policy that forbids every outgoing connection (`connect-src 'none'`) and pins each script by hash. Open the developer tools, Network tab, and check.
+- **Nothing is loaded from third parties.** Fonts are embedded, and there are no analytics.
+- **Passwords found in a capture are never displayed.** PacketTriage only says that they are exposed.
+
+The link to report a wrong diagnosis fills in the name of the signature and the version. It never includes addresses or packets.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[pcap, pcapng, gz<br>or tcpdump text] --> B[decode.js<br>packets and protocols]
+  B --> S[stream.js<br>TCP streams put back in order]
+  S --> C[analyze.js<br>conversations and TCP state]
+  C --> D[206 signatures<br>data only]
+  D --> E[catalog<br>en · pt · es]
+  C --> I[intel.js<br>assets, root cause, hunting]
+  C --> M[graph.js, geo.js<br>investigation graph, map]
+  C --> F[compare, validate, points<br>two captures]
+  C --> G[topo.js<br>Archify diagram]
+  E --> H[the page]
+  E --> X[cli.js]
+  F --> H
+  I --> H
+  M --> H
+  G --> H
+```
+
+The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so the page keeps responding while a large file is analyzed, and you can cancel at any time. An error message split between packets, repeated or out of order is put back together before it is read. A damaged record is skipped, and the page says so. Detectors only produce **data**: which signature, which conversations, which numbers. The text is applied when the screen is drawn, so switching languages does not analyze the file again.
+
+| Path | What is in it |
+|---|---|
+| `src/decode.js` | File formats, link to transport layers, application protocols |
+| `src/stream.js` | Reassembly of TCP streams, with limits per message, per flow and in total |
+| `src/job.js` | The analysis in a Web Worker, with progress and cancel |
+| `src/sigs.js` | One line per signature: stage, group, severity, traffic needed, certainty, explanation |
+| `src/analyze.js` | TCP state machine, verdict of each conversation, detectors |
+| `src/intel.js` | Assets, performance, root cause, hunting, indicators and MITRE ATT&CK |
+| `src/graph.js`, `src/geo.js`, `src/world.js` | Investigation graph, sums by country and operator, shapes of the countries ([Natural Earth](https://www.naturalearthdata.com/), made by `tools/world.py`) |
+| `src/hash.js`, `src/oui.txt` | SHA-256 in pieces, table of network card makers |
+| `src/compare.js`, `src/validate.js`, `src/points.js` | Comparison of two captures, verdict of a change and baselines, two capture points |
+| `src/frames.js`, `src/anon.js` | Fields and bytes of a packet, export and the anonymizer |
+| `src/rules.js`, `src/sources.js`, `src/netflow.js` | Your own rules, logs of Zeek and Suricata, GeoIP tables, NetFlow and IPFIX |
+| `src/report.js`, `src/pdf.js` | Reports, the same for the page and the command line, and the PDF writer |
+| `src/cli.js`, `src/app/` | Command line, and what makes a hosted copy installable |
+| `src/topo.js` | Topology |
+| `src/catalog/` | Titles, evidence, causes and next steps in three languages |
+| `src/app.js`, `src/views.js`, `src/tools.js`, `src/graph-view.js`, `src/geo-view.js`, `src/pane.js`, `src/page.html`, `src/skin.css` | The page |
+| `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.js`, `src/ui-map.js` | The texts of the page |
+| `examples/` | The four example captures and the scripts that generate them |
+| `tests/` | Planted faults, near misses, damaged files, real captures and the runners |
+| `vendor/archify.js` | [Archify](https://github.com/tt-a1i/archify), adapted to run in the browser |
+
+## Example captures
+
+They open in Wireshark too, and use only private and documentation addresses.
+
+| File | Story |
+|---|---|
+| [`office-incident.pcap`](examples/office-incident.pcap) | A busy office with 14 planted faults, from a duplicate IP to choppy voice |
+| [`before-change.pcap`](examples/before-change.pcap) | Everything works, minutes before the change window |
+| [`after-change.pcap`](examples/after-change.pcap) | Firewall replaced, ERP on a new server, three integrations broken |
+| [`intrusion-exercise.pcap`](examples/intrusion-exercise.pcap) | One compromised workstation, from the download to the exfiltration. The "executable" is plain text |
+
+## Tests
+
+```bash
+pip install scapy cryptography
+python3 tests/plant.py     # generates the faults and the near misses
+node tests/run.js          # every signature fires on its fault and stays quiet on the near misses
+node tests/intel.js        # assets, performance, root cause, hunting and indicators
+node tests/readers.js      # packets, export, anonymizer, validation, two points, rules and logs
+node tests/map.js          # investigation graph, GeoIP databases and the sums of the map
+node tests/streams.js      # the same captures cut, repeated, out of order and damaged
+node tests/fuzz.js         # random damage
+node tests/real.js         # downloads 42 public captures and checks them
+python3 build.py --app && node tests/app.js   # installs a hosted copy in a browser (needs Playwright)
+python3 build.py && node tests/cli.js         # the command line
+node tests/screens.js                         # graph and map in a browser (needs Playwright)
+```
+
+- **Faults:** every signature fires on its own capture, a clean capture raises no alarm, the three languages carry the same parameters, and the examples still tell the same story.
+- **Near misses:** 104 healthy captures that look almost like the fault, such as a backup inside the network or a user browsing, for 153 of the signatures.
+- **Streams:** each capture is rewritten in five ways, and the diagnosis of the application must not change.
+- **Real captures:** 42 files from the public test suites of Zeek, tcpdump and Wireshark, pinned by commit and SHA-256. The expected result of each one was confirmed with `tshark`. They are downloaded, not redistributed here.
+
+During development, addresses, ports and TCP payload lengths were also compared with `tshark`, packet by packet, on 45 public captures.
+
+## Contributing
+
+Real networks are what this project needs most. You can help without writing code:
+
+- **Wrong diagnosis?** [Tell us which signature and what was really happening.](https://github.com/devzeroo/PacketTriage/issues/new?template=wrong-diagnosis.yml)
+- **Missing one?** [Suggest a signature.](https://github.com/devzeroo/PacketTriage/issues/new?template=new-signature.yml)
+
+Pull requests need the [Contributor License Agreement](CLA.md): you keep the ownership of your work, and allow it to be published under the AGPL and under other terms, including commercial ones.
+
+> [!CAUTION]
+> **Never attach a capture from a real network to an issue.** Captures carry addresses, names, cookies and passwords. Describe the packets, or reproduce the case with a synthetic capture.
+
+### Add a signature
+
+Four small edits, explained step by step in [CONTRIBUTING.md](CONTRIBUTING.md):
+
+1. One line in `src/sigs.js`.
+2. One detector in `src/analyze.js`.
+3. One line in each catalog: `en.txt`, `pt.txt` and `es.txt`.
+4. One planted capture in `tests/plant.py`.
+
+### Add or fix a translation
+
+All text lives in `src/catalog/`, `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.js`, `src/ui-map.js` and `src/i18n.js`. The tests catch a missing language or parameter.
+
+## FAQ
+
+**Does it replace Wireshark?** No. It tells you where to look, and Wireshark confirms it.
+
+**Can it see inside encrypted traffic?** No. It uses timing, volume and the TLS greeting, which already reveal most connection and performance problems.
+
+**I am learning. Can it teach?** Every finding comes with an explanation for beginners. With *Focus* set to *Learning*, an exercise asks what happened before it shows the answer.
+
+**Can it watch the network live?** No. During an ongoing incident, capture for a few minutes and open the file. Repeat as needed.
+
+**Will it catch every C2 channel or DNS tunnel?** No. Beaconing with a lot of jitter, a single long-lived connection, DNS over HTTPS and very slow tunnels can go unnoticed.
+
+**How large a capture can it open?** There is no limit on file size, because the file is read in parts. The detailed analysis covers **2 million packets**, at about 1.5 kB of browser memory each. In a test, an 890 MB capture with 2 million packets opened in about a minute, and the page kept working meanwhile. What is beyond that is counted and summarized, with the services that failed, and you can pick any other part of the file to analyze in detail.
+
+## License
+
+[GNU Affero General Public License, version 3](LICENSE) (AGPL-3.0-only). You may use it, also at work, study it, change it and share it. If you share it, changed or not, or let other people use a changed version through a network, you must offer them its complete source code under the same license.
+
+The license covers the program. Your captures, and what the reports say about them, are yours.
+
+Archify, the fonts, the table of card makers and the MITRE ATT&CK® data keep their own licenses, listed in [NOTICE](NOTICE). GeoIP databases are not part of PacketTriage and have licenses of their own.
+
+PacketTriage is not affiliated with the Wireshark Foundation. Wireshark is a registered trademark of its owner. MITRE ATT&CK® is a registered trademark of The MITRE Corporation.
+
+<div align="center">
+<br>
+<sub>Made by <a href="https://www.linkedin.com/in/daniel-oliveira-62956a26/">Daniel Oliveira</a></sub>
+<br>
+<sub>Beta · provided as is · a diagnosis is a lead, not proof</sub>
+</div>

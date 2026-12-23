@@ -1,0 +1,7 @@
+dist/
+tests/captures/
+node_modules/
+__pycache__/
+*.pyc
+tests/near/
+tests/real/

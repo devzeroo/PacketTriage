@@ -1,0 +1,22 @@
+// node tests/run.js  (after python3 tests/plant.py)
+const fs=require('fs'),path=require('path'),{I18N,Engine,Topo,open}=require('./load.js'); let bad=0; const ok=(c,m)=>{ if(!c){bad++;console.error('FAIL',m)} };
+const ids=Engine.SIGS.map(s=>s.id), par=t=>[...new Set([...t.matchAll(/\{(\w+)/g)].map(m=>m[1]))].sort().join(), BAD=/undefined|NaN|\[object|\{\w+[}:#?]/;
+(async()=>{
+  // 1. the three catalogs describe the same signatures with the same parameters
+  for(const l of ['en','pt','es']) for(const id of ids){ const a=I18N.S.en[id],b=I18N.S[l][id]; ok(a&&b,l+' missing '+id); if(a&&b) for(const k of ['t','w','c','x']) ok(par([].concat(a[k]).join(' '))===par([].concat(b[k]).join(' ')),`${l} ${id}.${k}: different parameters`); }
+  for(const [k,v] of Object.entries(I18N.D)) ok(v.length===3&&v.every(x=>typeof x==='string'),'text '+k+' needs three languages');
+  // 2. every signature fires on its planted capture, and the clean one stays clean
+  const dir=path.join(__dirname,'captures'), seen=new Set(); let n=0;
+  for(const f of fs.readdirSync(dir)){ const id=f.replace('.pcap','').replace('route-loop2','route-loop').replace(/^db-auth-.*/,'db-auth'), r=await open(path.join(dir,f)), hit=r.sigs.filter(s=>s.state==='hit').map(s=>s.id);
+    if(id==='clean'){ ok(hit.every(h=>h==='cap-snap'),'false alarm on the clean capture: '+hit); continue; } n++; seen.add(id); ok(hit.includes(id),`${f}: expected ${id}, got ${hit}`);
+    for(const l of ['en','pt','es']){ I18N.lang=l; for(const d of r.D){ const x=Engine.txt(d); ok(!BAD.test([x.t,x.w,...x.c,...x.x].join(' ')),`${l} ${d.sig}: broken text`); } } I18N.lang='en'; }
+  for(const id of ids) ok(seen.has(id),'no planted capture for '+id);
+  // near misses: almost the fault, and yet healthy. The signature must stay quiet
+  const nd=path.join(__dirname,'near'), quiet=new Set(); let m=0; for(const f of fs.readdirSync(nd)){ m++; const r=await open(path.join(nd,f)); for(const id of f.replace(/(--.*)?\.pcap$/,'').split('+')){ ok(Engine.SIG[id],f+': unknown signature '+id); quiet.add(id); ok(!r.sigs.find(s=>s.id===id&&s.state==='hit'),`${f}: false alarm of ${id}`); } }
+  // 3. the examples keep telling the same story
+  const E=f=>open(path.join(__dirname,'..','examples',f+'.pcap')), has=(r,a)=>a.split(' ').forEach(s=>ok(r.D.some(d=>d.sig===s),'example lost '+s));
+  has(await E('office-incident'),'arp-dup dns-none tcp-loss tcp-timeout mtu-icmp tcp-refused db-full tls-exp krb-skew http-gw voip-loss rtt-high tcp-zero app-slow smtp-rej');
+  const it=await E('intrusion-exercise'); has(it,'exe-http beacon dns-dga scan-host brute lateral smb-admin dns-tun exfil'); ok(Topo.flow(it,{}).doc.components.length>3,'topology is empty');
+  const a=await E('before-change'), c=Engine.compare(a,await E('after-change')); ok(!a.D.length,'the "before" example should be healthy'); ok(c.n.broke===3&&c.n.worse===2&&c.n.gone===1&&c.n.new===1,'comparison changed: '+JSON.stringify(c.n));
+  console.log(`${ids.length} signatures, ${n} planted captures, ${m} near misses for ${quiet.size} signatures, 3 languages: ${bad?bad+' failures':'all good'}`); process.exit(bad?1:0);
+})();

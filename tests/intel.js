@@ -1,0 +1,45 @@
+// node tests/intel.js  (after python3 tests/plant.py)
+// Assets, performance, root cause and threat hunting: what is read from the examples and from lists of indicators.
+const fs=require('fs'),path=require('path'),{I18N,Hash,Engine,open}=require('./load.js'); let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.error('FAIL',m); } };
+const ex=f=>open(path.join(__dirname,'..','examples',f+'.pcap')), cap=f=>open(path.join(__dirname,'captures',f+'.pcap')), near=(a,b,e)=>Math.abs(a-b)<=e;
+(async()=>{
+  const o=await ex('office-incident'), t=await ex('intrusion-exercise'), H=(r,ip)=>r.hosts.list.find(h=>h.ip===ip)||{role:[],sv:[]};
+
+  // 1. assets: name, system, role, services
+  const w=H(o,'192.168.10.33'); ok(w.nm==='ws-33'&&w.src==='dhcp','the name comes from DHCP: '+w.nm); ok(w.os&&w.os.f==='win'&&w.os.c===3,'three signs of Windows agree: '+JSON.stringify(w.os)); ok(w.role.includes('client'),'a workstation is a client: '+w.role);
+  ok(H(o,'10.20.0.10').role.includes('dc'),'LDAP and Kerberos make a domain controller: '+H(o,'10.20.0.10').role); ok(H(o,'192.168.10.2').role.includes('dns')&&H(o,'192.168.10.2').role.includes('dhcp'),'DNS and DHCP server');
+  ok(H(o,'10.20.1.40').sv.some(s=>s.port===80),'the service that answered is listed'); ok(!H(o,'10.20.0.10').mac||H(o,'10.20.0.10').via,'an address behind the router does not take the router MAC as its own');
+  ok(H(t,'192.168.10.57').role[0]==='scan','the compromised host is scanning'); ok(!H(t,'10.20.0.15').role.includes('scan'),'its target is not');
+
+  // 2. performance: percentiles in order, and the wait where it was planted
+  for(const [m,r] of [['office',o],['intrusion',t]]) for(const k of ['rtt','est','ttfb','dns']){ const d=r.perf[k]; ok(d&&d.n>0&&d.p50<=d.p95&&d.p95<=d.p99&&d.p99<=d.max,`${m} ${k}: ${JSON.stringify(d)}`); }
+  ok(near(o.perf.ttfb.max,6.3,.1),'the slow report took 6.3 s: '+o.perf.ttfb.max); ok(o.perf.re>0&&o.perf.zw>1,'data sent again and a full receiver were planted'); ok(t.perf.re===0,'nothing was sent again in the exercise');
+
+  // 3. root cause: from the first step to the last, no loops, and nothing invented on a healthy capture
+  const tree=r=>r.rca.trees.map(x=>r.D[x.root].sig), link=(r,a,b)=>r.rca.links.some(l=>r.D[l.a].sig===a&&r.D[l.b].sig===b);
+  ok(tree(t).join()==='exe-http','the exercise starts at the download: '+tree(t)); ok(link(t,'beacon','lateral')&&link(t,'scan-host','brute'),'the steps are linked'); ok(link(o,'tls-exp','tls-cert'),'expired certificate explains the refusal');
+  for(const r of [o,t]) for(const l of r.rca.links){ ok(l.a!==l.b&&l.ev.length>0,'every link shows why'); ok(r.D[l.a].on<=r.D[l.b].on+1,`cause after effect: ${r.D[l.a].sig} > ${r.D[l.b].sig}`); }
+  for(const r of [o,t]) for(const x of r.rca.trees){ const s=new Set(), up=new Map(r.rca.links.map(l=>[l.b,l.a])); for(let i=x.ids[x.ids.length-1];i!==undefined&&i!==x.root;i=up.get(i)){ ok(!s.has(i),'loop in the root cause'); if(s.has(i)) break; s.add(i); } }
+  ok(!(await ex('before-change')).rca.trees.length,'a healthy capture has no root cause');
+
+  // 4. hunting
+  ok(t.hunt.beacons.length===1&&t.hunt.beacons[0].b==='203.0.113.99'&&near(t.hunt.beacons[0].gap,20,.5),'one regular contact, every 20 s: '+JSON.stringify(t.hunt.beacons[0])); ok(!o.hunt.beacons.some(b=>b.out),'the office has none to the outside');
+  ok(t.hunt.names[0].base==='status-cdn.example'&&t.hunt.names[0].why.includes('ent'),'the tunnel comes first'); ok(t.hunt.names.filter(x=>x.why.includes('ent')).length>30,'made up names are marked'); ok(!o.hunt.names.some(x=>x.why.includes('ent')),'names of the office are not');
+  ok(t.hunt.ext.every(x=>!Engine.isPriv(x.ip)&&x.t0<=x.t1),'only outside addresses, first before last');
+  for(const s of ['exe-http','beacon','dns-dga','dns-tun','scan-host','brute','lateral','smb-admin','exfil']) ok(Engine.attack(s).length&&Engine.attack(s).every(x=>/^T\d{4}(\.\d{3})?$/.test(x.id)&&x.name&&x.tactics.length),s+' has no technique');
+
+  // 5. indicators: kinds, defanged text, CSV, JSON, STIX, and what a capture cannot show
+  for(const [v,k] of [['203.0.113.9','ip'],['203[.]0[.]113[.]9','ip'],['198.51.100.0/24','net'],['2001:db8::1','ip'],['2001:db8::/32','net'],['evil[.]example','dom'],['hxxps://evil[.]example/a','url'],['349640b9e304f8ea23a8e0f71dde2248','md5'],['t13d1516h2_8daaf6152771_b186095e22b6','ja4']]) ok((Engine.readIoc(v).list[0]||{}).k===k,v+' should be '+k+': '+JSON.stringify(Engine.readIoc(v)));
+  for(const v of ['','hello world','1.2.3','{"a":','{}','[]','999.1.1.1']) ok(!Engine.readIoc(v).list.length,'not an indicator: '+v);
+  const F=x=>Engine.findIoc(t,Engine.readIoc(x).list), V=x=>F(x).map(h=>h.v).sort().join();
+  ok(V('203.0.113.99\n9.9.9.9')==='203.0.113.99','address'); ok(V('203.0.113.96/28')!==''&&V('203.0.113.16/28')==='','range'); ok(F('status-cdn.example').length===1&&V('cdn.example')==='','a domain covers its subdomains, not names that only end alike');
+  ok(F('hxxp://files.invoice-portal[.]example/2026/invoice-viewer.exe').length===1&&!F('http://files.invoice-portal.example/other').length,'URL'); ok(F(t.hunt.fp[0].ja4).length===1&&F(t.hunt.fp[0].ja3)[0].hosts.length>1,'TLS fingerprints');
+  const stix={type:'bundle',objects:[{type:'indicator',name:'C2',pattern_type:'stix',pattern:"[ipv4-addr:value = '203.0.113.99' OR domain-name:value = 'upload.status-cdn.example']"},{type:'indicator',pattern_type:'stix',pattern:"[file:hashes.'SHA-256' = 'aa']"},{type:'indicator',pattern_type:'stix',valid_until:'2020-01-01T00:00:00Z',pattern:"[ipv4-addr:value = '203.0.113.50']"}]}, S=Engine.readIoc(JSON.stringify(stix));
+  ok(S.list.length===3&&S.other===1&&S.old===1,'STIX: '+JSON.stringify(S)); ok(Engine.findIoc(t,S.list).some(h=>h.nm==='C2'&&h.hosts.join()==='192.168.10.57'),'STIX match with its name');
+  ok(Engine.readIoc('type,value\nip,203.0.113.99\ndomain,status-cdn.example\n').list.length===2,'CSV');
+
+  // 6. everything travels between threads, on every planted capture, and SHA-256 matches a second implementation
+  for(const f of fs.readdirSync(path.join(__dirname,'captures'))){ const r=await cap(f.replace('.pcap','')); let m=''; try{ structuredClone({h:r.hosts,p:r.perf,r:r.rca,u:r.hunt}); }catch(e){ m=e.message; } ok(!m,f+': '+m); ok(r.rca.links.every(l=>r.D[l.a]&&r.D[l.b])&&r.hosts.list.every(h=>h.f.every(i=>r.D[i])),f+': points to a finding that does not exist'); }
+  for(const k of [0,1,55,56,63,64,65,1000,100003]){ const s='x'.repeat(k); ok(Hash.text(s)===require('crypto').createHash('sha256').update(s).digest('hex'),'SHA-256 of '+k+' bytes'); }
+  console.log(`${n} checks of assets, performance, root cause and hunting: ${bad?bad+' failures':'all good'}`); process.exit(bad?1:0);
+})().catch(e=>{ console.error(e); process.exit(1); });

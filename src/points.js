@@ -1,0 +1,61 @@
+/* ---------- the same traffic captured at two points of the network ----------
+   Each packet of point A is looked for at point B. What is missing was lost on the way, what took longer was held on the way,
+   and what is different was changed on the way. The two clocks do not have to agree: the difference is measured. */
+  function points(ra,rb){
+    const side=r=>{ const L=[]; for(const c of r.C){ if(!['TCP','UDP','ICMP'].includes(c.proto)) continue; L.push({c,r,p:c.pk.map(i=>r.P[i]).filter(p=>!p.frag||p.proto!=='Other')}); } return L; };
+    const A=side(ra), B=side(rb), k5=c=>{ const x=c.a+' '+(c.cp||0), y=c.b+' '+c.port; return (x<y?x+'|'+y:y+'|'+x)+c.proto; }, turned=(p,q)=>p.a===q.b&&p.b===q.a&&(p.cp||0)===q.port&&p.port===(q.cp||0)&&!(p.a===q.a&&p.b===q.b);
+    // a packet described without what a router or a NAT may change
+    const body=p=>{ const a=p.app; return p.proto==='ICMP'?a?[a.ty,a.id,a.sq,p.pl].join():'':p.proto==='TCP'?[p.fl&23,p.pl].join():[p.pl,a&&a.id!==undefined?a.id:'',a&&a.k==='rtp'?a.sq+'/'+a.ss:''].join(); };
+    const T=(r,p)=>r.cap.t0+p.t;
+    // 1. conversations: by address, and then by content for those that crossed a NAT
+    const pairs=[], freeB=new Map(); for(const x of B) (freeB.get(k5(x.c))||freeB.set(k5(x.c),[]).get(k5(x.c))).push(x);
+    const left=[]; for(const x of A){ const l=freeB.get(k5(x.c)); if(l&&l.length){ let j=0; if(l.length>1){ const s=x.p[0]; const q=l.findIndex(y=>y.p[0]&&y.p[0].seq===s.seq&&y.p[0].id===s.id); if(q>=0) j=q; } pairs.push([x,l.splice(j,1)[0],0]); } else left.push(x); }
+    { const by=new Map(), sig=x=>{ const o=[]; for(const p of x.p.slice(0,8)){ if(p.proto==='TCP'&&p.fl&2) o.push('s'+p.seq+'/'+(p.fl&16?1:0)); if(p.id) o.push('i'+p.id+'/'+body(p)); else if(p.proto!=='TCP') o.push('b'+body(p)); else if(p.pl) o.push('q'+p.seq+'/'+p.pl); } return o; };
+      for(const l of freeB.values()) for(const x of l) for(const s of sig(x)) (by.get(s)||by.set(s,[]).get(s)).push(x);
+      const used=new Set(); for(const x of left){ const n=new Map(); for(const s of sig(x)) for(const y of by.get(s)||[]) if(!used.has(y)&&y.c.proto===x.c.proto) n.set(y,(n.get(y)||0)+1); let best=null,m=0,tie=false; for(const [y,v] of n){ const w=v+(y.c.b===x.c.b||y.c.a===x.c.a?1.5:0)+(y.c.port===x.c.port?.5:0); if(w>m){ best=y;m=w;tie=false; } else if(w===m) tie=true; } if(best&&!tie&&m>=Math.min(2,x.p.length)+.5){ used.add(best); pairs.push([x,best,1]); } }
+      for(const [k,l] of freeB) freeB.set(k,l.filter(y=>!used.has(y))); }
+    // 2. packets of each pair, in each direction
+    const conv=[], D=[[],[]];
+    for(const [x,y,nat] of pairs){
+      const o={a:x.c,b:y.c,nat,dir:[]}, tn=turned(x.c,y.c)?1:0; for(const d of [0,1]){
+        const P=x.p.filter(p=>(p.dir||0)===d), Q=y.p.filter(p=>(p.dir||0)===(d^tn)), tcp=x.c.proto==='TCP';
+        const isn=L=>{ const s=L.find(p=>p.fl&2); return s?s.seq:null; }, ia=tcp?isn(P):0, ib=tcp?isn(Q):0, rel=tcp&&ia!=null&&ib!=null&&ia!==ib, ids=(()=>{ const s=new Set(Q.map(p=>p.id).filter(Boolean)); let h=0,n=0; for(const p of P) if(p.id){ n++; if(s.has(p.id)) h++; } return n>0&&h>=n*.5; })();
+        const key=(p,z)=>(tcp?((p.seq-(rel?z:0))>>>0)+','+(rel?'':p.ack)+',':'')+body(p)+(ids?','+(p.id||0):''), m=new Map(); for(const p of Q){ const k=key(p,ib); (m.get(k)||m.set(k,[]).get(k)).push(p); }
+        const hit=[], miss=[]; for(const p of P){ const l=m.get(key(p,ia)); if(l&&l.length) hit.push([p,l.shift()]); else miss.push(p); } const extra=[...m.values()].flat();
+        const dl=hit.map(([p,q])=>T(rb,q)-T(ra,p)); if(dl.length) D[d].push(...dl); o.dir.push({hit,miss,extra,dl,ids,rel}); }
+      conv.push(o); }
+    const hits=conv.reduce((s,o)=>s+o.dir[0].hit.length+o.dir[1].hit.length,0); if(!hits) return {ok:false,convs:[0,A.length,B.length]};
+    // Captures of different moments can still hold equal contents, such as a monitor that asks the same thing every minute.
+    // Between two points of one path the differences of time stay together; between different moments they are scattered.
+    { const s=[...D[0],...D[1]].sort((x,y)=>x-y); if(s.length>=10&&pq(s,.9)-pq(s,.1)>5) return {ok:false,convs:[0,A.length,B.length]}; }
+    // 3. which way each direction crosses: a router lowers the TTL. Without one, the direction that arrives later at B.
+    const min=a=>a.reduce((m,v)=>v<m?v:m,Infinity), md=a=>pq([...a].sort((x,y)=>x-y),.5);
+    const way=o=>o.dir.map(z=>{ let v=0; for(const [p,q] of z.hit.slice(0,50)) if(p.ttl!=null&&q.ttl!=null) v+=Math.sign(p.ttl-q.ttl); return Math.sign(v); });
+    let F=[],G=[]; for(const o of conv){ let w=way(o); if(w[0]&&!w[1]) w[1]=-w[0]; if(w[1]&&!w[0]) w[0]=-w[1]; o.w=w; }
+    const known=conv.filter(o=>o.w[0]); let byTtl=known.length>0;
+    if(!byTtl){ const a=min(D[0]),b=min(D[1]), f=a>=b?1:-1; for(const o of conv) o.w=[f,-f]; } else { const v=known.reduce((s,o)=>s+o.w[0],0)>=0?1:-1; for(const o of conv) if(!o.w[0]) o.w=[v,-v]; }
+    for(const o of conv) for(const d of [0,1]) (o.w[d]>0?F:G).push(...o.dir[d].dl); // F: from A to B. G: from B to A
+    // 4. clocks: the fastest packet of each way took about the same time
+    const fa=F.length?min(F):null, ga=G.length?-G.reduce((m,v)=>v>m?v:m,-Infinity):null, two=fa!=null&&ga!=null, off=two?(fa-ga)/2:fa!=null?fa:-ga, base=two?Math.max(0,(fa+ga)/2):null;
+    // drift: the difference between the clocks at the end, against the start
+    // 5. loss, only inside the time when both points were capturing
+    const ea=[ra.cap.t0,ra.cap.t0+ra.stats.dur], eb=[rb.cap.t0-off,rb.cap.t0+rb.stats.dur-off], pad=Math.max(.05,(base||0)*2), t0=Math.max(ea[0],eb[0])+(eb[0]>ea[0]+.001?pad:0), t1=Math.min(ea[1],eb[1])-(eb[1]<ea[1]-.001?pad:0), inT=t=>t>=t0-1e-6&&t<=t1+1e-6;
+    const tot={ab:{n:0,lost:0,odd:0,d:[]},ba:{n:0,lost:0,odd:0,d:[]}}, rows=[];
+    for(const o of conv){ const r={a:o.a.id,b:o.b.id,nat:o.nat,lost:[0,0],odd:[0,0],n:[0,0],d:[[],[]],when:[],ch:[]};
+      for(const d of [0,1]){ const z=o.dir[d], fw=o.w[d]>0, k=fw?0:1, t=fw?tot.ab:tot.ba, L=(fw?z.miss:z.extra).filter(p=>inT(fw?T(ra,p):T(rb,p)-off)), X=(fw?z.extra:z.miss).filter(p=>inT(fw?T(rb,p)-off:T(ra,p)));
+        r.n[k]+=z.hit.length+L.length; r.lost[k]+=L.length; r.odd[k]+=X.length; t.n+=z.hit.length+L.length; t.lost+=L.length; t.odd+=X.length; const dl=z.dl.map(v=>Math.max(0,fw?v-off:off-v)); r.d[k].push(...dl); for(const v of dl) t.d.push(v); for(const p of L.slice(0,200)) r.when.push(fw?T(ra,p)-ra.cap.t0:T(rb,p)-off-ra.cap.t0);
+        // what the path changed
+        const h=z.hit, one=(f,g)=>{ const m=new Map(); for(const [p,q] of h){ const u=f(p),v=f(q); if(u==null||v==null||u===v) continue; const x=u+'>'+v; m.set(x,(m.get(x)||0)+1); } const b=[...m].sort((x,y)=>y[1]-x[1])[0]; if(b&&b[1]>=(g||1)&&b[1]>=h.length*.5){ const [u,v]=b[0].split('>'); return fw?[u,v]:[v,u]; } return null; }, ch=(k,v,s)=>v&&r.ch.push({k,a:v[0],b:v[1],w:s,fw}); const syn=h.filter(([p])=>p.fl&2), o1=f=>{ for(const [p,q] of syn){ const u=f(p),v=f(q); if(u!==v) return fw?[u??0,v??0]:[v??0,u??0]; } return null; };
+        ch('ttl',one(p=>p.ttl)); if(!d&&!turned(o.a,o.b)){ if(o.a.a!==o.b.a||(o.a.cp||0)!==(o.b.cp||0)) r.ch.push({k:'snat',a:o.a.a+(o.a.cp?':'+o.a.cp:''),b:o.b.a+(o.b.cp?':'+o.b.cp:'')}); if(o.a.b!==o.b.b||o.a.port!==o.b.port) r.ch.push({k:'dnat',a:o.a.b+(o.a.port?':'+o.a.port:''),b:o.b.b+(o.b.port?':'+o.b.port:'')}); }
+        if(syn.length){ ch('mss',o1(p=>p.mss)); ch('ws',o1(p=>p.ws)); ch('sack',o1(p=>p.sack?1:0)); } if(z.rel) r.ch.push({k:'isn',a:'',b:'',fw}); if(!z.ids&&h.some(([p,q])=>p.id&&q.id&&p.id!==q.id)) r.ch.push({k:'ipid',a:'',b:'',fw}); ch('vlan',one(p=>p.vlan??0)); ch('ecn',one(p=>p.ce?1:0,3)); }
+      r.d=r.d.map(a=>a.length?{p50:md(a),p95:pq([...a].sort((x,y)=>x-y),.95),max:a.reduce((m,v)=>v>m?v:m,0)}:null); rows.push(r); }
+    const st=t=>{ const s=t.d.sort((x,y)=>x-y); return {n:t.n,lost:t.lost,odd:t.odd,p50:pq(s,.5),p95:pq(s,.95),p99:pq(s,.99),max:s.length?s[s.length-1]:null}; };
+    // changes seen in most conversations describe the equipment, so they are shown once
+    const CH=new Map(), noPort=v=>String(v).replace(/^(\d+\.\d+\.\d+\.\d+):\d+$/,'$1'); for(const r of rows) for(const c of r.ch){ const nat=c.k==='snat'||c.k==='dnat', k=c.k+(c.k==='ttl'?c.fw+'|'+(c.a-c.b):nat?'|'+noPort(c.b):['mss','ws','sack','vlan','ecn'].includes(c.k)?'|'+c.a+'|'+c.b+'|'+c.fw:''), z=CH.get(k)||{...c,n:0,from:new Set(),hops:c.k==='ttl'?c.a-c.b:0}; z.n++; if(nat){ z.from.add(z.n>1||c.k==='snat'?noPort(c.a):c.a); z.b=c.k==='snat'?noPort(z.b):z.b; } CH.set(k,z); }
+    for(const z of CH.values()){ z.from=[...z.from]; if(z.from.length>1) z.a=''; }
+    const only=L=>L.filter(x=>x.p.length&&x.p.some(p=>inT(x.r===ra?T(ra,p):T(rb,p)-off))), oa=only(left.filter(x=>!conv.some(o=>o.a===x.c))), ob=only([...freeB.values()].flat());
+    // where the time goes, for the connections that open inside both captures: before A, between the points, after B
+    const seg=[]; for(const o of conv){ if(o.a.rttS===undefined||o.b.rttS===undefined) continue; const f=o.w[0]>0; const near=f?o.a:o.b, far=f?o.b:o.a; seg.push([near.rttC??null,Math.max(0,near.rttS-far.rttS),far.rttS]); } const sg=i=>{ const a=seg.map(s=>s[i]).filter(v=>v!=null); return a.length?md(a):null; };
+    rows.sort((x,y)=>y.lost[0]+y.lost[1]-x.lost[0]-x.lost[1]||((y.d[0]||y.d[1]||{}).p95||0)-((x.d[0]||x.d[1]||{}).p95||0));
+    return {ok:true,byTtl,off,two,base,win:[t0-ra.cap.t0,t1-ra.cap.t0],ab:st(tot.ab),ba:st(tot.ba),rows,ch:[...CH.values()].sort((x,y)=>y.n-x.n),onlyA:oa.map(x=>x.c.id),onlyB:ob.map(x=>x.c.id),convs:[conv.length,A.length,B.length],nat:conv.filter(o=>o.nat).length,seg:seg.length?{n:seg.length,near:sg(0),mid:sg(1),far:sg(2)}:null,fwd:known.length?known.reduce((s,o)=>s+o.w[0],0)>=0:conv[0].w[0]>0};
+  }

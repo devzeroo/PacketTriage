@@ -1,0 +1,39 @@
+name: CI
+on:
+  push:
+    branches: [main, 'v*']
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install scapy cryptography
+      - name: Plant the faults and the near misses
+        run: python3 tests/plant.py
+      - name: Test
+        run: node tests/run.js && node tests/intel.js && node tests/readers.js && node tests/map.js
+      - name: Cut, reordered and damaged captures
+        run: node tests/streams.js && node tests/fuzz.js 5000
+      - name: Real captures from public test suites
+        run: node tests/real.js
+      - name: Build a hosted copy and install it in a browser
+        run: |
+          python3 build.py --app
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+          node tests/app.js
+          node tests/screens.js
+      - name: Build
+        run: python3 build.py
+      - name: Command line
+        run: node tests/cli.js
+      - uses: actions/upload-artifact@v4
+        with: { name: site, path: dist, include-hidden-files: true }

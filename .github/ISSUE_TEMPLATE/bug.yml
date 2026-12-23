@@ -1,0 +1,14 @@
+name: Problem with the page
+description: A file that does not open, a screen that breaks, a translation error
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: "What happened?", description: "Include the file format and link type if a file does not open. Do not attach a capture from a real network" }
+    validations: { required: true }
+  - type: input
+    id: browser
+    attributes: { label: "Browser and version" }
+  - type: input
+    id: version
+    attributes: { label: "PacketTriage version" }

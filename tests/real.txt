@@ -1,0 +1,47 @@
+# Public captures from the test suites of Zeek, tcpdump and Wireshark. They are downloaded by tests/real.js, not kept here.
+# Each expectation was confirmed with tshark, by the filter in the last column. "-": healthy, nothing may be reported.
+@ zeek zeek/zeek 13366d62d5eff903623ccc9bd00491f438098b85
+@ tcpdump the-tcpdump-group/tcpdump f3d209f12a74d9cc630db2d841f4050b2584e336
+@ wireshark wireshark/wireshark 81c2516a97984e68650c2a91e7ceea49446b0335
+zeek | testing/btest/Traces/tls/tls-expired-cert.pcap | tls-exp tls-old | d446936d074fe216f7de982e63a5262f6ceb78ec50eb34f32880432c4a5c8ccd | x509af.utcTime 2014-03-04 < frame.time 2014-03-13
+zeek | testing/btest/Traces/ldap/ldap_invalid_credentials.pcap | ldap-auth | 18c8abfda320df1d8f821f1e3d238c3449bb8e5402030d53005f659df52851c9 | ldap.resultCode == 49: 12
+zeek | testing/btest/Traces/radius/radius_localhost.pcap | radius-rej | 4822c70dbd72d5501cb82ce0f829ed8b0c2ef7fd55b6a878419147e863e96958 | radius.code == 3: 2
+zeek | testing/btest/Traces/krb/kinit.pcap | krb-pass krb-spn krb-enc | c8ac97a5761802f33a382bb277aabeca364bab6ea293fd4d0c266fd1061ca276 | kerberos.error_code 23 and 18, 7, 14
+zeek | testing/btest/Traces/mysql/auth.pcap | db-auth | c5101ae78f62e04c20f0a07d409cd37f30900d64ac18880a180fa2fc80ae576c | mysql.error_code == 1045: 9
+zeek | testing/btest/Traces/postgresql/psql-login-fail.pcap | db-auth | 2c61ff738835b8619c118cf10e04556ed7ecab1cfae56cb17b2cfa33df47b9f5 | pgsql.code == 28P01
+zeek | testing/btest/Traces/pop3/pop3.pcap | mail-login tcp-synretry | 8270e0a2a65aeac9e021a7f77a9306c156f46b6119e90d701afaee86bb79cd02 | pop.response.indicator == "-ERR"; SYN retransmission: 1
+zeek | testing/btest/Traces/ftp/ftp-password-pass-command.pcap | ftp-login clear-proto | 7ba333882ff15d3b41c4ec29b3bad23e592c4ee2bfc7ec0727f68d69ef594a22 | ftp.response.code == 530: 1
+zeek | testing/btest/Traces/smtp/smtp-bdat-auth-reject-gap-uaf.pcap | smtp-rej | b21a93b33d5e8e3cf732cb5b24680a1c7bcc7234f5b23cfa3de279fd3aa07007 | smtp.response.code >= 500: 1
+zeek | testing/btest/Traces/smtp-multi-addr.pcap | smtp-temp | 9baca7cf79e97c10e6be4bf576c693245f4f02414b142d51e6a96d2cdf0c70a4 | smtp.response.code 4xx: 1
+zeek | testing/btest/Traces/http/basic-auth-with-colon.pcap | clear-auth | e6fa97c5c0d237c4b0728c8c92cd3bc5255fdafae54dcc7750ede37220b765d6 | http.authbasic: 1
+zeek | testing/btest/Traces/http/http-non-printable-characters.pcap | http-404 | 379405ba9c8514a1df127abd7fafa2de2099b62e67cd3d0c20f3307861ec2ab4 | http.response.code == 404: 4
+zeek | testing/btest/Traces/dhcp/dhcp.pcap | dhcp-nak dhcp-dec | a15895ce48c79cd71b56953d08bfd0924d9bca1585a83609a7f1b8105a63d65e | dhcp.option.dhcp == 6: 1, == 4: 1
+zeek | testing/btest/Traces/sip/wireshark.pcap | sip-err | 4e819dcceae793b109c6c55c5bfe0db4652deb2e2255b13621cf99e16f186869 | sip.Status-Code >= 400: 23
+zeek | testing/btest/Traces/communityid/icmp6.pcap | route-trace | 37a29ca1aa6eb5d404f864b824f8fa73b35322c0cad6a7c9d4926b7bbccb0d19 | icmpv6.type == 3: 9
+zeek | testing/btest/Traces/erspan.pcap | ip-frag | 50a9b13a1b14f0d59b98c10381c0287c0a67449119df4cedf104d28c29647d46 | ip.flags.mf == 1 || ip.frag_offset > 0: 55
+zeek | testing/btest/Traces/tls/tls13draft16-ff52.a01.pcap | tls-cert | 05371d5bfcdfe10812b3b35995f1b5c66bb7f060074618f5383194476fc65376 | tls.alert_message.level == 2: 1
+zeek | testing/btest/Traces/tls/certificate-request-failed.pcap | tls-hs | 347a2b10aa592dc91a229e0196793adcf6401eb7b65204b95308bc872fdc866a | tls.alert_message: 1
+zeek | testing/btest/Traces/smb/tree-id-reuse.pcap | smb1 tcp-kadead | 493b45f3a4e44bd014423eba8a104417729e834e058fd3759d0c1a249d759d3f | tcp.analysis.keep_alive: 9
+zeek | testing/btest/Traces/wikipedia.pcap | dns-nx dns-search | 11d2ce14fcb893f3ca6d77a02344fdb1d087b1546b53fffb64b836943a1113b6 | dns.flags.rcode == 3: 4
+zeek | testing/btest/Traces/snmp/leak_test.pcapng | snmp-weak | 475829ac660fd76536d62d8aefea7892a9891c88071d6169c0935f52afc88aa8 | snmp.community == "public": 63
+zeek | doc/traces/20171220_smb_at_schedule.pcap | smb-admin | 81a9a85c521d1f9d897c3722c2071bf374be174994f03ef1e9097b8b0a225c37 | atsvc JobAdd over SMB
+zeek | testing/btest/Traces/tls/tls-fragmented-handshake.pcap.gz | tls-self | fafd0aafd5354978ee752bcf8e683bd0f74d7f2f9deda640f77196c2ba03aa0b | one certificate message of 339,629 bytes over many records
+tcpdump | tests/HSRP_failover.pcap | fhrp | 20003ee269cc99c41c84b6aa6a7d6a296d89b04933661dc51a87361f0bb3619e | hsrp.state == 16 from two routers
+tcpdump | tests/802.1w_rapid_STP.pcap | stp-tc | b59b2c23c9e07f440ca9e8b19cf03dbd4172185a4d81f2e12b39893738626006 | stp.flags.tc == 1: 3
+tcpdump | tests/bgp-cease-hard-reset.pcap | bgp | f0ff99cd8605b50f8829f812d1008391c69a2dcbc845acda7c2b9ed46ba52700 | bgp.type == 3: 1
+tcpdump | tests/bfd-raw-auth-md5.pcap | bfd-down | 54bbea4646c22750db2004d91d51665b5b4deb8a1cddb6c540a21fdf1b18f629 | bfd.sta == 1: 31
+tcpdump | tests/ntp.pcap | ntp-bad | a858f6d32e82516b67fa98edb9304ca7872493e0bede8decc5637b7e6fc882d3 | ntp.stratum == 0 || ntp.stratum == 16: 5
+wireshark | test/captures/arp-dup-storm.pcap | arp-dup | 51c61e9d0e0d4087f25870b70c35f3e632f403afc0365102cde766e52bdd18df | arp.duplicate-address-detected: 1
+zeek | testing/btest/Traces/http/100-continue.pcap | - | e1f85b2202c8b65b20bef58523a734653a616e4244d3108e2238d775dd080f2f | healthy
+zeek | testing/btest/Traces/http/byteranges.pcap | - | 62bd3a3ec96d3d94b5065ae56128ec6c42f6224d22ad9980099208addfee3a86 | healthy
+zeek | testing/btest/Traces/http/docker-http-upgrade.pcap | - | 66647813d76fd0c3283a72bcb17f6b743fa4c66d7b3e7e97a1579b5693dad934 | healthy
+zeek | testing/btest/Traces/http/iso-download.pcap.gz | - | 7dddb3bb2495a321379a875be4151bc022c93bb5e1a068fd33ff0ba0111a2b62 | healthy
+zeek | testing/btest/Traces/http/m57-long-49583-80.pcap | - | 958b8d8d14d789eaa5b5e5d6b9cb042828bba336f0eaa4cfad003d570bfad894 | healthy
+zeek | testing/btest/Traces/http/pipelined-requests.pcap | - | a07f2c5b0f0ceda52a0a1f6ebf4b18c22442a35306e6c33ceeb689a68c63a149 | healthy
+zeek | testing/btest/Traces/dce-rpc/large-fragments-smb.pcap.gz | - | 5486a7e6cc68837190acf7bdf8de0497651fadd5537bc6ada3335023c8e96869 | healthy
+zeek | testing/btest/Traces/cisco-fabric-path.pcap | - | da4c5555a3056af4da355f86654db00895ee88333097180b32e2b48a8018a8c6 | healthy
+zeek | testing/btest/Traces/communityid/sctp.pcap | - | ad239e9e068ae9560334b55de2a4094c778f33030f03f546b6ef384cd8013b9f | healthy
+zeek | testing/btest/Traces/modbus/modbusSmall.pcap | - | 329b4d75bb65d48102816b9d1b61015e7e03003bd38d70cc627522d9da2d46eb | healthy
+zeek | testing/btest/Traces/dnp3/dnp3-short-app-fragment.pcap | - | f66b2c58e87c4427476981e979a35714ebc6c0a730320d6027b098484ca73bc2 | healthy
+zeek | testing/btest/Traces/igmp/igmp-many-groups.pcap | - | c3086921c07004e06ddfa4025f539da0bf6acf756646a11fc996c373370e57f4 | healthy
+zeek | testing/btest/Traces/ipv6-http-atomic-frag.pcap | - | 00f1d3a522d98c2d42a2346add205aee02a83cb4dc8e8b81264eed9ae750574d | healthy

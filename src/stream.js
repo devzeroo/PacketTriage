@@ -1,0 +1,131 @@
+  /* ---------- TCP streams ----------
+     Puts the segments of each direction back in order and cuts them into messages, so that an error split between two
+     packets, or sharing a packet with something else, is still read. The result goes to the packet where the message starts.
+     Everything has a limit: a message, the segments waiting for a missing one, the open flows and the total memory. */
+  const MSG=65536, HOLD=262144, HOLDN=64, FLOWS=200000, POOL=64<<20, NEAR=1<<22;
+  const G=k=>({k,g:1}), KDB=G('db'), KIND={5432:KDB,3306:KDB,1433:KDB,1521:KDB,6379:KDB,27017:KDB,25:G('mail'),587:G('mail'),21:G('ftp'),110:G('mbox'),143:G('mbox'),389:G('ldap'),88:G('krb'),1883:G('mqtt'),3389:G('rdp'),3260:G('iscsi'),9092:G('kafka'),9094:G('kafka'),2049:G('nfs'),502:G('modbus'),20000:G('dnp3')};
+  const u24=(b,o)=>(b[o]<<16)|(b[o+1]<<8)|b[o+2], le24=(b,o)=>b[o]|b[o+1]<<8|b[o+2]<<16, le32=(b,o)=>(le24(b,o)|b[o+3]<<24)>>>0;
+  const nl=(b,o,end)=>{ for(let i=o;i<end;i++) if(b[i]===10) return i+1; return -1; };
+  const METH=['HTTP/1.','GET ','POST ','PUT ','DELETE ','HEAD ','OPTIONS ','PATCH ','CONNECT '];
+  const latin=(b,o,end)=>{ let s=''; for(let i=o;i<end;i++) s+=String.fromCharCode(b[i]); return s; };
+
+  // Size of the message at o. N: total bytes, 0 when the format is unknown, -1 when more bytes are needed to tell. W: bytes worth reading.
+  let N=0, W=0;
+  function measure(st,b,o,end){
+    const n=end-o, c=b[o], sp=st.sp, dp=st.dp; N=W=0;
+    const more=()=>{N=-1}, is=(t,w)=>{N=t;W=Math.min(t,w)};
+    if(st.chunk){ const e=nl(b,o,Math.min(end,o+200)); if(e<0){ if(n<200) return more(); st.chunk=0; } else { const m=/^([0-9a-f]{1,8})\s*(;.*)?\r?\n$/i.exec(latin(b,o,e)); if(m){ const l=parseInt(m[1],16); if(!l) st.chunk=0; return is(e-o+l+2,0); } st.chunk=0; } }
+    if(h2(st)&&st.sync){ if(n<9) return more(); const l=u24(b,o), t=b[o+3]; if(t>32) return; return is(9+l,t===1||t===5||t===9?9+l:t===3||t===7?9+Math.min(l,64):0); }
+    if(c===80&&b[o+1]===82){ if(n<24) return more(); if(latin(b,o,o+14)==='PRI * HTTP/2.0'){ st.h2=1; return is(24,0); } }
+    // recognized by their first bytes, even when the capture starts in the middle
+    if(c>=20&&c<=24){ if(n<5){ if(n<2||b[o+1]===3) return more(); } else if(b[o+1]===3&&b[o+2]<=4){ const l=u16(b,o+3); if(l<=18432) return is(5+l,c===22||c===21?5+l:0); } }
+    if(c>=65&&c<=90){ const h=latin(b,o,Math.min(end,o+8)), m=METH.find(x=>h.startsWith(x)||x.startsWith(h)); if(m){ if(n<m.length) return more(); return http(st,b,o,end,m); } }
+    if(c===255&&(sp===179||dp===179)){ if(n<19) return more(); const l=u16(b,o+16); return b[o+15]===255&&l>=19&&l<=4096?is(l,l):0; }
+    if(sp===445||dp===445||sp===139||dp===139){ if(c===0){ if(n<8) return more(); if(b[o+5]===83&&b[o+6]===77&&b[o+7]===66) is(4+u24(b,o+1),b[o+4]===0xfd?0:1200); } else if(c>=0x81&&c<=0x85){ if(n<4) return more(); is(4+u24(b,o+1),0); } return; }
+    // recognized by position: only while the stream has been followed since the start
+    if(!st.sync){ if(fits(sp,dp,b,o,n)) st.sync=1; else return; }
+    if(sp===5432){ if(st.first&&n===1) return is(1,0); if(!/[A-Zc-v1-3]/.test(String.fromCharCode(c))) return; if(n<5) return more(); const l=u32(b,o+1); if(l>=4&&l<2**30) is(1+l,c===69?1000:0); }
+    else if(sp===3306){ if(n<5) return more(); is(4+le24(b,o),b[o+4]===255?400:0); }
+    else if(sp===1433){ if(n<8) return more(); const l=u16(b,o+2); if((c===4||c===18)&&l>=8) is(l,c===4?1000:0); }
+    else if(sp===1521){ if(n<8) return more(); const l=u16(b,o)||u32(b,o); if(b[o+4]>0&&b[o+4]<20&&l>=8&&l<2**24) is(l,1400); }
+    else if(sp===6379){ if(!/[+\-:*$]/.test(String.fromCharCode(c))) return; const e=nl(b,o,Math.min(end,o+600)); if(e<0) return n<600?more():0; const l=c===36?parseInt(latin(b,o+1,e)):-1; is(e-o+(l>=0?l+2:0),c===45?600:0); }
+    else if(sp===27017){ if(n<16) return more(); const l=le32(b,o); if(l>=16&&l<5e7) is(l,2000); }
+    else if(sp===88||dp===88){ if(n<4) return more(); const l=u32(b,o); if(l>0&&l<1e6) is(4+l,4096); }
+    else if(sp===389||dp===389){ if(c!==0x30) return; if(n<6) return more(); const x=b[o+1], k=x&127; let l=x; if(x&128){ if(k<1||k>4) return; l=0; for(let i=0;i<k;i++) l=l*256+b[o+2+i]; } if(l<2**28) is(2+(x&128?k:0)+l,600); }
+    else if(c===123){ const e=nl(b,o,Math.min(end,o+1000)); if(e<0) return n<1000?more():0; is(e-o,1000); } // JSON, one object per line
+    else if(sp===5672||dp===5672){ if(n<8) return more(); if(c===65) is(8,8); else if(c===1||c===2||c===3||c===8) is(8+u32(b,o+3),c===1?300:0); }
+    else if(sp===3260){ if(n<48) return more(); const op=c&63; if(op>=32) is(48+b[o+4]*4+((u24(b,o+5)+3)&~3),op===0x23?48:0); }
+    else if(sp===25||sp===587||sp===21){ let q=o; for(;;){ const e=nl(b,q,end); if(e<0) return end-o<8192?more():0; if(!/^\d{3}[ -]?/.test(latin(b,q,Math.min(e,q+4)))) return; if(b[q+3]!==45) return is(e-o,1000); q=e; } }
+    else if(sp===143||sp===110){ if(++st.ln>40) return; const e=nl(b,o,end); if(e<0){ st.ln--; return n<2000?more():0; } is(e-o,300); } // the sign-in is at the start; after that come the messages
+    else if(sp===3389||dp===3389){ if(c!==3) return; if(n<4) return more(); const l=u16(b,o+2); if(b[o+1]===0&&l>=7) is(l,19); }
+    else if(sp===9092||dp===9092||sp===9094||dp===9094){ if(n<4) return more(); const l=u32(b,o); if(l>=4&&l<2**28) is(4+l,1400); }
+    else if(sp===2049||dp===2049){ if(n<4) return more(); const l=u32(b,o), z=st.rm; st.rm=l>>>31?0:1; is(4+(l&0x7fffffff),z?0:400); }
+    else if(sp===502||dp===502){ if(n<6) return more(); const l=u16(b,o+4); if(!u16(b,o+2)&&l>1&&l<261) is(6+l,9); }
+    else if(sp===102||dp===102){ if(n<4) return more(); const l=u16(b,o+2); if(c===3&&l>=7) is(l,64); }
+    else if(sp===20000||dp===20000){ if(n<10) return more(); const l=b[o+2]-5; if(c===5&&b[o+1]===0x64&&l>=0) is(10+l+2*Math.ceil(l/16),40); }
+    else if(sp===53||dp===53){ if(n<2) return more(); const l=u16(b,o); if(l>=12) is(2+l,4096); }
+  }
+  // a capture that starts in the middle: a size that matches the packet exactly is as good as having seen the start
+  const fits=(sp,dp,b,o,n)=>{ const on=p=>sp===p||dp===p; if(n<12) return false; return on(9092)||on(9094)?u32(b,o)+4===n:on(2049)?(u32(b,o)&0x7fffffff)+4===n:on(502)?!u16(b,o+2)&&u16(b,o+4)+6===n:on(102)?b[o]===3&&u16(b,o+2)===n:on(20000)?b[o]===5&&b[o+1]===0x64:false; };
+  function http(st,b,o,end,m){
+    let i=o; const lim=Math.min(end-3,o+32768); while(i<lim&&!(b[i]===13&&b[i+1]===10&&b[i+2]===13&&b[i+3]===10)) i++;
+    if(i>=lim){ if(end-o<32768) N=-1; else {N=W=end-o} return; }
+    const h=latin(b,o,i+2), hd=i+4-o, cl=/\r\nContent-Length: *(\d{1,15})/i.exec(h), rsp=m==='HTTP/1.', s=rsp?+h.slice(9,12):0, ask=st.peer&&st.peer.me; let body=cl?+cl[1]:0;
+    if(!rsp) st.me=m; const none=rsp&&(s<200||s===204||s===304||ask==='HEAD '||ask==='CONNECT '&&s<300);
+    if(none) body=0; else if(/\r\nTransfer-Encoding: *[^\r\n]*chunked/i.test(h)){ st.chunk=1; body=0; } else if(rsp&&s===200&&!cl) body=2; // no size: the body goes to the end of the connection
+    N=hd+body; W=hd+Math.min(body,1400);
+  }
+
+  // Reads one message. e: end of the message; lim: end of the bytes at hand.
+  function deliver(st,b,o,e,lim,pk,n){
+    const c=b[o], x=e-o; if(x<4) return; let a=null;
+    if((c===22||c===21)&&b[o+1]===3){
+      if(c===21) a=parseTLS(b,o,e);
+      else return hand(st,b,o,e,pk,n);
+    } else if(c>=65&&c<=90) a=parseHTTP(b,o,Math.min(lim,Math.max(e,o+8192)));
+    if(!a&&(st.sp===53||st.dp===53)&&st.sync) a=parseDNS(b,o+2,e);
+    give(pk,a||parseMisc(st,b,o,e),n);
+  }
+  // TLS handshake messages: several can share a record, and one can be spread over several records
+  function hand(st,b,o,e,pk,n){
+    let q=o+5; if(st.hs){ const k=Math.min(st.hs,e-q); st.hs-=k; q+=k; }
+    if(st.hm){ const m=st.hm, x=new Uint8Array(m.length+e-q); x.set(m); x.set(b.subarray(q,e),m.length); st.hm=null; pk=st.hp; b=x; q=5; e=x.length; }
+    while(q+4<=e){ const t=b[q], l=u24(b,q+1); if(t>24||l>(t===11?1<<20:1<<18)) break;
+      if(q+4+l>e){ if((t===1||t===2||t===11)&&l<=MSG){ st.hm=b.slice(q-5,e); st.hp=pk; st.hn=n; } else { shake(b,q,e,pk,n,1); st.hs=q+4+l-e; } return; }
+      shake(b,q,q+4+l,pk,n); q+=4+l; }
+  }
+  function shake(b,q,e,pk,n,cut){ const t=b[q]; if(t===1||t===2) give(pk,parseTLS(b,q-5,e,cut),n); else if(t===11&&!pk.cert){ const d=certDates(b,q,e); if(d){ pk.cert=d; const l=u24(b,q+7); if(!cut&&b[q+10]===0x30&&l>100&&q+10+l<=e) d.push(Hash.bytes(b.subarray(q+10,q+10+l))); } } } // [from, to, signed by itself, names, SHA-256 of the whole certificate when it is all there]
+  function give(pk,a,n){ if(!a) return; if(n>1) pk.rs=n; if(!pk.app||pk.app.g) pk.app=a; else if(Object.keys(a).length>1){ const m=pk.more=pk.more||[]; if(m.length<32) m.push(a); } }
+
+  const flow=(pk,sync)=>({sp:pk.sp,dp:pk.dp,proto:'TCP',nx:pk.seq,sync,first:1,skip:0,chunk:0,ln:0,rm:0,hs:0,hm:null,hp:null,hn:0,me:'',peer:null,b:null,bl:0,pk:null,n:0,h:null,hb:0});
+  function drop(cap,st){ if(st.b){ cap.sb-=st.b.length; st.b=null; st.bl=0; st.pk=null; } }
+  // the rest of the message is not coming: read what there is
+  function partial(cap,st){ if(st.b){ const b=st.b,l=st.bl,pk=st.pk,n=st.n; drop(cap,st); deliver(st,b,0,l,l,pk,n); } if(st.hm){ const m=st.hm; st.hm=null; shake(m,5,m.length,st.hp,st.hn,1); } }
+  function keep(cap,st,b,o,end,pk){
+    const l=end-o;
+    if(st.b===b){ if(o===0) return; st.b.copyWithin(0,o,end); st.bl=l; st.pk=pk; st.n=1; return; }
+    st.b=new Uint8Array(Math.max(512,l*2)); cap.sb+=st.b.length; st.b.set(b.subarray(o,end)); st.bl=l; st.pk=pk; st.n=1;
+  }
+  // in-order bytes b[o..end) of pk, out of len on the wire
+  function feed(cap,st,b,o,end,len,pk){
+    st.nx=(st.nx+len)>>>0; let miss=len-(end-o);
+    if(st.skip){ const k=Math.min(st.skip,end-o); st.skip-=k; o+=k; }
+    if(o<end){
+      let own=pk;
+      if(st.b){ const l=end-o; if(st.bl+l>st.b.length){ const x=new Uint8Array((st.bl+l)*2); x.set(st.b.subarray(0,st.bl)); cap.sb+=x.length-st.b.length; st.b=x; } st.b.set(b.subarray(o,end),st.bl); st.bl+=l; st.n++; b=st.b; o=0; end=st.bl; own=st.pk; }
+      while(o<end){
+        measure(st,b,o,end); if(N<0&&end-o>MSG) N=0;
+        if(N<0||N>0&&W>end-o){ keep(cap,st,b,o,end,own); break; }
+        const n=own===pk?1:st.n;
+        if(!N){ give(own,segment(st,b,o,end),n); st.sync=0; o=end; }
+        else { if(W) deliver(st,b,o,Math.min(end,o+N),end,own,n); if(N>end-o){ st.skip=N-(end-o); o=end; } else o+=N; }
+        st.first=0; own=pk;
+      }
+      if(o>=end) drop(cap,st);
+    }
+    // bytes the capture did not keep (snaplen)
+    if(miss>0){ if(!st.b&&st.skip>=miss) st.skip-=miss; else { partial(cap,st); st.skip=st.chunk=st.hs=0; st.sync=0; } }
+  }
+  function release(cap,st){ while(st.h&&st.h.length){ const x=st.h[0], q=(x.s-st.nx)|0; if(q>0) return; st.h.shift(); st.hb-=x.b.length; cap.sb-=x.b.length; if(q+x.len>0) feed(cap,st,x.b,Math.min(-q,x.b.length),x.b.length,x.len+q,x.pk); } }
+  // a segment never came: continue from the next one
+  function jump(cap,st,nx){ partial(cap,st); st.skip=st.chunk=st.hs=0; st.sync=0; st.nx=nx; cap.holes++; }
+  function settle(cap,st){ while(st.h&&st.h.length){ jump(cap,st,st.h[0].s); release(cap,st); } partial(cap,st); }
+  function drain(cap){ if(!cap.fl) return; for(const st of cap.fl.values()) settle(cap,st); }
+
+  function stream(cap,pk,b,d,end){
+    const M=cap.fl||(cap.sb=cap.holes=0,cap.fl=new Map()), syn=pk.fl&2; if(!syn&&!(pk.pl>0)) return;
+    const k=pk.src+':'+pk.sp+'>'+pk.dst+':'+pk.dp; let st=M.get(k);
+    if(!st||syn){ if(st) settle(cap,st); else if(M.size>=FLOWS){ let i=0; for(const [x,s] of M){ settle(cap,s); if(s.peer) s.peer.peer=null; M.delete(x); if(++i>=FLOWS/4) break; } }
+      st=flow(pk,syn?1:0); if(syn) st.nx=(pk.seq+1)>>>0; const p=M.get(pk.dst+':'+pk.dp+'>'+pk.src+':'+pk.sp); if(p){ st.peer=p; p.peer=st; } M.set(k,st); }
+    if(!(pk.pl>0)) return;
+    let len=pk.pl, q=syn?0:(pk.seq-st.nx)|0; d=Math.min(d,end);
+    if(q<-NEAR||q>NEAR&&q>st.skip){ settle(cap,st); jump(cap,st,pk.seq); q=0; }
+    if(q<0){ if(q+len<=0) len=0; else { d=Math.min(end,d-q); len+=q; q=0; } } // already seen, whole or in part
+    if(len&&q>0&&st.skip>=q+len&&!(st.h&&st.h.length)){ st.skip-=q; st.nx=pk.seq; q=0; } // hole in the middle of something not read
+    if(len&&!q){ feed(cap,st,b,d,end,len,pk); release(cap,st); }
+    else if(len){ const h=st.h=st.h||[]; let i=h.length; while(i&&((h[i-1].s-pk.seq)|0)>0) i--;
+      if(!(i&&h[i-1].s===pk.seq&&h[i-1].len>=len)){ const x=b.slice(d,end); h.splice(i,0,{s:pk.seq,b:x,len,pk}); st.hb+=x.length; cap.sb+=x.length; }
+      if(h.length>HOLDN||st.hb>HOLD){ jump(cap,st,h[0].s); release(cap,st); } }
+    if(cap.sb>POOL) for(const s of M.values()) settle(cap,s);
+    if(!pk.app){ const g=KIND[pk.sp]||KIND[pk.dp]; if(g&&!(b[d]===22&&b[d+1]===3)) pk.app=g; }
+  }
