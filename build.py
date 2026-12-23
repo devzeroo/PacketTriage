@@ -17,7 +17,7 @@ LANGS = {
     'es': ('es', 'PacketTriage: descubra qué falla en un PCAP, en su navegador', 'Diagnóstico de red y triaje DFIR, gratis y de código abierto. Abra una captura de Wireshark o tcpdump y vea qué está mal, en lenguaje sencillo. El archivo no sale de su computadora.'),
 }
 GEOIP = '--no-geoip' not in sys.argv
-EXAMPLES = {'OFFICE': 'office-incident', 'BEFORE': 'before-change', 'AFTER': 'after-change', 'INTRUSION': 'intrusion-exercise'}
+EXAMPLES = {'COMPANY': 'company-incident', 'OFFICE': 'office-incident', 'BEFORE': 'before-change', 'AFTER': 'after-change', 'INTRUSION': 'intrusion-exercise'}
 
 def engine():
     """decode + TCP streams + signature table + analysis (with the comparison placed inside)"""
@@ -35,7 +35,7 @@ def body():
     for k in ('country', 'asn'): p = p.replace('/*GEO_%s*/' % k.upper(), b64((ROOT / 'vendor' / ('dbip-%s.gz' % k)).read_bytes()) if GEOIP else '')
     for k, f in (('I18N', 'src/i18n.js'), ('UI', 'src/ui.js'), ('JOB', 'src/job.js'), ('TOPO', 'src/topo.js'), ('ARCHIFY', 'vendor/archify.js'), ('APP', 'src/app.js')):
         s = R(f) + (R('src/ui-intel.js') + '\n' + R('src/ui-tools.js') + '\n' + R('src/ui-map.js') + '\n' + R('src/ui-vt.js') if k == 'UI' else '')
-        if k == 'APP': s = s.replace('/*VIEWS*/', 'const OUI=' + json.dumps(R('src/oui.txt'), ensure_ascii=False) + ';\n' + R('src/pdf.js') + R('src/report.js') + R('src/twin.js') + R('src/views.js') + R('src/tools.js') + R('src/world.js') + R('src/pane.js') + R('src/graph-view.js') + R('src/geo-view.js') + R('src/vt.js'))
+        if k == 'APP': s = s.replace('/*VIEWS*/', 'const DEMO=' + json.dumps({f: R('examples/' + f) for f in ('example-indicators.csv', 'example-alerts.json')}) + ';\nconst OUI=' + json.dumps(R('src/oui.txt'), ensure_ascii=False) + ';\n' + R('src/pdf.js') + R('src/report.js') + R('src/twin.js') + R('src/views.js') + R('src/tools.js') + R('src/world.js') + R('src/pane.js') + R('src/graph-view.js') + R('src/geo-view.js') + R('src/vt.js'))
         p = p.replace('/*%s*/' % k, s.replace('</script', '<\\/script'), 1)
     p = p.replace('/*ENGINE*/', engine().replace('</script', '<\\/script'), 1).replace('/*FONTS*/', fonts(), 1).replace('/*SKIN*/', R('src/skin.css'), 1).replace('/*VERSION*/', VERSION)
     for l in LANGS: p = p.replace('/*SIG_%s*/' % l.upper(), R('src/catalog/%s.txt' % l).replace('\\', '\\\\').replace('`', '\\`').replace('${', '\\${').strip())

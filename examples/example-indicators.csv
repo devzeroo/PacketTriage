@@ -1,0 +1,9 @@
+indicator,description
+sync.status-cdn.synthetic,Control server (invented)
+203.0.113.99,Address of the control server (documentation address)
+files.invoice-portal.synthetic,Where the false invoice came from (invented)
+203.0.113.120,Where the files were sent (documentation address)
+198.51.100.66,Probed the site from outside (documentation address)
+t12d020100_04659ec43a24_000000000000,JA4 of the program that calls the control server (invented)
+updates.photo-viewer.synthetic,Not in this capture (invented)
+203.0.113.200,Not in this capture (documentation address)

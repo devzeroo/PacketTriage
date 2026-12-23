@@ -296,7 +296,7 @@ function ladder(c){
 $('dcl').onclick=()=>$('dlg').close(); $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 
 /* ---------- open ---------- */
-const FN={office:'office-incident.pcap',intrusion:'intrusion-exercise.pcap',before:'before-change.pcap',after:'after-change.pcap'}, raw=k=>Uint8Array.from(atob(PCAPS[k]),c=>c.charCodeAt(0));
+const FN={company:'company-incident.pcap',office:'office-incident.pcap',intrusion:'intrusion-exercise.pcap',before:'before-change.pcap',after:'after-change.pcap'}, raw=k=>Uint8Array.from(atob(PCAPS[k]),c=>c.charCodeAt(0));
 const gunzip=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 function prep(r){ for(const c of r.C){ c.ft=c.t0; if(c.st==='fail'){ const i=c.pk.find(i=>Engine.EV[R0(r,i).ev]==='fail'); if(i!==undefined) c.ft=r.P[i].t; } const v=r.P[c.pk[0]].vlan; if(v) c.vlan=v; } return r; }
 const R0=(r,i)=>r.P[i];
@@ -310,7 +310,7 @@ function headText(){ if(jobs.main&&jobs.main.now){ $('state').textContent=tr('x.
 function setCap(r,nm,key){
   R=r; name=nm; exKey=key||''; dur=Math.max(r.stats.dur,.001); focus=null; $('q').value=hot.q||'';$('pr').value=hot.pr||'';$('sit').value=''; hot={}; speed=dur/50; dStep=0; { const D=r.D.filter(d=>d.sev!=='info'), S=D.filter(d=>stepOf(d)===6); dOrd=S.length>=3&&S.length>=D.length*.7?'time':'sev'; first=sel=dOrd==='time'?S.reduce((a,d)=>d.t<a.t?d:a).id:r.D.length?r.D.reduce((a,d)=>SO[d.sev]<SO[a.sev]?d:a).id:0; }
   headText(); $('ex').value=exKey; dlUI(); newCap();
-  T=RM?dur:key==='office'?dur*.3:0; holdEnd=0; ratio=1; wn=wk=0; bucket=45; if(tab==='traffic') scrollTo(0,0); capNo++; for(const k of [...tpCache.keys()]) if(!k.includes('|cmp|')) tpCache.delete(k); if(tw){tw.terminate();tw=null} twKey=''; tpCur=null; tpZ=1; if(tpM==='cmp') tpM='flow'; findings(); services(); signatures(); ruleView(); intel(true); apply(); setPlay(!RM); badges(); if(tab==='topology') topo(); else setTimeout(()=>{ if(!tw&&tab!=='topology'&&R===r&&r.stats.n<200000) topo(); },1800);
+  T=RM?dur:key==='office'||key==='company'?dur*.3:0; holdEnd=0; ratio=1; wn=wk=0; bucket=45; if(tab==='traffic') scrollTo(0,0); capNo++; for(const k of [...tpCache.keys()]) if(!k.includes('|cmp|')) tpCache.delete(k); if(tw){tw.terminate();tw=null} twKey=''; tpCur=null; tpZ=1; if(tpM==='cmp') tpM='flow'; findings(); services(); signatures(); ruleView(); demoWith(key); intel(true); apply(); setPlay(!RM); badges(); if(tab==='topology') topo(); else setTimeout(()=>{ if(!tw&&tab!=='topology'&&R===r&&r.stats.n<200000) topo(); },1800);
 }
 function badges(){ const b=R.D.filter(d=>d.sev!=='info').length,h=R.sigs.filter(s=>s.state==='hit').length; $('bD').textContent=b||''; $('bD').className=R.D.some(d=>d.sev==='crit')?'hot':''; $('bS').textContent=h||''; }
 const nice=e=>/^err\./.test(e.message)?tr(e.message,e.p):tr('err.other');
@@ -449,7 +449,7 @@ function texts(){
   document.documentElement.lang={en:'en',pt:'pt-BR',es:'es'}[I18N.lang];
   for(const e of document.querySelectorAll('[data-t]')) e.textContent=tr(e.dataset.t); for(const e of document.querySelectorAll('[data-a]')) e.setAttribute('aria-label',tr(e.dataset.a)); for(const e of document.querySelectorAll('[data-p]')) e.placeholder=tr(e.dataset.p);
   for(const b of $('lang').children) b.setAttribute('aria-pressed',b.dataset.l===I18N.lang);
-  $('ex').innerHTML=`<option value="">${esc(tr('x.examples'))}</option>`+[['office','x.ex1'],['intrusion','x.ex2'],['before','x.ex3'],['after','x.ex4']].map(x=>`<option value="${x[0]}">${esc(tr(x[1]))}</option>`).join(''); $('ex').value=exKey; modeBtn(); $('play').textContent=tr(playing?'x.pause':'x.play');
+  $('ex').innerHTML=`<option value="">${esc(tr('x.examples'))}</option>`+[['company','x.ex0'],['office','x.ex1'],['intrusion','x.ex2'],['before','x.ex3'],['after','x.ex4']].map(x=>`<option value="${x[0]}">${esc(tr(x[1]))}</option>`).join(''); $('ex').value=exKey; modeBtn(); $('play').textContent=tr(playing?'x.pause':'x.play');
 }
 function setLang(l){ I18N.lang=l; try{localStorage.setItem('pt.lang',l)}catch{} texts(); setView(view); if(R){ headText(); findings(); services(); signatures(); intel(); const s=shown; apply(); shown=s; table(); } compareView(); toolTexts(); vtTab(); $('crumb').textContent=$('t-'+tab).querySelector('span').textContent; if(tab==='topology') topo(); }
 $('lang').onclick=e=>{const b=e.target.closest('button'); if(b) setLang(b.dataset.l)};
@@ -459,5 +459,5 @@ texts(); toolTexts(); setView(view);
 
 let nr=NR(); addEventListener('resize',()=>{if(NR()!==nr){nr=NR();if(R){buildRows();seek(T)}}});
 let hot={}; boot();
-const start=d=>{hot=d||{};go(TABS.includes(hot.tab)?hot.tab:location.hash.slice(1),false);tryLoad(raw('office'),FN.office,'office');requestAnimationFrame(frame)}; vtTab(); start(); setTimeout(geoOwn,60);
+const start=d=>{hot=d||{};go(TABS.includes(hot.tab)?hot.tab:location.hash.slice(1),false);tryLoad(raw('company'),FN.company,'company');requestAnimationFrame(frame)}; vtTab(); start(); setTimeout(geoOwn,60);
 }

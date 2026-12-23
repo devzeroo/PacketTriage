@@ -11,7 +11,7 @@ function vtList(){
   for(const x of U.ext) for(const o of [put('ip',vtIp(x.ip)),put('dom',vtName(x.nm))]) if(o){ o.n+=x.up+x.dn; if(x.up>1e6&&x.up>2*x.dn) why(o,20,'up',{n:x.up}); if(o.k==='ip'){ if(x.inn) why(o,12,'in'); else { const p=x.p.find(p=>!COMMON.has(p)); if(p) why(o,8,'port',{p:String(p)}); } } }
   for(const x of U.names){ const o=put('dom',vtName(x.base)); if(o&&x.why.length) why(o,35+5*x.why.length,'dn'); if(o&&x.nx&&x.nx>=x.n) o.nx=1; }
   for(const x of U.beacons) if(x.out) for(const o of [put('ip',vtIp(x.b)),put('dom',vtName(x.nm))]) why(o,40,'be',{g:x.gap});
-  for(const d of R.D){ const sec=isSec(d); if(!sec) continue; for(const i of d.convs){ const c=R.C[i]; for(const o of [L.get(Engine.normIp(c.a)),L.get(Engine.normIp(c.b)),L.get(vtName(c.sni||c.nm))]) why(o,d.sev==='crit'?70:50,d.sev==='crit'?'crit':'sec',{x:I18N.sig(d.sig).n}); } }
+  for(const d of R.D.filter(isSec).sort((a,b)=>a.convs.size-b.convs.size)) for(const i of d.convs){ const c=R.C[i]; for(const o of [L.get(Engine.normIp(c.a)),L.get(Engine.normIp(c.b)),L.get(vtName(c.sni||c.nm))]) why(o,d.sev==='crit'?70:50,d.sev==='crit'?'crit':'sec',{x:I18N.sig(d.sig).n}); }
   for(const h of ioH) why(h.k==='ip'?put('ip',vtIp(h.v)):h.k==='dom'?put('dom',vtName(h.v)):null,100,'ioc');
   for(const o of L.values()) if(o.nx&&!o.why.has('ioc')){ o.s=Math.min(o.s,30); o.why.set('nx',{}); } // nobody got there: the ones that answered come first
   const out=[...L.values()].sort((a,b)=>b.s-a.s||b.n-a.n).slice(0,500); for(const o of out){ o.p=o.s>=40?3:o.s>=12?2:1; if(!o.why.size) o.why.set(...(o.n?['vol',{n:o.n}]:['seen',{}])); } return out;

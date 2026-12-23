@@ -38,6 +38,11 @@ const ex=f=>open(path.join(__dirname,'..','examples',f+'.pcap')), cap=f=>open(pa
   ok(S.list.length===3&&S.other===1&&S.old===1,'STIX: '+JSON.stringify(S)); ok(Engine.findIoc(t,S.list).some(h=>h.nm==='C2'&&h.hosts.join()==='192.168.10.57'),'STIX match with its name');
   ok(Engine.readIoc('type,value\nip,203.0.113.99\ndomain,status-cdn.example\n').list.length===2,'CSV');
 
+  // the example the page opens with: every part has something to show, and nothing bad is said of an address that somebody owns
+  { const r=await ex('company-incident'), txt=f=>fs.readFileSync(path.join(__dirname,'..','examples',f),'utf8'), hit=Engine.findIoc(r,Engine.readIoc(txt('example-indicators.csv')).list), gz=k=>new Uint8Array(require('zlib').gunzipSync(fs.readFileSync(path.join(__dirname,'..','vendor','dbip-'+k+'.gz')))), geo=Engine.mergeGeo([Engine.unpackGeo(gz('country'))]);
+    ok(tree(r).includes('exe-http'),'the intrusion is told from the download: '+tree(r)); ok(hit.length===6,'six of the eight indicators are there: '+hit.map(h=>h.v)); ok(Engine.readLog(txt('example-alerts.json'),'x').list.filter(e=>r.C.some(c=>c.a===e.src&&c.b===e.dst&&c.port===e.dp)).length===6,'every alert has its conversation');
+    const pub=r.hunt.ext.filter(x=>Engine.scope(x.ip)==='public').map(x=>x.ip); ok(new Set(pub.map(i=>(geo(i)||{}).cc)).size>=25,'25 countries or more'); const bad=r.D.filter(d=>Engine.SIG[d.sig].step===6||Engine.attack(d.sig).length||d.sev==='crit').flatMap(d=>[...d.convs].flatMap(i=>[r.C[i].a,r.C[i].b]).filter(i=>pub.includes(i)).map(i=>d.sig+' '+i)); ok(!bad.length,'accused: '+bad); ok(!hit.some(h=>pub.includes(h.v)),'nor listed as an indicator'); }
+
   // 6. everything travels between threads, on every planted capture, and SHA-256 matches a second implementation
   for(const f of fs.readdirSync(path.join(__dirname,'captures'))){ const r=await cap(f.replace('.pcap','')); let m=''; try{ structuredClone({h:r.hosts,p:r.perf,r:r.rca,u:r.hunt}); }catch(e){ m=e.message; } ok(!m,f+': '+m); ok(r.rca.links.every(l=>r.D[l.a]&&r.D[l.b])&&r.hosts.list.every(h=>h.f.every(i=>r.D[i])),f+': points to a finding that does not exist'); }
   for(const k of [0,1,55,56,63,64,65,1000,100003]){ const s='x'.repeat(k); ok(Hash.text(s)===require('crypto').createHash('sha256').update(s).digest('hex'),'SHA-256 of '+k+' bytes'); }

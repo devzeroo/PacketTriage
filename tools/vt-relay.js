@@ -18,7 +18,7 @@ async function relay(req,res,path,base=VT){
   let p; const ask=String(req.headers['x-ask']||''); try{ p=decodeURIComponent(ask).split('/'); }catch{ return say(400,{error:'address'}); }
   const url=ask==='quotas'?'users/'+key+'/overall_quotas':p.length===2&&(p[0]==='ip_addresses'&&net.isIP(p[1])||p[0]==='domains'&&NAME.test(p[1]))?p[0]+'/'+encodeURIComponent(p[1]):''; if(!url) return say(400,{error:'address'});
   try{ const r=await fetch(base+url,{headers:{'x-apikey':key,accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(20000)});
-    if(r.status===404&&ask!=='quotas') return say(200,{none:true}); if(!r.ok) return say(r.status>=400&&r.status<600?r.status:502,{error:'virustotal'}); const j=await r.json(); say(200,ask==='quotas'?quotas(j):verdict(j)); }catch{ if(!res.headersSent) say(502,{error:'virustotal'}); }
+    if((r.status===404||r.status===400)&&ask!=='quotas') return say(200,{none:true}); if(!r.ok) return say(r.status>=400&&r.status<600?r.status:502,{error:'virustotal'}); const j=await r.json(); say(200,ask==='quotas'?quotas(j):verdict(j)); }catch{ if(!res.headersSent) say(502,{error:'virustotal'}); }
 }
 module.exports=relay;
 if(require.main===module){

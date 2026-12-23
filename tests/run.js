@@ -16,6 +16,7 @@ const ids=Engine.SIGS.map(s=>s.id), par=t=>[...new Set([...t.matchAll(/\{(\w+)/g
   // 3. the examples keep telling the same story
   const E=f=>open(path.join(__dirname,'..','examples',f+'.pcap')), has=(r,a)=>a.split(' ').forEach(s=>ok(r.D.some(d=>d.sig===s),'example lost '+s));
   has(await E('office-incident'),'arp-dup dns-none tcp-loss tcp-timeout mtu-icmp tcp-refused db-full tls-exp krb-skew http-gw voip-loss rtt-high tcp-zero app-slow smtp-rej');
+  has(await E('company-incident'),'arp-dup dns-none tcp-loss tcp-timeout mtu-icmp tcp-refused tls-exp krb-skew http-gw voip-loss smtp-rej web-attack exe-http beacon dns-dga scan-host brute lateral smb-admin dns-tun exfil');
   const it=await E('intrusion-exercise'); has(it,'exe-http beacon dns-dga scan-host brute lateral smb-admin dns-tun exfil'); ok(Topo.flow(it,{}).doc.components.length>3,'topology is empty');
   const a=await E('before-change'), c=Engine.compare(a,await E('after-change')); ok(!a.D.length,'the "before" example should be healthy'); ok(c.n.broke===3&&c.n.worse===2&&c.n.gone===1&&c.n.new===1,'comparison changed: '+JSON.stringify(c.n));
   console.log(`${ids.length} signatures, ${n} planted captures, ${m} near misses for ${quiet.size} signatures, 3 languages: ${bad?bad+' failures':'all good'}`); process.exit(bad?1:0);

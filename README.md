@@ -346,10 +346,11 @@ The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so
 
 ## Example captures
 
-They open in Wireshark too, and use only private and documentation addresses.
+They open in Wireshark too. All of them are invented and use private and documentation addresses. The first one also has real addresses of public bodies, universities and mirrors, so that the map has something to show, and only in everyday traffic: whoever attacks has a documentation address and a name that does not exist.
 
 | File | Story |
 |---|---|
+| [`company-incident.pcap`](examples/company-incident.pcap) | The one that opens first: a company on the internet, with traffic to 26 countries, 11 planted faults and one intrusion from the first probe to the exfiltration. It comes with a [list of indicators](examples/example-indicators.csv) and the [alerts of a sensor](examples/example-alerts.json) |
 | [`office-incident.pcap`](examples/office-incident.pcap) | A busy office with 14 planted faults, from a duplicate IP to choppy voice |
 | [`before-change.pcap`](examples/before-change.pcap) | Everything works, minutes before the change window |
 | [`after-change.pcap`](examples/after-change.pcap) | Firewall replaced, ERP on a new server, three integrations broken |
