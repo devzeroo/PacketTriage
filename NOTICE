@@ -16,6 +16,8 @@ This product includes third-party components, which keep their own licenses:
   Copyright (c) silverwind. BSD 2-Clause License (vendor/oui-data-LICENSE.txt). The assignments come from the public registry of the IEEE.
 - Natural Earth, version 5.1.2: shapes of the countries, simplified by tools/world.py (src/world.js). Public domain.
   Made with Natural Earth, https://www.naturalearthdata.com/
+- DB-IP Lite, countries and operators, of 2026-12-11 (vendor/dbip-country.gz and vendor/dbip-asn.gz), written in a compact
+  format by tools/geoip.py. IP Geolocation by DB-IP, https://db-ip.com. Creative Commons Attribution 4.0 (vendor/dbip-LICENSE.txt).
 - MITRE ATT&CK, version 20.1: identifiers and names of techniques (src/intel.js).
   © 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.
   ATT&CK® is a registered trademark of The MITRE Corporation, which does not endorse this product.

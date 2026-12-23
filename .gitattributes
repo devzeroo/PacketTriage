@@ -1,5 +1,6 @@
 *.pcap binary
 *.woff2 binary
+*.gz binary
 vendor/* linguist-vendored
 # The lines are long, and GitHub would take these files for minified ones: out of the statistics and folded in the reviews
 src/**/*.js -linguist-generated

@@ -120,3 +120,6 @@ input[type=number]{background:var(--bg);color:var(--ink);border:1px solid var(--
 @media(max-width:1100px){.cvw.map{height:clamp(330px,42vw,560px)}.inv{grid-template-columns:minmax(0,1fr)}.insp{contain:none;min-height:0;max-height:560px}}
 @media(max-width:850px){.kp{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.kp>div{padding:9px 11px}.kp b{font-size:20px}}
 @media(max-width:600px){.cvw{height:400px}.cvw.map{height:330px}.cvw.map:has(.guide:not([hidden])){height:470px}.inv .fbar select{flex:1 1 130px;max-width:none}.vhd h2{font-size:19px}.cvh{display:none}.lgd{gap:6px 10px}}
+
+th .so,.tb th .so{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;white-space:nowrap;min-height:20px;padding:0}th .so i{font-style:normal;font-size:9px;opacity:.55}th .so:hover,th[aria-sort] .so{color:var(--ink)}th[aria-sort] .so i{opacity:1;color:var(--link)}th .so:focus-visible{outline:2px solid var(--tcp);outline-offset:3px;border-radius:3px}th.num .so{flex-direction:row-reverse}
+#ges a{color:var(--link)}#gmdb .sh .acts{margin-left:auto}

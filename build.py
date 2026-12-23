@@ -3,9 +3,10 @@
 
   python3 build.py                                  dist/index.html, dist/pt/, dist/es/
   python3 build.py --app                            same, plus what lets a hosted copy be installed and work offline
+  python3 build.py --no-geoip                       without the GeoIP database (3.7 MB): the person opens one
   python3 build.py --url https://packettriage.com   same as --app, plus canonical, hreflang, social image and sitemap
 """
-import argparse, base64, gzip, hashlib, html, json, pathlib, re, shutil
+import argparse, base64, gzip, hashlib, html, json, pathlib, re, shutil, sys
 ROOT = pathlib.Path(__file__).resolve().parent; DIST = ROOT / 'dist'
 R = lambda p: (ROOT / p).read_text(encoding='utf-8')
 b64 = lambda b: base64.b64encode(b).decode()
@@ -15,6 +16,7 @@ LANGS = {
     'pt': ('pt-BR', 'PacketTriage: descubra o que há de errado em um PCAP, no navegador', 'Troubleshooting de rede e triagem de DFIR, grátis e de código aberto. Abra uma captura do Wireshark ou do tcpdump e veja o que está errado, em linguagem simples. O arquivo não sai do seu computador.'),
     'es': ('es', 'PacketTriage: descubra qué falla en un PCAP, en su navegador', 'Diagnóstico de red y triaje DFIR, gratis y de código abierto. Abra una captura de Wireshark o tcpdump y vea qué está mal, en lenguaje sencillo. El archivo no sale de su computadora.'),
 }
+GEOIP = '--no-geoip' not in sys.argv
 EXAMPLES = {'OFFICE': 'office-incident', 'BEFORE': 'before-change', 'AFTER': 'after-change', 'INTRUSION': 'intrusion-exercise'}
 
 def engine():
@@ -30,6 +32,7 @@ TERMS = 'PacketTriage ' + VERSION + '. SPDX-License-Identifier: AGPL-3.0-only\nF
 
 def body():
     p = R('src/page.html')
+    for k in ('country', 'asn'): p = p.replace('/*GEO_%s*/' % k.upper(), b64((ROOT / 'vendor' / ('dbip-%s.gz' % k)).read_bytes()) if GEOIP else '')
     for k, f in (('I18N', 'src/i18n.js'), ('UI', 'src/ui.js'), ('JOB', 'src/job.js'), ('TOPO', 'src/topo.js'), ('ARCHIFY', 'vendor/archify.js'), ('APP', 'src/app.js')):
         s = R(f) + (R('src/ui-intel.js') + '\n' + R('src/ui-tools.js') + '\n' + R('src/ui-map.js') if k == 'UI' else '')
         if k == 'APP': s = s.replace('/*VIEWS*/', 'const OUI=' + json.dumps(R('src/oui.txt'), ensure_ascii=False) + ';\n' + R('src/pdf.js') + R('src/report.js') + R('src/twin.js') + R('src/views.js') + R('src/tools.js') + R('src/world.js') + R('src/pane.js') + R('src/graph-view.js') + R('src/geo-view.js'))
@@ -87,6 +90,6 @@ def site(url, app):
         (DIST / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('<url><loc>%s/%s</loc></url>\n' % (url, path(l)) for l in LANGS) + '</urlset>\n')
 
 if __name__ == '__main__':
-    a = argparse.ArgumentParser(); a.add_argument('--url', default=''); a.add_argument('--app', action='store_true', help='installable, for a hosted copy'); a.add_argument('--fragment', help='also write the page without title, icon and policy to this file (for embedding hosts)'); o = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument('--url', default=''); a.add_argument('--app', action='store_true', help='installable, for a hosted copy'); a.add_argument('--no-geoip', action='store_true', help='leave the GeoIP database out'); a.add_argument('--fragment', help='also write the page without title, icon and policy to this file (for embedding hosts)'); o = a.parse_args()
     site(o.url.rstrip('/'), o.app)
     if o.fragment: pathlib.Path(o.fragment).write_text(body().replace('<!--HEAD-->', '<title>PacketTriage</title>', 1), encoding='utf-8')

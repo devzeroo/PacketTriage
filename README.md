@@ -160,6 +160,8 @@ python3 build.py --app
 python3 build.py --url https://your-domain.example
 ```
 
+The built-in GeoIP database is about 60% of the page. `python3 build.py --no-geoip` leaves it out, and the person then opens one. `tools/geoip.py` writes a newer one from the CSV files of DB-IP Lite.
+
 The [releases](https://github.com/devzeroo/PacketTriage/releases) also bring this copy and the command line ready to use, with their SHA-256.
 
 ## What it finds
@@ -201,7 +203,7 @@ Below it, **performance**: round trip, connection setup, first byte and DNS at P
 - **Assets.** Every host that spoke, with name, card maker, likely system and role, services that answered, volume and findings. The guess of the system shows its signs and how strong they are.
 - **Security and timeline.** Security events in order, with the evidence, the Wireshark filter and the MITRE ATT&CK techniques the behavior resembles. Add bookmarks and notes.
 - **Indicators.** Paste a list or open a CSV, JSON or STIX 2.1 file. Addresses, networks, domains, URLs and JA3 or JA4 fingerprints are compared inside the browser. The list never leaves it either.
-- **Outside contacts, regular contacts, DNS names and TLS fingerprints**, to look for what no signature has caught. Open a GeoIP or ASN database to see the country and the network of each outside address.
+- **Outside contacts, regular contacts, DNS names and TLS fingerprints**, to look for what no signature has caught. The country and the operator of each outside address come from a database that is part of the page.
 - **What other tools saw.** Open logs of Zeek or Suricata EVE of the same period: each record is matched to its conversation, and the alerts join the timeline. NetFlow v5, v9 and IPFIX found inside the capture are listed too.
 - **Evidence.** SHA-256 of the capture, case number, examiner, version and hash of the engine and rules, and a log of the activity. Export a full report in HTML or PDF, a manifest in JSON that carries its own hash, and tables in CSV.
 
@@ -213,11 +215,13 @@ The case and the notes live only in the open page: export before you close it. E
 
 <img src="docs/media/heatmap.png" alt="Heatmap of the traffic by country, from a synthetic capture. IP Geolocation by DB-IP">
 
-**Global traffic.** The map is part of the page and needs no internet. The databases that say where an address is are **not included**: you open the files and they are read only in the browser, never stored.
+**Global traffic.** The map is part of the page and needs no internet. So is the database that says where an address is: countries and operators from [DB-IP Lite](https://db-ip.com/db/lite.php), of 2026-12-11. Nobody is asked about an address, and nothing has to be opened first.
+
+Addresses change hands, so the database gets old. To use a newer one, or one with cities, open your own. The files are read only in the browser, never stored:
 
 1. Download a country database and, if you want the operators, an ASN one: [DB-IP Lite](https://db-ip.com/db/lite.php) (no account), [MaxMind GeoLite2](https://dev.maxmind.com/geoip/geolite2-free-geolocation-data/) or [IPinfo Lite](https://ipinfo.io/lite). Prefer MMDB, which covers IPv6 too. CSV works for IPv4. Read the license of the one you choose.
 2. If the file ends in `.gz`, `.zip` or `.tar.gz`, extract it.
-3. In **Global traffic**, click **Open databases** and choose one or more files. The first one that knows a field answers, disagreements are shown, and you can change the order.
+3. In **Global traffic**, click **Open databases** and choose one or more files. Yours answer first and the built-in one fills what they do not know. Disagreements between yours are shown, and you can change the order or remove any of them.
 
 A place is an estimate about a point of the network, never about a person. Private, documentation and other special addresses never go to the map. When the database knows only the country, the mark is a ring at a point that stands for the country, not a location. The place of your own network is never guessed: you can declare it.
 
@@ -411,7 +415,7 @@ All text lives in `src/catalog/`, `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.
 
 The license covers the program. Your captures, and what the reports say about them, are yours.
 
-Archify, the fonts, the table of card makers and the MITRE ATT&CK® data keep their own licenses, listed in [NOTICE](NOTICE). GeoIP databases are not part of PacketTriage and have licenses of their own.
+Archify, the fonts, the table of card makers and the MITRE ATT&CK® data keep their own licenses, listed in [NOTICE](NOTICE). The built-in GeoIP database is DB-IP Lite, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): [IP Geolocation by DB-IP](https://db-ip.com). Whoever shows its results has to keep that link. Databases that you open have licenses of their own.
 
 PacketTriage is not affiliated with the Wireshark Foundation. Wireshark is a registered trademark of its owner. MITRE ATT&CK® is a registered trademark of The MITRE Corporation.
 

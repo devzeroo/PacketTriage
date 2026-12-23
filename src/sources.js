@@ -77,12 +77,20 @@
   const readTable=u8=>{ try{ return u8.subarray(0,2000).some(x=>x===0)?null:ranges(new TextDecoder().decode(u8)); }catch{ return null; } };
   const readMmdb=u8=>{ try{ return mmdb(u8); }catch{ return null; } };
   const readGeo=u8=>readMmdb(u8)||geoTable(readTable(u8));
+  /* The database that comes with the page, in the format of tools/geoip.py: for each range, where it starts and the line of its value.
+     Starts are kept as bytes, so IPv4 and IPv6 are searched the same way. */
+  function unpackGeo(u){ const nl=u.indexOf(10), H=JSON.parse(new TextDecoder().decode(u.subarray(0,nl))); if(H.v!==1) return null; let o=nl+1; const part=H.len.map(n=>u.subarray(o,o+=n)), vals=new TextDecoder().decode(part[0]).split('\n'), nos=[]; for(let p=0,x=0,c=part[1];p<c.length;){ let f=1,b; do{ b=c[p++]; x+=(b&127)*f; f*=128; }while(b&128); nos.push(String(x)); }
+    const side=(w,z,m,v)=>{ const n=z.length, S=new Uint8Array(n*w), W=new Uint32Array(n), a=new Uint8Array(w), add=(bit,x)=>{ let i=w-1-(bit>>3); x*=1<<(bit&7); while(x&&i>=0){ x+=a[i]; a[i--]=x&255; x>>>=8; } }; let p=0,q=0;
+      for(let i=0;i<n;i++){ let b; if(z[i]===255) p++; else { add(z[i],1); let k=z[i]+1; do{ b=m[p++]; add(k,b&127); k+=7; }while(b&128); } S.set(a,i*w); let x=0,f=1; do{ b=v[q++]; x+=(b&127)*f; f*=128; }while(b&128); W[i]=x; }
+      return b=>{ let l=0,h=n-1; while(l<=h){ const c=(l+h)>>1; let i=0; while(i<w&&S[c*w+i]===b[i]) i++; if(i===w||S[c*w+i]<b[i]) l=c+1; else h=c-1; } return h<0?0:W[h]; }; };
+    const four=side(4,...part.slice(2,5)), six=side(16,...part.slice(5,8)), asn=H.kind==='asn', none={cc:'',country:'',city:'',asn:'',org:'',reg:'',lat:null,lon:null,rad:null};
+    return {type:asn?'DB-IP Lite ASN':'DB-IP Lite Country',built:H.made,n:part[2].length+part[5].length,own:true,find(ip){ const n=ipNum(ip), b=n<0?ipBytes(ip):[n>>>24,n>>>16&255,n>>>8&255,n&255]; if(!b) return null; const k=(n<0?six:four)(b); return k?asn?{...none,asn:nos[k-1],org:vals[k-1]}:{...none,cc:vals[k-1]}:null; }}; }
   /* Several databases: the first one that knows a field answers, and "from" says which one it was. What another one says differently
-     stays in "diff". A city and a point are taken only from a database that agrees about the country, and the operator comes with its number. */
+     stays in "diff", except for the database that comes with the page (own), which only fills what the others left empty. A city and a point are taken only from a database that agrees about the country, and the operator comes with its number. */
   const mergeGeo=L=>{ const c=new Map(); return raw=>{ const ip=normIp(raw); let r=c.get(ip); if(r!==undefined) return r; r=null;
     const X=L.map(g=>{ try{ return g.find(ip); }catch{ return null; } }), up=x=>x.cc.toUpperCase();
     if(X.some(Boolean)){ r={cc:'',country:'',city:'',asn:'',org:'',reg:'',lat:null,lon:null,rad:null,from:{},diff:[]};
-      X.forEach((x,i)=>{ if(!x) return; if(x.cc||x.country){ if(!r.cc&&!r.country){ r.cc=up(x); r.country=x.country; r.from.cc=i; } else if(x.cc&&r.cc&&up(x)!==r.cc) r.diff.push(['cc',up(x),i]); else if(x.cc===r.cc&&!r.country) r.country=x.country; } if(x.reg&&!r.reg) r.reg=x.reg;
-        if(x.asn){ if(!r.asn){ r.asn=x.asn; r.org=x.org; r.from.asn=i; } else if(x.asn!==r.asn) r.diff.push(['asn',x.asn,i]); else if(!r.org) r.org=x.org; } else if(x.org&&!r.org){ r.org=x.org; r.from.asn=r.from.asn??i; } });
+      X.forEach((x,i)=>{ if(!x) return; if(x.cc||x.country){ if(!r.cc&&!r.country){ r.cc=up(x); r.country=x.country; r.from.cc=i; } else if(x.cc&&r.cc&&up(x)!==r.cc){ if(!L[i].own) r.diff.push(['cc',up(x),i]); } else if(x.cc===r.cc&&!r.country) r.country=x.country; } if(x.reg&&!r.reg) r.reg=x.reg;
+        if(x.asn){ if(!r.asn){ r.asn=x.asn; r.org=x.org; r.from.asn=i; } else if(x.asn!==r.asn){ if(!L[i].own) r.diff.push(['asn',x.asn,i]); } else if(!r.org) r.org=x.org; } else if(x.org&&!r.org){ r.org=x.org; r.from.asn=r.from.asn??i; } });
       X.forEach((x,i)=>{ if(!x||x.cc&&r.cc&&up(x)!==r.cc) return; if(x.city){ if(!r.city&&r.lat===null){ r.city=x.city; r.from.city=i; if(x.lat!==null){ r.lat=x.lat; r.lon=x.lon; r.rad=x.rad; } } else if(r.city&&x.city!==r.city) r.diff.push(['city',x.city,i]); } else if(x.lat!==null&&r.lat===null&&!r.city){ r.lat=x.lat; r.lon=x.lon; r.rad=x.rad; r.from.city=i; } }); }
     c.set(ip,r); return r; }; };

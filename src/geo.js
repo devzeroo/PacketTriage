@@ -1,5 +1,5 @@
   /* ================= outside addresses and where they are =================
-     Pure functions. Places come only from the databases that the person opened (sources.js): nothing is looked up outside the page.
+     Pure functions. Places come only from the database inside the page and from those that the person opened (sources.js): nothing is looked up outside the page.
      A place is an estimate about a network, never about a person. */
 
   // the same address written as IPv6 (mapped, or behind the well-known NAT64 prefix) is the IPv4 one

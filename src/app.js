@@ -275,11 +275,12 @@ $('sl').onclick=e=>{const b=e.target.closest('.r'); if(b){const s=R.svcs[b.datas
 
 /* ---------- conversations ---------- */
 const O={fail:0,warn:1,na:2,ok:3};
+const CCOL=[['f.sit',c=>O[c.st]],['tr.cl',c=>c.a],['cv.server',c=>c.b+' '+(c.port||'')],['f.proto',c=>c.proto],['#cv.start',c=>c.t0,1],['#cv.pk',c=>c.pk.length],['#cv.vol',c=>c.bytes],['#RTT',c=>c.rtt],['cv.why',c=>Engine.whyText(c)||Engine.convName(c)]];
 function table(){
   if(cxV==='pk') return packets();
-  const a=R.C.filter(c=>vis[c.id]).sort((x,y)=>O[x.st]-O[y.st]||x.t0-y.t0);
+  const a=R.C.filter(c=>vis[c.id]).sort((x,y)=>O[x.st]-O[y.st]||x.t0-y.t0), P=order('cb',CCOL,a); $('cbh').innerHTML=thead(CCOL,'cb');
   $('csub').textContent=tr('cv.d',{n:a.length,of:a.length<R.C.length?R.C.length:0});
-  $('cb').innerHTML=a.slice(0,shown).map(c=>`<tr data-c="${c.id}"><td class="st ${c.st}">${esc(stn(c.st))}<td class="mono hid">${esc(c.a)}${c.cp?':'+c.cp:''}<td><button>${esc(c.b)}${c.port?':'+c.port:''}</button> <span class="mut">${esc(svc(c.port)||'')}</span><td class="hid">${c.proto==='Other'?esc(tr('f.other')):c.proto}<td class="num hid">${sec(c.t0)}<td class="num hid">${nf(c.pk.length)}<td class="num hid">${size(c.bytes)}<td class="num hid">${c.rtt!=null?ms(c.rtt):''}<td>${esc(Engine.whyText(c)||Engine.convName(c))}</tr>`).join('');
+  $('cb').innerHTML=(P?Array.from(P.subarray(0,shown),i=>a[i]):a.slice(0,shown)).map(c=>`<tr data-c="${c.id}"><td class="st ${c.st}">${esc(stn(c.st))}<td class="mono hid">${esc(c.a)}${c.cp?':'+c.cp:''}<td><button>${esc(c.b)}${c.port?':'+c.port:''}</button> <span class="mut">${esc(svc(c.port)||'')}</span><td class="hid">${c.proto==='Other'?esc(tr('f.other')):c.proto}<td class="num hid">${sec(c.t0)}<td class="num hid">${nf(c.pk.length)}<td class="num hid">${size(c.bytes)}<td class="num hid">${c.rtt!=null?ms(c.rtt):''}<td>${esc(Engine.whyText(c)||Engine.convName(c))}</tr>`).join('');
   $('moreb').hidden=a.length<=shown;
 }
 $('more').onclick=()=>{shown+=200;table()};
@@ -458,5 +459,5 @@ texts(); toolTexts(); setView(view);
 
 let nr=NR(); addEventListener('resize',()=>{if(NR()!==nr){nr=NR();if(R){buildRows();seek(T)}}});
 let hot={}; boot();
-const start=d=>{hot=d||{};go(TABS.includes(hot.tab)?hot.tab:location.hash.slice(1),false);tryLoad(raw('office'),FN.office,'office');requestAnimationFrame(frame)}; start();
+const start=d=>{hot=d||{};go(TABS.includes(hot.tab)?hot.tab:location.hash.slice(1),false);tryLoad(raw('office'),FN.office,'office');requestAnimationFrame(frame)}; start(); setTimeout(geoOwn,60);
 }

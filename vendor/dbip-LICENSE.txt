@@ -1,0 +1,13 @@
+DB-IP Lite: IP to Country and IP to ASN databases (vendor/dbip-country.gz and vendor/dbip-asn.gz)
+Copyright DB-IP.com, https://db-ip.com
+
+Licensed under the Creative Commons Attribution 4.0 International License:
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+IP Geolocation by DB-IP: https://db-ip.com
+
+Changed for PacketTriage: tools/geoip.py wrote the tables in a more compact format. The addresses, countries, numbers and
+names are the same. The files came through https://github.com/sapics/ip-location-db and are of 2026-12-11.
+
+A web page that shows results from these databases must include a link back to DB-IP.com. The databases come without any
+warranty.
