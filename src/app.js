@@ -220,10 +220,10 @@ function verdict(){
   $('dsp').innerHTML=[1,2,3,4,5,6].map(k=>{ const [s,t]=stepState(k); return (k===6?'<i></i>':'')+`<button class="stp ${s}${k===5?' l':k===6?' s':''}" data-k="${k}" aria-pressed="${dStep===k}"><u aria-hidden="true">${VC[s]}</u><b>${esc(tr('st.'+k))}</b><small>${esc(tr('sq.'+k))}</small><em>${esc(t)}</em></button>`; }).join('');
 }
 function caseList(){
-  const A=R.D.filter(d=>!dStep||stepOf(d)===dStep), D=A.filter(inProfile), hid=A.length-D.length; if(dOrd==='time') D.sort((a,b)=>a.t-b.t); else D.sort((a,b)=>SO[a.sev]-SO[b.sev]);
+  const D=R.D.filter(d=>!dStep||stepOf(d)===dStep); if(dOrd==='time') D.sort((a,b)=>a.t-b.t); else D.sort((a,b)=>SO[a.sev]-SO[b.sev]);
   for(const b of document.querySelectorAll('#dlh [data-o]')) b.setAttribute('aria-pressed',b.dataset.o===dOrd);
   $('dfx').hidden=!dStep; $('rep').hidden=!R.D.length; $('dg').hidden=!R.D.length;
-  $('dl').innerHTML=D.map(d=>`<button class="ci ${d.sev}" data-d="${d.id}" ${d.id===sel?'aria-current="true"':''}><span><b>${esc(Engine.txt(d).t)}</b><small><em>${esc(tr('sv.'+d.sev))}</em> · ${esc(tr('st.'+stepOf(d)))} · ${esc(sec(d.t))}</small></span></button>`).join('')||`<p class="sh mut">${esc(tr(hid?'pr.nothing':'ss.ok'))}</p>`; if(hid) $('dl').innerHTML+=`<p class="sh hint">${esc(tr('pr.hid',{n:hid}))} <button class="lk" data-allp>${esc(tr('pr.show'))}</button></p>`;
+  $('dl').innerHTML=D.map(d=>`<button class="ci ${d.sev}" data-d="${d.id}" ${d.id===sel?'aria-current="true"':''}><span><b>${esc(Engine.txt(d).t)}</b><small><em>${esc(tr('sv.'+d.sev))}</em> · ${esc(tr('st.'+stepOf(d)))} · ${esc(sec(d.t))}</small></span></button>`).join('')||`<p class="sh mut">${esc(tr('ss.ok'))}</p>`;
 }
 const evC=e=>e?tr('e.'+e):'';
 function arrows(c,from,n){ const L=c.pk.slice(from,from+n); let pv=null; return L.map(i=>{ const p=R.P[i],k=Engine.EV[p.ev],gap=pv===null?0:p.t-pv; pv=p.t; return `<div class="ar ${p.dir?'b':''} ${p.ev==='drop'?'drop':''} ${k||''}">${k?`<em>${esc(evC(p.ev))}</em> · `:''}${esc(Engine.info(p).slice(0,72))}${gap>.2?` <small>${esc(tr('d.after',{t:gap}))}</small>`:''}</div>`; }).join(''); }
@@ -260,7 +260,7 @@ function findings(){ verdict(); caseList(); caseCard(); }
 function openCase(i,scroll=true){ sel=+i; if(dStep&&stepOf(R.D[sel])!==dStep) dStep=0; verdict(); caseList(); caseCard(); const c=document.querySelector('.ci[aria-current]'); if(c) c.scrollIntoView({block:'nearest'}); if(scroll) $('dc').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'}); }
 $('dsp').onclick=e=>{const b=e.target.closest('.stp'); if(!b) return; const k=+b.dataset.k; dStep=dStep===k?0:k; const f=R.D.find(d=>stepOf(d)===dStep); if(f) sel=f.id; findings()}; $('dfx').onclick=()=>{dStep=0;findings()};
 $('dlh').onclick=e=>{const b=e.target.closest('[data-o]'); if(b){dOrd=b.dataset.o;caseList()}};
-$('dl').onclick=$('dvs').onclick=e=>{if(e.target.closest('[data-allp]')){ setProfile('all',false); return; } const b=e.target.closest('[data-d]'); if(b) openCase(b.dataset.d,innerWidth<=1000||e.currentTarget.id==='dvs')};
+$('dl').onclick=$('dvs').onclick=e=>{const b=e.target.closest('[data-d]'); if(b) openCase(b.dataset.d,innerWidth<=1000||e.currentTarget.id==='dvs')};
 $('dc').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const d=R.D[sel]; if(b.id==='dbk') $('dlb').scrollIntoView(); else if(b.dataset.cmd!==undefined) copy(b.dataset.cmd,b); else if(b.dataset.ws!==undefined) copy(d.ws,b); else if(b.dataset.xp!==undefined) exportBox({t:()=>Engine.txt(d).t,convs:d.convs}); else if(b.dataset.lad) ladder(R.C[b.dataset.lad]); else if(b.dataset.d) openCase(b.dataset.d); else if(b.dataset.see!==undefined) seeCase(d); };
 const seeCase=d=>setFocus(()=>Engine.txt(d).t,d.convs,d.t);
 function setFocus(t,set,when){ focus={t,set}; $('q').value='';$('pr').value='';$('sit').value=''; T=Math.max(0,when-dur*.01); holdEnd=0; go('traffic'); apply(); if(!RM) setPlay(true); $('lt').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}); }

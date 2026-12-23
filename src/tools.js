@@ -8,7 +8,7 @@ async function hashAll(k,L){ // several files opened as one: one hash for each
 let cxV='conv', ldC=null, pkAt=-1, pkX=null, pkF=null, pkAll=false;
 const ifHas=(c,k)=>{ if(!R.ifc){ R.ifc=R.C.map(()=>new Set()); for(const p of R.P) R.ifc[p.c].add(Engine.ifOf(R.cap,p.i)); } return R.ifc[c.id].has(k); };
 function newCap(){ // what depends on the file that was opened
-  const c=R.cap, U=c.ifu&&c.ifu.size>1?[...c.ifu].sort((a,b)=>a-b):[]; $('iff').hidden=!U.length; $('iff').innerHTML=`<option value="">${esc(tr('px.anyif'))}</option>`+U.map(i=>`<option value="${i}">${esc(ifName(i))}</option>`).join(''); $('xpb').disabled=$('rxa').disabled=!c.files.length; for(const l of LOGS) l.m=null; quiz=null; setMore(); }
+  const c=R.cap, U=c.ifu&&c.ifu.size>1?[...c.ifu].sort((a,b)=>a-b):[]; $('iff').hidden=!U.length; $('iff').innerHTML=`<option value="">${esc(tr('px.anyif'))}</option>`+U.map(i=>`<option value="${i}">${esc(ifName(i))}</option>`).join(''); $('xpb').disabled=$('rxa').disabled=!c.files.length; for(const l of LOGS) l.m=null; setMore(); }
 const ifName=i=>{ const n=R.cap.ifs[i]||tr('px.if')+' '+i; return R.cap.files.length>1?n+' ('+(R.cap.files.filter(f=>f.ib<=i).pop()||{}).name+')':n; };
 const PCOL=[['#px.no',i=>R.P[i].i,1],['#px.time',i=>R.P[i].t,1],['pk.src',i=>R.P[i].src],['pk.dst',i=>R.P[i].dst],['f.proto',i=>{ const p=R.P[i]; return p.proto+' '+(svc(R.C[p.c].port)||''); }],['#pk.len',i=>R.P[i].len],['px.info',i=>{ const v=R.P[i].ev, e=Engine.EV[v]; return e&&e!=='mute'?evC(v):''; }]]; let seqS=null, seqK=null; // seq stays in the order of time, because the animation follows it
 REDO.px=()=>packets();
@@ -165,42 +165,14 @@ async function geoAdd(F){ geoBad=''; const me=geoNo; for(const f of F){ Atlas.re
     if(g){ g.nm=f.name; log('lg.geo',{x:f.name}); geoSet([...GEO.filter(x=>x.nm!==f.name&&!x.own),g,...GEO.filter(x=>x.own)]); } else geoBad=f.name; } Atlas.reading(''); security(); }
 $('gef').onchange=e=>{ const F=[...e.target.files]; e.target.value=''; geoAdd(F); };
 
-/* ---------- focus of the page (profile) ---------- */
-var PROF='all'; const FOCI=['all','net','sec','chg','learn']; try{ const p=localStorage.getItem('pt.prof'); if(FOCI.includes(p)) PROF=p; }catch{}
-function inProfile(d){ return PROF==='net'?stepOf(d)<6:PROF==='sec'?isSec(d):true; }
-function setProfile(p,move=true){ PROF=p; try{ localStorage.setItem('pt.prof',p); }catch{} $('prf').value=p; if(R){ const f=R.D.find(d=>d.id===first); if(!inProfile(f||{sig:R.D[0]&&R.D[0].sig})&&R.D.length){ const x=R.D.filter(inProfile).sort((a,b)=>SO[a.sev]-SO[b.sev])[0]; if(x) sel=x.id; } findings(); quizBar(); } if(move) go({net:'diagnosis',sec:'security',chg:'compare',learn:'diagnosis'}[p]||'traffic'); }
-$('prf').onchange=e=>{ setProfile(e.target.value); if(!$('prb').hidden) focusHelp(true); };
-// what each focus does, in a balloon: the mouse shows it, a click or a touch keeps it open
-let prPin=false, prT=0; function focusHelp(on){ clearTimeout(prT); const b=$('prb'), q=$('prq'); if(!on) prPin=false; b.hidden=!on; q.setAttribute('aria-expanded',on); if(!on) return;
-  b.innerHTML=`<p><b>${esc(tr('pr.h'))}</b></p><dl>${FOCI.map(p=>`<div class="${p===PROF?'on':''}"><dt>${esc(tr('pr.'+p))}</dt><dd>${esc(tr('pr.d.'+p))}</dd></div>`).join('')}</dl><p class="mut">${esc(tr('pr.f'))}</p>`; const r=q.getBoundingClientRect(); b.style.setProperty('--y',r.bottom+11+'px'); b.style.setProperty('--x',r.left+r.width/2-18+'px'); }
-$('prh').onpointerenter=e=>{ clearTimeout(prT); if(e.pointerType==='mouse'&&$('prb').hidden) focusHelp(true); }; $('prh').onpointerleave=e=>{ if(e.pointerType==='mouse'&&!prPin) prT=setTimeout(()=>focusHelp(false),300); }; // time to reach the balloon
-$('prq').onclick=()=>{ if(prPin) return focusHelp(false); focusHelp(true); prPin=true; };
-document.addEventListener('pointerdown',e=>{ if(!$('prb').hidden&&!e.target.closest('#prl')) focusHelp(false); }); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('prb').hidden) focusHelp(false); }); addEventListener('resize',()=>focusHelp(false));
-
 /* ---------- timeline in the diagnosis ---------- */
 function lineCard(){ const all=events(false).length<5, E=events(all); $('tlc').hidden=E.length<2; if(E.length<2) return; $('tlp').textContent=tr('tl.god',{n:E.length,a:sec(E[0].t),b:sec(E[E.length-1].t)}); const L=E.length>80?E.filter(e=>e.sev!=='info').slice(0,80):E;
   $('tls').innerHTML=L.map((e,i)=>`<button class="${e.sev==='crit'?'fail':e.sev}" data-k="${esc(e.k)}" style="left:${Math.max(0,Math.min(100,e.t/dur*100)).toFixed(2)}%" title="${esc(sec(e.t)+' · '+e.title)}" aria-label="${esc(sec(e.t)+' · '+e.title)}"></button>`).join(''); lineCard.all=all; }
 const toLine=k=>{ sV='tl'; sN=Math.max(sN,k?EVS.length+100:100); tAll=lineCard.all; go('security'); security(); if(k){ const i=EVS.findIndex(e=>e.k===k), x=$('scb').querySelector(`[data-e="${i}"]`); if(x){ x.scrollIntoView({block:'center'}); x.classList.add('flash'); setTimeout(()=>x.classList.remove('flash'),1800); } } };
 $('tlg').onclick=()=>toLine(); $('tls').onclick=e=>{ const b=e.target.closest('button'); if(b) toLine(b.dataset.k); };
 
-/* ---------- exercise ---------- */
-let quiz=null; const mix=a=>{ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }, clean1=t=>t.replace(/`/g,'');
-function quizBar(){ $('qz').hidden=PROF!=='learn'&&!quiz; for(const i of ['dv','tlc','rc','dg','sv','pf']) $(i).classList.toggle('qoff',!!quiz&&!quiz.over); $('qzg').hidden=!!quiz; $('qzd').textContent=tr(quiz&&!quiz.over?'qz.hide':'qz.d'); quizDraw(); }
-function quizStart(){
-  const seenS=new Set(), F=mix(R.D.filter(d=>d.sev!=='info'&&!d.rule&&d.convs.size&&!seenS.has(d.sig)&&seenS.add(d.sig))).slice(0,6); if(F.length<2){ $('qzb').innerHTML=`<p class="in2">${esc(tr('qz.none'))}</p>`; return; } const here=new Set(R.D.map(d=>d.sig)), S=Engine.SIGS.filter(s=>s.sev!=='info'&&s.need!=='any');
-  quiz={i:0,ok:0,over:false,Q:F.map((d,k)=>{ const s=Engine.SIG[d.sig], kind=['what','next1','layer','what'][k%4], near=mix(S.filter(x=>x.step===s.step&&x.id!==s.id&&!here.has(x.id))).concat(mix(S.filter(x=>x.step!==s.step&&!here.has(x.id))));
-    if(kind==='layer'&&s.step<6){ const o=mix([1,2,3,4,5].filter(x=>x!==s.step)).slice(0,3).concat(s.step).sort(); return {d:d.id,kind,o:o.map(x=>['st',x]),a:o.indexOf(s.step)}; }
-    const next=kind==='next1'&&Engine.txt(d).x[0]; if(next){ const o=mix([['x',s.id],...near.filter(x=>I18N.sig(x.id).x[0]&&!/\{/.test(I18N.sig(x.id).x[0])).slice(0,3).map(x=>['x',x.id])]); return {d:d.id,kind,o,a:o.findIndex(x=>x[1]===s.id)}; }
-    const o=mix([['n',s.id],...near.slice(0,3).map(x=>['n',x.id])]); return {d:d.id,kind:'what',o,a:o.findIndex(x=>x[1]===s.id)}; })}; quizBar(); $('qz').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'}); }
-const optT=(q,[k,v])=>k==='st'?tr('st.'+v)+': '+tr('sq.'+v):k==='n'?I18N.sig(v).n:clean1(v===R.D[q.d].sig?Engine.txt(R.D[q.d]).x[0]:I18N.sig(v).x[0]);
-function quizDraw(){
-  const z=quiz; if(!z){ if(!/qz-none/.test($('qzb').innerHTML)) $('qzb').innerHTML=''; return; } if(z.over){ $('qzb').innerHTML=`<div class="qzq"><p class="vh">${esc(tr('qz.end',{a:nf(z.ok),n:nf(z.Q.length)}))}</p><p>${esc(tr('qz.endd'))}</p><div class="acts"><button class="pri" data-q="again">${esc(tr('qz.again'))}</button><button data-q="x">${esc(tr('x.close'))}</button></div></div>`; return; }
-  const q=z.Q[z.i], d=R.D[q.d], x=Engine.txt(d), s=Engine.SIG[d.sig], L=LEARN[s.grp], ln=I18N.lang==='en'?0:I18N.lang==='pt'?1:2, done=q.pick!==undefined;
-  $('qzb').innerHTML=`<div class="qzq"><small class="mut">${esc(tr('qz.n',{i:nf(z.i+1),n:nf(z.Q.length)}))}</small><h3>${esc(q.kind==='what'?tr('qz.what'):tr('qz.'+q.kind,{x:x.t}))}</h3><div class="vs"><div style="grid-column:1/-1">${done?seen(d):seen(d).replace(/<em>.*?<\/em> · /g,"")}</div></div><div class="qo">${q.o.map((o,i)=>`<button data-o="${i}" ${done?'disabled':''} class="${done?i===q.a?'ok':i===q.pick?'fail':'':''}">${done&&i===q.a?'✓ ':done&&i===q.pick?'✕ ':''}${esc(optT(q,o))}</button>`).join('')}</div>${done?`<div class="pw"><p><b>${esc(q.pick===q.a?tr('qz.right'):tr('qz.wrong',{x:optT(q,q.o[q.a])}))}</b> ${esc(x.t)}. ${esc(x.w)}</p><p>${esc(L.x[ln])}</p></div><div class="acts"><button class="pri" data-q="next">${esc(tr(z.i+1<z.Q.length?'qz.next':'x.end'))}</button><button data-q="see">${esc(tr('qz.see'))}</button></div>`:''}</div>`; }
-$('qzg').onclick=quizStart; $('qzb').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const z=quiz, q=z&&z.Q[z.i]; if(b.dataset.lad){ ladder(R.C[b.dataset.lad]); return; } if(b.dataset.o!==undefined){ q.pick=+b.dataset.o; if(q.pick===q.a) z.ok++; quizDraw(); return; } const a=b.dataset.q; if(a==='next'){ if(++z.i>=z.Q.length) z.over=true; quizBar(); } else if(a==='again') quizStart(); else if(a==='x'){ quiz=null; quizBar(); } else if(a==='see'){ const id=q.d; quiz=null; quizBar(); openCase(id); } };
-
 /* ---------- texts of these views ---------- */
-function toolTexts(){ $('prf').innerHTML=FOCI.map(p=>`<option value="${p}">${esc(tr('pr.'+p))}</option>`).join(''); $('prf').value=PROF; if(!$('prb').hidden) focusHelp(true); critForm(); slotNames(); setCx(cxV); ruleView(); if(R){ const v=$('iff').value; if(!$('iff').hidden){ $('iff').options[0].textContent=tr('px.anyif'); $('iff').value=v; } drawMore(); } if(XP&&$('xpd').open) drawXp(); $('aL').title=$('bL').title=tr('bl.d'); }
+function toolTexts(){ critForm(); slotNames(); setCx(cxV); ruleView(); if(R){ const v=$('iff').value; if(!$('iff').hidden){ $('iff').options[0].textContent=tr('px.anyif'); $('iff').value=v; } drawMore(); } if(XP&&$('xpd').open) drawXp(); $('aL').title=$('bL').title=tr('bl.d'); }
 function boot(){ try{ const t=localStorage.getItem('pt.rules'); if(t){ $('rux').value=t; useRules(t); } }catch{} }
 
 /* ---------- installed as an app: only in a hosted copy that was built for it ---------- */

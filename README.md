@@ -313,7 +313,7 @@ The exit code says how it ended, so it fits in a script or a pipeline. `--help` 
 
 - **The analysis has no server.** The page reads the file inside the browser. Only two features ever use the internet, the lookup on VirusTotal and Flima AI, both off until you save a key of yours and ask. [What each one sends](#virustotal-and-flima-ai).
 - **You choose what to export.** An exported PCAP holds the real content of the packets, and the page warns you before it writes one.
-- **What stays in the browser** is your settings: language, theme, focus, limits and rules. Never a capture, an address or a note.
+- **What stays in the browser** is your settings: language, theme, limits and rules. Never a capture, an address or a note.
 - **The browser enforces it.** The built page ships with a Content Security Policy that forbids every outgoing connection (`connect-src 'none'`) and pins each script by hash. The lookup on VirusTotal and Flima AI each run in a separate page with its own policy. Open the developer tools, Network tab, and check.
 - **Nothing is loaded from third parties.** Fonts are embedded, and the app has no analytics. The presentation pages of packettriage.com, which never see a capture, count visits without cookies.
 - **Passwords found in a capture are never displayed.** PacketTriage only says that they are exposed.
@@ -435,7 +435,7 @@ All text lives in `src/catalog/`, `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.
 
 **Can it see inside encrypted traffic?** No. It uses timing, volume and the TLS greeting, which already reveal most connection and performance problems.
 
-**I am learning. Can it teach?** Every finding comes with an explanation for beginners. With *Focus* set to *Learning*, an exercise asks what happened before it shows the answer.
+**I am learning. Can it teach?** Every finding comes with an explanation for beginners.
 
 **Can it watch the network live?** No. During an ongoing incident, capture for a few minutes and open the file. Repeat as needed.
 
