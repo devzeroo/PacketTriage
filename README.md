@@ -304,7 +304,7 @@ Click **+ Flima AI**, at the bottom of the menu, choose Claude, OpenAI or DeepSe
 
 - **What leaves:** a text summary of the analysis and your questions, sent to the provider you chose. Never the capture or the packets. You choose the parts, and **See exactly what is sent** shows the text first.
 - **Labels are not anonymity.** Private addresses, MAC addresses and internal names are replaced by labels such as `HOST_1` and restored on your screen. Public addresses and names, users and other text found in the packets can remain, so read the summary before you send it.
-- **How:** the browser talks to the provider directly, with no server in between. The app still cannot connect to anything: a small page apart, `ai/`, loaded only when you ask, can reach those three addresses and nothing else.
+- **How:** the browser talks to the provider directly, with no server in between. The app still cannot connect to anything: a small page apart, `ai/`, loaded only when you ask, can reach those three addresses and nothing else. The single page opened from the disk loads it from packettriage.com, which receives neither your key nor the text.
 - **Your key** lasts until the tab closes, unless you choose to keep it in this browser. The provider bills you, and the tab shows an estimate.
 - **An AI can be wrong.** Check the findings it cites. The diagnosis of PacketTriage does not depend on it.
 

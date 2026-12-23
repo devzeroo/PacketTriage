@@ -11,7 +11,7 @@ let aiCfg={p:'claude',m:{},k:{}}, aiKept=false, aiPick='claude', aiH=[], aiJob=n
 for(const s of ['localStorage','sessionStorage']) try{ const c=JSON.parse(window[s].getItem('pt.ai')||'null'); if(c&&AIP[c.p]&&c.k){ aiCfg={p:c.p,m:c.m||{},k:c.k}; aiKept=s==='localStorage'; break; } }catch{}
 const aiProv=()=>AIP[aiCfg.p], aiKey=()=>AIDEMO?'demo':String(aiCfg.k[aiCfg.p]||''), aiModel=()=>aiProv().m.find(m=>m[0]===aiCfg.m[aiCfg.p])||aiProv().m[0];
 function aiStore(){ for(const s of ['localStorage','sessionStorage']) try{ window[s].removeItem('pt.ai'); }catch{} if(!AIDEMO&&Object.keys(aiCfg.k).length) try{ window[aiKept?'localStorage':'sessionStorage'].setItem('pt.ai',JSON.stringify(aiCfg)); }catch{} } // when the browser saves nothing, the key lives in memory
-const aiUrl=()=>{ const m=document.querySelector('link[rel=manifest]'); return new URL('ai/index.html',m?m.href:location.href); };
+const aiUrl=()=>{ const m=document.querySelector('link[rel=manifest]'); return new URL('ai/index.html',m?m.href:'https://packettriage.com/app/'); }; // a hosted copy has it beside; the page alone uses the one of the site
 
 /* what the model gets: the results of the analysis, never the packets */
 const aiN=(v,d=3)=>v==null||!Number.isFinite(v)?null:+v.toFixed(d), aiEnd=(ip,p)=>(ip.includes(':')&&p?'['+ip+']':ip)+(p?':'+p:'');
