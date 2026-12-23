@@ -7,7 +7,8 @@
    for a check. It receives the key and the marked addresses, never the capture, and saves nothing. */
 const boss=window.parent; let to='', busy=false;
 const tell=m=>boss.postMessage(m,to), nap=ms=>new Promise(ok=>setTimeout(ok,ms));
-async function get(path,key){ const c=new AbortController(), t=setTimeout(()=>c.abort(),30000); try{ const r=await fetch('api/'+path,{headers:{'x-apikey':key},credentials:'omit',cache:'no-store',redirect:'error',signal:c.signal}); return {s:r.status,j:r.ok?await r.json():null}; }catch{ return {s:0}; }finally{ clearTimeout(t); } }
+async function get(ask,key){ const c=new AbortController(), t=setTimeout(()=>c.abort(),30000); try{ const r=await fetch('api/ask',{method:'POST',headers:{'x-apikey':key,'x-ask':ask}, // in the headers, because servers write addresses down
+    credentials:'omit',cache:'no-store',redirect:'error',signal:c.signal}); return {s:r.status,j:r.ok?await r.json():null}; }catch{ return {s:0}; }finally{ clearTimeout(t); } }
 async function pause(ms){ for(const end=Date.now()+ms;Date.now()<end;){ tell({k:'wait',s:Math.ceil((end-Date.now())/1000)}); await nap(Math.min(1000,end-Date.now())); } }
 async function run(key,pace,list){
   // the limit of the key: 0 is no known limit per minute. VirusTotal only tells the ones per hour and per day

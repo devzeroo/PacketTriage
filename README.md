@@ -283,7 +283,7 @@ The exit code says how it ended, so it fits in a script or a pipeline. `--help` 
 - **The analysis has no server.** The page reads the file inside the browser. The only thing that ever uses the internet is the lookup on VirusTotal below, which is off until you ask for it.
 - **You choose what to export.** An exported PCAP holds the real content of the packets, and the page warns you before it writes one.
 - **What stays in the browser** is your settings: language, theme, focus, limits and rules. Never a capture, an address or a note.
-- **The browser enforces it.** The built page ships with a Content Security Policy that forbids every outgoing connection (`connect-src 'none'`) and pins each script by hash. Open the developer tools, Network tab, and check.
+- **The browser enforces it.** The built page ships with a Content Security Policy that forbids every outgoing connection (`connect-src 'none'`) and pins each script by hash. The lookup on VirusTotal runs in a separate page with its own policy. Open the developer tools, Network tab, and check.
 - **Nothing is loaded from third parties.** Fonts are embedded, and the app has no analytics. The presentation pages of packettriage.com, which never see a capture, count visits without cookies.
 - **Passwords found in a capture are never displayed.** PacketTriage only says that they are exposed.
 
