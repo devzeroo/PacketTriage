@@ -16,6 +16,10 @@ const csv=s=>{ const L=[[]]; let c='',q=false; for(let i=0;i<s.length;i++){ cons
   const geo=async(p,...f)=>{ const k=await p.locator('#gmdb .hr').count(); await p.setInputFiles('#gef',f); await p.waitForFunction(k=>document.querySelectorAll('#gmdb .hr').length>=k,k+f.length); };
   const text=(p,s)=>p.locator(s).innerText(), get=async(p,s)=>{ const [d]=await Promise.all([p.waitForEvent('download'),p.click(s)]); return {name:d.suggestedFilename(),s:fs.readFileSync(await d.path(),'utf8')}; }, tick=p=>p.waitForTimeout(350);
   const p=await start();
+  { const now=()=>text(p,'#lgb'), open=()=>p.locator('#lgm').isVisible(), lang=()=>p.evaluate(()=>document.documentElement.lang); ok(await now()==='EN'&&!await open(),'only the language in use');
+    await p.click('#lgb'); ok(await open(),'the others open'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); eq([await now(),await lang(),await open(),await p.getAttribute('#lgb','aria-label')],['BR','pt-BR',false,'Idioma: Português (Brasil)'],'chosen by keyboard');
+    await p.keyboard.press('Enter'); await p.keyboard.press('Escape'); ok(!await open()&&await p.evaluate(()=>document.activeElement.id==='lgb'),'Escape closes'); await p.click('#lgb'); await p.mouse.click(700,500); ok(!await open(),'a click outside closes');
+    await p.click('#lgb'); await p.click('#lgm [data-l=en]'); eq(await now(),'EN','back to English'); }
 
   /* ---------- graph ---------- */
   await p.click('#t-graph'); await load(p,F.graph); ok(!await p.locator('#p-graph').isHidden(),'the graph stays open when the capture changes');
