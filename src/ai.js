@@ -106,17 +106,17 @@ function aiTabV(){
   { const t=$('t-ai'), on=!!aiKey(); t.setAttribute('aria-disabled',!on); t.title=on?'':tr('ai.off'); if(!on){ t.setAttribute('aria-selected',false); t.tabIndex=-1; } } $('aik').textContent=tr(aiKey()?'ai.on':'ai.add'); $('aik').classList.toggle('on',!!aiKey());
   if(R&&aiFor!==R){ aiEnd1(true); aiH=[]; aiSay=null; aiSpent=0; aiFor=R; } if(tab!=='ai'||!R) return;
   const p=aiProv(), m=aiModel(), n=aiTok(aiSystem()+aiDataText()), hist=aiTok(aiTurns().map(t=>t.content).join('')), c=o=>aiCost({cw:n,in:hist,out:o});
-  $('aipn').textContent=p.n; $('aim').innerHTML=p.m.map(x=>`<option value="${x[0]}">${esc(x[1]+' ('+tr('ai.m.'+x[2])+')')}</option>`).join(''); $('aim').value=m[0]; $('aiw').textContent=tr('ai.out',{h:p.h}); $('aidm').hidden=!AIDEMO; $('aicn').hidden=aiCfg.p!=='deepseek';
+  $('aipn').textContent=p.n; $('aim').innerHTML=p.m.map(x=>`<option value="${x[0]}">${esc(x[1]+' ('+tr('ai.m.'+x[2])+')')}</option>`).join(''); $('aim').value=m[0]; $('aiw').textContent=tr('ai.out',{h:p.h}); $('aiq1').textContent=tr('ai.q1u',{q:usd(aiCost({in:hist+300,[aiH.length?'cr':'cw']:n,out:1200})),x:aiSpent?usd(aiSpent):''}); $('aidm').hidden=!AIDEMO; $('aicn').hidden=aiCfg.p!=='deepseek';
   $('aiu').textContent=[tr('ai.cost',{n:nf(Math.round(n/100)*100),r:usd(c(5000)),q:usd(aiCost({in:hist+300,[aiH.length?'cr':'cw']:n,out:1200})),m:usd(c(AIMAX))}),tr('ai.costd',{d:I18N.date(Date.parse(AI_PRICED+'T12:00Z')/1000)}),aiSpent?tr('ai.spent',{x:usd(aiSpent)}):''].filter(Boolean).join(' ');
   if($('aisee').open) $('aipre').textContent=aiPreview(); $('aigo').disabled=!!aiJob; $('aise').disabled=!!aiJob; $('aist').hidden=!(aiJob&&aiJob.rep); $('aicst').hidden=!(aiJob&&!aiJob.rep); $('ainw').hidden=!aiH.some(t=>!t.rep);
-  $('aiq').innerHTML=aiH.some(t=>!t.rep)?'':[1,2,3,4].map(i=>`<button type="button" data-q>${esc(tr('ai.q'+i))}</button>`).join(''); aiPaint();
+  $('aie').hidden=aiH.some(t=>!t.rep); $('aiq').innerHTML=$('aie').hidden?'':[1,2,3,4].map(i=>`<button type="button" data-q>${esc(tr('ai.q'+i))}</button>`).join(''); aiPaint();
 }
 const aiPreview=()=>aiSystem()+'\n\n'+aiDataText()+'\n\n'+aiTurns().map(t=>'['+t.role+']\n'+t.content).join('\n\n');
 function aiFoot(t){ return t.r==='a'&&t.at?AIDEMO?tr('ai.demo'):tr('ai.by',{m:t.m,t:t.at}):''; }
 function aiPaint(){
-  const rep=aiH.find(t=>t.rep&&t.r==='a'), say=k=>aiSay&&aiSay.rep===k?`<p class="${aiSay.bad?'errm fail':'mut'}" role="status">${esc(tr(aiSay.k,aiSay.p))}</p>`:'';
+  const rep=aiH.find(t=>t.rep&&t.r==='a'), say=k=>aiSay&&aiSay.rep===k?`<p class="${aiSay.bad?'errm fail':'mut'}${/conn|think|write/.test(aiSay.k)?' aigo1':''}" role="status">${esc(tr(aiSay.k,aiSay.p))}</p>`:'';
   $('air').innerHTML=(rep&&rep.t?`<div class="aimd">${aiMd(aiShow(rep))}</div>`:aiSay&&aiSay.rep===1?'':`<p class="mut">${esc(tr('ai.rnone'))}</p>`)+say(1)+(rep&&rep.at?`<p class="hint">${esc(aiFoot(rep))}</p>`:''); $('aix').hidden=!(rep&&rep.at);
-  const log=$('ail'), low=log.scrollHeight-log.scrollTop-log.clientHeight<60; log.innerHTML=aiH.filter(t=>!t.rep).map(t=>t.r==='u'?`<div class="aiu"><p>${esc(t.t)}</p>${t.more&&t.more.length?`<small>${esc(tr('ai.more',{n:t.more.length}))}</small>`:''}</div>`:t.t?`<div class="aia aimd">${aiMd(aiShow(t))}</div>`:'').join('')+say(0); if(low) log.scrollTop=log.scrollHeight;
+  const log=$('ail'), low=log.scrollHeight-log.scrollTop-log.clientHeight<60, all=aiH.filter(t=>!t.rep).map(t=>t.r==='u'?`<div class="aiu"><p>${esc(t.t)}</p>${t.more&&t.more.length?`<small>${esc(tr('ai.more',{n:t.more.length}))}</small>`:''}</div>`:t.t?`<div class="aim1"><i class="aiav" aria-hidden="true">${AIICON}</i><b>Flima AI</b><div class="aia aimd">${aiMd(aiShow(t))}</div></div>`:'').join('')+say(0); log.innerHTML=all&&`<div class="aicol">${all}</div>`; if(low) log.scrollTop=log.scrollHeight;
 }
 const aiLater=()=>{ if(!aiDraw) aiDraw=requestAnimationFrame(()=>{ aiDraw=0; aiPaint(); }); };
 
@@ -142,6 +142,7 @@ function aiFake(j,kind,q){ const s=AIDEMO(kind,q,{R,Engine,find:aiFind(q||'')});
 /* the controls */
 $('aigo').onclick=()=>aiAsk(true); $('aist').onclick=$('aicst').onclick=()=>aiEnd1(false,{halt:1}); $('ainw').onclick=()=>{ if(aiJob&&!aiJob.rep) aiEnd1(true); aiH=aiH.filter(t=>t.rep); if(aiSay&&!aiSay.rep) aiSay=null; aiTabV(); };
 $('aif').onsubmit=e=>{ e.preventDefault(); const t=$('aii').value.trim(); if(!t||aiJob) return; $('aii').value=''; aiAsk(false,t); $('ail').scrollTop=$('ail').scrollHeight; }; $('aii').onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); $('aif').requestSubmit(); } };
+const AIICON=$('t-ai').querySelector('svg').outerHTML; $('aie').querySelector('.aiav').innerHTML=AIICON; function aiView(v){ for(const b of $('aiv').children) b.setAttribute('aria-pressed',b.dataset.v===v); $('aiV0').hidden=v!=='chat'; $('aiV1').hidden=v!=='rep'; if(v==='chat') $('ail').scrollTop=$('ail').scrollHeight; } $('aiv').onclick=e=>{ const b=e.target.closest('[data-v]'); if(b) aiView(b.dataset.v); };
 $('aiq').onclick=e=>{ const b=e.target.closest('[data-q]'); if(b) aiAsk(false,b.textContent); }; $('aim').onchange=e=>{ aiCfg.m[aiCfg.p]=e.target.value; aiStore(); aiTabV(); }; for(const i of ['aish','aisx','aisc','aimk']) $(i).onchange=aiTabV; $('aisee').ontoggle=()=>{ if($('aisee').open&&R) $('aipre').textContent=aiPreview(); };
 $('p-ai').addEventListener('click',e=>{ const b=e.target.closest('.aic'); if(!b) return; if(b.dataset.c) ladder(R.C[b.dataset.c]); else { go('diagnosis'); openCase(b.dataset.f); } });
 $('aix').onclick=e=>{ const b=e.target.closest('[data-f]'), t=aiH.find(t=>t.rep&&t.r==='a'); if(!b||!t) return; const k=b.dataset.f, title=tr('ai.rep',{x:name}), html=()=>Report.page(title,`<h1>${esc(title)}</h1><p class="mut">${esc(aiFoot(t))}</p>${aiMd(aiShow(t),true)}`), f=name.replace(/\.(pcapng|pcap|cap|gz)+$/gi,'').replace(/[^\w.-]+/g,'_').slice(0,60)+'-ai-report.'+k;
