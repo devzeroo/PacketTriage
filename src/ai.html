@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>PacketTriage: Flima AI</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<!--HEAD-->
+</head><body><p>This page is part of <a href="../">PacketTriage</a>. It hands to the chosen AI provider what a person asked for in the app, and does nothing by itself.</p>
+<script>
+/* The only part of PacketTriage that talks to an AI provider. It is loaded inside the app when the person presses a button, receives the key and the
+   text shown under "See exactly what is sent", and goes straight to the provider: no server of PacketTriage is in the way. It saves nothing. */
+const boss=window.parent; let to='', busy=false;
+const tell=m=>boss.postMessage(m,to), text=v=>typeof v==='string'?v:'';
+// the address, the headers and the body of each provider. The address is never taken from the message
+const P={
+  claude:{url:'https://api.anthropic.com/v1/messages',
+    // what the capture says about attacks can make a safety filter stop the answer: the fallback asks another model of the same company
+    head:(k,m)=>({'x-api-key':k,'anthropic-version':'2026-10-21','anthropic-dangerous-direct-browser-access':'true',...(/haiku/.test(m)?{}:{'anthropic-beta':'server-side-fallback-2026-07-01'})}),
+    body:q=>({model:q.model,max_tokens:q.max,stream:true,system:q.system,output_config:{effort:'medium'},...(/haiku/.test(q.model)?{}:{fallbacks:'default'}),
+      messages:q.messages.map((m,i)=>i?m:{role:'user',content:[{type:'text',text:q.data,cache_control:{type:'ephemeral'}},{type:'text',text:m.content}]})}),
+    read(j,o){ if(j.type==='message_start') o.use(j.message.usage); else if(j.type==='content_block_delta'){ if(j.delta.type==='text_delta') o.add(j.delta.text); else o.think(); } else if(j.type==='message_delta'){ o.use(j.usage); const s=j.delta&&j.delta.stop_reason; if(s) o.stop=s==='max_tokens'?'cut':s==='refusal'?'refused':'ok'; } else if(j.type==='error') o.err=text(j.error&&j.error.message)||'error'; },
+    usage:u=>({in:u.input_tokens,cw:u.cache_creation_input_tokens,cr:u.cache_read_input_tokens,out:u.output_tokens})},
+  openai:{url:'https://api.openai.com/v1/chat/completions',head:k=>({authorization:'Bearer '+k}),body:q=>({...chat(q),max_completion_tokens:q.max,reasoning_effort:'medium',store:false}),read:chunk,
+    usage:u=>{ const c=(u.prompt_tokens_details||{}).cached_tokens||0; return {in:u.prompt_tokens-c,cr:c,out:u.completion_tokens}; }},
+  deepseek:{url:'https://api.deepseek.com/chat/completions',head:k=>({authorization:'Bearer '+k}),body:q=>({...chat(q),max_tokens:q.max}),read:chunk,
+    usage:u=>{ const c=u.prompt_cache_hit_tokens||0; return {in:u.prompt_tokens-c,cr:c,out:u.completion_tokens}; }}
+};
+function chat(q){ return {model:q.model,stream:true,stream_options:{include_usage:true},messages:[{role:'system',content:q.system},...q.messages.map((m,i)=>i?m:{role:'user',content:q.data+'\n\n'+m.content})]}; }
+function chunk(j,o){ if(j.error){ o.err=text(j.error.message)||'error'; return; } if(j.usage) o.use(j.usage); const c=j.choices&&j.choices[0]; if(!c) return; if(c.delta){ if(c.delta.content) o.add(c.delta.content); else o.think(); if(c.delta.refusal) o.stop='refused'; } const s=c.finish_reason; if(s&&o.stop!=='refused') o.stop=s==='length'?'cut':s==='content_filter'?'refused':'ok'; }
+const why=(s,m)=>s===401||s===403?'key':s===402||/credit balance|insufficient_quota|insufficient balance|exceeded your current quota/i.test(m)?'money':s===429?'rate':s===404?'model':s===529||s===503?'busy':'other';
+async function run(p,key,q){
+  const o={u:{},stop:'',err:'',n:0,add(t){ this.n++; tell({k:'text',t}); },think(){ tell({k:'think'}); },use(u){ if(u) Object.assign(this.u,u); }}, end=x=>({k:'end',use:Object.keys(o.u).length?p.usage(o.u):null,...x}); let r;
+  try{ r=await fetch(p.url,{method:'POST',headers:{'content-type':'application/json',...p.head(key,q.model)},body:JSON.stringify(p.body(q)),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'}); }catch{ return end({e:'net'}); }
+  if(!r.ok){ let m=''; try{ const s=await r.text(); m=s; const j=JSON.parse(s); m=text(j.error&&j.error.message)+' '+text(j.error&&(j.error.code||j.error.type)); }catch{} return end({e:why(r.status,m),c:r.status,m:m.split(key).join('…').slice(0,300)}); }
+  try{ const rd=r.body.pipeThrough(new TextDecoderStream()).getReader(); let buf=''; for(;;){ const {done,value}=await rd.read(); buf+=done?'\n':value; const L=buf.split(/\r?\n/); buf=done?'':L.pop();
+    for(const l of L){ if(!l.startsWith('data:')) continue; const d=l.slice(5).trim(); if(!d||d==='[DONE]') continue; let j; try{ j=JSON.parse(d); }catch{ continue; } p.read(j,o); } if(done||o.err) break; } }catch{ return end({e:'lost'}); }
+  return end(o.err?{e:'other',m:o.err.slice(0,300)}:o.stop?{s:o.stop}:{e:'lost'}); // without a reason to stop, the connection ended before the answer did
+}
+// only PacketTriage may ask: a page of this same address, or a copy opened from the disk
+addEventListener('message',async e=>{ const d=e.data, disk=e.origin==='null'||e.origin==='file://'; if(boss===window||e.source!==boss||(e.origin!==location.origin&&!disk)||!d||d.k!=='ask'||busy) return;
+  const p=Object.hasOwn(P,d.p)?P[d.p]:null; if(!p||!/^[\x21-\x7e]{20,300}$/.test(d.key)||!/^[\w.-]{3,60}$/.test(d.model)||!Array.isArray(d.messages)||!d.messages.length) return; busy=true; to=disk?'*':e.origin;
+  tell(await run(p,d.key,{model:d.model,system:text(d.system),data:text(d.data),max:Math.min(32000,Math.max(1000,Math.trunc(+d.max)||16000)),messages:d.messages.map(m=>({role:m.role==='assistant'?'assistant':'user',content:text(m.content)}))})); busy=false; });
+if(boss!==window) boss.postMessage({k:'ready'},'*');
+</script></body></html>

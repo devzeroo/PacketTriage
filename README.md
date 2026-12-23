@@ -280,10 +280,10 @@ The exit code says how it ended, so it fits in a script or a pipeline. `--help` 
 
 ## Your capture stays with you
 
-- **The analysis has no server.** The page reads the file inside the browser. The only thing that ever uses the internet is the lookup on VirusTotal below, which is off until you ask for it.
+- **The analysis has no server.** The page reads the file inside the browser. Only two features ever use the internet, the lookup on VirusTotal and Flima AI, both described below and off until you save a key of yours and ask.
 - **You choose what to export.** An exported PCAP holds the real content of the packets, and the page warns you before it writes one.
 - **What stays in the browser** is your settings: language, theme, focus, limits and rules. Never a capture, an address or a note.
-- **The browser enforces it.** The built page ships with a Content Security Policy that forbids every outgoing connection (`connect-src 'none'`) and pins each script by hash. The lookup on VirusTotal runs in a separate page with its own policy. Open the developer tools, Network tab, and check.
+- **The browser enforces it.** The built page ships with a Content Security Policy that forbids every outgoing connection (`connect-src 'none'`) and pins each script by hash. The lookup on VirusTotal and Flima AI each run in a separate page with its own policy. Open the developer tools, Network tab, and check.
 - **Nothing is loaded from third parties.** Fonts are embedded, and the app has no analytics. The presentation pages of packettriage.com, which never see a capture, count visits without cookies.
 - **Passwords found in a capture are never displayed.** PacketTriage only says that they are exposed.
 
@@ -297,6 +297,16 @@ Click **+ VirusTotal**, at the bottom of the menu, and save an API key of yours.
 - **How:** VirusTotal does not answer pages directly, so each question passes through the server that hosts the app, which hands it over and records nothing. The app still cannot connect to anything: a small page apart, `vt/`, loaded only when you click, does the asking. The file opened from the disk uses the server of packettriage.com.
 - **Your key** stays in this browser, or only until the tab closes, and can be deleted. The app reads its limits and keeps to the pace: 4 questions per minute with a free key, which [cannot be used in commercial products or services](https://docs.virustotal.com/reference/public-vs-premium-api).
 - **To host it yourself:** `node tools/vt-relay.js` serves `dist/` with the lookup working, and the file also says how to add it to another server in Node.js. Without it, everything else works.
+
+### Flima AI (optional)
+
+Click **+ Flima AI**, at the bottom of the menu, choose Claude, OpenAI or DeepSeek, and save an API key of yours. That turns on the **Ask Flima AI** tab, which writes a report of the capture and answers questions about it. The model is told to refuse other subjects, and each finding it cites is a link to the evidence.
+
+- **What leaves:** a text summary of the analysis and your questions, sent to the provider you chose. Never the capture or the packets. You choose the parts, and **See exactly what is sent** shows the text first.
+- **Labels are not anonymity.** Private addresses, MAC addresses and internal names are replaced by labels such as `HOST_1` and restored on your screen. Public addresses and names, users and other text found in the packets can remain, so read the summary before you send it.
+- **How:** the browser talks to the provider directly, with no server in between. The app still cannot connect to anything: a small page apart, `ai/`, loaded only when you ask, can reach those three addresses and nothing else.
+- **Your key** lasts until the tab closes, unless you choose to keep it in this browser. The provider bills you, and the tab shows an estimate.
+- **An AI can be wrong.** Check the findings it cites. The diagnosis of PacketTriage does not depend on it.
 
 ## How it works
 
@@ -338,8 +348,8 @@ The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so
 | `src/cli.js`, `src/app/` | Command line, and what makes a hosted copy installable |
 | `src/topo.js` | Topology |
 | `src/catalog/` | Titles, evidence, causes and next steps in three languages |
-| `src/app.js`, `src/views.js`, `src/tools.js`, `src/graph-view.js`, `src/geo-view.js`, `src/pane.js`, `src/page.html`, `src/skin.css` | The page |
-| `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.js`, `src/ui-map.js` | The texts of the page |
+| `src/app.js`, `src/views.js`, `src/tools.js`, `src/graph-view.js`, `src/geo-view.js`, `src/pane.js`, `src/vt.js`, `src/ai.js`, `src/page.html`, `src/skin.css` | The page |
+| `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.js`, `src/ui-map.js`, `src/ui-vt.js`, `src/ui-ai.js` | The texts of the page |
 | `examples/` | The four example captures and the scripts that generate them |
 | `tests/` | Planted faults, near misses, damaged files, real captures and the runners |
 | `vendor/archify.js` | [Archify](https://github.com/tt-a1i/archify), adapted to run in the browser |
@@ -370,6 +380,7 @@ node tests/fuzz.js         # random damage
 node tests/real.js         # downloads 42 public captures and checks them
 python3 build.py --app && node tests/app.js   # installs a hosted copy in a browser (needs Playwright)
 node tests/vt.js           # lookup on VirusTotal, against a stand-in (after build.py --app)
+node tests/ai.js           # Flima AI, against stand-ins for the providers (after build.py --app)
 python3 build.py && node tests/cli.js         # the command line
 node tests/screens.js                         # graph and map in a browser (needs Playwright)
 ```
