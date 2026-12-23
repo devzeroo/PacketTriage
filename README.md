@@ -243,6 +243,7 @@ Two optional features ask someone outside, each with an API key of yours. Until 
 
 Click **+ Flima AI**, at the bottom of the menu, choose Claude, OpenAI or DeepSeek, and save an API key of yours. That turns on the **Ask Flima AI** tab, which writes a report of the capture and answers questions about it. The model is told to refuse other subjects, and each finding it cites is a link to the evidence.
 
+- **Three kinds of report:** technical, for the network team; a summary for managers; and one for a security incident. Save it in PDF, HTML or Markdown.
 - **What leaves:** a text summary of the analysis and your questions, sent to the provider you chose. Never the capture or the packets. You choose the parts, and **See exactly what is sent** shows the text first.
 - **Labels are not anonymity.** Private addresses, MAC addresses and internal names are replaced by labels such as `HOST_1` and restored on your screen. Public addresses and names, users and other text found in the packets can remain, so read the summary before you send it.
 - **How:** the browser talks to the provider directly, with no server in between. The app still cannot connect to anything: a small page apart, `ai/`, loaded only when you ask, can reach those three addresses and nothing else. The single page opened from the disk loads it from packettriage.com, which receives neither your key nor the text.
@@ -261,6 +262,8 @@ Click **+ VirusTotal**, at the bottom of the menu, and save an API key of yours.
 ## Packets, smaller captures and anonymized copies
 
 In **Traffic**, switch the table to **Packets** and click one to see its fields, its bytes and the Wireshark filter of each field. The bytes are read again from your file, so nothing is kept twice.
+
+To sort a table, here and in the other tabs, click the title of a column. A second click reverses the order, and a third brings back the original one.
 
 **Export PCAP** writes only what matters: the conversations of a finding, the current filter or the whole file. The records are copied as they are, with their original times.
 
