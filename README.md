@@ -291,7 +291,7 @@ The link to report a wrong diagnosis fills in the name of the signature and the 
 
 ### Lookup on VirusTotal (optional)
 
-Click **+ VirusTotal**, at the bottom of the menu, and save an API key of yours. A red tab lists the public addresses and domain names of the capture, the ones worth checking first at the top, each with its reason. Mark what you want to check. Private addresses and internal names are never listed.
+Click **+ VirusTotal**, at the bottom of the menu, and save an API key of yours. That turns on the **VirusTotal Analysis** tab, which is gray until then. It lists the public addresses and domain names of the capture, the ones worth checking first at the top, each with its reason. Mark what you want to check. Private addresses and internal names are never listed.
 
 - **What leaves:** the addresses and names that you mark, and your key. Never the capture. A name can reveal a customer, so look at the list first.
 - **How:** VirusTotal does not answer pages directly, so each question passes through the server that hosts the app, which hands it over and records nothing. The app still cannot connect to anything: a small page apart, `vt/`, loaded only when you click, does the asking. The file opened from the disk uses the server of packettriage.com.
