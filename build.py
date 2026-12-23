@@ -34,8 +34,8 @@ def body():
     p = R('src/page.html')
     for k in ('country', 'asn'): p = p.replace('/*GEO_%s*/' % k.upper(), b64((ROOT / 'vendor' / ('dbip-%s.gz' % k)).read_bytes()) if GEOIP else '')
     for k, f in (('I18N', 'src/i18n.js'), ('UI', 'src/ui.js'), ('JOB', 'src/job.js'), ('TOPO', 'src/topo.js'), ('ARCHIFY', 'vendor/archify.js'), ('APP', 'src/app.js')):
-        s = R(f) + (R('src/ui-intel.js') + '\n' + R('src/ui-tools.js') + '\n' + R('src/ui-map.js') + '\n' + R('src/ui-vt.js') if k == 'UI' else '')
-        if k == 'APP': s = s.replace('/*VIEWS*/', 'const DEMO=' + json.dumps({f: R('examples/' + f) for f in ('example-indicators.csv', 'example-alerts.json')}) + ';\nconst OUI=' + json.dumps(R('src/oui.txt'), ensure_ascii=False) + ';\n' + R('src/pdf.js') + R('src/report.js') + R('src/twin.js') + R('src/views.js') + R('src/tools.js') + R('src/world.js') + R('src/pane.js') + R('src/graph-view.js') + R('src/geo-view.js') + R('src/vt.js'))
+        s = R(f) + (R('src/ui-intel.js') + '\n' + R('src/ui-tools.js') + '\n' + R('src/ui-map.js') + '\n' + R('src/ui-vt.js') + '\n' + R('src/ui-ai.js') if k == 'UI' else '')
+        if k == 'APP': s = s.replace('/*VIEWS*/', 'const DEMO=' + json.dumps({f: R('examples/' + f) for f in ('example-indicators.csv', 'example-alerts.json')}) + ';\nconst OUI=' + json.dumps(R('src/oui.txt'), ensure_ascii=False) + ';\n' + R('src/pdf.js') + R('src/report.js') + R('src/twin.js') + R('src/views.js') + R('src/tools.js') + R('src/world.js') + R('src/pane.js') + R('src/graph-view.js') + R('src/geo-view.js') + R('src/vt.js') + R('src/ai.js') + (R('tools/ai-demo.js') if '--ai-demo' in sys.argv else ''))
         p = p.replace('/*%s*/' % k, s.replace('</script', '<\\/script'), 1)
     p = p.replace('/*ENGINE*/', engine().replace('</script', '<\\/script'), 1).replace('/*FONTS*/', fonts(), 1).replace('/*SKIN*/', R('src/skin.css'), 1).replace('/*VERSION*/', VERSION)
     for l in LANGS: p = p.replace('/*SIG_%s*/' % l.upper(), R('src/catalog/%s.txt' % l).replace('\\', '\\\\').replace('`', '\\`').replace('${', '\\${').strip())
@@ -53,7 +53,7 @@ def cli():
 def csp(page, app=False):
     """No connection is allowed, so the capture has no way out. Scripts are pinned by hash. The one frame is the lookup on VirusTotal (src/vt.html)."""
     h = ["'sha256-%s'" % b64(hashlib.sha256(s.encode()).digest()) for s in re.findall(r'<script[^>]*>(.*?)</script>', page, re.S)]
-    return "default-src 'none'; script-src %s; worker-src %sblob:; style-src 'unsafe-inline'; font-src data:; img-src data: blob: 'self'; connect-src 'none'; frame-src %s; %sform-action 'none'; base-uri 'none'" % (' '.join(h), "'self' " if app else '', "'self'" if app else 'https://packettriage.com/app/vt/', "manifest-src 'self'; " if app else '')
+    return "default-src 'none'; script-src %s; worker-src %sblob:; style-src 'unsafe-inline'; font-src data:; img-src data: blob: 'self'; connect-src 'none'; frame-src %s; %sform-action 'none'; base-uri 'none'" % (' '.join(h), "'self' " if app else '', "'self'" if app else 'https://packettriage.com/app/vt/ https://packettriage.com/app/ai/', "manifest-src 'self'; " if app else '')
 
 def installable(pages):
     """Manifest, icons and the script that keeps the page for offline use. Only a hosted copy has a use for them."""
@@ -71,6 +71,11 @@ def lookup():
     p = R('src/vt.html'); h = b64(hashlib.sha256(re.search(r'<script>(.*?)</script>', p, re.S).group(1).encode()).digest())
     f = DIST / 'vt' / 'index.html'; f.parent.mkdir(); f.write_text(p.replace('<!--HEAD-->', '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'sha256-%s\'; connect-src \'self\'; form-action \'none\'; base-uri \'none\'">' % h, 1), encoding='utf-8')
 
+def flima():
+    """The small page that talks to the AI providers, apart from the app. It reaches these three addresses and nothing else"""
+    p = R('src/ai.html'); h = b64(hashlib.sha256(re.search(r'<script>(.*?)</script>', p, re.S).group(1).encode()).digest())
+    f = DIST / 'ai' / 'index.html'; f.parent.mkdir(); f.write_text(p.replace('<!--HEAD-->', '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'sha256-%s\'; connect-src https://api.anthropic.com https://api.openai.com https://api.deepseek.com; form-action \'none\'; base-uri \'none\'">' % h, 1), encoding='utf-8')
+
 def site(url, app):
     app = app or bool(url); pages = []; p = body(); policy = csp(p, app); shutil.rmtree(DIST, ignore_errors=True); path = lambda l: '' if l == 'en' else l + '/'
     for l, (tag, title, desc) in LANGS.items():
@@ -87,14 +92,14 @@ def site(url, app):
         out = p.replace('<!--HEAD-->', '\n'.join(head), 1).replace('<html lang="en" data-lang="en">', '<html lang="%s" data-lang="%s">' % (tag, l), 1)
         f = DIST / path(l) / 'index.html'; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(out, encoding='utf-8'); pages.append(out); print(f.relative_to(ROOT), f.stat().st_size)
     if (ROOT / 'docs/media/og.png').exists(): shutil.copy(ROOT / 'docs/media/og.png', DIST / 'og.png')
-    (DIST / '.htaccess').write_text('# Apache / LiteSpeed (Hostinger): security headers and compression\n<IfModule mod_headers.c>\nHeader always set X-Content-Type-Options "nosniff"\nHeader always set Referrer-Policy "no-referrer"\nHeader always set Content-Security-Policy "frame-ancestors \'none\'" "expr=%{REQUEST_URI} !~ m#/vt/#"\nHeader always set Permissions-Policy "camera=(), microphone=(), geolocation=()"\n</IfModule>\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/javascript application/javascript\n</IfModule>\nAddType application/manifest+json .webmanifest\n')
-    if app: installable(pages); lookup()
+    (DIST / '.htaccess').write_text('# Apache / LiteSpeed (Hostinger): security headers and compression\n<IfModule mod_headers.c>\nHeader always set X-Content-Type-Options "nosniff"\nHeader always set Referrer-Policy "no-referrer"\nHeader always set Content-Security-Policy "frame-ancestors \'none\'" "expr=%{REQUEST_URI} !~ m#/(vt|ai)/#"\nHeader always set Permissions-Policy "camera=(), microphone=(), geolocation=()"\n</IfModule>\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/javascript application/javascript\n</IfModule>\nAddType application/manifest+json .webmanifest\n')
+    if app: installable(pages); lookup(); flima()
     c = DIST / 'cli' / 'packettriage.js'; c.parent.mkdir(); c.write_text(cli(), encoding='utf-8'); c.chmod(0o755); print(c.relative_to(ROOT), c.stat().st_size)
     if url:
         (DIST / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n' % url)
         (DIST / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join('<url><loc>%s/%s</loc></url>\n' % (url, path(l)) for l in LANGS) + '</urlset>\n')
 
 if __name__ == '__main__':
-    a = argparse.ArgumentParser(); a.add_argument('--url', default=''); a.add_argument('--app', action='store_true', help='installable, for a hosted copy'); a.add_argument('--no-geoip', action='store_true', help='leave the GeoIP database out'); a.add_argument('--fragment', help='also write the page without title, icon and policy to this file (for embedding hosts)'); o = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument('--url', default=''); a.add_argument('--app', action='store_true', help='installable, for a hosted copy'); a.add_argument('--no-geoip', action='store_true', help='leave the GeoIP database out'); a.add_argument('--ai-demo', action='store_true', help='Flima AI with example answers kept in the page, without key or connection'); a.add_argument('--fragment', help='also write the page without title, icon and policy to this file (for embedding hosts)'); o = a.parse_args()
     site(o.url.rstrip('/'), o.app)
     if o.fragment: pathlib.Path(o.fragment).write_text(body().replace('<!--HEAD-->', '<title>PacketTriage</title>', 1), encoding='utf-8')
