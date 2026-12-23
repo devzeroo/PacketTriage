@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>PacketTriage: VirusTotal</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<!--HEAD-->
+</head><body><p>This page is part of <a href="../">PacketTriage</a>. It asks VirusTotal about the addresses that a person marked in the app, and does nothing by itself.</p>
+<script>
+/* The only part of PacketTriage that talks to a server, and only to its own (tools/vt-relay.js). It is loaded inside the app when the person asks
+   for a check. It receives the key and the marked addresses, never the capture, and saves nothing. */
+const boss=window.parent; let to='', busy=false;
+const tell=m=>boss.postMessage(m,to), nap=ms=>new Promise(ok=>setTimeout(ok,ms));
+async function get(path,key){ const c=new AbortController(), t=setTimeout(()=>c.abort(),30000); try{ const r=await fetch('api/'+path,{headers:{'x-apikey':key},credentials:'omit',cache:'no-store',redirect:'error',signal:c.signal}); return {s:r.status,j:r.ok?await r.json():null}; }catch{ return {s:0}; }finally{ clearTimeout(t); } }
+async function pause(ms){ for(const end=Date.now()+ms;Date.now()<end;){ tell({k:'wait',s:Math.ceil((end-Date.now())/1000)}); await nap(Math.min(1000,end-Date.now())); } }
+async function run(key,pace,list){
+  // the limit of the key: 0 is no known limit per minute. VirusTotal only tells the ones per hour and per day
+  let min=4; if(pace==='fast') min=0; const q=await get('quotas',key); if(q.s===401) return {e:'key'}; if(q.s===0||q.s===404||q.s===405) return {e:'net'};
+  if(q.j){ const {hour,day,used}=q.j; if(pace==='auto'&&day>500) min=hour>240?hour<6000?Math.floor(hour/60):0:hour?4:0; tell({k:'quota',min,day:day<1e9?day:0,used}); if(day&&used>=day) return {e:'quota'}; }
+  let at=[], full=0, slow=0;
+  for(let i=0;i<list.length;){ const o=list[i];
+    if(min){ at=at.filter(t=>Date.now()-t<60500); if(at.length>=min){ await pause(60500-(Date.now()-at[at.length-min])); continue; } }
+    at.push(Date.now()); tell({k:'now',v:o.v}); const r=await get((o.k==='ip'?'ip_addresses/':'domains/')+encodeURIComponent(o.v),key);
+    if(r.s===200&&r.j){ full=slow=0; i++; tell({...r.j,k:'got',v:o.v}); }
+    else if(r.s===429){ if(++full>1) return {e:'quota'}; min=4; tell({k:'quota',min,day:0,used:0}); await pause(61000); at=[]; } // faster than the key allows: goes on at the pace of the free one
+    else if((r.s===503||r.s===504||r.s===502)&&++slow<3) await pause(5000);
+    else return r.s===401||r.s===403?{e:'key'}:r.s===0?{e:'net'}:{e:'other',c:r.s}; }
+  return {};
+}
+// only PacketTriage may ask: a page of this same address, or a copy opened from the disk
+addEventListener('message',async e=>{ const d=e.data, disk=e.origin==='null'||e.origin==='file://'; if(boss===window||e.source!==boss||(e.origin!==location.origin&&!disk)||!d||d.k!=='ask'||busy||!Array.isArray(d.list)||!/^[0-9a-f]{64}$/.test(d.key)) return; busy=true; to=disk?'*':e.origin;
+  const list=d.list.slice(0,500).filter(o=>o&&/^(ip|dom)$/.test(o.k)&&typeof o.v==='string'&&/^[\w.:-]{1,253}$/.test(o.v)); tell({k:'end',...await run(d.key,d.pace,list)}); busy=false; });
+if(boss!==window) boss.postMessage({k:'ready'},'*');
+</script></body></html>

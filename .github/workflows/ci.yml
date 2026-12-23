@@ -30,6 +30,7 @@ jobs:
           npm install --no-save --no-package-lock playwright
           npx playwright install --with-deps chromium
           node tests/app.js
+          node tests/vt.js
           node tests/screens.js
       - name: Build
         run: python3 build.py

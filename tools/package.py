@@ -13,7 +13,7 @@ def pack(name, extra):
         for n in sorted(files):
             i = zipfile.ZipInfo(n, (1980, 1, 1, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; i.external_attr = 0o644 << 16; z.writestr(i, files[n])
 
-build('--app'); pack('packettriage-%s-website.zip' % V, {})
+build('--app'); pack('packettriage-%s-website.zip' % V, {'vt-relay.js': (ROOT / 'tools/vt-relay.js').read_bytes()})
 build(); (DIST / '.htaccess').unlink(); pack('packettriage-%s.zip' % V, {'README.txt': READ.encode()})
 shutil.copy(DIST / 'index.html', OUT / ('packettriage-%s.html' % V)); shutil.copy(DIST / 'cli/packettriage.js', OUT / ('packettriage-%s-cli.js' % V)); build()
 sums = ''.join('%s  %s\n' % (hashlib.sha256(f.read_bytes()).hexdigest(), f.name) for f in sorted(OUT.iterdir()) if f.name != 'SHA256SUMS'); (OUT / 'SHA256SUMS').write_text(sums); print(sums, end='')

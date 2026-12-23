@@ -34,8 +34,8 @@ def body():
     p = R('src/page.html')
     for k in ('country', 'asn'): p = p.replace('/*GEO_%s*/' % k.upper(), b64((ROOT / 'vendor' / ('dbip-%s.gz' % k)).read_bytes()) if GEOIP else '')
     for k, f in (('I18N', 'src/i18n.js'), ('UI', 'src/ui.js'), ('JOB', 'src/job.js'), ('TOPO', 'src/topo.js'), ('ARCHIFY', 'vendor/archify.js'), ('APP', 'src/app.js')):
-        s = R(f) + (R('src/ui-intel.js') + '\n' + R('src/ui-tools.js') + '\n' + R('src/ui-map.js') if k == 'UI' else '')
-        if k == 'APP': s = s.replace('/*VIEWS*/', 'const OUI=' + json.dumps(R('src/oui.txt'), ensure_ascii=False) + ';\n' + R('src/pdf.js') + R('src/report.js') + R('src/twin.js') + R('src/views.js') + R('src/tools.js') + R('src/world.js') + R('src/pane.js') + R('src/graph-view.js') + R('src/geo-view.js'))
+        s = R(f) + (R('src/ui-intel.js') + '\n' + R('src/ui-tools.js') + '\n' + R('src/ui-map.js') + '\n' + R('src/ui-vt.js') if k == 'UI' else '')
+        if k == 'APP': s = s.replace('/*VIEWS*/', 'const OUI=' + json.dumps(R('src/oui.txt'), ensure_ascii=False) + ';\n' + R('src/pdf.js') + R('src/report.js') + R('src/twin.js') + R('src/views.js') + R('src/tools.js') + R('src/world.js') + R('src/pane.js') + R('src/graph-view.js') + R('src/geo-view.js') + R('src/vt.js'))
         p = p.replace('/*%s*/' % k, s.replace('</script', '<\\/script'), 1)
     p = p.replace('/*ENGINE*/', engine().replace('</script', '<\\/script'), 1).replace('/*FONTS*/', fonts(), 1).replace('/*SKIN*/', R('src/skin.css'), 1).replace('/*VERSION*/', VERSION)
     for l in LANGS: p = p.replace('/*SIG_%s*/' % l.upper(), R('src/catalog/%s.txt' % l).replace('\\', '\\\\').replace('`', '\\`').replace('${', '\\${').strip())
@@ -47,13 +47,13 @@ def cli():
     """The same engine, texts and reports as one script for Node.js"""
     texts = ''.join('I18N.load(%s,%s);\n' % (json.dumps(l), json.dumps(R('src/catalog/%s.txt' % l), ensure_ascii=False)) for l in LANGS)
     third = 'This product' + R('NOTICE').split('This product', 1)[1] + '\n' + R('vendor/attack-LICENSE.txt')
-    src = [R(f) for f in ('src/i18n.js', 'src/ui.js', 'src/ui-intel.js', 'src/ui-tools.js', 'src/ui-map.js')] + [engine(), texts, R('src/pdf.js'), R('src/report.js'), R('src/cli.js')]
+    src = [R(f) for f in ('src/i18n.js', 'src/ui.js', 'src/ui-intel.js', 'src/ui-tools.js', 'src/ui-map.js', 'src/ui-vt.js')] + [engine(), texts, R('src/pdf.js'), R('src/report.js'), R('src/cli.js')]
     return '#!/usr/bin/env node\n/*! ' + TERMS + third.replace('*/', '* /').strip() + '\n*/\n(()=>{\nconst module=undefined, VERSION=' + json.dumps(VERSION) + ';\n' + '\n'.join(src) + '\n})();\n'
 
 def csp(page, app=False):
-    """No connection is allowed, so the capture has no way out. Scripts are pinned by hash."""
+    """No connection is allowed, so the capture has no way out. Scripts are pinned by hash. The one frame is the lookup on VirusTotal (src/vt.html)."""
     h = ["'sha256-%s'" % b64(hashlib.sha256(s.encode()).digest()) for s in re.findall(r'<script[^>]*>(.*?)</script>', page, re.S)]
-    return "default-src 'none'; script-src %s; worker-src %sblob:; style-src 'unsafe-inline'; font-src data:; img-src data: blob: 'self'; connect-src 'none'; %sform-action 'none'; base-uri 'none'" % (' '.join(h), "'self' " if app else '', "manifest-src 'self'; " if app else '')
+    return "default-src 'none'; script-src %s; worker-src %sblob:; style-src 'unsafe-inline'; font-src data:; img-src data: blob: 'self'; connect-src 'none'; frame-src %s; %sform-action 'none'; base-uri 'none'" % (' '.join(h), "'self' " if app else '', "'self'" if app else 'https://packettriage.com/app/vt/', "manifest-src 'self'; " if app else '')
 
 def installable(pages):
     """Manifest, icons and the script that keeps the page for offline use. Only a hosted copy has a use for them."""
@@ -65,6 +65,11 @@ def installable(pages):
     (DIST / 'manifest.webmanifest').write_text(json.dumps(m, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     build = VERSION + '-' + hashlib.sha256(''.join(pages).encode()).hexdigest()[:12]
     (DIST / 'sw.js').write_text(R('src/app/sw.js').replace('/*BUILD*/', build).replace('/*KEEP*/', json.dumps(['./', 'manifest.webmanifest', 'icon-192.png'])), encoding='utf-8')
+
+def lookup():
+    """The small page that asks VirusTotal, apart from the app. It only talks to its own server (tools/vt-relay.js)"""
+    p = R('src/vt.html'); h = b64(hashlib.sha256(re.search(r'<script>(.*?)</script>', p, re.S).group(1).encode()).digest())
+    f = DIST / 'vt' / 'index.html'; f.parent.mkdir(); f.write_text(p.replace('<!--HEAD-->', '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'sha256-%s\'; connect-src \'self\'; form-action \'none\'; base-uri \'none\'">' % h, 1), encoding='utf-8')
 
 def site(url, app):
     app = app or bool(url); pages = []; p = body(); policy = csp(p, app); shutil.rmtree(DIST, ignore_errors=True); path = lambda l: '' if l == 'en' else l + '/'
@@ -82,8 +87,8 @@ def site(url, app):
         out = p.replace('<!--HEAD-->', '\n'.join(head), 1).replace('<html lang="en" data-lang="en">', '<html lang="%s" data-lang="%s">' % (tag, l), 1)
         f = DIST / path(l) / 'index.html'; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(out, encoding='utf-8'); pages.append(out); print(f.relative_to(ROOT), f.stat().st_size)
     if (ROOT / 'docs/media/og.png').exists(): shutil.copy(ROOT / 'docs/media/og.png', DIST / 'og.png')
-    (DIST / '.htaccess').write_text('# Apache / LiteSpeed (Hostinger): security headers and compression\n<IfModule mod_headers.c>\nHeader always set X-Content-Type-Options "nosniff"\nHeader always set Referrer-Policy "no-referrer"\nHeader always set Content-Security-Policy "frame-ancestors \'none\'"\nHeader always set Permissions-Policy "camera=(), microphone=(), geolocation=()"\n</IfModule>\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/javascript application/javascript\n</IfModule>\nAddType application/manifest+json .webmanifest\n')
-    if app: installable(pages)
+    (DIST / '.htaccess').write_text('# Apache / LiteSpeed (Hostinger): security headers and compression\n<IfModule mod_headers.c>\nHeader always set X-Content-Type-Options "nosniff"\nHeader always set Referrer-Policy "no-referrer"\nHeader always set Content-Security-Policy "frame-ancestors \'none\'" "expr=%{REQUEST_URI} !~ m#/vt/#"\nHeader always set Permissions-Policy "camera=(), microphone=(), geolocation=()"\n</IfModule>\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/javascript application/javascript\n</IfModule>\nAddType application/manifest+json .webmanifest\n')
+    if app: installable(pages); lookup()
     c = DIST / 'cli' / 'packettriage.js'; c.parent.mkdir(); c.write_text(cli(), encoding='utf-8'); c.chmod(0o755); print(c.relative_to(ROOT), c.stat().st_size)
     if url:
         (DIST / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n' % url)

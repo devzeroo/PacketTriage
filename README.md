@@ -280,7 +280,7 @@ The exit code says how it ended, so it fits in a script or a pipeline. `--help` 
 
 ## Your capture stays with you
 
-- **There is no server.** The page reads the file inside the browser.
+- **The analysis has no server.** The page reads the file inside the browser. The only thing that ever uses the internet is the lookup on VirusTotal below, which is off until you ask for it.
 - **You choose what to export.** An exported PCAP holds the real content of the packets, and the page warns you before it writes one.
 - **What stays in the browser** is your settings: language, theme, focus, limits and rules. Never a capture, an address or a note.
 - **The browser enforces it.** The built page ships with a Content Security Policy that forbids every outgoing connection (`connect-src 'none'`) and pins each script by hash. Open the developer tools, Network tab, and check.
@@ -288,6 +288,15 @@ The exit code says how it ended, so it fits in a script or a pipeline. `--help` 
 - **Passwords found in a capture are never displayed.** PacketTriage only says that they are exposed.
 
 The link to report a wrong diagnosis fills in the name of the signature and the version. It never includes addresses or packets.
+
+### Lookup on VirusTotal (optional)
+
+Click **+ VirusTotal**, at the bottom of the menu, and save an API key of yours. A red tab lists the public addresses and domain names of the capture, the ones worth checking first at the top, each with its reason. Mark what you want to check. Private addresses and internal names are never listed.
+
+- **What leaves:** the addresses and names that you mark, and your key. Never the capture. A name can reveal a customer, so look at the list first.
+- **How:** VirusTotal does not answer pages directly, so each question passes through the server that hosts the app, which hands it over and records nothing. The app still cannot connect to anything: a small page apart, `vt/`, loaded only when you click, does the asking. The file opened from the disk uses the server of packettriage.com.
+- **Your key** stays in this browser, or only until the tab closes, and can be deleted. The app reads its limits and keeps to the pace: 4 questions per minute with a free key, which [cannot be used in commercial products or services](https://docs.virustotal.com/reference/public-vs-premium-api).
+- **To host it yourself:** `node tools/vt-relay.js` serves `dist/` with the lookup working, and the file also says how to add it to another server in Node.js. Without it, everything else works.
 
 ## How it works
 
@@ -359,6 +368,7 @@ node tests/streams.js      # the same captures cut, repeated, out of order and d
 node tests/fuzz.js         # random damage
 node tests/real.js         # downloads 42 public captures and checks them
 python3 build.py --app && node tests/app.js   # installs a hosted copy in a browser (needs Playwright)
+node tests/vt.js           # lookup on VirusTotal, against a stand-in (after build.py --app)
 python3 build.py && node tests/cli.js         # the command line
 node tests/screens.js                         # graph and map in a browser (needs Playwright)
 ```

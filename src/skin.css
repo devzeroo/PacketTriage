@@ -123,3 +123,10 @@ input[type=number]{background:var(--bg);color:var(--ink);border:1px solid var(--
 
 th .so,.tb th .so{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;white-space:nowrap;min-height:20px;padding:0}th .so i{font-style:normal;font-size:9px;opacity:.55}th .so:hover,th[aria-sort] .so{color:var(--ink)}th[aria-sort] .so i{opacity:1;color:var(--link)}th .so:focus-visible{outline:2px solid var(--tcp);outline-offset:3px;border-radius:3px}th.num .so{flex-direction:row-reverse}
 #ges a{color:var(--link)}#gmdb .sh .acts{margin-left:auto}
+/* VirusTotal */
+#vtk{min-height:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}#vtk:hover{color:var(--ink)}.rail-links{flex-wrap:wrap}
+#tabs #t-vt{color:var(--fail);border-color:color-mix(in srgb,var(--fail) 35%,transparent);background:color-mix(in srgb,var(--fail) 8%,transparent)}#tabs #t-vt[hidden]{display:none}#tabs #t-vt svg{color:var(--fail)}#tabs #t-vt[aria-selected=true]{background:color-mix(in srgb,var(--fail) 18%,transparent)}#tabs #t-vt[aria-selected=true]::before{background:var(--fail)}
+.vtout,#vtq,#vte{margin:0;padding:0 17px 12px;font-size:12.5px}#vtq:empty,#vte:empty{display:none}p.vtout.mut{padding-top:12px}.vtpl{display:flex;align-items:center;gap:7px;font-size:12px;margin-left:auto}#vtt input{width:18px;height:18px}
+.vtp{font-weight:650;font-size:12px}.vtp.p3{color:var(--fail)}.vtp.p2{color:var(--warn)}.vtp.p1{color:var(--mut)}b.vt.fail{color:var(--fail)}b.vt.warn{color:var(--warn)}
+#vkb{width:min(560px,calc(100vw - 24px));padding:20px 22px;color:var(--ink);background:var(--pan);border:1px solid var(--line);max-height:calc(100dvh - 24px);overflow:auto}#vkb::backdrop{background:#0009}#vkf{display:grid;gap:12px}#vkf p{margin:0}#vki{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--l2);border-radius:5px;padding:0 10px;min-height:40px;font-family:var(--mono)}
+@media(max-width:600px){.vtpl{margin-left:0}}

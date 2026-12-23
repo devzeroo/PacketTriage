@@ -4,7 +4,7 @@ const CACHE='packettriage-/*BUILD*/', KEEP=/*KEEP*/;
 addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(KEEP)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(L=>Promise.all(L.filter(k=>k.startsWith('packettriage-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{
-  const u=new URL(e.request.url); if(e.request.method!=='GET'||u.origin!==location.origin) return; u.search=''; u.hash='';
+  const u=new URL(e.request.url); if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.startsWith(new URL('vt/',location.href).pathname)) return; u.search=''; u.hash='';
   const page=e.request.mode==='navigate'; if(!page&&!KEEP.some(k=>new URL(k,location.href).href===u.href)) return;
   // the network first, so that a new version is used as soon as it is out; the copy when there is no answer
   e.respondWith((async()=>{ const c=await caches.open(CACHE), stop=new AbortController(), t=setTimeout(()=>stop.abort(),6000), kept=()=>c.match(u.href).then(r=>r||(page?c.match(new URL('./',location.href).href):undefined));
