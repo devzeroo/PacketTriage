@@ -130,3 +130,5 @@ th .so,.tb th .so{all:unset;box-sizing:border-box;cursor:pointer;display:inline-
 .vtp{font-weight:650;font-size:12px}.vtp.p3{color:var(--fail)}.vtp.p2{color:var(--warn)}.vtp.p1{color:var(--mut)}b.vt.fail{color:var(--fail)}b.vt.warn{color:var(--warn)}
 #vkb{width:min(560px,calc(100vw - 24px));padding:20px 22px;color:var(--ink);background:var(--pan);border:1px solid var(--line);max-height:calc(100dvh - 24px);overflow:auto}#vkb::backdrop{background:#0009}#vkf{display:grid;gap:12px}#vkf p{margin:0}#vki{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--l2);border-radius:5px;padding:0 10px;min-height:40px;font-family:var(--mono)}
 @media(max-width:600px){.vtpl{margin-left:0}}
+/* the one choice of the map that the capture cannot answer */
+#gmo.ask{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
