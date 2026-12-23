@@ -52,11 +52,11 @@ const iL=c=>mapL.has(c.a)?mapL.get(c.a):rowsL.length-1, iR=c=>{const k=keyR(c);r
 
 /* ---------- stage ---------- */
 const ipt=(ip,port)=>port?(ip.includes(':')?'['+ip+']':ip)+':'+port:ip;
-const cv=$('cv'), g=cv.getContext('2d'); let W=0,H=0,RH=36,DPR=1, dots=[], parts=[], tags=[], bricks=[];
+const cv=$('cv'), g=cv.getContext('2d'); let W=0,H=0,RH=36,DPR=1, dots=[], parts=[], tags=[], gates=[], gAt=0;
 function layout(){
   const m=$('mid'), r=m.getBoundingClientRect(); W=r.width; const e=$('rL').children[0]; RH=e?e.offsetHeight+5:36;
   H=r.height; DPR=Math.min(2,devicePixelRatio||1); cv.width=W*DPR; cv.height=H*DPR; cv.style.height=H+'px';
-  const n=Math.floor((H-34-26)/12); if(bricks.length!==n) bricks=Array.from({length:Math.max(4,n)},()=>({v:0,c:''}));
+  const n=Math.max(3,Math.floor((H-60)/18)), top=34+Math.max(0,(H-60-n*18)/2); if(gates.length!==n) gates=Array.from({length:n},()=>({v:0,o:0,c:'',shut:false})); gates.forEach((b,i)=>b.y=top+i*18+7);
   if(view==='flow') place(); if(view==='trip') jSize();
 }
 const yy=i=>34+i*RH+(RH-5)/2;
@@ -75,25 +75,27 @@ function toss(p,now,late){
   dots.push(d);
   const o=back?rowsR[r]:rowsL[l]; if(o){o.at=now;if(e){o.hit=now;o.s=e}else if(now-o.hit>900)o.s='ok'}
 }
-function brick(y,c,v){ const i=Math.round((y-34)/12); for(let k=-1;k<=1;k++){const b=bricks[i+k]; if(b){const nv=v*(k?0.55:1); if(nv>b.v||c===SC.fail){b.v=Math.max(nv,b.v);b.c=c}}} }
+// a packet opens the gates at its height; a blocked one finds them shut
+function knock(y,c,v,shut){ for(const b of gates){ const q=(y-b.y)/11, n=v*Math.exp(-q*q); if(n<(shut?.25:.06)||(!shut&&b.shut&&b.v>.3)) continue; if(shut||n>b.v){ b.v=n; b.c=c; b.shut=!!shut; } } }
 function drawWall(now){
   if(W<20) return; g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H);
   const mx=W/2; g.font='600 13px "Inter Variable",Inter,sans-serif'; g.textAlign='center'; g.fillStyle=col('mut'); g.fillText(tr('tr.net'),mx,21);
-  // wall
-  for(let i=0;i<bricks.length;i++){ const b=bricks[i],y=34+i*12; b.v*=0.955;
-    if(b.v>0.25&&b.c===SC.fail){ g.globalAlpha=b.v*0.16; g.fillStyle=b.c; g.beginPath(); g.arc(mx,y+5,26,0,7); g.fill(); }
-    g.globalAlpha=1; g.fillStyle=col('l3'); const w=i%2?[[-9,6],[-2,11]]:[[-9,11],[3,6]]; for(const [x,ww] of w) g.fillRect(mx+x,y,ww,10);
-    if(b.v>0.04){ g.globalAlpha=Math.min(1,b.v); g.fillStyle=b.c; for(const [x,ww] of w) g.fillRect(mx+x,y,ww,10); } }
+  // the network: a column of gates
+  const dt=Math.min(100,Math.max(0,now-gAt)); gAt=now;
+  for(const b of gates){ b.v*=Math.exp(-dt/330); if(b.v<.02) b.shut=false; b.o+=((b.shut?0:Math.min(1,b.v*1.5)*8)-b.o)*Math.min(1,dt/40);
+    if(b.shut&&b.v>.1){ const q=g.createRadialGradient(mx,b.y,0,mx,b.y,26); q.addColorStop(0,b.c); q.addColorStop(1,b.c+'00'); g.globalAlpha=b.v*.35; g.fillStyle=q; g.fillRect(mx-26,b.y-26,52,52); }
+    const sh=b.shut&&!RM?Math.sin(now*.046)*2.6*b.v:0; g.beginPath(); for(const s of [-1,1]) g.roundRect(mx+s*(2.6+b.o)-2+sh,b.y-7,4,14,2);
+    g.globalAlpha=1; g.fillStyle=SC.l2; g.fill(); if(b.v>.04){ g.globalAlpha=Math.min(1,b.v); g.fillStyle=b.c; g.fill(); } }
   g.globalAlpha=1;
   // dots
   const keep=[];
   for(const d of dots){
     const k=(now-d.t)/d.dur; if(k<0){keep.push(d);continue}
-    if(k>=1){ if(d.end==='boom'){ brick(d.yb,SC.fail,1); let ty=d.yb+4; while(tags.some(t=>now-t.t<800&&Math.abs(t.y-ty)<13)&&ty>50) ty-=14; tags.push({x:mx+(W<200?11:16),y:ty,s:d.tag,t:now,c:SC.fail}); for(let i=0;i<9&&parts.length<400;i++) parts.push({x:mx-8,y:d.yb,vx:-(20+Math.random()*95),vy:(Math.random()-.5)*110,t:now,l:500+Math.random()*600,c:Math.random()<.6?SC.fail:d.c}); const o=rowsR[d.R]; if(o){o.at=now;o.hit=now;o.s='fail'} }
+    if(k>=1){ if(d.end==='boom'){ knock(d.yb,SC.fail,1,true); let ty=d.yb+4; while(tags.some(t=>now-t.t<800&&Math.abs(t.y-ty)<13)&&ty>50) ty-=14; tags.push({x:mx+(W<200?11:16),y:ty,s:d.tag,t:now,c:SC.fail}); for(let i=0;i<9&&parts.length<400;i++) parts.push({x:mx-8,y:d.yb,vx:-(20+Math.random()*95),vy:(Math.random()-.5)*110,t:now,l:500+Math.random()*600,c:Math.random()<.6?SC.fail:d.c}); const o=rowsR[d.R]; if(o){o.at=now;o.hit=now;o.s='fail'} }
       else { const o=d.back?rowsL[d.L]:rowsR[d.R]; if(o){o.at=now;if(d.e){o.hit=now;o.s=d.e}else if(now-o.hit>900)o.s='ok'} } continue; }
     keep.push(d);
     const bw=X=>d.bow?d.bow*4*(X/W)*(1-X/W):0, x=d.x0+(d.x1-d.x0)*k, y=d.y0+(d.y1-d.y0)*k+bw(x), len=Math.hypot(d.x1-d.x0,d.y1-d.y0)||1, tl=Math.min(k,60/len), bx=x-(d.x1-d.x0)*tl, by=d.y0+(d.y1-d.y0)*(k-tl)+bw(bx);
-    if(!d.wall&&d.end!=='boom'&&k>=.5){ d.wall=1; brick(y,d.e?SC[d.e]:SC.ok,d.e?.95:.32); }
+    if(!d.wall&&d.end!=='boom'&&k>=.5-16/W){ d.wall=1; knock(y,d.e?SC[d.e]:SC.ok,d.e?1:.85); }
     const hot=d.e&&d.end!=='boom', c=hot?SC[d.e]:d.c;
     g.strokeStyle=c; g.globalAlpha=.38; g.lineWidth=1.6; g.beginPath(); g.moveTo(bx,by); g.lineTo(x,y); g.stroke(); g.globalAlpha=1;
     if(d.ev==='retx'||d.ev==='synre'){ g.save(); g.translate(x,y); g.rotate(Math.PI/4); g.fillStyle=c; g.fillRect(-4,-4,8,8); g.restore(); }
@@ -170,7 +172,7 @@ function frame(now){
         go(hot,lim); go(cold,lim-k); bucket-=k; wn=wn*.96+n; wk=wk*.96+k; ratio=wn/Math.max(1,wk); }
       if(T>=dur) holdEnd=now+4500; }
     draw(now);
-  } else if(tdots.length||fdots.length||rings.length||dots.length||parts.length||tags.length||bricks.some(b=>b.v>.04)) draw(now);
+  } else if(tdots.length||fdots.length||rings.length||dots.length||parts.length||tags.length||gates.some(b=>b.v>.04||b.o>.1)) draw(now);
   if(now-hudAt>110) hud(now);
 }
 const upto=(a,t)=>{let l=0,h=a.length;while(l<h){const m=(l+h)>>1;a[m]<=t?l=m+1:h=m}return l};

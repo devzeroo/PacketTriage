@@ -1,7 +1,7 @@
 /* Texts of the assets, root cause, performance, security and reports views: [English, Portuguese, Spanish] */
 I18N.add({
  // shell
- 't6':['Assets','Ativos','Activos'],'t7':['Security and timeline','Segurança e linha do tempo','Seguridad y línea de tiempo'],'t8':['Reports','Relatórios','Informes'],
+ 't6':['Assets','Ativos','Activos'],'t7':['Security and timeline','Segurança e timeline','Seguridad y timeline'],'t8':['Reports','Relatórios','Informes'],
  'x.area':['Analysis workspace','Área de análise','Área de análisis'],'x.space':['Workspace','Área de trabalho','Espacio de trabajo'],'x.local':['Local processing','Processamento local','Procesamiento local'],'x.stays':['Capture data stays in your browser.','A captura permanece no navegador.','La captura permanece en el navegador.'],'x.about':['About','Sobre','Acerca de'],'x.active':['Active capture','Captura ativa','Captura activa'],
  // assets
  'as.t':['Assets seen in the capture','Ativos vistos na captura','Activos vistos en la captura'],
