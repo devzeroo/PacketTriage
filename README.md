@@ -15,6 +15,10 @@
 [![Languages](https://img.shields.io/badge/UI-English%20%C2%B7%20Portugu%C3%AAs%20%C2%B7%20Espa%C3%B1ol-8B5CF6?style=flat-square)](#add-or-fix-a-translation)
 [![No upload](https://img.shields.io/badge/your%20capture-never%20uploaded-3F63F0?style=flat-square)](#your-capture-stays-with-you)
 
+### [Open it in your browser: packettriage.com](https://packettriage.com)
+
+Free, nothing to install, no account. Four example captures come built in.
+
 **[See it](#see-it-in-action)** · **[Quick start](#quick-start)** · **[What it finds](#what-it-finds)** · **[Assets and evidence](#assets-hunting-and-evidence)** · **[Graph and map](#investigation-graph-and-global-traffic)** · **[Before and after](#compare-before-and-after)** · **[Command line](#command-line)** · **[Privacy](#your-capture-stays-with-you)** · **[Add a signature](#add-a-signature)** · **[FAQ](#faq)**
 
 <br>
@@ -125,7 +129,11 @@ PacketTriage is the step **before** Wireshark. It reads the whole file, names wh
 
 ## Quick start
 
-You need Python 3 to build it and a current browser to use it. There is nothing else to install.
+**In the browser.** Go to [packettriage.com](https://packettriage.com) and click **Launch app**. Your capture is read by the page itself and is never uploaded. The app can be installed from the browser and then works without internet.
+
+**On your computer.** Download the `.html` file of the [latest release](https://github.com/devzeroo/PacketTriage/releases) and open it. It is the whole program in one file, and it works from the disk, with no server and no internet connection.
+
+**From the source.** You need only Python 3:
 
 ```bash
 git clone https://github.com/devzeroo/PacketTriage.git
@@ -133,9 +141,9 @@ cd PacketTriage
 python3 build.py
 ```
 
-Open `dist/index.html`. It works from the disk, with no server and no internet connection.
+Then open `dist/index.html`.
 
-No capture at hand? Four examples come built in, and there is a dark and a light mode. To make your own:
+No capture at hand? Open one of the four examples. To make your own:
 
 ```bash
 tcpdump -i eth0 -s 0 -w capture.pcap
@@ -152,7 +160,7 @@ python3 build.py --app
 python3 build.py --url https://your-domain.example
 ```
 
-The [releases](https://github.com/devzeroo/PacketTriage/releases) bring the page and the command line ready to use, with their SHA-256.
+The [releases](https://github.com/devzeroo/PacketTriage/releases) also bring this copy and the command line ready to use, with their SHA-256.
 
 ## What it finds
 
@@ -254,7 +262,7 @@ It also looks underneath, at what usually explains the damage: a name that point
 
 ## Command line
 
-The build also writes `dist/cli/packettriage.js`: the same engine and the same texts in one file for Node.js 18 or newer, with nothing to install.
+Each release brings the command line, and the build writes it to `dist/cli/packettriage.js`: the same engine and the same texts in one file for Node.js 18 or newer, with nothing to install.
 
 ```bash
 node packettriage.js analyze capture.pcap
@@ -272,7 +280,7 @@ The exit code says how it ended, so it fits in a script or a pipeline. `--help` 
 - **You choose what to export.** An exported PCAP holds the real content of the packets, and the page warns you before it writes one.
 - **What stays in the browser** is your settings: language, theme, focus, limits and rules. Never a capture, an address or a note.
 - **The browser enforces it.** The built page ships with a Content Security Policy that forbids every outgoing connection (`connect-src 'none'`) and pins each script by hash. Open the developer tools, Network tab, and check.
-- **Nothing is loaded from third parties.** Fonts are embedded, and there are no analytics.
+- **Nothing is loaded from third parties.** Fonts are embedded, and the app has no analytics. The presentation pages of packettriage.com, which never see a capture, count visits without cookies.
 - **Passwords found in a capture are never displayed.** PacketTriage only says that they are exposed.
 
 The link to report a wrong diagnosis fills in the name of the signature and the version. It never includes addresses or packets.
