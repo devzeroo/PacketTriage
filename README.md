@@ -19,11 +19,11 @@
 
 Free, nothing to install, no account. Four example captures come built in.
 
-**[See it](#see-it-in-action)** · **[Quick start](#quick-start)** · **[What it finds](#what-it-finds)** · **[Assets and evidence](#assets-hunting-and-evidence)** · **[Graph and map](#investigation-graph-and-global-traffic)** · **[Before and after](#compare-before-and-after)** · **[Command line](#command-line)** · **[Privacy](#your-capture-stays-with-you)** · **[Add a signature](#add-a-signature)** · **[FAQ](#faq)**
+**[See it](#see-it-in-action)** · **[Quick start](#quick-start)** · **[What it finds](#what-it-finds)** · **[Assets and evidence](#assets-hunting-and-evidence)** · **[Graph and map](#investigation-graph-and-global-traffic)** · **[VirusTotal and Flima AI](#virustotal-and-flima-ai)** · **[Before and after](#compare-before-and-after)** · **[Command line](#command-line)** · **[Privacy](#your-capture-stays-with-you)** · **[Add a signature](#add-a-signature)** · **[FAQ](#faq)**
 
 <br>
 
-<img src="docs/media/packets.gif" alt="Packets flying between clients and servers. Unanswered ones blow up at the gates in the middle, refused ones come back red, slow ones turn pink." width="860">
+<img src="docs/media/traffic.gif" alt="Packets flying between clients and servers. Unanswered ones blow up at the gates in the middle, refused ones come back red, slow ones turn pink." width="860">
 
 </div>
 
@@ -77,6 +77,14 @@ PacketTriage is the step **before** Wireshark. It reads the whole file, names wh
   <tr>
     <td><b>Follow the evidence.</b> The investigation graph links addresses, names, certificates, findings and indicators, and says what was seen and what was inferred.</td>
     <td><b>Where the traffic goes.</b> Countries and operators on a map that works without internet. Synthetic traffic. <a href="https://db-ip.com/">IP Geolocation by DB-IP</a>.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/flima-ai.png" alt="Conversation with Flima AI about a capture"></td>
+    <td width="50%"><img src="docs/media/virustotal.png" alt="VirusTotal Analysis tab"></td>
+  </tr>
+  <tr>
+    <td><b>Ask Flima AI.</b> Questions and reports about the capture, with Claude, OpenAI or DeepSeek and your own key. Each finding it cites opens the evidence. <a href="#virustotal-and-flima-ai">Optional</a>. Example answer.</td>
+    <td><b>Check on VirusTotal.</b> The addresses and names worth checking first, each with its reason. Only what you mark is sent. <a href="#virustotal-and-flima-ai">Optional</a>. Invented names and results.</td>
   </tr>
   <tr>
     <td><img src="docs/media/assets.png" alt="Assets tab"></td>
@@ -227,6 +235,29 @@ A place is an estimate about a point of the network, never about a person. Priva
 
 Limits: records of NetFlow are not in these two views, the direction of the bytes between two public addresses is not known, and the graph draws at most 1,000 entities at a time. The files export all that the filters select.
 
+## VirusTotal and Flima AI
+
+Two optional features ask someone outside, each with an API key of yours. Until you save a key, their tabs are gray and PacketTriage works without them. The capture itself is never sent.
+
+### Ask Flima AI
+
+Click **+ Flima AI**, at the bottom of the menu, choose Claude, OpenAI or DeepSeek, and save an API key of yours. That turns on the **Ask Flima AI** tab, which writes a report of the capture and answers questions about it. The model is told to refuse other subjects, and each finding it cites is a link to the evidence.
+
+- **What leaves:** a text summary of the analysis and your questions, sent to the provider you chose. Never the capture or the packets. You choose the parts, and **See exactly what is sent** shows the text first.
+- **Labels are not anonymity.** Private addresses, MAC addresses and internal names are replaced by labels such as `HOST_1` and restored on your screen. Public addresses and names, users and other text found in the packets can remain, so read the summary before you send it.
+- **How:** the browser talks to the provider directly, with no server in between. The app still cannot connect to anything: a small page apart, `ai/`, loaded only when you ask, can reach those three addresses and nothing else. The single page opened from the disk loads it from packettriage.com, which receives neither your key nor the text.
+- **Your key** lasts until the tab closes, unless you choose to keep it in this browser. The provider bills you, and the tab shows an estimate.
+- **An AI can be wrong.** Check the findings it cites. The diagnosis of PacketTriage does not depend on it.
+
+### VirusTotal Analysis
+
+Click **+ VirusTotal**, at the bottom of the menu, and save an API key of yours. That turns on the **VirusTotal Analysis** tab, which is gray until then. It lists the public addresses and domain names of the capture, the ones worth checking first at the top, each with its reason. Mark what you want to check. Private addresses and internal names are never listed.
+
+- **What leaves:** the addresses and names that you mark, and your key. Never the capture. A name can reveal a customer, so look at the list first.
+- **How:** VirusTotal does not answer pages directly, so each question passes through the server that hosts the app, which hands it over and records nothing. The app still cannot connect to anything: a small page apart, `vt/`, loaded only when you click, does the asking. The file opened from the disk uses the server of packettriage.com.
+- **Your key** stays in this browser, or only until the tab closes, and can be deleted. The app reads its limits and keeps to the pace: 4 questions per minute with a free key, which [cannot be used in commercial products or services](https://docs.virustotal.com/reference/public-vs-premium-api).
+- **To host it yourself:** `node tools/vt-relay.js` serves `dist/` with the lookup working, and the file also says how to add it to another server in Node.js. Without it, everything else works.
+
 ## Packets, smaller captures and anonymized copies
 
 In **Traffic**, switch the table to **Packets** and click one to see its fields, its bytes and the Wireshark filter of each field. The bytes are read again from your file, so nothing is kept twice.
@@ -280,7 +311,7 @@ The exit code says how it ended, so it fits in a script or a pipeline. `--help` 
 
 ## Your capture stays with you
 
-- **The analysis has no server.** The page reads the file inside the browser. Only two features ever use the internet, the lookup on VirusTotal and Flima AI, both described below and off until you save a key of yours and ask.
+- **The analysis has no server.** The page reads the file inside the browser. Only two features ever use the internet, the lookup on VirusTotal and Flima AI, both off until you save a key of yours and ask. [What each one sends](#virustotal-and-flima-ai).
 - **You choose what to export.** An exported PCAP holds the real content of the packets, and the page warns you before it writes one.
 - **What stays in the browser** is your settings: language, theme, focus, limits and rules. Never a capture, an address or a note.
 - **The browser enforces it.** The built page ships with a Content Security Policy that forbids every outgoing connection (`connect-src 'none'`) and pins each script by hash. The lookup on VirusTotal and Flima AI each run in a separate page with its own policy. Open the developer tools, Network tab, and check.
@@ -288,25 +319,6 @@ The exit code says how it ended, so it fits in a script or a pipeline. `--help` 
 - **Passwords found in a capture are never displayed.** PacketTriage only says that they are exposed.
 
 The link to report a wrong diagnosis fills in the name of the signature and the version. It never includes addresses or packets.
-
-### Lookup on VirusTotal (optional)
-
-Click **+ VirusTotal**, at the bottom of the menu, and save an API key of yours. That turns on the **VirusTotal Analysis** tab, which is gray until then. It lists the public addresses and domain names of the capture, the ones worth checking first at the top, each with its reason. Mark what you want to check. Private addresses and internal names are never listed.
-
-- **What leaves:** the addresses and names that you mark, and your key. Never the capture. A name can reveal a customer, so look at the list first.
-- **How:** VirusTotal does not answer pages directly, so each question passes through the server that hosts the app, which hands it over and records nothing. The app still cannot connect to anything: a small page apart, `vt/`, loaded only when you click, does the asking. The file opened from the disk uses the server of packettriage.com.
-- **Your key** stays in this browser, or only until the tab closes, and can be deleted. The app reads its limits and keeps to the pace: 4 questions per minute with a free key, which [cannot be used in commercial products or services](https://docs.virustotal.com/reference/public-vs-premium-api).
-- **To host it yourself:** `node tools/vt-relay.js` serves `dist/` with the lookup working, and the file also says how to add it to another server in Node.js. Without it, everything else works.
-
-### Flima AI (optional)
-
-Click **+ Flima AI**, at the bottom of the menu, choose Claude, OpenAI or DeepSeek, and save an API key of yours. That turns on the **Ask Flima AI** tab, which writes a report of the capture and answers questions about it. The model is told to refuse other subjects, and each finding it cites is a link to the evidence.
-
-- **What leaves:** a text summary of the analysis and your questions, sent to the provider you chose. Never the capture or the packets. You choose the parts, and **See exactly what is sent** shows the text first.
-- **Labels are not anonymity.** Private addresses, MAC addresses and internal names are replaced by labels such as `HOST_1` and restored on your screen. Public addresses and names, users and other text found in the packets can remain, so read the summary before you send it.
-- **How:** the browser talks to the provider directly, with no server in between. The app still cannot connect to anything: a small page apart, `ai/`, loaded only when you ask, can reach those three addresses and nothing else. The single page opened from the disk loads it from packettriage.com, which receives neither your key nor the text.
-- **Your key** lasts until the tab closes, unless you choose to keep it in this browser. The provider bills you, and the tab shows an estimate.
-- **An AI can be wrong.** Check the findings it cites. The diagnosis of PacketTriage does not depend on it.
 
 ## How it works
 
