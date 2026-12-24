@@ -19,7 +19,7 @@
 
 Free, nothing to install, no account. Four example captures come built in.
 
-**[See it](#see-it-in-action)** · **[Quick start](#quick-start)** · **[What it finds](#what-it-finds)** · **[Assets and evidence](#assets-hunting-and-evidence)** · **[Graph and map](#investigation-graph-and-global-traffic)** · **[VirusTotal and Flima AI](#virustotal-and-flima-ai)** · **[Before and after](#compare-before-and-after)** · **[Command line](#command-line)** · **[Privacy](#your-capture-stays-with-you)** · **[Add a signature](#add-a-signature)** · **[FAQ](#faq)**
+**[See it](#see-it-in-action)** · **[Quick start](#quick-start)** · **[What it finds](#what-it-finds)** · **[Assets and evidence](#assets-hunting-and-evidence)** · **[Graph and map](#investigation-graph-and-global-traffic)** · **[VirusTotal and Flima AI](#virustotal-and-flima-ai)** · **[Boss Mode](#boss-mode)** · **[Before and after](#compare-before-and-after)** · **[Command line](#command-line)** · **[Privacy](#your-capture-stays-with-you)** · **[Add a signature](#add-a-signature)** · **[FAQ](#faq)**
 
 <br>
 
@@ -85,6 +85,14 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
   <tr>
     <td><b>Ask Flima AI.</b> Questions and reports about the capture, with Claude, OpenAI or DeepSeek and your own key. Each finding it cites opens the evidence. <a href="#virustotal-and-flima-ai">Optional</a>. Example answer.</td>
     <td><b>Check on VirusTotal.</b> The addresses and names worth checking first, each with its reason. Only what you mark is sent. <a href="#virustotal-and-flima-ai">Optional</a>. Invented names and results.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/boss-mode.png" alt="Boss Mode tab"></td>
+    <td width="50%"><img src="docs/media/boss-contents.png" alt="The contents of a TLS conversation opened with its keys"></td>
+  </tr>
+  <tr>
+    <td><b>Open TLS with your keys.</b> Boss Mode makes the analysis again with the traffic open, and lists what could not be seen before. <a href="#boss-mode">Optional</a>. Synthetic traffic.</td>
+    <td><b>Read what was said.</b> Each request with its reply. Passwords, cookies and tokens stay covered until you ask to see them.</td>
   </tr>
   <tr>
     <td><img src="docs/media/assets.png" alt="Assets tab"></td>
@@ -251,6 +259,7 @@ Click **+ Flima AI**, at the bottom of the menu, choose Claude, OpenAI or DeepSe
 
 - **Three kinds of report:** technical, for the network team; a summary for managers; and one for a security incident. Save it in PDF, HTML or Markdown.
 - **What leaves:** a text summary of the analysis and your questions, sent to the provider you chose. Never the capture or the packets. You choose the parts, and **See exactly what is sent** shows the text first.
+- **With Boss Mode on**, the summary can carry what was inside the encrypted traffic, such as addresses of pages and names of files. Both screens warn you.
 - **Labels are not anonymity.** Private addresses, MAC addresses and internal names are replaced by labels such as `HOST_1` and restored on your screen. Public addresses and names, users and other text found in the packets can remain, so read the summary before you send it.
 - **How:** the browser talks to the provider directly, with no server in between. The app still cannot connect to anything: a small page apart, `ai/`, loaded only when you ask, can reach those three addresses and nothing else. The single page opened from the disk loads it from packettriage.com, which receives neither your key nor the text.
 - **Your key** lasts until the tab closes, unless you choose to keep it in this browser. The provider bills you, and the tab shows an estimate.
@@ -264,6 +273,30 @@ Click **+ VirusTotal**, at the bottom of the menu, and save an API key of yours.
 - **How:** VirusTotal does not answer pages directly, so each question passes through the server that hosts the app, which hands it over and records nothing. The app still cannot connect to anything: a small page apart, `vt/`, loaded only when you click, does the asking. The file opened from the disk uses the server of packettriage.com.
 - **Your key** stays in this browser, or only until the tab closes, and can be deleted. The app reads its limits and keeps to the pace: 4 questions per minute with a free key, which [cannot be used in commercial products or services](https://docs.virustotal.com/reference/public-vs-premium-api).
 - **To host it yourself:** `node tools/vt-relay.js` serves `dist/` with the lookup working, and the file also says how to add it to another server in Node.js. Without it, everything else works.
+
+## Boss Mode
+
+Most traffic is encrypted, and most captures only show who spoke with whom. If you have the keys, click **+ Boss Mode**, at the bottom of the menu, and open them together with the capture. The whole analysis is made again with the traffic open: signatures, cases, timeline, assets and reports see the HTTP, LDAP, SMTP and DNS that were inside. The **Boss Mode** tab lists the findings that were hidden, what stayed closed and why, and the contents of each conversation.
+
+| What you have | What it opens |
+|---|---|
+| **Key log** (`SSLKEYLOGFILE`), written by the browser or the application during the capture | TLS 1.2 and 1.3 |
+| **Private RSA key** of the server (PEM) | Only TLS 1.2 without forward secrecy, still common in old systems |
+| **A pcapng that carries its keys** | The same as a key log |
+
+To make a key log, close the browser, set the variable, open the browser from the same terminal and start the capture before you repeat the problem:
+
+```bash
+export SSLKEYLOGFILE=$HOME/keys.log   # Windows: set SSLKEYLOGFILE=%USERPROFILE%\keys.log
+```
+
+- **The keys stay in the memory of the page.** They are never saved or sent, and go away when you close it.
+- **Passwords, cookies and tokens are covered** in the contents, with a box to show them.
+- **It does not open** connections that started before the capture, TLS 1.0 and 1.1, QUIC (HTTP/3), DTLS, sessions with a pre-shared key alone, or private keys protected by a password.
+- **Care with Flima AI.** What was encrypted can enter the summary sent to the provider. Read it before you send it.
+- **Use only keys and traffic you are allowed to open.** A key log opens every session in it, so delete it when you finish.
+
+To try it, open [`boss-mode-exercise.pcap`](examples/boss-mode-exercise.pcap) and [`boss-mode-exercise.keys`](examples/boss-mode-exercise.keys) together. Without the keys nothing is wrong in that capture. With them, there are 7 findings.
 
 ## Packets, smaller captures and anonymized copies
 
@@ -322,10 +355,10 @@ The exit code says how it ended, so it fits in a script or a pipeline. `--help` 
 
 - **The analysis has no server.** The page reads the file inside the browser. Only two features ever use the internet, the lookup on VirusTotal and Flima AI, both off until you save a key of yours and ask. [What each one sends](#virustotal-and-flima-ai).
 - **You choose what to export.** An exported PCAP holds the real content of the packets, and the page warns you before it writes one.
-- **What stays in the browser** is your settings: language, theme, limits and rules. Never a capture, an address or a note.
+- **What stays in the browser** is your settings: language, theme, limits and rules. Never a capture, an address, a note or a key of [Boss Mode](#boss-mode).
 - **The browser enforces it.** The built page ships with a Content Security Policy that forbids every outgoing connection (`connect-src 'none'`) and pins each script by hash. The lookup on VirusTotal and Flima AI each run in a separate page with its own policy. Open the developer tools, Network tab, and check.
 - **Nothing is loaded from third parties.** Fonts are embedded, and the app has no analytics. The presentation pages of packettriage.com, which never see a capture, count visits without cookies.
-- **Passwords found in a capture are never displayed.** PacketTriage only says that they are exposed.
+- **Passwords found in a capture are not displayed.** PacketTriage only says that they are exposed. The one exception is yours to make: in traffic opened with Boss Mode they are covered, and you can choose to show them.
 
 The link to report a wrong diagnosis fills in the name of the signature and the version. It never includes addresses or packets.
 
@@ -383,6 +416,7 @@ They open in Wireshark too. All of them are invented and use private and documen
 | [`before-change.pcap`](examples/before-change.pcap) | Everything works, minutes before the change window |
 | [`after-change.pcap`](examples/after-change.pcap) | Firewall replaced, ERP on a new server, three integrations broken |
 | [`intrusion-exercise.pcap`](examples/intrusion-exercise.pcap) | One compromised workstation, from the download to the exfiltration. The "executable" is plain text |
+| [`boss-mode-exercise.pcap`](examples/boss-mode-exercise.pcap) | Encrypted traffic that looks healthy, with 7 faults inside. Open it with its [keys](examples/boss-mode-exercise.keys) in [Boss Mode](#boss-mode) |
 
 ## Tests
 
@@ -441,7 +475,7 @@ All text lives in `src/catalog/`, `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.
 
 **Does it replace Wireshark?** No. It tells you where to look, and Wireshark confirms it.
 
-**Can it see inside encrypted traffic?** Only with your keys. Without them it uses timing, volume and the TLS greeting, which already reveal most connection and performance problems. Click **+ Boss Mode**, at the bottom of the menu, and give a key log (`SSLKEYLOGFILE`), which opens TLS 1.2 and 1.3, or the private RSA key of the server, which only opens TLS 1.2 without forward secrecy. The analysis is made again with the traffic open. The keys stay in the memory of the page and are never saved or sent. To try it, use `boss-mode-exercise.pcap` and `boss-mode-exercise.keys`, in `examples/`.
+**Can it see inside encrypted traffic?** Only with your keys, in [Boss Mode](#boss-mode). Without them it uses timing, volume and the TLS greeting, which already reveal most connection and performance problems.
 
 **I am learning. Can it teach?** Every finding comes with an explanation for beginners.
 
