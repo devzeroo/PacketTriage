@@ -445,7 +445,7 @@ All text lives in `src/catalog/`, `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.
 
 **Will it catch every C2 channel or DNS tunnel?** No. Beaconing with a lot of jitter, a single long-lived connection, DNS over HTTPS and very slow tunnels can go unnoticed.
 
-**How large a capture can it open?** There is no limit on file size, because the file is read in parts. The detailed analysis covers **6 million packets**. In a test in Chrome, a 3.9 GB capture with 6 million packets opened in about a minute and a half, with a peak of 2.6 GB of memory, and the page kept working meanwhile. A capture with more than about a million conversations, such as a flood or a wide scan, reaches the memory limit of the browser earlier. What is beyond the limit is counted and summarized, with the services that failed, and you can pick any other part of the file to analyze in detail.
+**How large a capture can it open?** There is no limit on file size, because the file is read in parts. The detailed analysis covers **6 million packets**. In a test in Chrome, a 3.9 GB capture with 6 million packets opened in about a minute and a half, with a peak of 2.7 GB of memory, and the page kept working meanwhile. A capture with more than about a million conversations, such as a flood or a wide scan, reaches the memory limit of the browser earlier. What is beyond the limit is counted and summarized, with the services that failed, and you can pick any other part of the file to analyze in detail.
 
 ## License
 
