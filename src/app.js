@@ -318,7 +318,7 @@ function ladder(c){
   const M=[['cv.pk',nf(c.pk.length)],['cv.vol',size(c.bytes)],['cv.dur',ms(c.t1-c.t0)]]; if(c.rttS!==undefined) M.push(['cv.rs',ms(c.rttS)],['cv.rc',ms(c.rttC)]); if(c.retx) M.push(['cv.re',nf(c.retx)]); if(c.maxTh!==undefined) M.push(['cv.wait',ms(c.maxTh)]);
   $('dm').innerHTML=M.map(x=>`<div><span>${esc(tr(x[0]))}</span><b>${esc(x[1])}</b></div>`).join('')+(c.vlan?`<div><span>VLAN</span><b>${c.vlan}</b></div>`:'');
   const part=n=>{ let pv=null; $('lad').innerHTML=`<div class="ld mut"><span style="text-align:right">${esc(tr('ld.t'))}</span><span style="text-align:right">${esc(tr('ld.g'))}</span><span>${esc(tr('ld.p'))}</span></div>`+c.pk.slice(0,n).map(i=>{ const p=R.P.at(i),e=Engine.EV[p.ev],d=pv===null?null:p.t-pv; pv=p.t; return `<div class="ld"><span class="mono">${I18N.fix(p.t,dur<10?6:3)}</span><span class="mono ${d>1?'big':''}">${d===null?'':'+'+ms(d)}</span><div class="ar ${p.dir?'b':''} ${p.ev==='drop'?'drop':''} ${e||''}">${e?`<em>${esc(evC(p.ev))}</em> · `:''}${esc(Engine.info(p))} <button class="lk" data-pk="${i}">#${p.i}</button></div></div>`}).join('')+(c.pk.length>n?`<div class="sh"><button id="lm">${esc(tr('x.more'))}</button></div>`:''); const b=$('lm'); if(b) b.onclick=()=>part(n+500); };
-  part(200); if(!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop=0;
+  part(200); bmLine(c); if(!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop=0;
 }
 $('dcl').onclick=()=>$('dlg').close(); $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 
@@ -329,7 +329,7 @@ function prep(r){ for(const c of r.C){ c.ft=c.t0; if(c.st==='fail'){ const i=c.p
 const R0=(r,i)=>r.P.at(i);
 const SHARE={read:[0,.45],run:[.45,.35],send:[.8,.2]}, SAYS={read:'x.reading',run:'x.analyzing',send:'x.sending'}; // how much of the bar each stage takes
 // one analysis at a time per place (the page, slot A, slot B): a new file cancels the previous one. null: canceled
-const jobs={}; async function read(at,src,say,opt){ stopJob(at); const j=jobs[at]=Job.start(src,(s,p,n)=>{ j&&(j.now=()=>say(tr(SAYS[s],{p:Math.round(p*100),n}),SHARE[s][0]+SHARE[s][1]*p),j.now()); },opt); try{ const r=await j.done; if(r){ SRCS.set(r,src); if(RULES.length) Engine.runRules(r,RULES); } return r&&prep(r); } finally{ if(jobs[at]===j) delete jobs[at]; } }
+const jobs={}; async function read(at,src,say,opt){ stopJob(at); opt={...opt}; if(bmK&&!opt.shut) opt.boss=bmK; delete opt.shut; const j=jobs[at]=Job.start(src,(s,p,n)=>{ j&&(j.now=()=>say(tr(SAYS[s],{p:Math.round(p*100),n}),SHARE[s][0]+SHARE[s][1]*p),j.now()); },opt); try{ const r=await j.done; if(r){ SRCS.set(r,src); bmDone(at,src,r,opt); if(RULES.length) Engine.runRules(r,RULES); } return r&&prep(r); } finally{ if(jobs[at]===j) delete jobs[at]; } }
 const stopJob=at=>{ if(jobs[at]) jobs[at].stop(); };
 function headText(){ if(jobs.main&&jobs.main.now){ $('state').textContent=tr('x.load'); return jobs.main.now(); } if(!R) return; const c=R.cap; $('fname').textContent=name; $('meta').textContent=tr('x.meta',{n:R.stats.n,c:R.C.length,b:R.stats.bytes,d:R.stats.dur})+(c.t0>1e8?tr('x.from',{t:I18N.time(c.t0)}):'')+(exKey?tr('x.synth'):'.');
   const n=R.notes.map(x=>tr(x[0],x[1])).concat(R.caps.filter(x=>x.sig!=='cap-snap'||x.p.n>R.P.length*.5).map(x=>I18N.fmt(I18N.sig(x.sig).w||I18N.sig(x.sig).t,x.p))); $('notes').hidden=!n.length; $('notes').textContent=n.join(' ');
@@ -342,11 +342,11 @@ function setCap(r,nm,key){
 function badges(){ const b=R.D.filter(d=>d.sev!=='info').length,h=R.sigs.filter(s=>s.state==='hit').length; $('bD').textContent=b||''; $('bD').className=R.D.some(d=>d.sev==='crit')?'hot':''; $('bS').textContent=h||''; }
 const nice=e=>/^err\./.test(e.message)?tr(e.message,e.p):tr('err.other');
 async function tryLoad(u8,nm,key,opt){ $('err').hidden=true; $('state').textContent=tr('x.load'); $('state').className='off'; $('od').close(); const me=++loadNo, bar=(p,on)=>{ $('pg').hidden=$('stop').hidden=!on; $('pg').firstChild.style.width=p*100+'%'; $('pg').setAttribute('aria-valuenow',Math.round(p*100)); };
-  const back=()=>{ bar(0,false); $('ex').value=exKey; headText(); if(R) hud(performance.now(),true); else $('meta').textContent=''; };
+  const back=()=>{ bar(0,false); $('ex').value=exKey; headText(); if(R) hud(performance.now(),true); else $('meta').textContent=''; bmTab(); };
   try{ bar(0,true); $('meta').textContent=nm; const r=await read('main',u8,(t,p)=>{ $('meta').textContent=nm+'. '+t; bar(p,true); },opt); if(me!==loadNo) return false; if(!r){ back(); return false; } bar(0,false); setCap(r,nm,key); return true; }
   catch(e){ console.warn(e); if(me!==loadNo) return false; back(); $('err').textContent=nice(e); $('err').hidden=false; if(!$('od').open)$('od').showModal(); return false; } }
 let loadNo=0; $('stop').onclick=()=>{ $('open').focus(); stopJob('main'); };
-async function fromFile(L){ L=[...L||[]]; const f=L[0]; if(L.length>1?await tryLoad(L.map(f=>({src:f,name:f.name})),tr('mf.n',{n:L.length})):f&&await tryLoad(f,f.name)){ cB={name,R}; if(cA&&cA.demo) cA=null; if(cA||cB) compareView(); } }
+async function fromFile(L){ L=await bmSort([...L||[]]); const f=L[0]; if(L.length>1?await tryLoad(L.map(f=>({src:f,name:f.name})),tr('mf.n',{n:L.length})):f&&await tryLoad(f,f.name)){ cB={name,R}; if(cA&&cA.demo) cA=null; if(cA||cB) compareView(); } }
 $('open').onclick=()=>{$('err').hidden=true;$('od').showModal()}; $('tocx').onclick=()=>$('cx').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}); $('ocl').onclick=()=>$('od').close(); $('pick').onclick=()=>$('filei').click();
 $('filei').onchange=e=>{const L=[...e.target.files]; e.target.value=''; fromFile(L)}; $('txgo').onclick=()=>tryLoad(new TextEncoder().encode($('tx').value.padEnd(24)),'tcpdump');
 $('ex').onchange=e=>{const k=e.target.value; if(k) tryLoad(raw(k),FN[k],k)}; $('exd').onclick=async e=>{const b=e.target; save(FN[exKey],new Blob([await gunzip(raw(exKey))],{type:'application/vnd.tcpdump.pcap'}),b,'x.dl')};
@@ -364,7 +364,7 @@ addEventListener('keydown',e=>{ if(e.code==='Space'&&!/INPUT|TEXTAREA|SELECT|BUT
 /* ================= tabs ================= */
 const TABS=['traffic','diagnosis','signatures','assets','security','graph','global','compare','reports',...(vtKey()?['vt']:[])]; let tab='traffic';
 const PATHS=['path','topology']; // addresses that open the network path; the second is of older versions
-function go(t,push=true){ if(PATHS.includes(t)) return Inv.view('path'); if(!TABS.includes(t)) t='traffic'; tab=t; for(const x of TABS){ const s=x===t; $('t-'+x).setAttribute('aria-selected',s); $('t-'+x).tabIndex=s?0:-1; $('p-'+x).hidden=!s; } $('crumb').textContent=$('t-'+t).querySelector('span').textContent; if(t==='reports') reports(); if(t==='vt') vtTab(); if(t==='ai') aiTabV(); if(push&&location.hash.slice(1)!==t) try{history.replaceState(null,'','#'+t)}catch{location.hash=t} if(t==='graph') Inv.refresh(); if(t==='global') Atlas.refresh(); if(t==='traffic'&&R){layout();drawHist()} if(t==='compare'&&!cA&&!cB) demoCmp(); }
+function go(t,push=true){ if(PATHS.includes(t)) return Inv.view('path'); if(!TABS.includes(t)) t='traffic'; tab=t; for(const x of TABS){ const s=x===t; $('t-'+x).setAttribute('aria-selected',s); $('t-'+x).tabIndex=s?0:-1; $('p-'+x).hidden=!s; } $('crumb').textContent=$('t-'+t).querySelector('span').textContent; if(t==='reports') reports(); if(t==='vt') vtTab(); if(t==='ai') aiTabV(); if(t==='boss') bmTab(); if(push&&location.hash.slice(1)!==t) try{history.replaceState(null,'','#'+t)}catch{location.hash=t} if(t==='graph') Inv.refresh(); if(t==='global') Atlas.refresh(); if(t==='traffic'&&R){layout();drawHist()} if(t==='compare'&&!cA&&!cB) demoCmp(); }
 $('tabs').onclick=e=>{const b=e.target.closest('[role=tab]'); if(b&&TABS.includes(b.id.slice(2))) go(b.id.slice(2))};
 $('tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(d){const n=TABS[(TABS.indexOf(tab)+d+TABS.length)%TABS.length];e.preventDefault();go(n);$('t-'+n).focus()}};
 addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(PATHS.includes(h)||TABS.includes(h)) go(h,false)});
@@ -454,7 +454,7 @@ function texts(){
   for(const b of $('lgm').children){ const on=b.dataset.l===I18N.lang; b.setAttribute('aria-pressed',on); if(on){ const n=tr('x.lang')+': '+b.textContent; $('lgb').replaceChildren(b.firstChild.cloneNode(true),b.dataset.c); $('lgb').title=n; $('lgb').setAttribute('aria-label',n); } }
   $('ex').innerHTML=`<option value="">${esc(tr('x.examples'))}</option>`+[['company','x.ex0'],['office','x.ex1'],['intrusion','x.ex2'],['before','x.ex3'],['after','x.ex4']].map(x=>`<option value="${x[0]}">${esc(tr(x[1]))}</option>`).join(''); $('ex').value=exKey; modeBtn(); $('play').textContent=tr(playing?'x.pause':'x.play');
 }
-function setLang(l){ I18N.lang=l; try{localStorage.setItem('pt.lang',l)}catch{} texts(); setView(view); if(R){ headText(); findings(); services(); signatures(); intel(); const s=shown; apply(); shown=s; table(); } compareView(); toolTexts(); vtTab(); aiTabV(); $('crumb').textContent=$('t-'+tab).querySelector('span').textContent; }
+function setLang(l){ I18N.lang=l; try{localStorage.setItem('pt.lang',l)}catch{} texts(); setView(view); if(R){ headText(); findings(); services(); signatures(); intel(); const s=shown; apply(); shown=s; table(); } compareView(); toolTexts(); vtTab(); aiTabV(); bmTab(); $('crumb').textContent=$('t-'+tab).querySelector('span').textContent; }
 // the header shows only the language in use, and the others open from it
 function langMenu(on,back){ $('lgm').hidden=!on; $('lgb').setAttribute('aria-expanded',on); if(on) $('lgm').querySelector('[aria-pressed=true]').focus({preventScroll:true}); else if(back) $('lgb').focus({preventScroll:true}); }
 $('lgb').onclick=()=>langMenu($('lgm').hidden,true);
@@ -467,5 +467,5 @@ texts(); toolTexts(); setView(view);
 
 let nr=NR(); addEventListener('resize',()=>{if(NR()!==nr){nr=NR();if(R){buildRows();seek(T)}}});
 let hot={}; boot();
-const start=d=>{hot=d||{};go(TABS.includes(hot.tab)?hot.tab:location.hash.slice(1),false);tryLoad(raw('company'),FN.company,'company');requestAnimationFrame(frame)}; vtTab(); aiTabV(); start(); setTimeout(geoOwn,60);
+const start=d=>{hot=d||{};go(TABS.includes(hot.tab)?hot.tab:location.hash.slice(1),false);tryLoad(raw('company'),FN.company,'company');requestAnimationFrame(frame)}; vtTab(); aiTabV(); bmTab(); start(); setTimeout(geoOwn,60);
 }

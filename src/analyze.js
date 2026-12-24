@@ -37,12 +37,13 @@ brute scan-port scan-host`.split('\n').map(l=>{const a=l.split(' ');return [a[0]
   const nameFits=(n,host)=>{ n=n.toLowerCase(); host=host.toLowerCase(); return n===host||n.startsWith('*.')&&host.includes('.')&&host.slice(host.indexOf('.'))===n.slice(1); };
   const hop=t=>t==null?null:(t<=64?64:t<=128?128:255)-t; // routers crossed, from the TTL that arrived
 
+  const asked=p=>[p.app,...p.more||[]].find(a=>a&&a.k==='http'&&a.me)||p.app; // the request in a packet that may hold other messages too
   function analyze(cap,prog){
     const P=cap.pkts, C=[], cur=new Map(), names=new Map(), macs=new Map(), dur=cap.dur;
     const mk=(proto,a,b,cp,port,p)=>{const c={id:C.length,proto,a,b,cp,port,pk:[],bytes:0,by:[0,0],t0:p.t,t1:p.t,st:'ok',why:[],nm:''}; if(p.vni!==undefined){ c.vni=p.vni; c.vt=[p.ts,p.td]; } if(p.vlan) c.vlan=p.vlan; C.push(c);return c};
     const key=(x,a,ap,b,bp)=>{const l=a+'|'+ap,r=b+'|'+bp;return x+(l<r?l+'>'+r:r+'>'+l)};
     const side=()=>({next:null,maxT:0,lastAck:null,lastWin:-1,dup:0,data:0,retx:0,bytes:0,zero:0,fin:0,recent:[],gap:0});
-    let dupCap=0, dataSeg=0, retxSeg=0;
+    let dupCap=0, dataSeg=0, retxSeg=0; const sealed=cap.boss&&cap.boss.at; // Boss Mode: how each TLS session ended
     let capLost=0; const app=[], hev=[], ras=new Set(), ospf=new Map(), bfd=[], ssh=[], mine=[], tree=[], ntlm=[], simple=[], certs=[], stp=[], fhrp=new Map(), ntp=[], redir=[], bcast=new Map(), neigh=new Map(), dhcpEv=[], rloops=new Map(), l2loops=new Map(), odd=[], feat=new Set(['any']), hostHops=new Map(), hostMac=new Map();
     let ce=0,bad=0,frags=0,winT=-9,win=new Map(),llm=0;
     const snmp=[], kthr=[], otw=[], sniw=[], roast=[], noPre=[], ntl=[], rpc=new Map(), nds=new Map(), f6=new Map(), ike=new Map(), esp=new Map(), routes=new Map(), copies=[]; let tfr=0,tfI=-1;
@@ -137,12 +138,12 @@ brute scan-port scan-host`.split('\n').map(l=>{const a=l.split(' ');return [a[0]
           feat.add(ap.k); if(KNOW.has(ap.k)) know(ap,c,i,d,p);
           if(ap.k==='tls'){ if(ap.m==='ch'){c.ch=1;c.chI=i;c.ja3=ap.ja3;c.ja4=ap.ja4;c.al=ap.al; if(ap.sni){c.nm=c.sni=ap.sni; if(!names.has(c.b)) names.set(c.b,ap.sni)}} else if(ap.m==='sh'){c.sh=1;c.tlsv=ap.ver;c.cs=ap.cs;c.al1=ap.al} else if(ap.a==='unrecognized_name'&&ap.lvl===1) sniw.push([c,i]); else if(ap.lvl===2){alerts.push([c,i]);p.ev=p.ev||'alert'} }
           else if(ap.k==='http'){
-            if(ap.me){ c.req=ap; c.url=c.url||ap.me+' '+ap.url; if(ap.host){c.nm=c.nm||ap.host; if(!names.has(c.b)&&!/^[\d.]+$/.test(ap.host)&&ap.me!=='CONNECT') names.set(c.b,ap.host)} if(ap.basic) c.basic=i; if(ap.form) (c.form=c.form||[]).push(i); if(ap.atk) (c.atk=c.atk||[]).push(i); if(ap.ntlm) ntlm.push([c,i]); if(!d&&TLSP.has(c.port)&&ap.me!=='CONNECT') c.mix=1; c.httpq=(c.httpq||0)+1; if(/\.(exe|dll|msi|scr|ps1|hta|vbs|bat|jar)(\?|$)/i.test(ap.url)) c.exeq=i; }
-            else { if(c.ch) c.mix=1; const q=ap.q||c.req||{}; hev.push([c,i,ap.st,q]); if(ap.exe||(c.exeq!==undefined&&ap.st===200)) (c.exe=c.exe||[]).push(c.exeq??i); c.exeq=undefined; if(ap.st>=300&&ap.st<400&&ap.st!==304) { c.rd=(c.rd||0)+1; c.rdT=p.t; } else if(ap.st<300){ c.rd2=1; if(ap.st>=200) landed.set(c.a+'|'+c.b,p.t); } if(ap.st>=500) p.ev=p.ev||'http5'; else if(ap.st>=400&&ap.st!==404) p.ev=p.ev||'http4'; } }
+            if(ap.me){ c.req=ap; c.url=c.url||ap.me+' '+ap.url; if(ap.host){c.nm=c.nm||ap.host; if(!names.has(c.b)&&!/^[\d.]+$/.test(ap.host)&&ap.me!=='CONNECT') names.set(c.b,ap.host)} if(ap.basic&&!ap.dec) c.basic=i; if(ap.form&&!ap.dec) (c.form=c.form||[]).push(i); if(ap.atk) (c.atk=c.atk||[]).push(i); if(ap.ntlm&&!ap.dec) ntlm.push([c,i]); if(!d&&TLSP.has(c.port)&&ap.me!=='CONNECT'&&!ap.dec) c.mix=1; c.httpq=(c.httpq||0)+1; if(/\.(exe|dll|msi|scr|ps1|hta|vbs|bat|jar)(\?|$)/i.test(ap.url)) c.exeq=i; }
+            else { if(c.ch&&!ap.dec) c.mix=1; const q=ap.q||c.req||{}; hev.push([c,i,ap.st,q]); if(ap.exe||(c.exeq!==undefined&&ap.st===200)) (c.exe=c.exe||[]).push(c.exeq??i); c.exeq=undefined; if(ap.st>=300&&ap.st<400&&ap.st!==304) { c.rd=(c.rd||0)+1; c.rdT=p.t; } else if(ap.st<300){ c.rd2=1; if(ap.st>=200) landed.set(c.a+'|'+c.b,p.t); } if(ap.st>=500) p.ev=p.ev||'http5'; else if(ap.st>=400&&ap.st!==404) p.ev=p.ev||'http4'; } }
           else if(ap.k==='dns'){ if(ap.qr) for(const ip of ap.ans) if(ap.q&&!names.has(ip)) names.set(ip,ap.q); }
           else if(ap.k==='ssh'){ if(c.port!==22&&d) ssh.push([c,i]); } else if(ap.k==='mine') mine.push([c,i]);
           else if(ap.k==='smb'){ if(ap.v===1||ap.err){app.push([ap,c,i]); if(ap.err) p.ev=p.ev||'apperr'} if(ap.adm) tree.push([ap,c,i]); if(ap.ntlm) ntlm.push([c,i]); }
-          else if(ap.k==='ldap'){ if(ap.simple) simple.push([c,i]); if(ap.bad){app.push([ap,c,i]);p.ev=p.ev||'apperr'} }
+          else if(ap.k==='ldap'){ if(ap.simple&&!ap.dec) simple.push([c,i]); if(ap.bad){app.push([ap,c,i]);p.ev=p.ev||'apperr'} }
           else if(ap.k==='bgp'?ap.ty===3:ap.k==='krb'?ap.cl:ap.k==='sip'?ap.st>=400&&![401,407,487].includes(ap.st):ap.k==='rdp'||ap.k==='iscsi'?ap.code:ap.err&&ap.cl!==''){ app.push([ap,c,i]); p.ev=p.ev||'apperr'; }
         }
       } else if(p.proto==='UDP'){
@@ -180,6 +181,7 @@ brute scan-port scan-host`.split('\n').map(l=>{const a=l.split(' ');return [a[0]
       if(p.vni!==undefined&&p.dir!==undefined){ const v=c.vd=c.vd||[]; if(v[p.dir]===undefined) v[p.dir]=p.vni; else if(v[p.dir]!==p.vni&&!c.vmix) c.vmix=[v[p.dir],p.vni,i]; if(!c.vmix&&v[1-p.dir]!==undefined&&v[1-p.dir]!==p.vni) c.vmix=[v[1-p.dir],p.vni,i]; }
       if(p.ttl!=null&&p.src===c.b&&!(p.fl&F.RST)&&p.proto!=='ICMP'){ const h=hostHops.get(p.src); if(!h) hostHops.set(p.src,p.ttl); }
       if(p.sm&&!p.l2&&p.proto!=='ARP'){ const m=hostMac.get(p.src); if(!m) hostMac.set(p.src,p.sm); if(p.dm&&!(parseInt(p.dm.slice(0,2),16)&1)&&!hostMac.has(p.dst)) hostMac.set(p.dst,p.dm); }
+      if(sealed){ const o=sealed.get(p.i); if(o) c.tk=o; }
       p.c=c.id; c.pk.push(i); c.bytes+=p.len; if(p.src===c.a) c.by[0]+=p.len; else if(p.src===c.b) c.by[1]+=p.len; c.t1=p.t;
     }
 
@@ -394,8 +396,8 @@ brute scan-port scan-host`.split('\n').map(l=>{const a=l.split(' ');return [a[0]
     each(tcp.filter(c=>priv(c.a)&&!priv(c.b)&&!isMulti(c.b)),c=>c.a+'|'+byS(c),(a,c)=>{ const up=a.reduce((s,x)=>s+x.s[0].bytes,0),dn=a.reduce((s,x)=>s+x.s[1].bytes,0); if(up>=1e7&&up>=dn*20) F_('exfil',a,{sub:c.a+'|'+byS(c),vol:up,rec:dn}); });
     { const L=new Set([135,139,445,3389,5985,5986]); each(tcp.filter(c=>L.has(c.port)&&c.saT!==undefined&&priv(c.b)),c=>c.a,(a,c)=>{ const h=uc(a.map(x=>x.b)); if(h.length>=5) F_('lateral',a,{sub:c.a,hosts:h.length,n:a.length,ports:uc(a.map(x=>x.port)),names:h,ws:wip(c.a,'src')+' && tcp.flags.syn == 1'}); }); }
     each(tree,x=>x[1].a,a=>F_('smb-admin',a.map(x=>x[1]),{sub:a[0][1].a,srv:uc(a.map(x=>nm(x[1].b))),n:a.length,err:uc(a.map(x=>x[0].adm)),t:P.at(a[0][2]).t,ws:'smb2.tree || dcerpc'}));
-    each(tcp.filter(c=>c.exe),c=>c.b,(a,c)=>{ const q=P.at(c.exe[0]).app; F_('exe-http',a,{sub:c.b,n:a.reduce((s,x)=>s+x.exe.length,0),url:(q&&q.url||c.url||'').slice(0,80),t:P.at(c.exe[0]).t,ws:'http && '+wip(c.b)}); });
-    each(tcp.filter(c=>c.atk),c=>c.a+'|'+c.b,(a,c)=>{ const p=P.at(c.atk[0]); F_('web-attack',a,{sub:c.a+'|'+c.b,n:a.reduce((s,x)=>s+x.atk.length,0),url:(p.app.me+' '+p.app.url).slice(0,90),t:p.t,ws:'http.request && '+wip(c.a)}); });
+    each(tcp.filter(c=>c.exe),c=>c.b,(a,c)=>{ const q=asked(P.at(c.exe[0])); F_('exe-http',a,{sub:c.b,n:a.reduce((s,x)=>s+x.exe.length,0),url:(q&&q.url||c.url||'').slice(0,80),t:P.at(c.exe[0]).t,ws:'http && '+wip(c.b)}); });
+    each(tcp.filter(c=>c.atk),c=>c.a+'|'+c.b,(a,c)=>{ const p=P.at(c.atk[0]), q=asked(p); F_('web-attack',a,{sub:c.a+'|'+c.b,n:a.reduce((s,x)=>s+x.atk.length,0),url:(q.me+' '+q.url).slice(0,90),t:p.t,ws:'http.request && '+wip(c.a)}); });
     each(mine,x=>x[0].a,a=>F_('miner',a.map(x=>x[0]),{sub:a[0][0].a,n:a.length,t:P.at(a[0][1]).t}));
     each(C.filter(c=>c.ec&&c.ec.length>=20&&c.pz>200&&!priv(c.b)),c=>c.b,(a,c)=>F_('icmp-tun',a,{sub:c.b,n:a.reduce((s,x)=>s+x.ec.length,0),size:most(a.map(x=>x.pz)),ws:'icmp && data.len > 200'}));
     { const a=tcp.filter(c=>c.basic!==undefined); if(a.length) F_('clear-auth',a,{sub:'',names:uc(a.map(c=>c.nm||c.b)),t:P.at(a[0].basic).t,ws:'http.authbasic'}); }
@@ -443,13 +445,14 @@ brute scan-port scan-host`.split('\n').map(l=>{const a=l.split(' ');return [a[0]
     const caps=[], cn=(sig,p={})=>caps.push({sig,p});
     if(oneway) cn('cap-oneway'); if(dupCap>P.length*0.01) cn('cap-dup',{n:dupCap}); if(capLost>=5&&capLost>P.length*0.002) cn('cap-lost',{n:capLost});
     if(cap.trunc) cn('cap-cut',{n:P.length}); if(cap.snap>P.length*.02) cn('cap-snap',{n:cap.snap});
-    const notes=[]; if(cap.cut) notes.push(['note.limit',{n:P.length}]); if(cap.skip) notes.push(['note.skip',{n:cap.skip}]); if(cap.dmg) notes.push(['note.dmg',{n:cap.dmg}]); if(cap.text) notes.push(['note.text']); if(cap.nots) notes.push(['note.nots']);
+    const notes=[]; if(sealed&&[...sealed.values()].some(o=>o.s==='open')){ const L=C.filter(c=>c.tk); notes.push(['bm.note',{n:L.filter(c=>c.tk.s==='open').length,m:L.length}]); } if(cap.cut) notes.push(['note.limit',{n:P.length}]); if(cap.skip) notes.push(['note.skip',{n:cap.skip}]); if(cap.dmg) notes.push(['note.dmg',{n:cap.dmg}]); if(cap.text) notes.push(['note.text']); if(cap.nots) notes.push(['note.nots']);
     const sigs=SIGS.map(s=>{ const h=D.filter(d=>d.sig===s.id), cp=caps.filter(x=>x.sig===s.id); return {...s,hits:h.map(d=>d.id),caps:cp,...(h.length||cp.length?{state:'hit'}:!feat.has(s.need)?{state:'na'}:ABSENT.has(s.id)&&(oneway||dur<3)?{state:'na',why:oneway?'k.oneway':'k.short'}:{state:'clear'})}; });
 
     /* ---- network or application ---- */
     const svcs=[]; each(tcp.filter(c=>c.rttS!==undefined&&c.think.length),byS,(a,c)=>{ svcs.push({ip:c.b,port:c.port,nm:c.nm||names.get(c.b)||'',n:a.length,rtt:med(a.map(x=>x.rttS+(x.rttC||0))),think:med(a.flatMap(x=>x.think)),worst:most(a.map(x=>x.maxTh||0)),convs:new Set(a.map(x=>x.id))}); });
     svcs.sort((a,b)=>(b.rtt+b.worst)-(a.rtt+a.worst));
     for(const c of C){ for(const l of [c.tx,c.ec]) if(l) for(const x of l) x.c=null; if(c.s) c.s[0].recent=c.s[1].recent=null; } // the result holds no loops, so it can travel between threads
+    if(cap.boss) delete cap.boss.at;
     const stats={dataSeg,retxSeg,dupCap,oneway,dur,n:P.length,bytes:P.bytes}, X={P,C,D,names,macs,hostMac,neigh,stats,lost:lost?capLost:0};
     return {cap,P,C,D,names,notes,caps,svcs,sigs,feat,macs,neigh,hostHops,hostMac,onPath:[...new Set(icmpErr.filter(e=>e[0].app.m==='ttl').map(e=>e[0].src))],stats,hosts:hosts(X),perf:perf(X),rca:rca(X),hunt:hunt(X)};
   }
@@ -458,7 +461,7 @@ brute scan-port scan-host`.split('\n').map(l=>{const a=l.split(' ');return [a[0]
   const EV={drop:'fail',rst:'fail',icmp:'fail',dnserr:'fail',dhcpnak:'fail',apperr:'fail',alert:'fail',http5:'fail',nxd:'warn',http4:'warn',retx:'warn',synre:'warn',zero:'warn',arpdup:'warn',slow:'slow',dupack:'mute',ooo:'mute',ka:'mute',cdup:'mute'};
   const whyText=c=>c.why.map(w=>tr(w[0],w[1])).join(' · '), convName=c=>c.nm||(c.nk?tr(c.nk[0],c.nk[1]):'');
   function info(p){
-    const a=p.app, B=n=>tr('p.bytes',{n}), tc=p.proto==='TCP', base=tc?flagStr(p.fl)+(p.pl?' · '+B(p.pl):'')+(p.win===0&&!(p.fl&7)?' · win 0':''):'';
+    const a=p.app&&p.app.k==='h2'&&p.more&&p.more.find(x=>x.k==='http')||p.app, B=n=>tr('p.bytes',{n}), tc=p.proto==='TCP', base=tc?flagStr(p.fl)+(p.pl?' · '+B(p.pl):'')+(p.win===0&&!(p.fl&7)?' · win 0':''):'';
     if(a){ let s='';
       switch(a.k){
         case 'http': s=a.me?a.me+' '+a.url.slice(0,110):'HTTP '+a.st+' '+(a.txt||''); break;
@@ -480,6 +483,6 @@ brute scan-port scan-host`.split('\n').map(l=>{const a=l.split(' ');return [a[0]
   const txt=(d,h)=>{ const s=I18N.sig(d.sig), p={...d.p}; if(p.dt&&/^tls-(exp|soon)$/.test(d.sig)) p.date=I18N.date(p.dt); const f=(t,q)=>I18N.fmt(t,p,q); return {t:f(s.t),w:f(s.w,h),c:s.c.map(x=>f(x,h)),x:s.x.map(x=>f(x)),n:s.n,
     up:(d.up||[]).map(sure),dn:(d.dn||[]).map(sure)}; };
 /*COMPARE*/
-  return {MAXPK,least,most,sendPackets,takePackets,allPackets,RFIELDS:Object.keys(RF),ROPS:Object.keys(OPS),readLog,matchLog,readGeo,unpackGeo,readMmdb,readTable,geoTable,mergeGeo,normIp,scope,land,places,landAt,geoBase,geoSum,geoState,protoOf,SCOPES,certKey,graph,graphMore,graphPick,graphPlace,graphZones,zonePlace,graphPath,graphDiff,FATE,readRules,runRules,baseline,readBaseline,validate,criteria,mapOf,CRITERIA,points,packet,dissect,cut,anonymize,maskMap,fileOf,ifOf,hop,RCODE,attack,isPriv,readIoc,findIoc,kindOf,decode,analyze,info,svc,EV,SIGS,SIG,text,txt,whyText,convName,profile,compare};
+  return {readKeys,reveal,suiteName,bodyOf,masked,MAXPK,least,most,sendPackets,takePackets,allPackets,RFIELDS:Object.keys(RF),ROPS:Object.keys(OPS),readLog,matchLog,readGeo,unpackGeo,readMmdb,readTable,geoTable,mergeGeo,normIp,scope,land,places,landAt,geoBase,geoSum,geoState,protoOf,SCOPES,certKey,graph,graphMore,graphPick,graphPlace,graphZones,zonePlace,graphPath,graphDiff,FATE,readRules,runRules,baseline,readBaseline,validate,criteria,mapOf,CRITERIA,points,packet,dissect,cut,anonymize,maskMap,fileOf,ifOf,hop,RCODE,attack,isPriv,readIoc,findIoc,kindOf,decode,analyze,info,svc,EV,SIGS,SIG,text,txt,whyText,convName,profile,compare};
 })();
 if(typeof module!=='undefined') module.exports=Engine;

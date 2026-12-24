@@ -15,10 +15,10 @@
     const n=end-o, c=b[o], sp=st.sp, dp=st.dp; N=W=0;
     const more=()=>{N=-1}, is=(t,w)=>{N=t;W=Math.min(t,w)};
     if(st.chunk){ const e=nl(b,o,Math.min(end,o+200)); if(e<0){ if(n<200) return more(); st.chunk=0; } else { const m=/^([0-9a-f]{1,8})\s*(;.*)?\r?\n$/i.exec(latin(b,o,e)); if(m){ const l=parseInt(m[1],16); if(!l) st.chunk=0; return is(e-o+l+2,0); } st.chunk=0; } }
-    if(h2(st)&&st.sync){ if(n<9) return more(); const l=u24(b,o), t=b[o+3]; if(t>32) return; return is(9+l,t===1||t===5||t===9?9+l:t===3||t===7?9+Math.min(l,64):0); }
+    if(h2(st)&&st.sync&&!(st.first&&c===80)){ if(n<9) return more(); const l=u24(b,o), t=b[o+3]; if(t>32) return; return is(9+l,t===1||t===5||t===9?9+l:t===3||t===7?9+Math.min(l,64):0); }
     if(c===80&&b[o+1]===82){ if(n<24) return more(); if(latin(b,o,o+14)==='PRI * HTTP/2.0'){ st.h2=1; return is(24,0); } }
     // recognized by their first bytes, even when the capture starts in the middle
-    if(c>=20&&c<=24){ if(n<5){ if(n<2||b[o+1]===3) return more(); } else if(b[o+1]===3&&b[o+2]<=4){ const l=u16(b,o+3); if(l<=18432) return is(5+l,c===22||c===21?5+l:0); } }
+    if(c>=20&&c<=24){ if(n<5){ if(n<2||b[o+1]===3) return more(); } else if(b[o+1]===3&&b[o+2]<=4){ const l=u16(b,o+3); if(l<=18432) return is(5+l,c===22||c===21||BOSS?5+l:0); } }
     if(c>=65&&c<=90){ const h=latin(b,o,Math.min(end,o+8)), m=METH.find(x=>h.startsWith(x)||x.startsWith(h)); if(m){ if(n<m.length) return more(); return http(st,b,o,end,m); } }
     if(c===255&&(sp===179||dp===179)){ if(n<19) return more(); const l=u16(b,o+16); return b[o+15]===255&&l>=19&&l<=4096?is(l,l):0; }
     if(sp===445||dp===445||sp===139||dp===139){ if(c===0){ if(n<8) return more(); if(b[o+5]===83&&b[o+6]===77&&b[o+7]===66) is(4+u24(b,o+1),b[o+4]===0xfd?0:1200); } else if(c>=0x81&&c<=0x85){ if(n<4) return more(); is(4+u24(b,o+1),0); } return; }
@@ -58,13 +58,13 @@
 
   // Reads one message. e: end of the message; lim: end of the bytes at hand.
   function deliver(st,b,o,e,lim,pk,n){
-    const c=b[o], x=e-o; if(x<4) return; let a=null;
+    const c=b[o], x=e-o; if(x<4) return; let a=null; if(BOSS&&c>=20&&c<=23&&b[o+1]===3&&unseal(BOSS.cap,st,b,o,e,pk,n)) return;
     if((c===22||c===21)&&b[o+1]===3){
       if(c===21) a=parseTLS(b,o,e);
       else return hand(st,b,o,e,pk,n);
     } else if(c>=65&&c<=90) a=parseHTTP(b,o,Math.min(lim,Math.max(e,o+8192)));
     if(!a&&(st.sp===53||st.dp===53)&&st.sync) a=parseDNS(b,o+2,e);
-    give(pk,a||parseMisc(st,b,o,e),n);
+    give(pk,a||parseMisc(st,b,o,e),n,st);
   }
   // TLS handshake messages: several can share a record, and one can be spread over several records
   function hand(st,b,o,e,pk,n){
@@ -72,10 +72,10 @@
     if(st.hm){ const m=st.hm, x=new Uint8Array(m.length+e-q); x.set(m); x.set(b.subarray(q,e),m.length); st.hm=null; pk=st.hp; b=x; q=5; e=x.length; }
     while(q+4<=e){ const t=b[q], l=u24(b,q+1); if(t>24||l>(t===11?1<<20:1<<18)) break;
       if(q+4+l>e){ if((t===1||t===2||t===11)&&l<=MSG){ st.hm=b.slice(q-5,e); st.hp=pk; st.hn=n; } else { shake(b,q,e,pk,n,1); st.hs=q+4+l-e; } return; }
-      shake(b,q,q+4+l,pk,n); q+=4+l; }
+      shake(b,q,q+4+l,pk,n); if(BOSS) hear(st,b,q,q+4+l,pk); q+=4+l; }
   }
-  function shake(b,q,e,pk,n,cut){ const t=b[q]; if(t===1||t===2) give(pk,parseTLS(b,q-5,e,cut),n); else if(t===11&&!pk.cert){ const d=certDates(b,q,e); if(d){ pk.cert=d; const l=u24(b,q+7); if(!cut&&b[q+10]===0x30&&l>100&&q+10+l<=e) d.push(Hash.bytes(b.subarray(q+10,q+10+l))); } } } // [from, to, signed by itself, names, SHA-256 of the whole certificate when it is all there]
-  function give(pk,a,n){ if(!a) return; if(n>1) pk.rs=n; if(!pk.app||pk.app.g) pk.app=a; else if(Object.keys(a).length>1){ const m=pk.more=pk.more||[]; if(m.length<32) m.push(a); } }
+  function shake(b,q,e,pk,n,cut){ const t=b[q]; if(t===1||t===2) give(pk,parseTLS(b,q-5,e,cut),n); else if(t===11&&!pk.cert){ const d=certDates(b,q,e); if(d){ pk.cert=d; const z=q+(b[q+11]===0x30&&b[q+12]===0x82?11:10), l=u24(b,z-3); if(!cut&&b[z]===0x30&&l>100&&z+l<=e) d.push(Hash.bytes(b.subarray(z,z+l))); } } } // [from, to, signed by itself, names, SHA-256 of the whole certificate when it is all there]
+  function give(pk,a,n,st){ if(!a) return; if(st&&st.dec&&Object.keys(a).length>1) a.dec=1; if(n>1) pk.rs=n; if(!pk.app||pk.app.g) pk.app=a; else if(Object.keys(a).length>1){ const m=pk.more=pk.more||[]; if(m.length<32) m.push(a); } }
 
   const flow=(pk,sync)=>({sp:pk.sp,dp:pk.dp,proto:'TCP',nx:pk.seq,sync,first:1,skip:0,chunk:0,ln:0,rm:0,hs:0,hm:null,hp:null,hn:0,me:'',peer:null,b:null,bl:0,pk:null,n:0,h:null,hb:0});
   function drop(cap,st){ if(st.b){ cap.sb-=st.b.length; st.b=null; st.bl=0; st.pk=null; } }
@@ -97,19 +97,19 @@
         measure(st,b,o,end); if(N<0&&end-o>MSG) N=0;
         if(N<0||N>0&&W>end-o){ keep(cap,st,b,o,end,own); break; }
         const n=own===pk?1:st.n;
-        if(!N){ give(own,segment(st,b,o,end),n); st.sync=0; o=end; }
-        else { if(W) deliver(st,b,o,Math.min(end,o+N),end,own,n); if(N>end-o){ st.skip=N-(end-o); o=end; } else o+=N; }
+        if(!N){ give(own,segment(st,b,o,end),n,st); st.sync=0; o=end; }
+        else { const all=N; if(W) deliver(st,b,o,Math.min(end,o+all),end,own,n); if(all>end-o){ st.skip=all-(end-o); o=end; } else o+=all; } // what is inside a TLS record is measured too, and changes N
         st.first=0; own=pk;
       }
       if(o>=end) drop(cap,st);
     }
     // bytes the capture did not keep (snaplen)
-    if(miss>0){ if(!st.b&&st.skip>=miss) st.skip-=miss; else { partial(cap,st); st.skip=st.chunk=st.hs=0; st.sync=0; } }
+    if(miss>0){ if(!st.b&&st.skip>=miss) st.skip-=miss; else { partial(cap,st); st.skip=st.chunk=st.hs=0; st.sync=0; st.lost=1; } }
   }
   function release(cap,st){ while(st.h&&st.h.length){ const x=st.h[0], q=(x.s-st.nx)|0; if(q>0) return; st.h.shift(); st.hb-=x.b.length; cap.sb-=x.b.length; if(q+x.len>0) feed(cap,st,x.b,Math.min(-q,x.b.length),x.b.length,x.len+q,x.pk); } }
   // a segment never came: continue from the next one
-  function jump(cap,st,nx){ partial(cap,st); st.skip=st.chunk=st.hs=0; st.sync=0; st.nx=nx; cap.holes++; }
-  function settle(cap,st){ while(st.h&&st.h.length){ jump(cap,st,st.h[0].s); release(cap,st); } partial(cap,st); }
+  function jump(cap,st,nx){ partial(cap,st); st.skip=st.chunk=st.hs=0; st.sync=0; st.lost=1; st.nx=nx; cap.holes++; }
+  function settle(cap,st){ while(st.h&&st.h.length){ jump(cap,st,st.h[0].s); release(cap,st); } partial(cap,st); if(st.in) settle(cap,st.in); }
   function drain(cap){ if(!cap.fl) return; for(const st of cap.fl.values()) settle(cap,st); }
 
   function stream(cap,pk,b,d,end){

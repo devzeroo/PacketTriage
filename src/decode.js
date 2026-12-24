@@ -266,7 +266,7 @@ const Engine = (() => {
      strict: a packet that breaks the reader stops everything (tests).
      opt: {max: packets kept in detail, from, to: seconds after the first packet to keep in detail}. What is not kept is summarized. */
   async function decode(src,prog,strict,opt={}){
-    STRICT=!!strict; NF=null;
+    STRICT=!!strict; NF=null; const {boss,...rest0}=opt; opt=rest0; BOSS=bossOf(boss);
     if(!Array.isArray(src)) return finish(await load(null,{src,name:''},prog,opt));
     const L=[]; for(const f of src){ const c=await load(null,f,null,{max:1,peek:1}); if(c.text) throw new Error('err.mergetext'); L.push({...f,t0:c.t0??0,size:f.src.size??f.src.length}); } // in the order in which they were captured
     L.sort((a,b)=>a.t0-b.t0); const all=L.reduce((n,f)=>n+f.size,0)||1; let cap=null, done=0;
@@ -277,7 +277,7 @@ const Engine = (() => {
     const r=await reader(f.src), {u8,dv}=r;
     if(u8.length<24) throw new Error('err.empty');
     const m=dv.getUint32(0,false), cfg={0xa1b2c3d4:[false,1e6],0xd4c3b2a1:[true,1e6],0xa1b23c4d:[false,1e9],0x4d3cb2a1:[true,1e9]}[m], ng=m===0x0a0d0d0a;
-    if(ng||cfg){ cap=cap||Object.assign(newCap(ng?'pcapng':'pcap'),opt); cap.files.push({name:f.name,fmt:ng?'pcapng':'pcap',base:cap.no,ib:cap.ifs.length,i0:0,at:new Float64Array(1024),ifp:new Uint16Array(1024),heads:[],n:0}); return ng?pcapng(cap,r,prog):pcap(cap,r,cfg,prog); }
+    if(ng||cfg){ cap=cap||Object.assign(newCap(ng?'pcapng':'pcap'),opt); if(BOSS) BOSS.cap=cap; cap.files.push({name:f.name,fmt:ng?'pcapng':'pcap',base:cap.no,ib:cap.ifs.length,i0:0,at:new Float64Array(1024),ifp:new Uint16Array(1024),heads:[],n:0}); return ng?pcapng(cap,r,prog):pcap(cap,r,cfg,prog); }
     let bin=0; for(let i=0;i<Math.min(2000,u8.length);i++) if(u8[i]<9) bin++;
     if(bin>2) throw new Error('err.type');
     if(f.src.size>5e7) throw new Error('err.type'); await r.fill(0,6e7);
@@ -392,6 +392,7 @@ const Engine = (() => {
         const ol=dv.getUint32(o+8,le), cl=Math.min(ol,bl-16,ifs[0].snap||1e9); cap.nots=true;
         if(!add(cap,u8,o+12,cl,ol,cap.no*1e-3,ifs[0].lt,r.base+o,ib)) break;
       }
+      else if(ty===10&&bl>=20&&dv.getUint32(o+8,le)===0x544c534b&&!cap.peek){ const s=new TextDecoder().decode(u8.subarray(o+16,Math.min(e,o+16+dv.getUint32(o+12,le)))); cap.dsb=(cap.dsb||'')+s+'\n'; if(BOSS&&BOSS.own) readKeys(s,BOSS); } // the keys of TLS, kept inside the file (Decryption Secrets Block)
       o+=bl;
       if(prog&&++n%20000===0){prog(r.part());await tick()}
     }
@@ -434,7 +435,7 @@ const Engine = (() => {
   }
   function finish(cap){
     cap.flows=flowsOf(); delete cap.seen; delete cap.heap; delete cap.mem;
-    drain(cap); cap.fl=null; for(const f of cap.files){ f.at=f.at.slice(0,f.n); f.ifp=cap.ifu.size>1?f.ifp.slice(0,f.n):null; } total(cap);
+    drain(cap); cap.fl=null; bossEnd(cap); for(const f of cap.files){ f.at=f.at.slice(0,f.n); f.ifp=cap.ifu.size>1?f.ifp.slice(0,f.n):null; } total(cap);
     if(!cap.pkts.length){ if(cap.more) throw new Error('err.window'); const l=[...cap.lts]; throw Object.assign(new Error(l.length?'err.link':'err.none'),{p:{l:l.join(', ')}}); }
     const P=cap.pkts; P.order(); const z=P.t[0]; if(z<0){ cap.t0+=z; P.shift(z); } // the first record can be the one with the wrong time
     cap.dur=P.t[P.length-1];

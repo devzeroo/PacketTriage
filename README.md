@@ -397,8 +397,10 @@ node tests/streams.js      # the same captures cut, repeated, out of order and d
 node tests/fuzz.js         # random damage
 node tests/real.js         # downloads 42 public captures and checks them
 python3 build.py --app && node tests/app.js   # installs a hosted copy in a browser (needs Playwright)
+node tests/boss.js         # Boss Mode: TLS made by OpenSSL, opened, damaged and with the wrong keys
 node tests/vt.js           # lookup on VirusTotal, against a stand-in (after build.py --app)
 node tests/ai.js           # Flima AI, against stand-ins for the providers (after build.py --app)
+node tests/boss-page.js    # Boss Mode in a browser (after build.py)
 python3 build.py && node tests/cli.js         # the command line
 node tests/screens.js                         # graph and map in a browser (needs Playwright)
 ```
@@ -439,7 +441,7 @@ All text lives in `src/catalog/`, `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.
 
 **Does it replace Wireshark?** No. It tells you where to look, and Wireshark confirms it.
 
-**Can it see inside encrypted traffic?** No. It uses timing, volume and the TLS greeting, which already reveal most connection and performance problems.
+**Can it see inside encrypted traffic?** Only with your keys. Without them it uses timing, volume and the TLS greeting, which already reveal most connection and performance problems. Click **+ Boss Mode**, at the bottom of the menu, and give a key log (`SSLKEYLOGFILE`), which opens TLS 1.2 and 1.3, or the private RSA key of the server, which only opens TLS 1.2 without forward secrecy. The analysis is made again with the traffic open. The keys stay in the memory of the page and are never saved or sent. To try it, use `boss-mode-exercise.pcap` and `boss-mode-exercise.keys`, in `examples/`.
 
 **I am learning. Can it teach?** Every finding comes with an explanation for beginners.
 
