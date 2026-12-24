@@ -7,7 +7,8 @@ const Engine = (() => {
   const ALERT = {0:'close_notify',10:'unexpected_message',20:'bad_record_mac',40:'handshake_failure',42:'bad_certificate',43:'unsupported_certificate',44:'certificate_revoked',45:'certificate_expired',46:'certificate_unknown',47:'illegal_parameter',48:'unknown_ca',49:'access_denied',50:'decode_error',51:'decrypt_error',70:'protocol_version',71:'insufficient_security',80:'internal_error',86:'inappropriate_fallback',90:'user_canceled',112:'unrecognized_name',116:'certificate_required',120:'no_application_protocol'};
   const UNREACH = {0:'i.net',1:'i.host',2:'i.proto',3:'i.port',4:'i.frag',9:'i.filter',10:'i.filter',13:'i.filter'};
   const F = {FIN:1, SYN:2, RST:4, PSH:8, ACK:16, URG:32};
-  const MAXPK = 2000000; // each packet takes about 1.2 kB of browser memory
+  const MAXPK = 6000000; // packets kept in detail
+  const HEAP = 1.6e9; // and what their conversations and messages may take, about, of the 4 GB a browser gives a page (see weigh)
   // UDP services that should reply; one-way traffic is normal on the others.
   const TLSP=new Set([443,465,636,853,993,995,5986,6443,8443]);
   const UDP_REPLY = new Set([53,69,123,161,443,500,1812,1813,4500,5060]);
@@ -283,20 +284,29 @@ const Engine = (() => {
     return text(new TextDecoder().decode(r.u8));
   }
   // files: one entry for each file read, with the place of every packet, so that its bytes can be read again later
-  const newCap = fmt => ({fmt,pkts:[],t0:null,lts:new Set(),snap:0,skip:0,dmg:0,cut:false,trunc:false,ifs:[],ifu:new Set(),files:[],no:0,max:MAXPK});
+  const newCap = fmt => ({fmt,pkts:new Packets(),t0:null,lts:new Set(),snap:0,skip:0,dmg:0,cut:false,trunc:false,ifs:[],ifu:new Set(),files:[],no:0,max:MAXPK,mem:HEAP});
   const grow=(a,n)=>{ if(n<a.length) return a; const b=new a.constructor(Math.max(n+1,a.length*2)); b.set(a); return b; };
+  /* An attack or a scan opens a conversation with each packet, and a conversation costs far more memory than a packet.
+     Conversations are counted as they appear, with one bit for each in a table, which is close enough and takes 8 MB. */
+  function weigh(cap,pk){
+    const P=cap.pkts, n=pk.n, S=cap.seen||(cap.heap=0,cap.seen=new Uint32Array(1<<21)), mix=(a,b)=>{ a=Math.imul(a^b^a>>>15,0x9e3779b1); a=Math.imul(a^a>>>13,0x85ebca6b); return a^a>>>16; };
+    const first=k=>{ const w=k>>>11, b=1<<(k>>>6&31); if(S[w]&b) return false; S[w]|=b; return true; }, k=mix((mix(P.src[n],P.sp[n])+mix(P.dst[n],P.dp[n]))|0,P.proto[n]), a=pk.app;
+    if((pk.fl&18)===2){ first(k); if(first(mix(k,P.seq[n]))) cap.heap+=1600; } else if(first(k)) cap.heap+=1600;
+    if(a&&!a.g) cap.heap+=a.k==='dns'?350:150;
+  }
   function add(cap,u8,o,cl,ol,ts,lt,pos,ifx){
-    const no=++cap.no;
+    const no=++cap.no; if(!cap.pkts.fits()||cap.heap>cap.mem) cap.max=Math.min(cap.max,cap.pkts.length); // no memory left: the rest is summarized
     if(cap.pkts.length>=cap.max||cap.to!==undefined&&(cap.z0??=ts,ts-cap.z0<cap.from||ts-cap.z0>=cap.to)) return cap.peek?false:rest(cap,no,u8,o,cl,ol,ts,lt);
     if(cap.t0===null) cap.t0=ts;
     if(!(cap.t1>ts)) cap.t1=ts;
     if(cl<ol) cap.snap++;
-    LD=0;
+    LD=LE=0;
     let pk; const at={i:no,t:ts-cap.t0,len:ol};
-    try{ pk=frame(at,u8,o,o+cl,lt);      if(pk&&pk.proto==='TCP') stream(cap,pk,u8,LD,LE); }catch(e){ if(STRICT) throw e; pk=at.src?at:null; }
+    try{ pk=frame(at,u8,o,o+cl,lt); }catch(e){ if(STRICT) throw e; pk=at.src?at:null; LE=0; }
     cap.lts.add(lt);
     if(!pk||!pk.src){ cap.skip++; return true; }
-    cap.pkts.push(pk);
+    pk=cap.pkts.push(pk); if(pk.proto==='TCP'&&LE) try{ stream(cap,pk,u8,LD,LE); }catch(e){ if(STRICT) throw e; }
+    weigh(cap,pk);
     { const f=cap.files[cap.files.length-1]; if(!f.n) f.i0=no; const k=no-f.i0; f.n=k+1; cap.ifu.add(ifx); f.at=grow(f.at,k); f.ifp=grow(f.ifp,k); f.at[k]=pos; f.ifp[k]=ifx; }
     if(cap.more) slot(cap.more,ts,ol,0);
     return true;
@@ -323,8 +333,11 @@ const Engine = (() => {
 
   // The same packet seen by two of the files that were joined is kept once
   function same(cap){
-    const F=cap.files, of=p=>{ let k=F.length-1; while(k&&p.i<=F[k].base) k--; return k; }, seen=new Map(), P=cap.pkts; P.sort((a,b)=>a.t-b.t||a.i-b.i); cap.same=0;
-    cap.pkts=P.filter(p=>{ const a=p.app, k=[p.src,p.dst,p.proto,p.sp,p.dp,p.id,p.seq,p.ack,p.fl,p.pl,p.len,a&&a.k==='icmp'?a.id+'/'+a.sq:a&&a.k==='arp'?a.op+a.mac:a&&a.k==='dns'?a.id:''].join('|'), o=seen.get(k), f=of(p); if(o&&o[0]!==f&&p.t-o[1]<1){ cap.same++; seen.delete(k); return false; } seen.set(k,[f,p.t]); return true; });
+    const F=cap.files, of=p=>{ let k=F.length-1; while(k&&p.i<=F[k].base) k--; return k; }, P=cap.pkts, L=[]; let seen=new Map(), old=new Map(), from=-Infinity; P.order(); cap.same=0;
+    for(let n=0;n<P.length;n++){ const p=P.at(n), a=p.app, k=[p.src,p.dst,p.proto,p.sp,p.dp,p.id,p.seq,p.ack,p.fl,p.pl,p.len,a&&a.k==='icmp'?a.id+'/'+a.sq:a&&a.k==='arp'?a.op+a.mac:a&&a.k==='dns'?a.id:''].join('|'), f=of(p);
+      if(p.t-from>1){ old=seen; seen=new Map(); from=p.t; } // a copy comes within one second: nothing older has to be remembered
+      const o=seen.get(k)||old.get(k); if(o&&o[0]!==f&&p.t-o[1]<1){ cap.same++; seen.delete(k); old.delete(k); } else { seen.set(k,[f,p.t]); L.push(n); } }
+    if(cap.same) P.pick(L);
   }
   const CLMAX=0x100000, SCAN=4<<20; // largest packet accepted, and how far to look for the next good one after damage
   // A size that makes no sense means damaged bytes: look ahead for the next record that is followed by another one.
@@ -404,7 +417,7 @@ const Engine = (() => {
         if(f){ pk.proto='TCP';pk.pn=6; f=f[1]; pk.fl=(f.includes('S')?2:0)|(f.includes('F')?1:0)|(f.includes('R')?4:0)|(f.includes('P')?8:0)|(f.includes('.')?16:0);
           const q=/seq (\d+)/.exec(r),k=/ack (\d+)/.exec(r),w=/win (\d+)/.exec(r); pk.noseq=!q; pk.seq=q?+q[1]:0; pk.ack=k?+k[1]:0; pk.win=w?+w[1]:-1;
           const key=m[1]+m[2], rk=m[2].replace(/:$/,'')+m[1]+':';
-          if(pk.fl&2) isn[m[1]+'>'+m[2].replace(/:$/,'')]=pk; else if(q){ const y=isn[m[1]+'>'+m[2].replace(/:$/,'')]; if(y&&!y.rel&&((pk.seq-y.seq)>>>0)>2**30&&pk.seq<2**30){y.seq=0;y.rel=1} } }
+          if(pk.fl&2) isn[m[1]+'>'+m[2].replace(/:$/,'')]=pk; else if(q){ const y=isn[m[1]+'>'+m[2].replace(/:$/,'')]; if(y&&!y.rel&&((pk.seq-y.seq)>>>0)>2**30&&pk.seq<2**30){y.seq=y.at.seq=0;y.rel=1} } }
         else if(/ICMP6?/.test(r)){ pk.proto='ICMP'; pk.pn=1; const ic={k:'icmp',m:'other'}; let e;
           if((e=/echo (request|reply), id (\d+), seq (\d+)/.exec(r))) Object.assign(ic,{m:'echo',rep:e[1]==='reply',id:+e[2],sq:+e[3]});
           else if((e=/ICMP (\S+) (tcp|udp) port (\S+) unreachable/.exec(r))) Object.assign(ic,{m:'unreach',txt:'i.port',or:{src:b[0],dst:e[1],pn:e[2]==='tcp'?6:17,sp:0,dp:+e[3].replace(',','')||portOf(e[3].replace(',',''))}});
@@ -414,19 +427,17 @@ const Engine = (() => {
           pk.app=ic; }
         else { pk.proto='UDP'; pk.pn=17; if(a[1]===53||b[1]===53){ const d=/^(\d+)[*+$|%-]*\s*(?:\[[^\]]*\]\s*)?(.*)$/.exec(r); if(d){ const qy=/([A-Z]+)\? (\S+?)\.? /.exec(d[2]+' '), rc=/(NXDomain|ServFail|Refused)/i.exec(d[2]); pk.app={k:'dns',id:+d[1],qr:a[1]===53?1:0,rc:rc?{nxdomain:3,servfail:2,refused:5}[rc[1].toLowerCase()]:0,q:qy?qy[2]:'',ty:qy?qy[1]:'',ans:(d[2].match(/\bA (\d+\.\d+\.\d+\.\d+)/g)||[]).map(x=>x.slice(2))}; const l2=/\((\d+)\)\s*$/.exec(r); if(l2){pk.pl=+l2[1];pk.len=pk.pl+42} } } }
       } else { cap.skip++; continue; }
-      cap.pkts.push(pk);
+      pk.at=cap.pkts.push(pk);
     }
     if(!cap.pkts.length) throw new Error('err.text');
     return cap;
   }
   function finish(cap){
-    cap.flows=flowsOf();
+    cap.flows=flowsOf(); delete cap.seen; delete cap.heap; delete cap.mem;
     drain(cap); cap.fl=null; for(const f of cap.files){ f.at=f.at.slice(0,f.n); f.ifp=cap.ifu.size>1?f.ifp.slice(0,f.n):null; } total(cap);
     if(!cap.pkts.length){ if(cap.more) throw new Error('err.window'); const l=[...cap.lts]; throw Object.assign(new Error(l.length?'err.link':'err.none'),{p:{l:l.join(', ')}}); }
-    let ord=true; for(let i=1;i<cap.pkts.length;i++) if(cap.pkts[i].t<cap.pkts[i-1].t){ord=false;break}
-    if(!ord) cap.pkts.sort((a,b)=>a.t-b.t||a.i-b.i);
-    const z=cap.pkts[0].t; if(z<0){ cap.t0+=z; for(const p of cap.pkts) p.t-=z; } // the first record can be the one with the wrong time
-    cap.dur=cap.pkts[cap.pkts.length-1].t;
+    const P=cap.pkts; P.order(); const z=P.t[0]; if(z<0){ cap.t0+=z; P.shift(z); } // the first record can be the one with the wrong time
+    cap.dur=P.t[P.length-1];
     return cap;
   }
 

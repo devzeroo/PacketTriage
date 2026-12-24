@@ -2,7 +2,7 @@
    Each packet of point A is looked for at point B. What is missing was lost on the way, what took longer was held on the way,
    and what is different was changed on the way. The two clocks do not have to agree: the difference is measured. */
   function points(ra,rb){
-    const side=r=>{ const L=[]; for(const c of r.C){ if(!['TCP','UDP','ICMP'].includes(c.proto)) continue; L.push({c,r,p:c.pk.map(i=>r.P[i]).filter(p=>!p.frag||p.proto!=='Other')}); } return L; };
+    const side=r=>{ const L=[]; for(const c of r.C){ if(!['TCP','UDP','ICMP'].includes(c.proto)) continue; L.push({c,r,p:c.pk.map(i=>r.P.at(i)).filter(p=>!p.frag||p.proto!=='Other')}); } return L; };
     const A=side(ra), B=side(rb), k5=c=>{ const x=c.a+' '+(c.cp||0), y=c.b+' '+c.port; return (x<y?x+'|'+y:y+'|'+x)+c.proto; }, turned=(p,q)=>p.a===q.b&&p.b===q.a&&(p.cp||0)===q.port&&p.port===(q.cp||0)&&!(p.a===q.a&&p.b===q.b);
     // a packet described without what a router or a NAT may change
     const body=p=>{ const a=p.app; return p.proto==='ICMP'?a?[a.ty,a.id,a.sq,p.pl].join():'':p.proto==='TCP'?[p.fl&23,p.pl].join():[p.pl,a&&a.id!==undefined?a.id:'',a&&a.k==='rtp'?a.sq+'/'+a.ss:''].join(); };
@@ -22,7 +22,7 @@
         const isn=L=>{ const s=L.find(p=>p.fl&2); return s?s.seq:null; }, ia=tcp?isn(P):0, ib=tcp?isn(Q):0, rel=tcp&&ia!=null&&ib!=null&&ia!==ib, ids=(()=>{ const s=new Set(Q.map(p=>p.id).filter(Boolean)); let h=0,n=0; for(const p of P) if(p.id){ n++; if(s.has(p.id)) h++; } return n>0&&h>=n*.5; })();
         const key=(p,z)=>(tcp?((p.seq-(rel?z:0))>>>0)+','+(rel?'':p.ack)+',':'')+body(p)+(ids?','+(p.id||0):''), m=new Map(); for(const p of Q){ const k=key(p,ib); (m.get(k)||m.set(k,[]).get(k)).push(p); }
         const hit=[], miss=[]; for(const p of P){ const l=m.get(key(p,ia)); if(l&&l.length) hit.push([p,l.shift()]); else miss.push(p); } const extra=[...m.values()].flat();
-        const dl=hit.map(([p,q])=>T(rb,q)-T(ra,p)); if(dl.length) D[d].push(...dl); o.dir.push({hit,miss,extra,dl,ids,rel}); }
+        const dl=hit.map(([p,q])=>T(rb,q)-T(ra,p)); if(dl.length) for(const v of dl) D[d].push(v); o.dir.push({hit,miss,extra,dl,ids,rel}); }
       conv.push(o); }
     const hits=conv.reduce((s,o)=>s+o.dir[0].hit.length+o.dir[1].hit.length,0); if(!hits) return {ok:false,convs:[0,A.length,B.length]};
     // Captures of different moments can still hold equal contents, such as a monitor that asks the same thing every minute.
@@ -43,7 +43,7 @@
     const tot={ab:{n:0,lost:0,odd:0,d:[]},ba:{n:0,lost:0,odd:0,d:[]}}, rows=[];
     for(const o of conv){ const r={a:o.a.id,b:o.b.id,nat:o.nat,lost:[0,0],odd:[0,0],n:[0,0],d:[[],[]],when:[],ch:[]};
       for(const d of [0,1]){ const z=o.dir[d], fw=o.w[d]>0, k=fw?0:1, t=fw?tot.ab:tot.ba, L=(fw?z.miss:z.extra).filter(p=>inT(fw?T(ra,p):T(rb,p)-off)), X=(fw?z.extra:z.miss).filter(p=>inT(fw?T(rb,p)-off:T(ra,p)));
-        r.n[k]+=z.hit.length+L.length; r.lost[k]+=L.length; r.odd[k]+=X.length; t.n+=z.hit.length+L.length; t.lost+=L.length; t.odd+=X.length; const dl=z.dl.map(v=>Math.max(0,fw?v-off:off-v)); r.d[k].push(...dl); for(const v of dl) t.d.push(v); for(const p of L.slice(0,200)) r.when.push(fw?T(ra,p)-ra.cap.t0:T(rb,p)-off-ra.cap.t0);
+        r.n[k]+=z.hit.length+L.length; r.lost[k]+=L.length; r.odd[k]+=X.length; t.n+=z.hit.length+L.length; t.lost+=L.length; t.odd+=X.length; const dl=z.dl.map(v=>Math.max(0,fw?v-off:off-v)); for(const v of dl) r.d[k].push(v); for(const v of dl) t.d.push(v); for(const p of L.slice(0,200)) r.when.push(fw?T(ra,p)-ra.cap.t0:T(rb,p)-off-ra.cap.t0);
         // what the path changed
         const h=z.hit, one=(f,g)=>{ const m=new Map(); for(const [p,q] of h){ const u=f(p),v=f(q); if(u==null||v==null||u===v) continue; const x=u+'>'+v; m.set(x,(m.get(x)||0)+1); } const b=[...m].sort((x,y)=>y[1]-x[1])[0]; if(b&&b[1]>=(g||1)&&b[1]>=h.length*.5){ const [u,v]=b[0].split('>'); return fw?[u,v]:[v,u]; } return null; }, ch=(k,v,s)=>v&&r.ch.push({k,a:v[0],b:v[1],w:s,fw}); const syn=h.filter(([p])=>p.fl&2), o1=f=>{ for(const [p,q] of syn){ const u=f(p),v=f(q); if(u!==v) return fw?[u??0,v??0]:[v??0,u??0]; } return null; };
         ch('ttl',one(p=>p.ttl)); if(!d&&!turned(o.a,o.b)){ if(o.a.a!==o.b.a||(o.a.cp||0)!==(o.b.cp||0)) r.ch.push({k:'snat',a:o.a.a+(o.a.cp?':'+o.a.cp:''),b:o.b.a+(o.b.cp?':'+o.b.cp:'')}); if(o.a.b!==o.b.b||o.a.port!==o.b.port) r.ch.push({k:'dnat',a:o.a.b+(o.a.port?':'+o.a.port:''),b:o.b.b+(o.b.port?':'+o.b.port:'')}); }

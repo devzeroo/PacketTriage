@@ -28,5 +28,5 @@ const fileBase=()=>name.replace(/\.(pcapng|pcap|cap|gz)+$/gi,'').replace(/[^\w.-
 const giveFile=(suffix,type,text,b,k)=>{ const f=fileBase()+'-'+suffix; save(f,new Blob([text],{type}),b,k); log('lg.exp',{x:f,h:Hash.text(text)}); };
 // what identifies the capture in an exported file
 const captureId=()=>({file:K?K.name:name,bytes:K&&K.size||null,sha256:K&&K.sha||null,...(K&&!K.sha?{sha256_note:K.bad?'could not be calculated':'still being calculated when this file was made'}:{}),packets_read:R.stats.n,first_packet_utc:iso(0)||null,last_packet_utc:iso(R.stats.dur)||null,limits:R.notes.map(x=>tr(x[0],x[1])).concat(R.caps.map(x=>I18N.fmt(I18N.sig(x.sig).t,x.p)))});
-const packAt=(f,c)=>{ if(c>=0){ const i=R.C[c].pk.find(i=>R.P[i].i===f); if(i!==undefined) return i; } let a=0,b=R.P.length-1; while(a<=b){ const m=(a+b)>>1; if(R.P[m].i<f) a=m+1; else if(R.P[m].i>f) b=m-1; else return m; } return -1; };
+const packAt=(f,c)=>{ if(c>=0){ const i=R.C[c].pk.find(i=>R.P.at(i).i===f); if(i!==undefined) return i; } let a=0,b=R.P.length-1; while(a<=b){ const m=(a+b)>>1; if(R.P.at(m).i<f) a=m+1; else if(R.P.at(m).i>f) b=m-1; else return m; } return -1; };
 const whenOf=t=>utc(t)||sec(t), tally3=l=>l.reduce((m,k)=>(m[k]=(m[k]||0)+1,m),{});

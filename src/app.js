@@ -27,8 +27,8 @@ function apply(keepT){
   vis=new Uint8Array(R.C.length);
   tally={fail:[],warn:[],ok:[],na:[]};
   for(const c of R.C){ const b=(!pr||c.proto===pr)&&(!focus||focus.set.has(c.id))&&(ifx<0||ifHas(c,ifx))&&fs.every(f=>f(c)); if(b) tally[c.st].push(c.ft); vis[c.id]=b&&(!si||c.st===si)?1:0; } for(const k in tally) tally[k].sort((x,y)=>x-y);
-  seq=[]; for(let i=0;i<R.P.length;i++){const p=R.P[i]; if(vis[p.c]&&(mode==='all'||evs(p))&&(ifx<0||Engine.ifOf(R.cap,p.i)===ifx)) seq.push(i)}
-  slowT=[]; { let m=0; for(const i of seq){ const p=R.P[i], w=p.dir===1&&p.th||0; if(w>m){m=w;slowT.push([p.t,w,p.c])} } }
+  seq=[]; for(let i=0;i<R.P.length;i++){const p=R.P.at(i); if(vis[p.c]&&(mode==='all'||evs(p))&&(ifx<0||Engine.ifOf(R.cap,p.i)===ifx)) seq.push(i)}
+  slowT=[]; { let m=0; for(const i of seq){ const p=R.P.at(i), w=p.dir===1&&p.th||0; if(w>m){m=w;slowT.push([p.t,w,p.c])} } }
   $('foc').hidden=!focus; if(focus) $('foct').textContent=tr('tr.only',{t:focus.t()});
   buildRows(); drawHist(); shown=60; table(); seek(T);
 }
@@ -36,7 +36,7 @@ const keyR=c=>c.b+'|'+c.port, NR=()=>innerWidth<=760?9:14;
 function buildRows(){
   const L=new Map(),Q=new Map(), n=NR()-1;
   const bump=(m,k,w,c)=>{const o=m.get(k)||{k,c,w:0,f:0};o.w++;if(w)o.f++;m.set(k,o)};
-  for(const i of seq){const p=R.P[i],c=R.C[p.c],e=evs(p);bump(L,c.a,e,c);bump(Q,keyR(c),e,c)}
+  for(const i of seq){const p=R.P.at(i),c=R.C[p.c],e=evs(p);bump(L,c.a,e,c);bump(Q,keyR(c),e,c)}
   const top=m=>{const a=[...m.values()].sort((x,y)=>(Math.sqrt(y.w)+4*Math.sqrt(y.f))-(Math.sqrt(x.w)+4*Math.sqrt(x.f)));return a.length>n+1?[a.slice(0,n),a.length-n]:[a,0]};
   const mk=(el,m,right)=>{ const [a,rest]=top(m), map=new Map(); el.replaceChildren(); const rows=[];
     a.forEach((o,ix)=>{ const c=o.c,b=document.createElement('button'),ip=right?c.b:c.a; b.className='rw'; let nm=R.names.get(ip)||''; if(right) nm=(c.port?c.port+' '+(svc(c.port)||nm):Engine.convName(c)||c.proto.toLowerCase());
@@ -109,7 +109,7 @@ function drawWall(now){
 
 /* ---------- flow view (optional): ribbons between clients and services ---------- */
 let fdots=[], rings=[], pairs=[], pairOf=new Map();
-function buildPairs(){ const m=new Map(); for(const i of seq){ const p=R.P[i],c=R.C[p.c],l=iL(c),r=iR(c),k=l+'|'+r; let o=m.get(k); if(!o) m.set(k,o={l,r,n:0,seen:0,back:0,re:0,cv:new Map(),pr:{}}); o.n++; if(p.dir===1) o.back++; if(p.ev==='retx') o.re++; o.cv.set(c.id,c); o.pr[c.proto]=(o.pr[c.proto]||0)+1; }
+function buildPairs(){ const m=new Map(); for(const i of seq){ const p=R.P.at(i),c=R.C[p.c],l=iL(c),r=iR(c),k=l+'|'+r; let o=m.get(k); if(!o) m.set(k,o={l,r,n:0,seen:0,back:0,re:0,cv:new Map(),pr:{}}); o.n++; if(p.dir===1) o.back++; if(p.ev==='retx') o.re++; o.cv.set(c.id,c); o.pr[c.proto]=(o.pr[c.proto]||0)+1; }
   pairs=[...m.values()]; pairOf=m; for(const o of pairs){ const C=[...o.cv.values()], f=C.filter(c=>c.st==='fail').length; o.st=f>C.length/2?'fail':C.filter(slowC).length>C.length*.3?'slow':o.re>o.n*.02?'warn':''; o.f=f; o.cut=o.st==='fail'&&o.back<o.n*.1; o.p=Object.entries(o.pr).sort((a,b)=>b[1]-a[1])[0][0]; } place(); }
 function place(){ // ribbon widths and where each one touches its row
   const w=o=>Math.sqrt(o.n), SL={},SR={}; for(const o of pairs){SL[o.l]=(SL[o.l]||0)+w(o);SR[o.r]=(SR[o.r]||0)+w(o)} const mx=Math.max(1,...Object.values(SL),...Object.values(SR)), k=(RH-13)/mx; for(const o of pairs) o.w=Math.max(1.2,w(o)*k);
@@ -159,15 +159,15 @@ $('vw').onclick=e=>{const b=e.target.closest('button'); if(b) setView(b.dataset.
 
 /* ---------- clock ---------- */
 function count(p){ const c=R.C[p.c]; const l=rowsL[iL(c)],r=rowsR[iR(c)]; const e=evs(p); for(const o of [l,r]) if(o){ o.n++; if(e){ o.ew=(o.ew||0)+1; if(e==='fail'||!o.es) o.es=e; } } if(view==='flow'){ const o=pairOf.get(iL(c)+'|'+iR(c)); if(o) o.seen++; } if(p.proto==='TCP'&&p.pl>0&&!(p.fl&2)&&p.ev!=='cdup'){agg.seg++; if(p.ev==='retx')agg.re++} }
-function seek(t){ T=Math.max(0,Math.min(dur,t)); dots=[];parts=[];tags=[];fdots=[];rings=[]; for(const r of [...rowsL,...rowsR]){r.ew=0;r.es=''} for(const o of pairs) o.seen=0; agg={seg:0,re:0}; for(const r of rowsL)r.n=0; for(const r of rowsR)r.n=0; ptr=0; while(ptr<seq.length&&R.P[seq[ptr]].t<=T) count(R.P[seq[ptr++]]); if(view==='trip') jSeek(); if(view!=='wall') draw(performance.now()); hud(performance.now(),true); }
+function seek(t){ T=Math.max(0,Math.min(dur,t)); dots=[];parts=[];tags=[];fdots=[];rings=[]; for(const r of [...rowsL,...rowsR]){r.ew=0;r.es=''} for(const o of pairs) o.seen=0; agg={seg:0,re:0}; for(const r of rowsL)r.n=0; for(const r of rowsR)r.n=0; ptr=0; while(ptr<seq.length&&R.P.at(seq[ptr]).t<=T) count(R.P.at(seq[ptr++])); if(view==='trip') jSeek(); if(view!=='wall') draw(performance.now()); hud(performance.now(),true); }
 let bucket=20,last=performance.now(),hudAt=0,ratio=1,wn=0,wk=0;
 function frame(now){
   requestAnimationFrame(frame); const dt=Math.min(100,now-last); last=now; if(!R) return;
   if(playing){
     if(holdEnd){ if(now>holdEnd){holdEnd=0;seek(0)} }
-    else { const prev=T; T=Math.min(dur,T+dt/1000*speed); const s=ptr; while(ptr<seq.length&&R.P[seq[ptr]].t<=T) count(R.P[seq[ptr++]]);
+    else { const prev=T; T=Math.min(dur,T+dt/1000*speed); const s=ptr; while(ptr<seq.length&&R.P.at(seq[ptr]).t<=T) count(R.P.at(seq[ptr++]));
       bucket=Math.min(45,bucket+dt*.075); const n=ptr-s;
-      if(n){ const hot=[],cold=[]; const sp=Math.max(1,Math.ceil(n/400)); for(let i=s;i<ptr;i++){const p=R.P[seq[i]]; if(evs(p)) hot.push(p); else if((i-s)%sp===0) cold.push(p)}
+      if(n){ const hot=[],cold=[]; const sp=Math.max(1,Math.ceil(n/400)); for(let i=s;i<ptr;i++){const p=R.P.at(seq[i]); if(evs(p)) hot.push(p); else if((i-s)%sp===0) cold.push(p)}
         const lim=Math.max(0,Math.min(Math.floor(bucket),240-dots.length)); let k=0; const go=(a,m)=>{const st=Math.max(1,a.length/Math.max(1,m)); for(let i=0;i<a.length&&k<lim&&m>0;i+=st,k++){const p=a[Math.floor(i)]; launch(p,now,(T-p.t)/speed*1000)}};
         go(hot,lim); go(cold,lim-k); bucket-=k; wn=wn*.96+n; wk=wk*.96+k; ratio=wn/Math.max(1,wk); }
       if(T>=dur) holdEnd=now+4500; }
@@ -194,7 +194,7 @@ function setPlay(v){ playing=v; if(v&&T>=dur&&!holdEnd) seek(0); if(!v) holdEnd=
 /* ---------- timeline ---------- */
 function drawHist(){
   const h=$('hist'),r=h.getBoundingClientRect(); if(!r.width||!R) return; const d=Math.min(2,devicePixelRatio||1); h.width=r.width*d; h.height=r.height*d; const x=h.getContext('2d'); x.scale(d,d);
-  const n=Math.max(20,Math.floor(r.width/5)),A=new Float64Array(n),B=new Float64Array(n),C=new Float64Array(n),S=new Float64Array(n); for(const i of seq){const p=R.P[i],k=Math.min(n-1,Math.floor(p.t/dur*n)),e=evs(p); (e==='fail'?B:e==='warn'?C:e==='slow'?S:A)[k]++}
+  const n=Math.max(20,Math.floor(r.width/5)),A=new Float64Array(n),B=new Float64Array(n),C=new Float64Array(n),S=new Float64Array(n); for(const i of seq){const p=R.P.at(i),k=Math.min(n-1,Math.floor(p.t/dur*n)),e=evs(p); (e==='fail'?B:e==='warn'?C:e==='slow'?S:A)[k]++}
   let m=1; for(let i=0;i<n;i++) m=Math.max(m,A[i]+B[i]+C[i]+S[i]); const w=r.width/n, H2=r.height-4, sc=v=>v?Math.max(2.5,Math.sqrt(v/m)*H2):0;
   for(let i=0;i<n;i++){ const t=A[i]+B[i]+C[i]+S[i]; if(!t) continue; const h0=sc(t); let y=r.height; const seg=(v,c,min)=>{ if(!v) return; const hh=Math.max(min,h0*v/t); y-=hh; x.fillStyle=c; x.fillRect(i*w,y,w-1,hh); }; seg(B[i],SC.fail,3); seg(C[i],SC.warn,3); seg(S[i],SC.slow,3); seg(A[i],SC.l2,0); }
 }
@@ -226,15 +226,15 @@ function caseList(){
   $('dl').innerHTML=D.map(d=>`<button class="ci ${d.sev}" data-d="${d.id}" ${d.id===sel?'aria-current="true"':''}><span><b>${esc(Engine.txt(d).t)}</b><small><em>${esc(tr('sv.'+d.sev))}</em> · ${esc(tr('st.'+stepOf(d)))} · ${esc(sec(d.t))}</small></span></button>`).join('')||`<p class="sh mut">${esc(tr('ss.ok'))}</p>`;
 }
 const evC=e=>e?tr('e.'+e):'';
-function arrows(c,from,n){ const L=c.pk.slice(from,from+n); let pv=null; return L.map(i=>{ const p=R.P[i],k=Engine.EV[p.ev],gap=pv===null?0:p.t-pv; pv=p.t; return `<div class="ar ${p.dir?'b':''} ${p.ev==='drop'?'drop':''} ${k||''}">${k?`<em>${esc(evC(p.ev))}</em> · `:''}${esc(Engine.info(p).slice(0,72))}${gap>.2?` <small>${esc(tr('d.after',{t:gap}))}</small>`:''}</div>`; }).join(''); }
+function arrows(c,from,n){ const L=c.pk.slice(from,from+n); let pv=null; return L.map(i=>{ const p=R.P.at(i),k=Engine.EV[p.ev],gap=pv===null?0:p.t-pv; pv=p.t; return `<div class="ar ${p.dir?'b':''} ${p.ev==='drop'?'drop':''} ${k||''}">${k?`<em>${esc(evC(p.ev))}</em> · `:''}${esc(Engine.info(p).slice(0,72))}${gap>.2?` <small>${esc(tr('d.after',{t:gap}))}</small>`:''}</div>`; }).join(''); }
 function seen(d){ // real excerpt of the capture that shows the case
   const cs=[...d.convs].slice(0,400).map(i=>R.C[i]), s=Engine.SIG[d.sig];
   if((s.grp==='recon'||s.grp==='malw')&&cs.length>=6){ cs.sort((a,b)=>a.t0-b.t0); return `<h3>${esc(tr('d.first'))}</h3><div class="oc">${cs.slice(0,7).map(c=>`<span>${esc(sec(c.t0))}</span><span>${esc(c.a)} → ${esc(c.b)}${c.port?':'+c.port:''} <b class="${c.st==='ok'?'na':c.st}" style="color:var(--c)">${esc((c.tx&&c.tx[0]?c.tx[0].q.slice(0,56):'')||Engine.whyText(c)||Engine.convName(c))}</b></span>`).join('')}</div>`; }
-  let best=null; for(const c of cs){ const k=c.pk.findIndex(i=>evs(R.P[i])&&Math.abs(R.P[i].t-d.t)<1e-6), j=k>=0?k:c.pk.findIndex(i=>evs(R.P[i])); if(j>=0&&(!best||k>=0)){best=[c,j]; if(k>=0) break} } if(!best&&cs[0]) best=[cs[0],Math.min(1,cs[0].pk.length-1)]; if(!best) return '';
-  const [c,j]=best, from=j<4?0:j-2, n=6, last=R.P[c.pk[Math.min(c.pk.length,from+n)-1]];
+  let best=null; for(const c of cs){ const k=c.pk.findIndex(i=>evs(R.P.at(i))&&Math.abs(R.P.at(i).t-d.t)<1e-6), j=k>=0?k:c.pk.findIndex(i=>evs(R.P.at(i))); if(j>=0&&(!best||k>=0)){best=[c,j]; if(k>=0) break} } if(!best&&cs[0]) best=[cs[0],Math.min(1,cs[0].pk.length-1)]; if(!best) return '';
+  const [c,j]=best, from=j<4?0:j-2, n=6, last=R.P.at(c.pk[Math.min(c.pk.length,from+n)-1]);
   return `<h3>${esc(tr('d.seen'))}</h3><div class="hd"><span>${esc(c.a)}</span><span>${esc(c.b)}${c.port?':'+c.port:''}</span></div>${arrows(c,from,n)}${last&&last.ev==='drop'?`<div class="no">✕ ${esc(tr('d.noans'))}</div>`:''}<button class="lk" data-lad="${c.id}">${esc(tr('d.convo'))}</button>`;
 }
-function times(D){ const T0=new Set(); for(const d of D){ let k=0; for(const id of d.convs){ if(k>300) break; const c=R.C[id],k0=k; for(const i of c.pk) if(evs(R.P[i])&&k++<300) T0.add(R.P[i].t); if(k===k0){T0.add(c.ft);k++} } if(!k) T0.add(d.t); } return [...T0]; }
+function times(D){ const T0=new Set(); for(const d of D){ let k=0; for(const id of d.convs){ if(k>300) break; const c=R.C[id],k0=k; for(const i of c.pk) if(evs(R.P.at(i))&&k++<300) T0.add(R.P.at(i).t); if(k===k0){T0.add(c.ft);k++} } if(!k) T0.add(d.t); } return [...T0]; }
 const strip=a=>a.map(t=>`<i style="left:${Math.min(99.4,t/dur*100).toFixed(2)}%"></i>`).join('');
 const upLink=d=>{ const l=R.rca.links.find(x=>x.b===d.id), a=mitre(d.sig); return (l?`<p class="upl">${esc(tr(l.k==='s'?'rc.aft':l.c===2?'rc.of':'rc.may'))} <button class="lk" data-d="${l.a}">${esc(ttl(l.a))}</button></p>`:'')+(a?`<p class="atts">${a}</p>`:''); };
 function caseCard(){
@@ -249,7 +249,7 @@ function caseCard(){
 ${sn?`<section class="vs">${exp&&!/oc"/.test(sn)?`<div><h3>${esc(tr('d.exp'))}</h3><div class="hd"><span>${esc(tr('tr.cl'))}</span><span>${esc(tr('cv.server'))}</span></div>${exp}</div>`:''}<div ${exp&&!/oc"/.test(sn)?'':'style="grid-column:1/-1"'}>${sn}</div></section>`:''}
 ${x.x.length?`<section class="nx"><h3>${esc(tr('d.next'))}</h3><ol>${x.x.map(t=>`<li>${rich(esc(t),1)}</li>`).join('')}</ol></section>`:''}
 <section class="two">${x.c.length?`<section><h3>${esc(tr('d.cause'))}</h3>${x.c.length>1&&s.step<6?`<p class="hint">${esc(tr('d.caused'))}</p>`:''}<ol>${x.c.map(t=>`<li>${rich(t)}</li>`).join('')}</ol></section>`:''}
-<section><h3>${esc(tr('d.when'))}</h3><div class="strip">${strip(tt)}</div><p class="hint" style="margin-top:6px">${esc(tr('d.whend',{a:sec(Math.min(...tt)),b:sec(Math.max(...tt))}))}</p>${cl.length?`<h3 style="margin-top:16px">${esc(tr('d.who'))}</h3><div class="chips">${cl.slice(0,10).map(c=>`<span>${esc(c)}</span>`).join('')}${cl.length>10?`<span>+${cl.length-10}</span>`:''}</div>`:''}</section></section>
+<section><h3>${esc(tr('d.when'))}</h3><div class="strip">${strip(tt)}</div><p class="hint" style="margin-top:6px">${esc(tr('d.whend',{a:sec(Engine.least(tt)),b:sec(Engine.most(tt))}))}</p>${cl.length?`<h3 style="margin-top:16px">${esc(tr('d.who'))}</h3><div class="chips">${cl.slice(0,10).map(c=>`<span>${esc(c)}</span>`).join('')}${cl.length>10?`<span>+${cl.length-10}</span>`:''}</div>`:''}</section></section>
 ${x.up.length||x.dn.length?`<section><h3>${esc(tr('d.sure'))}</h3><p>${esc(tr(d.conf))}</p><ul class="cf">${x.up.map(t=>`<li class="ok">${esc(t)}</li>`).join('')}${x.dn.map(t=>`<li class="warn">${esc(t)}</li>`).join('')}</ul></section>`:''}
 <section><h3>${esc(tr('d.ws'))}</h3><div class="wf"><code>${esc(d.ws)}</code><button data-ws>${esc(tr('x.copy'))}</button>${d.convs.size&&R.cap.files.length?`<button data-xp>${esc(tr('xp.case'))}</button>`:''}${d.convs.size?`<button class="pri" data-see>${esc(tr('x.see'))}</button>`:''}</div></section>
 ${d.rel.length?`<section><h3>${esc(tr('d.rel'))}</h3>${d.rel.map(i=>`<p><button class="lk" data-d="${i}">${esc(Engine.txt(R.D[i]).t)}</button></p>`).join('')}</section>`:''}
@@ -273,7 +273,7 @@ function services(){
   $('sl').innerHTML='<div class="ax"><i></i><div>'+['1 ms','10 ms','100 ms','1 s','10 s'].map((x,i)=>`<span style="${i===4?'right:0':`left:${i*25}%;`+(i?'transform:translateX(-50%)':'')}">${x}</span>`).join('')+'</div><i></i></div>'+a.map((s,i)=>{ const x=pos(s.rtt),y=pos(s.worst),v=s.worst>1&&s.worst>s.rtt*5?['sl.app','warn']:s.rtt>.2?['sl.net','slow']:['sl.ok','ok'];
     return `<button class="r" data-i="${i}"><span><b>${esc(s.ip)}:${s.port}</b><small>${esc(s.nm||svc(s.port)||'')} · ${esc(tr('sl.c',{n:s.n}))}</small></span><span class="tr"><i style="left:${Math.min(x,y)}%;width:${Math.abs(y-x)}%"></i><u style="left:${x}%;--c:var(--tcp)"></u><u style="left:${y}%;--c:var(--warn)"></u></span><span><em class="${v[1]}" style="color:var(--c)">${esc(tr(v[0]))}</em><small>${esc(tr('sl.v',{a:s.rtt,b:s.worst}))}</small></span></button>`}).join('');
 }
-$('sl').onclick=e=>{const b=e.target.closest('.r'); if(b){const s=R.svcs[b.dataset.i]; setFocus(()=>s.ip+':'+s.port,s.convs,Math.min(...[...s.convs].map(i=>R.C[i].t0)))}};
+$('sl').onclick=e=>{const b=e.target.closest('.r'); if(b){const s=R.svcs[b.dataset.i]; setFocus(()=>s.ip+':'+s.port,s.convs,Engine.least([...s.convs].map(i=>R.C[i].t0)))}};
 
 /* ---------- conversations ---------- */
 const O={fail:0,warn:1,na:2,ok:3};
@@ -292,7 +292,7 @@ function ladder(c){
   $('dhs').innerHTML=`<span class="${c.st}" style="color:var(--c);font-weight:600">${esc(stn(c.st))}</span> ${esc([c.proto+(svc(c.port)?' '+svc(c.port):''),Engine.convName(c),Engine.whyText(c)].filter(Boolean).join(' · '))}`;
   const M=[['cv.pk',nf(c.pk.length)],['cv.vol',size(c.bytes)],['cv.dur',ms(c.t1-c.t0)]]; if(c.rttS!==undefined) M.push(['cv.rs',ms(c.rttS)],['cv.rc',ms(c.rttC)]); if(c.retx) M.push(['cv.re',nf(c.retx)]); if(c.maxTh!==undefined) M.push(['cv.wait',ms(c.maxTh)]);
   $('dm').innerHTML=M.map(x=>`<div><span>${esc(tr(x[0]))}</span><b>${esc(x[1])}</b></div>`).join('')+(c.vlan?`<div><span>VLAN</span><b>${c.vlan}</b></div>`:'');
-  const part=n=>{ let pv=null; $('lad').innerHTML=`<div class="ld mut"><span style="text-align:right">${esc(tr('ld.t'))}</span><span style="text-align:right">${esc(tr('ld.g'))}</span><span>${esc(tr('ld.p'))}</span></div>`+c.pk.slice(0,n).map(i=>{ const p=R.P[i],e=Engine.EV[p.ev],d=pv===null?null:p.t-pv; pv=p.t; return `<div class="ld"><span class="mono">${I18N.fix(p.t,dur<10?6:3)}</span><span class="mono ${d>1?'big':''}">${d===null?'':'+'+ms(d)}</span><div class="ar ${p.dir?'b':''} ${p.ev==='drop'?'drop':''} ${e||''}">${e?`<em>${esc(evC(p.ev))}</em> · `:''}${esc(Engine.info(p))} <button class="lk" data-pk="${i}">#${p.i}</button></div></div>`}).join('')+(c.pk.length>n?`<div class="sh"><button id="lm">${esc(tr('x.more'))}</button></div>`:''); const b=$('lm'); if(b) b.onclick=()=>part(n+500); };
+  const part=n=>{ let pv=null; $('lad').innerHTML=`<div class="ld mut"><span style="text-align:right">${esc(tr('ld.t'))}</span><span style="text-align:right">${esc(tr('ld.g'))}</span><span>${esc(tr('ld.p'))}</span></div>`+c.pk.slice(0,n).map(i=>{ const p=R.P.at(i),e=Engine.EV[p.ev],d=pv===null?null:p.t-pv; pv=p.t; return `<div class="ld"><span class="mono">${I18N.fix(p.t,dur<10?6:3)}</span><span class="mono ${d>1?'big':''}">${d===null?'':'+'+ms(d)}</span><div class="ar ${p.dir?'b':''} ${p.ev==='drop'?'drop':''} ${e||''}">${e?`<em>${esc(evC(p.ev))}</em> · `:''}${esc(Engine.info(p))} <button class="lk" data-pk="${i}">#${p.i}</button></div></div>`}).join('')+(c.pk.length>n?`<div class="sh"><button id="lm">${esc(tr('x.more'))}</button></div>`:''); const b=$('lm'); if(b) b.onclick=()=>part(n+500); };
   part(200); if(!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop=0;
 }
 $('dcl').onclick=()=>$('dlg').close(); $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
@@ -300,8 +300,8 @@ $('dcl').onclick=()=>$('dlg').close(); $('dlg').onclick=e=>{if(e.target===$('dlg
 /* ---------- open ---------- */
 const FN={company:'company-incident.pcap',office:'office-incident.pcap',intrusion:'intrusion-exercise.pcap',before:'before-change.pcap',after:'after-change.pcap'}, raw=k=>Uint8Array.from(atob(PCAPS[k]),c=>c.charCodeAt(0));
 const gunzip=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-function prep(r){ for(const c of r.C){ c.ft=c.t0; if(c.st==='fail'){ const i=c.pk.find(i=>Engine.EV[R0(r,i).ev]==='fail'); if(i!==undefined) c.ft=r.P[i].t; } const v=r.P[c.pk[0]].vlan; if(v) c.vlan=v; } return r; }
-const R0=(r,i)=>r.P[i];
+function prep(r){ for(const c of r.C){ c.ft=c.t0; if(c.st==='fail'){ const i=c.pk.find(i=>Engine.EV[R0(r,i).ev]==='fail'); if(i!==undefined) c.ft=r.P.at(i).t; } const v=r.P.at(c.pk[0]).vlan; if(v) c.vlan=v; } return r; }
+const R0=(r,i)=>r.P.at(i);
 const SHARE={read:[0,.45],run:[.45,.35],send:[.8,.2]}, SAYS={read:'x.reading',run:'x.analyzing',send:'x.sending'}; // how much of the bar each stage takes
 // one analysis at a time per place (the page, slot A, slot B): a new file cancels the previous one. null: canceled
 const jobs={}; async function read(at,src,say,opt){ stopJob(at); const j=jobs[at]=Job.start(src,(s,p,n)=>{ j&&(j.now=()=>say(tr(SAYS[s],{p:Math.round(p*100),n}),SHARE[s][0]+SHARE[s][1]*p),j.now()); },opt); try{ const r=await j.done; if(r){ SRCS.set(r,src); if(RULES.length) Engine.runRules(r,RULES); } return r&&prep(r); } finally{ if(jobs[at]===j) delete jobs[at]; } }
@@ -434,7 +434,7 @@ function compareView(){
   $('cul').innerHTML=cmp.U.map(uT).map(x=>`<div class="ur"><div>${esc(x[0])}<small>${esc(x[3])}</small></div><code>${esc(x[1])}</code><span style="text-align:center">→</span><code class="to">${esc(x[2])}</code></div>`).join('')||`<p class="sh mut" style="padding-top:0">${esc(tr('u.none'))}</p>`;
   const F=(k,a)=>`<div><h3>${esc(tr(k))}</h3>${a.map(d=>`<p class="${d.sev}"><span style="color:var(--c)">●</span> ${esc(Engine.txt(d).t)}</p>`).join('')||`<p class="mut">${esc(tr('m.fnone'))}</p>`}</div>`; $('cfs').innerHTML=F('m.fn',cmp.fNew)+F('m.fg',cmp.fGone)+F('m.fs',cmp.fSame);
 }
-$('cdl').onclick=e=>{const b=e.target.closest('button'); if(!b) return; openB(); if(b.dataset.dx!==undefined){ go('diagnosis'); openCase(b.dataset.dx); } else { const c=cmp.cards[b.dataset.c]; setFocus(()=>(c.name||c.ip)+(c.port?':'+c.port:''),c.B.ids,Math.min(...[...c.B.ids].map(i=>R.C[i].t0))); }};
+$('cdl').onclick=e=>{const b=e.target.closest('button'); if(!b) return; openB(); if(b.dataset.dx!==undefined){ go('diagnosis'); openCase(b.dataset.dx); } else { const c=cmp.cards[b.dataset.c]; setFocus(()=>(c.name||c.ip)+(c.port?':'+c.port:''),c.B.ids,Engine.least([...c.B.ids].map(i=>R.C[i].t0))); }};
 $('clv').onclick=e=>{const b=e.target.closest('button'); if(b){cLv=b.dataset.l;compareView()}}; $('cto').onclick=()=>{tpM='cmp';tpZ=1;go('topology')};
 $('crp').onclick=e=>{ const q=c=>{ const x=s=>!s?tr('l0.none'):s.fail+s.soft?tr('l0.bad',{b:s.fail+s.soft,n:s.ok+s.fail+s.soft,w:s.top?tr(s.top[0],s.top[1]):''}):tr('l0.ok',{ok:s.ok||s.n})+(s.mr!=null?', '+tr('l0.net',{x:s.mr}):'')+(s.mt!=null?', '+tr('l0.srv',{x:s.mt}):''); return `| ${tr('r.'+c.st)} | ${c.name||''} ${c.ip}${c.port?':'+c.port:''} | ${x(c.A)} | ${x(c.B)} | ${tr(c.x[0],c.x[1])} |`; };
   copy('# '+tr('rp.c')+'\n\n- '+tr('m.a')+': '+cA.name+'\n- '+tr('m.b')+': '+cB.name+'\n\n**'+$('chx').querySelector('.h').textContent+'**\n\n| '+[tr('f.sit'),tr('cv.server'),tr('m.a'),tr('m.b'),tr('cv.why')].join(' | ')+' |\n|---|---|---|---|---|\n'+cmp.cards.map(q).join('\n')+'\n\n## '+tr('u.t')+'\n\n'+(cmp.U.map(uT).map(x=>`- ${x[0]}: ${x[1]} → ${x[2]}`).join('\n')||tr('u.none'))+'\n'+SIGN(),e.target); };

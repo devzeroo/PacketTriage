@@ -43,5 +43,13 @@ const twice=l=>l.length<2?l:l.flatMap(p=>[p,{...p,t:p.t+4e-7}]);
   // 3. the result survives the trip between threads, in pieces
   const flat=(v,k)=>v instanceof Map?{M:[...v]}:v instanceof Set?{S:[...v]}:v===undefined?null:v;
   for(const f of ['office-incident','intrusion-exercise']){ const x=fs.readFileSync(path.join(__dirname,'..','examples',f+'.pcap')), want=JSON.stringify(await run(x),flat), take=Job.unpacker(); let r=null; for(const m of Job.pack(await run(x))) r=take(structuredClone(m)); ok(r&&JSON.stringify(r,flat)===want,f+': changed on the way between threads'); }
+
+  // 4. packets kept in columns: the order of time, a limit on packets and a limit on the memory of conversations
+  { const x=packets(fs.readFileSync(path.join(__dirname,'..','examples','office-incident.pcap'))), P=(await Engine.decode(write(x.h,x.a))).pkts, mix=x.a.map((p,i)=>x.a[(i*7919)%x.a.length]), Q=(await Engine.decode(write(x.h,mix))).pkts; let same=x.a.length===Q.length, up=true;
+    for(let i=0;i<Q.length;i++){ const a=P.at(i), b=Q.at(i); if(Math.abs(a.t-b.t)>2e-6) same=false; if(i&&(Q.at(i-1).t>b.t||Q.at(i-1).t===b.t&&Q.at(i-1).i>b.i)) up=false; const m=mix[b.i-1]; if(m.len!==b.len) same=false; } ok(same&&up,'a shuffled file is put back in order');
+    ok(P.at(-1)===undefined&&P.at(P.length)===undefined&&[...P].length===P.length,'nothing before the first or after the last');
+    const syn=i=>{ const d=Buffer.alloc(54); d.writeUInt16BE(0x800,12); d[14]=0x45; d.writeUInt16BE(40,16); d[22]=64; d[23]=6; d.writeUInt32BE(0x0b000000+i,26); d.writeUInt32BE(0x0a000005,30); d.writeUInt16BE(5000,34); d.writeUInt16BE(443,36); d.writeUInt32BE(i,38); d[46]=0x50; d[47]=2; return {t:1e9+i/1000,len:54,d}; }, flood=write(x.h,Array.from({length:5000},(_,i)=>syn(i)));
+    const c=await Engine.decode(flood,null,false,{mem:1600*2000}); ok(c.cut&&c.pkts.length>=2000&&c.pkts.length<2100&&c.pkts.length+c.more.n===5000,'an attack stops at the memory limit, and the rest is counted: '+c.pkts.length);
+    const m=await Engine.decode(flood,null,false,{max:1234}); ok(m.pkts.length===1234&&m.more.n===3766,'the limit of packets'); ok(!(await Engine.decode(flood)).cut&&Engine.MAXPK===6e6,'no limit is reached by a small file'); }
   console.log(`${n} rewritten conversations, ${d} damaged files, 2 trips between threads: ${bad?bad+' failures':'all good'}`); process.exit(bad?1:0);
 })();

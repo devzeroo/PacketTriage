@@ -27,11 +27,11 @@ const Topo=(()=>{
     // groups similar clients and trims the excess
     const G=new Map(); const only=[...H.values()].filter(x=>!x.in&&!scanners.has(x.ip));
     const failKeys=new Map(); for(const l of L) if(l.fail||l.ch) (failKeys.get(l.b+':'+l.port)||failKeys.set(l.b+':'+l.port,new Set()).get(l.b+':'+l.port)).add(l.a);
-    const single=x=>L.some(l=>l.a===x.ip&&(l.fail||l.ch)&&failKeys.get(l.b+':'+l.port).size===1);
+    const alone=new Set(), chA=new Set(), chB=new Set(); for(const l of L){ if((l.fail||l.ch)&&failKeys.get(l.b+':'+l.port).size===1) alone.add(l.a); if(l.ch){ chA.add(l.a); chB.add(l.b); } } const single=x=>alone.has(x.ip);
     const bn=new Map(); for(const x of only) if(!single(x)){ const k=priv(x.ip)?net(x.ip):'ext'; (bn.get(k)||bn.set(k,[]).get(k)).push(x.ip); }
     for(const [k,v] of bn) if(v.length>2) for(const ip of v) G.set(ip,'grp:'+k);
-    const pubOk=[...H.values()].filter(x=>!G.has(x.ip)&&!priv(x.ip)&&x.in&&!x.bad&&!L.some(l=>l.ch&&l.b===x.ip)); if(pubOk.length>2&&!o.full) pubOk.forEach(x=>G.set(x.ip,'rest:ext'));
-    const MAXS=o.max||(o.full?18:11), sv=[...H.values()].filter(x=>!G.has(x.ip)).map(x=>({x,s:(x.bad?40:x.w?18:0)+(L.some(l=>l.ch&&(l.a===x.ip||l.b===x.ip))?60:0)+Math.log2(1+x.in+x.out)*4+(priv(x.ip)?6:0)})).sort((a,b)=>b.s-a.s);
+    const pubOk=[...H.values()].filter(x=>!G.has(x.ip)&&!priv(x.ip)&&x.in&&!x.bad&&!chB.has(x.ip)); if(pubOk.length>2&&!o.full) pubOk.forEach(x=>G.set(x.ip,'rest:ext'));
+    const MAXS=o.max||(o.full?18:11), sv=[...H.values()].filter(x=>!G.has(x.ip)).map(x=>({x,s:(x.bad?40:x.w?18:0)+(chA.has(x.ip)||chB.has(x.ip)?60:0)+Math.log2(1+x.in+x.out)*4+(priv(x.ip)?6:0)})).sort((a,b)=>b.s-a.s);
     sv.slice(MAXS).forEach(({x})=>G.set(x.ip,'rest:'+(priv(x.ip)?'priv':'ext')));
     const N=new Map(), id=ip=>G.get(ip)||ip, comps=[], info={};
     for(const x of H.values()){ const k=id(x.ip); const n=N.get(k)||{k,ips:[],bad:0,okIn:0,in:0,ports:new Map()}; n.ips.push(x.ip); n.bad+=x.bad; n.okIn+=x.okIn; n.in+=x.in; for(const [p,c] of x.ports) n.ports.set(p,(n.ports.get(p)||0)+c); N.set(k,n); }

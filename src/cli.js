@@ -23,7 +23,7 @@ Output
 analyze, export, baseline, anonymize
   --rules FILE            also look for your own rules
   --from S, --to S        only this part, in seconds after the first packet
-  --max N                 packets kept in detail (default ${(2e6).toLocaleString('en')}). The rest is summarized
+  --max N                 packets kept in detail (default ${Engine.MAXPK.toLocaleString('en')}). The rest is summarized
 analyze
   --logs FILE             Zeek logs or Suricata EVE of the same period (repeat for more files)
   --fail-on broken|attention   exit with 1 when something of this severity, or worse, is found
@@ -75,7 +75,7 @@ async function input(f){
 let last=0; const show=(o,what,p,end)=>{ if(o.quiet||!process.stderr.isTTY) return; const now=Date.now(); if(!end&&now-last<150) return; last=now; process.stderr.write(end?'\r\x1b[K':`\r\x1b[K${plain(what)} ${Math.round(p*100)}%`); };
 
 async function capture(files,o){
-  const L=await Promise.all(files.map(input)), opt={max:o.max??2e6}, name=L.length>1?L.length+' files':L[0].name; if(o.from!==undefined||o.to!==undefined){ opt.from=o.from??0; opt.to=o.to??Infinity; }
+  const L=await Promise.all(files.map(input)), opt={max:o.max??Engine.MAXPK}, name=L.length>1?L.length+' files':L[0].name; if(o.from!==undefined||o.to!==undefined){ opt.from=o.from??0; opt.to=o.to??Infinity; }
   const src=L.length>1?L:L[0].src; let cap; try{ cap=await Engine.decode(src,p=>show(o,'reading '+name,p),false,opt); }catch(e){ show(o,'',0,1); throw new Stop(`${name}: ${/^err\./.test(e.message)?tr(e.message):e.message}`); }
   show(o,'',0,1); return {L,src,cap,name}; }
 async function analysis(files,o){

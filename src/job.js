@@ -1,25 +1,20 @@
 /* Reads and analyzes a capture in a Web Worker, so the page keeps responding. No connection is made.
-   A capture is far too large for one message: packets and conversations come back in pieces, and each piece is freed as it goes. */
+   A capture is far too large for one message: the columns of the packets change hands without a copy, and the rest comes back
+   in pieces, each one freed as it goes. */
 const Job=(()=>{
-  const STEP=20000, AHEAD=4, STR=['src','dst','sm','dm','proto','ev'];
+  const STEP=20000, AHEAD=4;
 
-  // result -> messages. Text that repeats in every packet travels once. The result is consumed.
+  // result -> messages. The result is consumed.
   function* pack(r){
-    const {P,C,...rest}=r, seen=new Map(), nP=P.length, nC=C.length; rest.cap={...r.cap,pkts:null}; yield {k:'head',nP,nC,rest};
-    for(let o=0;o<nP;o+=STEP){
-      const add=[], a=P.slice(o,o+STEP); P.fill(null,o,o+a.length);
-      for(const p of a) for(const f of STR){ const s=p[f]; if(typeof s!=='string') continue; let n=seen.get(s); if(n===undefined){ seen.set(s,n=seen.size); add.push(s); } p[f]=n; }
-      yield {k:'P',a,add,f:(o+a.length)/(nP+nC)};
-    }
-    for(let o=0;o<nC;o+=STEP){ const a=C.slice(o,o+STEP); C.fill(null,o,o+a.length); yield {k:'C',a,f:(nP+o+a.length)/(nP+nC)}; }
+    const {P,C,...rest}=r, nC=C.length; rest.cap={...r.cap,pkts:null}; yield {k:'head',nC,rest};
+    for(const m of Engine.sendPackets(P)) yield m;
+    for(let o=0;o<nC;o+=STEP){ const a=C.slice(o,o+STEP); C.fill(null,o,o+a.length); yield {k:'C',a,f:(o+a.length)/nC}; }
   }
   function unpacker(){
-    let r; const S=[], P=[], C=[];
+    let r, P=null; const C=[];
     return m=>{
-      if(m.k==='head') r=m;
-      else if(m.k==='P'){ for(const s of m.add) S.push(s); for(const p of m.a){ for(const f of STR) if(typeof p[f]==='number') p[f]=S[p[f]]; P.push(p); } }
-      else for(const c of m.a) C.push(c);
-      if(P.length<r.nP||C.length<r.nC) return null;
+      if(m.k==='head') r=m; else if(m.k==='P') P=Engine.takePackets(P,m); else for(const c of m.a) C.push(c);
+      if(!P||!Engine.allPackets(P)||C.length<r.nC) return null;
       r.rest.cap.pkts=P; return {...r.rest,P,C};
     };
   }
@@ -35,7 +30,7 @@ const Job=(()=>{
       if(e.data.table){ const t=Engine.readTable(e.data.table); postMessage({k:'table',t},t?[t.s.buffer,t.e.buffer,t.w.buffer]:[]); return; }
       if(e.data.ack){ free++; if(go){ const g=go; go=null; g(); } return; }
       try{ const r=await run(e.data.src,(s,p,n)=>postMessage({k:'say',s,p,n}),e.data.opt);
-        for(const m of pack(r)){ if(!free) await next(); free--; postMessage(m); }
+        for(const m of pack(r)){ if(!free) await next(); free--; const {tr,...x}=m; postMessage(x,tr||[]); }
       }catch(x){ postMessage({k:'err',m:String(x&&x.message||x),p:x&&x.p}); }
     };
     postMessage({k:'up'});

@@ -16,7 +16,7 @@
       g.ids.add(c.id); g.cl.add(c.a); g.bytes+=c.bytes; g.nm=g.nm||(c.port===53?'':c.nm)||names.get(c.b)||'';
       if(tx){ g.n+=tx.length; for(const x of tx){ if(!x.r) c.st==='fail'?(g.fail++,hit(g,['w.dnsno'])):g.na++; else if(x.rc===2||x.rc===5){g.fail++;hit(g,['w.dns',{r:RCODE[x.rc]}])} else {g.ok++;g.think.push(x.rt)} } continue; }
       g.n++; if(c.st==='na') g.na++; else if(c.st==='fail'){ g.fail++; hit(g,c.why[0]); } else { const s=c.why.find(w=>SOFT.test(w[0])||w[0]==='w.http'&&w[1].s>=500); if(s){ g.soft++; hit(g,s); } else g.ok++; }
-      if(c.rtt!=null) g.rtt.push(c.rtt); if(c.think) g.think.push(...c.think); g.worst=Math.max(g.worst,c.maxTh||0);
+      if(c.rtt!=null) g.rtt.push(c.rtt); if(c.think) for(const v of c.think) g.think.push(v); g.worst=Math.max(g.worst,c.maxTh||0);
       if(c.s){ g.seg+=c.s[0].data+c.s[1].data; g.re+=c.retx||0; } if(c.tlsv) g.tls.add(c.tlsv); if(c.cert) g.cert=c.cert[1]; if(c.opt&&c.opt[1]&&c.opt[1].mss) g.mss=c.opt[1].mss;
     }
     for(const p of P) if(p.app&&p.app.k==='dns'&&p.app.qr&&p.app.q&&!p.app.rc) for(const ip of p.app.ans) (N.get(p.app.q)||N.set(p.app.q,new Set()).get(p.app.q)).add(ip);
@@ -27,7 +27,7 @@
   // merges several clients of the same service into one side
   function side(a){ a=a.filter(Boolean); if(!a.length) return null;
     const s={n:0,ok:0,fail:0,soft:0,na:0,rn:0,tn:0,rtt:[],think:[],seg:0,re:0,worst:0,why:{},cl:new Set(),ids:new Set(),tls:new Set(),mss:0,cert:0,from:'',b:a[0].b,port:a[0].port};
-    for(const g of a){ for(const k of ['n','ok','fail','soft','na','seg','re']) s[k]+=g[k]; s.rtt.push(...g.rtt); s.think.push(...g.think); s.rn+=g.rn??g.rtt.length; s.tn+=g.tn??g.think.length; s.worst=Math.max(s.worst,g.worst); for(const [k,v] of Object.entries(g.why)) s.why[k]={w:v.w,n:(s.why[k]?s.why[k].n:0)+v.n}; g.cl.forEach(x=>s.cl.add(x)); g.ids.forEach(x=>s.ids.add(x)); g.tls.forEach(x=>s.tls.add(x)); s.mss=s.mss||g.mss; s.cert=s.cert||g.cert; s.from=s.from||g.from||''; }
+    for(const g of a){ for(const k of ['n','ok','fail','soft','na','seg','re']) s[k]+=g[k]; for(const v of g.rtt) s.rtt.push(v); for(const v of g.think) s.think.push(v); s.rn+=g.rn??g.rtt.length; s.tn+=g.tn??g.think.length; s.worst=Math.max(s.worst,g.worst); for(const [k,v] of Object.entries(g.why)) s.why[k]={w:v.w,n:(s.why[k]?s.why[k].n:0)+v.n}; g.cl.forEach(x=>s.cl.add(x)); g.ids.forEach(x=>s.ids.add(x)); g.tls.forEach(x=>s.tls.add(x)); s.mss=s.mss||g.mss; s.cert=s.cert||g.cert; s.from=s.from||g.from||''; }
     s.mr=med(s.rtt); s.mt=med(s.think); s.loss=s.seg?s.re/s.seg:0; s.bad=(s.fail+s.soft)/(s.ok+s.fail+s.soft||1); const w=Object.values(s.why).sort((x,y)=>y.n-x.n)[0]; s.top=w?w.w:null; return s; }
   function judge(A,B){ // status and what got worse
     if(!A) return [B.bad>.5?'newfail':'new',[]]; if(!B) return ['gone',[]];
