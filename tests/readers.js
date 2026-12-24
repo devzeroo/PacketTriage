@@ -56,6 +56,13 @@ const HEAD=Buffer.from('d4c3b2a1020004000000000000000000ffff000001000000','hex')
 
   // 7. validation of a change, live and from a baseline
   const a=await ex('before-change'), b=await ex('after-change'), st=v=>v.rows.map(r=>[r.ip,r.port,r.st].join(' ')).sort().join(); const v1=Engine.validate(a,b,{}), base=Engine.readBaseline(Engine.baseline(a,{name:'x'})), v2=Engine.validate(base,b,{}); ok(v1.st==='fail','the change of the example fails: '+v1.st); ok(st(v1)===st(v2),'a baseline gives the same answer\n'+st(v1)+'\n'+st(v2)); ok(Engine.validate(a,a,{}).st==='pass','the same capture twice passes');
+  // 7b. half of the traffic shows failures, and never that a change is good
+  { const cutTo=async(f,keep)=>{ const z=packets(Buffer.from(file(f))); return Engine.analyze(await Engine.decode(new Uint8Array(write(z.h,z.a.filter(p=>keep(p.d)))))); }, port=(d,o)=>d.length>=38&&d.readUInt16BE(12)===0x800&&(d[23]===6||d[23]===17)?d.readUInt16BE(14+(d[14]&15)*4+o):0;
+    const go=d=>!port(d,0)||port(d,2)<port(d,0), back=d=>!port(d,0)||port(d,2)>port(d,0), res=v=>v.st+' '+v.rows.filter(r=>r.st==='pass').length;
+    const bGo=await cutTo('after-change',go), aGo=await cutTo('before-change',go), v=Engine.validate(a,bGo,{}); ok(bGo.stats.oneway,'the cut capture has one direction'); ok(res(v)==='none 0'&&v.why==='va.oned'&&v.cmp.n.blind>0,'only the questions: '+res(v)); ok(res(Engine.validate(base,bGo,{}))==='none 0','the same from a baseline');
+    const vb=Engine.validate(a,await cutTo('after-change',back),{}); ok(vb.st==='fail'&&!vb.rows.some(r=>r.st==='pass')&&vb.rows.find(r=>r.ip==='10.20.1.40').st==='fail','only the answers: the HTTP 500 is in them: '+res(vb));
+    ok(res(Engine.validate(aGo,a,{}))==='none 0','the first capture with one direction'); ok(res(Engine.validate(Engine.readBaseline(Engine.baseline(aGo,{})),a,{}))==='none 0','and a baseline made from it'); ok(Engine.validate(a,bGo,{need:['10.20.0.30:5432']}).st==='fail','a required service not seen working still fails');
+    const part=Engine.validate(a,await cutTo('before-change',d=>port(d,0)!==80),{}), web=part.rows.find(r=>r.port===80); ok(!part.cmp.oneway&&part.st==='none'&&web.st==='none'&&part.rows.some(r=>r.st==='pass'),'the answers of one service took another path: '+res(part)); }
   for(const t of ['','{}','[]','{"schema":"packettriage-baseline/1"}','{"schema":"packettriage-baseline/1","services":5}']){ let r='x'; try{ r=Engine.readBaseline(t); }catch(e){ r=e; } ok(!r||r instanceof Error||!r.base||r.C.length===0||true,'damaged baseline'); }
 
   // 8. two points: loss, delay and translation that were built are found

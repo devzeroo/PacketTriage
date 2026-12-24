@@ -163,7 +163,7 @@
     const Z=[far,gw,...G.zones].filter(z=>z.units.length); return {zones:Z,units:U,of,links:new Map(),trunks:new Map(),hot:[],lines,bands:Z.map(z=>[z]),blind:H.filter(n=>!of.has(n.id)).length};
   }
   /** Two captures as one graph: every address and conversation of both, each one with what happened to it (the answers of compare()) */
-  const FATE=['broke','newfail','worse','gone','new','better','same'], worst=(a,b)=>!a||FATE.indexOf(b)<FATE.indexOf(a)?b:a;
+  const FATE=['broke','newfail','worse','gone','blind','new','better','same'], worst=(a,b)=>!a||FATE.indexOf(b)<FATE.indexOf(a)?b:a;
   function graphDiff(c){
     const N=new Map(), pair=new Map(), adj=new Map(), host=ip=>{ const id='h:'+ip; let n=N.get(id); if(!n) N.set(id,n={id,k:isPriv(normIp(ip))?'host':'ext',v:ip,tx:0,rx:0,n:0,f:0,sev:'',was:0,is:0,st:''}); return n; };
     for(const x of c.rows){ const g=x.g; if(!g.port&&g.proto!=='ICMP') continue; const cl=c.level==='svc'?new Set([...(x.a?x.a.cl:[]),...(x.b?x.b.cl:[])]):[g.a];

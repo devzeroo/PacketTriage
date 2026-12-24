@@ -331,7 +331,7 @@ Capture when everything works. Capture again after the change, repeating the sam
 
 It also looks underneath, at what usually explains the damage: a name that points to another server, a longer path, a smaller MSS, a different MAC address, another certificate. When a service fails because its own database is unreachable, it says so.
 
-**Approve or reject the change.** Each service is measured the same way on both sides, with rates and percentiles, so captures of different lengths can be compared. You set how much worse is acceptable and which services must work, and get a verdict with the reason of each one, in HTML, PDF or JSON.
+**Approve or reject the change.** Each service is measured the same way on both sides, with rates and percentiles, so captures of different lengths can be compared. You set how much worse is acceptable and which services must work, and get a verdict with the reason of each one, in HTML, PDF or JSON. When only one direction of the traffic was captured, the answer is "not enough to decide", never an approval.
 
 **Keep a baseline.** Save how the good capture behaves in a small JSON file, without packets, and compare with it months later.
 
