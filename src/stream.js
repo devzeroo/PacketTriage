@@ -106,10 +106,14 @@
     // bytes the capture did not keep (snaplen)
     if(miss>0){ if(!st.b&&st.skip>=miss) st.skip-=miss; else { partial(cap,st); st.skip=st.chunk=st.hs=0; st.sync=0; st.lost=1; } }
   }
-  function release(cap,st){ while(st.h&&st.h.length){ const x=st.h[0], q=(x.s-st.nx)|0; if(q>0) return; st.h.shift(); st.hb-=x.b.length; cap.sb-=x.b.length; if(q+x.len>0) feed(cap,st,x.b,Math.min(-q,x.b.length),x.b.length,x.len+q,x.pk); } }
+  // Boss Mode reads the handshake of both sides in the order they spoke: an answer that the capture wrote before its question waits for it
+  const AWAIT=16;
+  function early(st,pk,b,d,end){ const p=st.peer; return p&&!st.rd&&(b[d]===22||b[d]===20)&&d+2<end&&b[d+1]===3&&((pk.ack-p.nx)|0)>0&&((pk.ack-p.nx)|0)<NEAR; }
+  function answer(cap,st){ if(st&&st.wait!=null&&(!st.peer||((st.peer.nx-st.wait)|0)>=0)){ st.wait=null; release(cap,st); } }
+  function release(cap,st){ if(st.wait!=null) return; while(st.h&&st.h.length){ const x=st.h[0], q=(x.s-st.nx)|0; if(q>0) return; st.h.shift(); st.hb-=x.b.length; cap.sb-=x.b.length; if(q+x.len>0) feed(cap,st,x.b,Math.min(-q,x.b.length),x.b.length,x.len+q,x.pk); } }
   // a segment never came: continue from the next one
   function jump(cap,st,nx){ partial(cap,st); st.skip=st.chunk=st.hs=0; st.sync=0; st.lost=1; st.nx=nx; cap.holes++; }
-  function settle(cap,st){ while(st.h&&st.h.length){ jump(cap,st,st.h[0].s); release(cap,st); } partial(cap,st); if(st.in) settle(cap,st.in); }
+  function settle(cap,st){ if(st.wait!=null){ st.wait=null; release(cap,st); } while(st.h&&st.h.length){ jump(cap,st,st.h[0].s); release(cap,st); } partial(cap,st); if(st.in) settle(cap,st.in); }
   function drain(cap){ if(!cap.fl) return; for(const st of cap.fl.values()) settle(cap,st); }
 
   function stream(cap,pk,b,d,end){
@@ -122,10 +126,12 @@
     if(q<-NEAR||q>NEAR&&q>st.skip){ settle(cap,st); jump(cap,st,pk.seq); q=0; }
     if(q<0){ if(q+len<=0) len=0; else { d=Math.min(end,d-q); len+=q; q=0; } } // already seen, whole or in part
     if(len&&q>0&&st.skip>=q+len&&!(st.h&&st.h.length)){ st.skip-=q; st.nx=pk.seq; q=0; } // hole in the middle of something not read
-    if(len&&!q){ feed(cap,st,b,d,end,len,pk); release(cap,st); }
+    if(BOSS&&len&&!q&&st.wait==null&&early(st,pk,b,d,end)) st.wait=pk.ack;
+    if(len&&!q&&st.wait==null){ feed(cap,st,b,d,end,len,pk); release(cap,st); if(BOSS) answer(cap,st.peer); }
     else if(len){ const h=st.h=st.h||[]; let i=h.length; while(i&&((h[i-1].s-pk.seq)|0)>0) i--;
       if(!(i&&h[i-1].s===pk.seq&&h[i-1].len>=len)){ const x=b.slice(d,end); h.splice(i,0,{s:pk.seq,b:x,len,pk}); st.hb+=x.length; cap.sb+=x.length; }
-      if(h.length>HOLDN||st.hb>HOLD){ jump(cap,st,h[0].s); release(cap,st); } }
+      if(st.wait!=null){ if(h.length>AWAIT){ st.wait=null; release(cap,st); } }
+      else if(h.length>HOLDN||st.hb>HOLD){ jump(cap,st,h[0].s); release(cap,st); } }
     if(cap.sb>POOL) for(const s of M.values()) settle(cap,s);
     if(!pk.app){ const g=KIND[pk.sp]||KIND[pk.dp]; if(g&&!(b[d]===22&&b[d+1]===3)) pk.app=g; }
   }
