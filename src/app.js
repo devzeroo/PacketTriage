@@ -347,7 +347,7 @@ async function tryLoad(u8,nm,key,opt){ $('err').hidden=true; $('state').textCont
   catch(e){ console.warn(e); if(me!==loadNo) return false; back(); $('err').textContent=nice(e); $('err').hidden=false; if(!$('od').open)$('od').showModal(); return false; } }
 let loadNo=0; $('stop').onclick=()=>{ $('open').focus(); stopJob('main'); };
 async function fromFile(L){ L=[...L||[]]; const f=L[0]; if(L.length>1?await tryLoad(L.map(f=>({src:f,name:f.name})),tr('mf.n',{n:L.length})):f&&await tryLoad(f,f.name)){ cB={name,R}; if(cA&&cA.demo) cA=null; if(cA||cB) compareView(); } }
-$('open').onclick=()=>{$('err').hidden=true;$('od').showModal()}; $('ocl').onclick=()=>$('od').close(); $('pick').onclick=()=>$('filei').click();
+$('open').onclick=()=>{$('err').hidden=true;$('od').showModal()}; $('tocx').onclick=()=>$('cx').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}); $('ocl').onclick=()=>$('od').close(); $('pick').onclick=()=>$('filei').click();
 $('filei').onchange=e=>{const L=[...e.target.files]; e.target.value=''; fromFile(L)}; $('txgo').onclick=()=>tryLoad(new TextEncoder().encode($('tx').value.padEnd(24)),'tcpdump');
 $('ex').onchange=e=>{const k=e.target.value; if(k) tryLoad(raw(k),FN[k],k)}; $('exd').onclick=async e=>{const b=e.target; save(FN[exKey],new Blob([await gunzip(raw(exKey))],{type:'application/vnd.tcpdump.pcap'}),b,'x.dl')};
 let dg=0; const unov=()=>{dg=0;document.body.classList.remove('ov');$('drop').classList.remove('ov')}; addEventListener('dragenter',e=>{e.preventDefault();dg++;document.body.classList.add('ov');$('drop').classList.add('ov')}); addEventListener('dragleave',()=>{if(--dg<=0)unov()}); addEventListener('dragover',e=>e.preventDefault()); addEventListener('drop',e=>{e.preventDefault();unov();fromFile(e.dataTransfer.files)});
@@ -484,7 +484,7 @@ $('csw').onclick=()=>{ [cA,cB]=[cB,cA]; compareView(); };
 /* ================= language ================= */
 function texts(){
   document.documentElement.lang={en:'en',pt:'pt-BR',es:'es'}[I18N.lang];
-  for(const e of document.querySelectorAll('[data-t]')) e.textContent=tr(e.dataset.t); for(const e of document.querySelectorAll('[data-a]')) e.setAttribute('aria-label',tr(e.dataset.a)); for(const e of document.querySelectorAll('[data-p]')) e.placeholder=tr(e.dataset.p);
+  for(const e of document.querySelectorAll('[data-t]')) e.textContent=tr(e.dataset.t); for(const e of document.querySelectorAll('[data-a]')) e.setAttribute('aria-label',tr(e.dataset.a)); for(const e of document.querySelectorAll('[data-p]')) e.placeholder=tr(e.dataset.p); for(const e of document.querySelectorAll('[data-h]')) e.title=tr(e.dataset.h);
   for(const b of $('lgm').children){ const on=b.dataset.l===I18N.lang; b.setAttribute('aria-pressed',on); if(on){ const n=tr('x.lang')+': '+b.textContent; $('lgb').replaceChildren(b.firstChild.cloneNode(true),b.dataset.c); $('lgb').title=n; $('lgb').setAttribute('aria-label',n); } }
   $('ex').innerHTML=`<option value="">${esc(tr('x.examples'))}</option>`+[['company','x.ex0'],['office','x.ex1'],['intrusion','x.ex2'],['before','x.ex3'],['after','x.ex4']].map(x=>`<option value="${x[0]}">${esc(tr(x[1]))}</option>`).join(''); $('ex').value=exKey; modeBtn(); $('play').textContent=tr(playing?'x.pause':'x.play');
 }

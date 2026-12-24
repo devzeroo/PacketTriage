@@ -2,7 +2,7 @@
 I18N.add({
  // shell
  't6':['Assets','Ativos','Activos'],'t7':['Security and timeline','Segurança e timeline','Seguridad y timeline'],'t8':['Reports','Relatórios','Informes'],
- 'x.area':['Analysis workspace','Área de análise','Área de análisis'],'x.space':['Workspace','Área de trabalho','Espacio de trabajo'],'x.local':['Local processing','Processamento local','Procesamiento local'],'x.stays':['Capture data stays in your browser.','A captura permanece no navegador.','La captura permanece en el navegador.'],'x.about':['About','Sobre','Acerca de'],'x.active':['Active capture','Captura ativa','Captura activa'],
+ 'x.area':['Analysis workspace','Área de análise','Área de análisis'],'x.visual':['Visual intelligence','Inteligência visual','Inteligencia visual'],'x.case':['Case & evidence','Caso e evidências','Caso y evidencias'],'x.integ':['Integrations','Integrações','Integraciones'],'x.space':['Workspace','Área de trabalho','Espacio de trabajo'],'x.local':['Local processing','Processamento local','Procesamiento local'],'x.stays':['Capture data stays in your browser.','A captura permanece no navegador.','La captura permanece en el navegador.'],'x.about':['About','Sobre','Acerca de'],'x.active':['Active capture','Captura ativa','Captura activa'],
  // assets
  'as.t':['Assets seen in the capture','Ativos vistos na captura','Activos vistos en la captura'],
  'as.d':['{n#host spoke#hosts spoke} in this capture. Everything here comes from the packets, without any query to the network.','{n#máquina falou#máquinas falaram} nesta captura. Tudo aqui vem dos pacotes, sem nenhuma consulta à rede.','{n#equipo habló#equipos hablaron} en esta captura. Todo sale de los paquetes, sin ninguna consulta a la red.'],
