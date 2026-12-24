@@ -27,6 +27,7 @@ node tests/fuzz.js
 node tests/real.js                  # downloads public captures
 node tests/cli.js                   # the command line, after build.py
 node tests/screens.js               # graph and map in a browser, after build.py (needs Playwright)
+node tests/look.js                  # the Cyber Punk look and the way back, after build.py (needs Playwright)
 ```
 
 The engine must stay free of runtime dependencies and must never open a network connection.

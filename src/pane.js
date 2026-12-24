@@ -1,7 +1,7 @@
 /* ================= a canvas that can be moved and zoomed: used by the graph and by the map =================
    o: {draw(g,w,h,v), hit(x,y) -> thing or null, tap(thing), over(thing,x,y), grab(thing) -> function that moves it or null, fit() -> [x0,y0,x1,y1] in world units, min, max, pad}
    The wheel zooms only after a click inside (or with Ctrl), so that the page can still be scrolled over it. */
-const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches, fontOf=(w,s)=>w+' '+s+'px "Inter Variable",Inter,system-ui,sans-serif';
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches, fontOf=(w,s)=>w+' '+s+'px '+(CYB?'"Chakra Petch",':'')+'"Inter Variable",Inter,system-ui,sans-serif';
 function pane(cv,o){
   const g=cv.getContext('2d'), v={x:0,y:0,z:1}, box=cv.parentElement; let w=0,h=0,dpr=1,raf=0,moved=false,custom=false; const pts=new Map(); let act=null,pinch=0;
   const P={v,get w(){return w},get h(){return h},get touched(){return custom},

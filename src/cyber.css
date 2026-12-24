@@ -1,0 +1,86 @@
+
+/* Cyber Punk: the other look, turned on by the button beside About. Everything here depends on data-skin=cyber, so the normal look does not change.
+   Yellow is only for what the person can act on or has chosen. The colors of protocols and of severity keep their meaning. */
+:root[data-skin=cyber]{--bg:#060509;--pan:#0c0b13;--pan2:#14121e;--line:#2a2640;--l2:#4d4770;--l3:#38334f;--stage:#08070e;--row:#131120;--ink:#f3f1ff;--ink2:#cbc7e0;--mut:#9f9abb;--dim:#8782a6;--on:#0a0900;--pri:#fcee0a;--prih:#fff76b;--link:#3fe7ff;--sel:#2c2a08;--note:#0a1c24;--noteb:#14505f;--chip:#242036;--back:#030207d9;--railbg:#09080f;
+--tcp:#22dcff;--udp:#ffb8f2;--icmp:#5b8cff;--out:#b48cff;--slow:#ff4fd8;--fail:#ff3b5c;--warn:#ff9a3d;--ok:#2bf5a0;--acc:#fcee0a;--flima:#22dcff;--boss:#b48cff;--betab:#0a0900;--betaf:#fcee0a;--okb:#08281c;--okf:#2bf5a0;--hotb:#3d0a18;--hotf:#ff8ba0;--lift:none;--cut:14px;--disp:'Chakra Petch','Inter Variable',sans-serif}
+:root[data-skin=cyber] body{background:radial-gradient(900px 420px at 100% 0,#ff2a6d1c,transparent 70%),radial-gradient(900px 520px at 20% 100%,#00e5ff14,transparent 70%),var(--bg);background-attachment:fixed}
+[data-skin=cyber] body::after{content:'';position:fixed;inset:0;z-index:60;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 3px,#0000001f 3px 4px)}
+[data-skin=cyber] ::selection{background:var(--pri);color:var(--on)}
+[data-skin=cyber] :focus-visible{outline-color:var(--pri)!important}
+[data-skin=cyber] #mode{display:none}
+
+/* letters */
+[data-skin=cyber] :is(h1,h2,h3,.vh,.rail-caption,.eyebrow,button,select,th,.top-title,#kq span,.kp span,.ch,#vd b,.cnt,#state,.stp b,.sgb small){font-family:var(--disp)}
+[data-skin=cyber] :is(h2,h3,.vh){letter-spacing:.005em}
+[data-skin=cyber] :is(button,select){font-weight:500;letter-spacing:.02em}
+[data-skin=cyber] .vhd h2{font-size:26px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+[data-skin=cyber] :is(.vhd h2,#dvn b){text-shadow:-1.5px 0 #ff2a6db3,1.5px 0 #00e5ff99}
+[data-skin=cyber] :is(.rail-caption,.eyebrow){color:var(--link);letter-spacing:.14em;font-weight:500}
+[data-skin=cyber] .rail-caption{letter-spacing:.1em}
+
+/* shapes: a cut corner. A browser without corner-shape shows straight corners */
+[data-skin=cyber] :where(.pan,button,select,input,textarea,dialog,.slot,.cvh,.tip,.lay,.op,.vst,.tiles div,#moc,.hex,.rw,#lgm,.seg,.cnt,.att,#state,#tabs i,#dvs,.sev,.bmk2>div,.aiav,.lgn,.stp,#bmdz,#bmaw,#foc,#cdm){border-radius:0!important}
+@supports (corner-shape:bevel){
+[data-skin=cyber] .pan:not(#kpi,#rail){border-radius:0 var(--cut) 0 var(--cut)!important;corner-shape:bevel}
+[data-skin=cyber] :is(#open,.acts>button,button.pri,#play,#exd,.rail-keys button,#flt>button,.zoom button,#tls+button){border-radius:0 0 9px 0!important;corner-shape:bevel}
+[data-skin=cyber] #tabs button{border-radius:0 0 11px 0!important;corner-shape:bevel}
+[data-skin=cyber] dialog:not(.side){border-radius:0 22px 0 22px!important;corner-shape:bevel}
+[data-skin=cyber] #br{border-radius:0 0 18px 0;corner-shape:bevel}}
+
+/* buttons */
+[data-skin=cyber] button.pri{background:var(--pri);border-color:var(--pri);color:var(--on);font-weight:700;box-shadow:none}[data-skin=cyber] button.pri:hover{background:var(--prih)}
+[data-skin=cyber] :is(button,select):not(.pri):not(:disabled):hover{border-color:var(--link)}
+[data-skin=cyber] :is(.seg,#scv,.vtabs) button[aria-pressed=true]{background:var(--pri);color:var(--on);font-weight:700;box-shadow:none}[data-skin=cyber] :is(.seg,#scv,.vtabs) button[aria-pressed=true] *{color:inherit}
+[data-skin=cyber] #play{background:none;border-color:var(--pri);color:var(--pri);font-weight:700;text-transform:uppercase;letter-spacing:.08em}[data-skin=cyber] #play:hover{background:var(--pri);color:var(--on)}
+[data-skin=cyber] :is(.hex mark,.aiav){color:var(--on)}
+[data-skin=cyber] :is(.ci[aria-current=true],#sgc button[aria-pressed=true],#sgc button[aria-current=true]){box-shadow:inset 3px 0 var(--pri)}
+
+/* menu */
+[data-skin=cyber] #rail{border-right-color:#22dcff40;padding-top:0}
+[data-skin=cyber] #br{position:relative;margin:0 -13px 4px;padding:16px 18px 14px;background:var(--pri);border:0;color:var(--on)}
+[data-skin=cyber] #br b{font:700 19px/1.1 var(--disp);letter-spacing:-.01em;position:relative}[data-skin=cyber] #br span{color:#2e2b00;font-weight:550}[data-skin=cyber] #br .bt em{border-radius:0}
+[data-skin=cyber] #br svg rect{fill:#0a0900}
+[data-skin=cyber] #br b::before,[data-skin=cyber] #br b::after{content:'PacketTriage';position:absolute;inset:0;opacity:0;pointer-events:none}[data-skin=cyber] #br b::before{color:#ff003c}[data-skin=cyber] #br b::after{color:#0096b8}
+[data-skin=cyber] #tabs button:not([aria-selected=true]):not([aria-disabled=true]):hover{background:#22dcff14;color:var(--link);text-shadow:-1px 0 #ff2a6db3}
+[data-skin=cyber] #tabs button[aria-selected=true],[data-skin=cyber] #tabs button[aria-selected=true]:is(#t-vt,#t-ai,#t-boss){background:var(--pri);border-color:var(--pri);color:var(--on);font-weight:700}
+[data-skin=cyber] #tabs button[aria-selected=true]:is(#t-traffic,[id]) svg{color:var(--on);stroke-width:2.1}[data-skin=cyber] #tabs button[aria-selected=true]::before{display:none}
+[data-skin=cyber] #tabs button[aria-selected=true] i{background:var(--on);color:var(--pri)}
+#t-boss .eye,[data-skin=cyber] #t-boss .crown{display:none}[data-skin=cyber] #t-boss .eye{display:inline}
+[data-skin=cyber] .rail-bottom{padding-top:14px}
+
+/* top and open capture */
+[data-skin=cyber] #top{background:#08070ecc;border-bottom-color:#22dcff40}
+[data-skin=cyber] .top-title .current{text-transform:uppercase;letter-spacing:.06em;font-weight:700}[data-skin=cyber] .top-title .slash{color:var(--fail)}
+[data-skin=cyber] #file{border-left:0;padding-left:30px}[data-skin=cyber] #file::before{content:'';position:absolute;left:-1px;top:-1px;bottom:-1px;width:12px;background:repeating-linear-gradient(-45deg,var(--pri) 0 8px,#0a0900 8px 16px)}
+@supports (corner-shape:bevel){[data-skin=cyber] :is(#file,#notes){border-bottom-left-radius:0!important}}
+[data-skin=cyber] #file h1{color:var(--pri);font-family:var(--mono)}
+
+/* numbers */
+[data-skin=cyber] #kq button{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 9%,var(--pan)),var(--pan) 70%);border-color:color-mix(in srgb,var(--c) 38%,var(--line))}
+[data-skin=cyber] #kq b{color:var(--c);font:700 34px/1.05 var(--disp);letter-spacing:-.01em;text-shadow:0 0 18px color-mix(in srgb,var(--c) 55%,transparent)}[data-skin=cyber] #kq span{text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);font-weight:500}
+[data-skin=cyber] #kq button::before{left:0;right:0;border-radius:0;height:4px;background:repeating-linear-gradient(90deg,var(--c) 0 14px,transparent 14px 17px)}[data-skin=cyber] #kq i{border-radius:0;transform:rotate(45deg)}
+[data-skin=cyber] #kq button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 20%,var(--pan));border-color:var(--c)}
+@supports (corner-shape:bevel){[data-skin=cyber] #kq button{border-radius:0 var(--cut) 0 0!important;corner-shape:bevel}}
+[data-skin=cyber] .kp b{font-family:var(--disp);font-weight:700;letter-spacing:0}[data-skin=cyber] .kp span{text-transform:uppercase;letter-spacing:.06em;font-weight:500}[data-skin=cyber] #dvn b{font-family:var(--disp);font-weight:700;letter-spacing:0}
+
+/* stages */
+[data-skin=cyber] #stage{background-image:linear-gradient(90deg,transparent 30%,#ff2a6d12 50%,transparent 70%),linear-gradient(#22dcff0d 1px,transparent 1px),linear-gradient(90deg,#22dcff0d 1px,transparent 1px);background-size:auto,24px 24px,24px 24px}
+[data-skin=cyber] .cvw{background:linear-gradient(180deg,#ff2a6d0f,transparent 45%),var(--stage)}
+[data-skin=cyber] .pg i{box-shadow:0 0 10px var(--pri)}
+
+/* the button that changes the look */
+.rail-links{align-items:center}#cyb{min-height:26px;padding:0 9px;margin-left:auto;font:600 11px/1 'Inter Variable',sans-serif;color:var(--mut);background:none;border:1px solid var(--line);border-radius:4px;white-space:nowrap}#cyb:hover{background:#fcee0a;border-color:#fcee0a;color:#0a0900}
+[data-skin=cyber] #cyb{font:450 11px/1 system-ui,sans-serif;letter-spacing:0;color:#b9b9b9;background:#2b2b2b;border-color:#5a5a5a;border-radius:4px!important}[data-skin=cyber] #cyb:hover{background:#e6e6e6;border-color:#e6e6e6;color:#222}
+@media(max-width:850px){.rail-links{display:block;padding:8px 0 0}.rail-links a{display:none}#cyb{min-height:40px;padding:0 14px;font-size:12px}
+[data-skin=cyber] #br{margin:0 -14px;padding:14px}}
+@media(max-width:600px){[data-skin=cyber] #br{margin:0 -10px;padding:12px 10px}}
+@media(min-width:851px) and (max-width:1180px){[data-skin=cyber] #br{margin:0 -10px 4px;padding-left:12px;padding-right:12px}.rail-links{gap:10px;padding:0 2px}#cyb{padding:0 7px}}
+
+/* movement: the name flickers now and then, and the change of look tears the screen for a moment */
+@media(prefers-reduced-motion:no-preference){
+[data-skin=cyber] #br b::before{animation:cyA 9s steps(1) infinite}[data-skin=cyber] #br b::after{animation:cyB 9s steps(1) infinite}
+.cytear{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}.cytear i{position:absolute;left:0;right:0;animation:cyT .42s steps(5) both}
+}
+@keyframes cyA{0%,94%{opacity:0}95%{opacity:1;transform:translate(-3px,0);clip-path:inset(12% 0 58% 0)}96.5%{opacity:1;transform:translate(3px,0);clip-path:inset(55% 0 18% 0)}98%,100%{opacity:0}}
+@keyframes cyB{0%,94%{opacity:0}95%{opacity:1;transform:translate(3px,0);clip-path:inset(50% 0 22% 0)}96.5%{opacity:1;transform:translate(-3px,0);clip-path:inset(8% 0 66% 0)}98%,100%{opacity:0}}
+@keyframes cyT{from{transform:translateX(-60%)}60%{opacity:1}to{transform:translateX(70%);opacity:0}}

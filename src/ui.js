@@ -2,6 +2,7 @@
 I18N.add({
  // theme and status strip
  'x.light':['Light mode','Modo claro','Modo claro'],'x.dark':['Dark mode','Modo escuro','Modo oscuro'],
+ 'cy.on':['Cyber Punk','Cyber Punk','Cyber Punk'],'cy.off':['Boring Mode','Boring Mode','Boring Mode'],'cy.ond':['Change to the Cyber Punk look','Mudar para o visual Cyber Punk','Cambiar al aspecto Cyber Punk'],'cy.offd':['Go back to the normal look','Voltar ao visual normal','Volver al aspecto normal'],
  'q.fail':['failing','com falha','con fallo'],'q.warn':['with alerts','com alerta','con alerta'],'q.ok':['healthy','sem problema','sin problemas'],'q.na':['unclear','indefinidas','indefinidas'],
  'q.t':['{a} of {n#conversation#conversations} so far','{a} de {n#conversa#conversas} até aqui','{a} de {n#conversación#conversaciones} hasta ahora'],'q.port':['Most failures on port {p}','A maioria das falhas está na porta {p}','La mayoría de los fallos está en el puerto {p}'],'q.wait':['Longest wait for a reply: {t:ms}{w?, at {w}:}','Maior espera por resposta: {t:ms}{w?, em {w}:}','Mayor espera por una respuesta: {t:ms}{w?, en {w}:}'],'q.re':['TCP data resent: {p}','Dados TCP reenviados: {p}','Datos TCP reenviados: {p}'],
  // brand and beta
