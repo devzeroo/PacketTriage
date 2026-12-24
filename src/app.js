@@ -364,7 +364,7 @@ $('kq').onclick=e=>{const b=e.target.closest('button'); if(b){ $('sit').value=$(
 const modeBtn=()=>{ const b=$('mode'), t=tr(MODE==='light'?'x.dark':'x.light'); b.title=t; b.setAttribute('aria-label',t); $('cyb').textContent=tr(CYB?'cy.off':'cy.on'); $('cyb').title=tr(CYB?'cy.offd':'cy.ond'); };
 const relook=()=>{ look(); pal(); $('notes').textContent=nick($('notes').textContent); dots=[]; fdots=[]; texts(); bmTab(); aiTabV(); $('crumb').textContent=$('t-'+tab).querySelector('span').textContent; if(R){ drawHist(); draw(performance.now()); } Inv.paint(); Atlas.paint(); };
 $('mode').onclick=()=>{ MODE=MODE==='light'?'dark':'light'; try{localStorage.setItem('pt.mode',MODE)}catch{} relook(); };
-$('cyb').onclick=()=>{ CYB=!CYB; try{ if(CYB) localStorage.setItem('pt.skin','cyber'); else localStorage.removeItem('pt.skin'); }catch{} tear(); relook(); if(CYB) document.fonts.load('500 12px "Chakra Petch"').then(()=>{ Inv.paint(); Atlas.paint(); }); };
+$('cyb').onclick=()=>{ CYB=!CYB; try{ if(CYB) localStorage.setItem('pt.skin','cyber'); else localStorage.removeItem('pt.skin'); }catch{} relook(); if(!CYB) return tear(); document.fonts.load('500 12px "Chakra Petch"').then(()=>{ Inv.paint(); Atlas.paint(); Run.play(tear); }); };
 // on a phone there is no side menu: the button goes to the end of the page
 const small=matchMedia('(max-width:850px)'), cybAt=()=>document.querySelector(small.matches?'main>footer':'.rail-links').append($('cyb')); small.onchange=cybAt; cybAt();
 // bands of color that cross the screen while the look changes
