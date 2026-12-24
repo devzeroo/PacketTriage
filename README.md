@@ -23,7 +23,7 @@ Free, nothing to install, no account. Four example captures come built in.
 
 <br>
 
-<img src="docs/media/traffic.gif" alt="Packets flying between clients and servers. Unanswered ones blow up at the gates in the middle, refused ones come back red, slow ones turn pink." width="860">
+<img src="docs/media/traffic-2.gif" alt="Packets flying between clients and servers. Unanswered ones blow up at the gates in the middle, refused ones come back red, slow ones turn pink." width="860">
 
 </div>
 
