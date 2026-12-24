@@ -7,9 +7,6 @@ be useful, but WITHOUT ANY WARRANTY. The full text is in the file LICENSE.
 
 This product includes third-party components, which keep their own licenses:
 
-- Archify 3.3.0, architecture renderer (vendor/archify.js), modified to run in the browser.
-  Copyright (c) 2026 tt-a1i (Archify). Copyright (c) 2025 Cocoon AI. Apache License 2.0.
-  See vendor/archify-LICENSE-APACHE.txt, vendor/archify-NOTICE.txt and vendor/archify-LICENSE-MIT.txt.
 - Inter, Copyright 2016 The Inter Project Authors. SIL Open Font License 1.1 (fonts/OFL-inter.txt).
 - JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors. SIL Open Font License 1.1 (fonts/OFL-jetbrains-mono.txt).
 - Table of network card makers (src/oui.txt), condensed from oui-data by tools/oui.py.

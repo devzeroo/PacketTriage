@@ -1,5 +1,5 @@
 // node tests/fuzz.js [rounds] [seed] : damaged captures must never crash the engine, hang it or leak broken text.
-const fs=require('fs'),path=require('path'),{I18N,Engine,Topo}=require('./load.js'),{le,ng}=require('./pcap.js');
+const fs=require('fs'),path=require('path'),{I18N,Engine}=require('./load.js'),{le,ng}=require('./pcap.js');
 const rounds=+process.argv[2]||4000; let seed=+process.argv[3]||1; const seed0=seed;
 const rnd=n=>{ seed=(seed+0x6d2b79f5)|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)%n; };
 const dir=path.join(__dirname,'captures'), pool=fs.readdirSync(dir).map(f=>[f,fs.readFileSync(path.join(dir,f))]).filter(x=>x[1].length<200000);
@@ -30,7 +30,7 @@ function side(base,r,fail){ const f=[['rules',RULE,t=>{ const x=Engine.readRules
     try{ const cap=await Engine.decode(new Uint8Array(b),null,true), r=Engine.analyze(cap); read++;
       for(const d of r.D){ const x=Engine.txt(d), t=[x.t,x.w,...x.c,...x.x].join(' '); if(BAD.test(t)){ fail('broken text '+d.sig+': '+t.slice(0,200)); break; } }
       for(const p of r.P.slice(0,400)) if(BAD.test(Engine.info(p))){ fail('broken packet text: '+Engine.info(p)); break; }
-      if(!Number.isFinite(r.stats.dur)||r.stats.dur<0) fail('duration '+r.stats.dur); Topo.flow(r,{}); Engine.compare(r,r); maps(r,fail);
+      if(!Number.isFinite(r.stats.dur)||r.stats.dur<0) fail('duration '+r.stats.dur); { const M=Engine.graphMore(Engine.graph(r),r,[]); for(const G of [Engine.graphZones(M,{}),Engine.graphPath(r,M),Engine.graphZones(Engine.graphDiff(Engine.compare(r,r)),{})]) if(G) Engine.zonePlace(G,1100); } maps(r,fail);
       if(i%4===0) await more(new Uint8Array(b),r,fail);
     }catch(e){ if(!/^err\./.test(e.message)) fail('crash',e); }
     if(i%2===0) side(base,ref,fail);

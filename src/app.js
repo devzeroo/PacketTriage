@@ -337,7 +337,7 @@ function headText(){ if(jobs.main&&jobs.main.now){ $('state').textContent=tr('x.
 function setCap(r,nm,key){
   R=r; name=nm; exKey=key||''; dur=Math.max(r.stats.dur,.001); focus=null; $('q').value=hot.q||'';$('pr').value=hot.pr||'';$('sit').value=''; hot={}; speed=dur/50; dStep=0; dGrp=''; dV='cases'; dT='act'; sgC=''; sgS=r.sigs.some(s=>s.state==='hit')?'hit':'all'; { const D=r.D.filter(d=>d.sev!=='info'), S=D.filter(d=>stepOf(d)===6); dOrd=S.length>=3&&S.length>=D.length*.7?'time':'sev'; first=sel=dOrd==='time'?S.reduce((a,d)=>d.t<a.t?d:a).id:r.D.length?r.D.reduce((a,d)=>SO[d.sev]<SO[a.sev]?d:a).id:0; }
   headText(); $('ex').value=exKey; dlUI(); newCap();
-  T=RM?dur:key==='office'||key==='company'?dur*.3:0; holdEnd=0; ratio=1; wn=wk=0; bucket=45; if(tab==='traffic') scrollTo(0,0); capNo++; for(const k of [...tpCache.keys()]) if(!k.includes('|cmp|')) tpCache.delete(k); if(tw){tw.terminate();tw=null} twKey=''; tpCur=null; tpZ=1; if(tpM==='cmp') tpM='flow'; findings(); services(); signatures(); ruleView(); demoWith(key); intel(true); apply(); setPlay(!RM); badges(); if(tab==='topology') topo(); else setTimeout(()=>{ if(!tw&&tab!=='topology'&&R===r&&r.stats.n<200000) topo(); },1800);
+  T=RM?dur:key==='office'||key==='company'?dur*.3:0; holdEnd=0; ratio=1; wn=wk=0; bucket=45; if(tab==='traffic') scrollTo(0,0); findings(); services(); signatures(); ruleView(); demoWith(key); intel(true); apply(); setPlay(!RM); badges();
 }
 function badges(){ const b=R.D.filter(d=>d.sev!=='info').length,h=R.sigs.filter(s=>s.state==='hit').length; $('bD').textContent=b||''; $('bD').className=R.D.some(d=>d.sev==='crit')?'hot':''; $('bS').textContent=h||''; }
 const nice=e=>/^err\./.test(e.message)?tr(e.message,e.p):tr('err.other');
@@ -355,18 +355,19 @@ let dg=0; const unov=()=>{dg=0;document.body.classList.remove('ov');$('drop').cl
 /* ---------- controls ---------- */
 $('kq').onclick=e=>{const b=e.target.closest('button'); if(b){ $('sit').value=$('sit').value===b.dataset.s?'':b.dataset.s; apply(); }};
 const modeBtn=()=>{ const b=$('mode'), t=tr(MODE==='light'?'x.dark':'x.light'); b.title=t; b.setAttribute('aria-label',t); };
-$('mode').onclick=()=>{ MODE=MODE==='light'?'dark':'light'; document.documentElement.dataset.mode=MODE; try{localStorage.setItem('pt.mode',MODE)}catch{} pal(); modeBtn(); if(R){ drawHist(); draw(performance.now()); } if(tpCur) show(tpCur); Inv.paint(); Atlas.paint(); };
+$('mode').onclick=()=>{ MODE=MODE==='light'?'dark':'light'; document.documentElement.dataset.mode=MODE; try{localStorage.setItem('pt.mode',MODE)}catch{} pal(); modeBtn(); if(R){ drawHist(); draw(performance.now()); } Inv.paint(); Atlas.paint(); };
 let qt; $('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(apply,180)}; $('pr').onchange=$('sit').onchange=()=>apply();
 const setMode=m=>{mode=m;$('mAll').setAttribute('aria-pressed',m==='all');$('mBad').setAttribute('aria-pressed',m!=='all');apply()}; $('mAll').onclick=()=>setMode('all'); $('mBad').onclick=()=>setMode('bad');
 $('play').onclick=()=>setPlay(!playing); $('spd').onchange=e=>{speed=+e.target.value;ratio=1;wn=wk=0};
 addEventListener('keydown',e=>{ if(e.code==='Space'&&!/INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY/.test(e.target.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();setPlay(!playing)} });
 
 /* ================= tabs ================= */
-const TABS=['traffic','diagnosis','signatures','assets','security','graph','global','topology','compare','reports',...(vtKey()?['vt']:[])]; let tab='traffic';
-function go(t,push=true){ if(!TABS.includes(t)) t='traffic'; tab=t; for(const x of TABS){ const s=x===t; $('t-'+x).setAttribute('aria-selected',s); $('t-'+x).tabIndex=s?0:-1; $('p-'+x).hidden=!s; } $('crumb').textContent=$('t-'+t).querySelector('span').textContent; if(t==='reports') reports(); if(t==='vt') vtTab(); if(t==='ai') aiTabV(); if(push&&location.hash.slice(1)!==t) try{history.replaceState(null,'','#'+t)}catch{location.hash=t} if(t==='topology') topo(); if(t==='graph') Inv.refresh(); if(t==='global') Atlas.refresh(); if(t==='traffic'&&R){layout();drawHist()} if(t==='compare'&&!cA&&!cB) demoCmp(); }
+const TABS=['traffic','diagnosis','signatures','assets','security','graph','global','compare','reports',...(vtKey()?['vt']:[])]; let tab='traffic';
+const PATHS=['path','topology']; // addresses that open the network path; the second is of older versions
+function go(t,push=true){ if(PATHS.includes(t)) return Inv.view('path'); if(!TABS.includes(t)) t='traffic'; tab=t; for(const x of TABS){ const s=x===t; $('t-'+x).setAttribute('aria-selected',s); $('t-'+x).tabIndex=s?0:-1; $('p-'+x).hidden=!s; } $('crumb').textContent=$('t-'+t).querySelector('span').textContent; if(t==='reports') reports(); if(t==='vt') vtTab(); if(t==='ai') aiTabV(); if(push&&location.hash.slice(1)!==t) try{history.replaceState(null,'','#'+t)}catch{location.hash=t} if(t==='graph') Inv.refresh(); if(t==='global') Atlas.refresh(); if(t==='traffic'&&R){layout();drawHist()} if(t==='compare'&&!cA&&!cB) demoCmp(); }
 $('tabs').onclick=e=>{const b=e.target.closest('[role=tab]'); if(b&&TABS.includes(b.id.slice(2))) go(b.id.slice(2))};
 $('tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(d){const n=TABS[(TABS.indexOf(tab)+d+TABS.length)%TABS.length];e.preventDefault();go(n);$('t-'+n).focus()}};
-addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(TABS.includes(h)) go(h,false)});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(PATHS.includes(h)||TABS.includes(h)) go(h,false)});
 
 /* ================= signatures ================= */
 let sgS='hit', sgC='';
@@ -397,44 +398,9 @@ $('sgb').onclick=e=>{ const b=e.target.closest('button'); if(b) sgSet(b.dataset.
 $('sgr').onclick=()=>{ $('rudt').open=true; $('ru').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}); $('rux').focus({preventScroll:true}); };
 $('sgl').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.s) sgSet(b.dataset.s); else if(b.dataset.see) seeCase(R.D[b.dataset.see]); else { go('diagnosis'); openCase(b.dataset.dx); } };
 
-/* ================= topology (Archify) ================= */
-let tpM='flow', tpFull=false, tpZ=1, tw=null, twKey='', tpCache=new Map(), capNo=0, tpT=0, tpCur=null, dl=null;
-const host=$('tph').attachShadow({mode:'open'});
-const tkey=()=>I18N.lang+'|'+capNo+'|'+tpM+'|'+(tpM==='cmp'?cmpNo:tpFull);
-const wsrc=()=>'const archifyRender='+archifyRender.toString()+';onmessage=e=>{let err="";for(let i=0;i<e.data.length;i++){try{postMessage({svg:archifyRender(e.data[i]),i});return}catch(x){err=String(x&&x.message||x)}}postMessage({err})}';
-function buildTopo(){ return tpM==='cmp'&&cmp?Topo.flow(cB.R,{cmp:Object.assign({},cmp,{nameOf:ip=>cA.R.names.get(ip)}),title:tr('t.cmp')}):tpM==='l3'?Topo.l3(R,{}):Topo.flow(R,{full:tpFull}); }
-function topo(){
-  if(!R) return; if(tpM==='cmp'&&!cmp) tpM='flow';
-  for(const b of $('tpm').children){ b.setAttribute('aria-pressed',b.dataset.m===tpM); if(b.dataset.m==='cmp') b.hidden=!cmp; }
-  $('tpf').hidden=tpM!=='flow'; $('tpf').setAttribute('aria-pressed',tpFull); $('tpf').textContent=tr(tpFull?'tp.less':'tp.more'); $('tps').textContent=tr('tp.'+tpM);
-  const k=tkey(), c=tpCache.get(k); if(c) return show(c);
-  if(twKey===k) return; if(tw) tw.terminate(); tw=null; twKey=k;
-  let t=null; try{t=buildTopo()}catch(e){console.error(e)}
-  host.replaceChildren(); $('tpn').textContent='';
-  if(!t||!t.doc.components.length){ twKey=''; $('tpw').hidden=false; $('tpw').textContent=tr(tpM==='l3'?'tp.nomac':'tp.empty'); return; }
-  $('tpw').hidden=false; $('tpw').textContent=tr('tp.wait'); clearInterval(tpT); const s0=performance.now(); tpT=setInterval(()=>{ if(!$('tpw').hidden&&twKey===k) $('tpw').textContent=tr('tp.wait',{s:Math.round((performance.now()-s0)/1000)}); },1000);
-  const steps=Topo.steps(t), done=m=>{ clearInterval(tpT); twKey=''; if(m.err){ $('tpw').textContent=tr('tp.fail'); console.warn(m.err); return; } const o={svg:m.svg,doc:steps[m.i],info:t.info,hidden:t.hidden,simple:m.i}; tpCache.set(k,o); if(tkey()===k) show(o); };
-  try{ const u=URL.createObjectURL(new Blob([wsrc()],{type:'text/javascript'})); const w=tw=new Worker(u); w.onmessage=e=>{done(e.data);w.terminate();URL.revokeObjectURL(u)}; w.onerror=()=>{w.terminate();setTimeout(()=>inline(steps,done),20)}; w.postMessage(steps); }catch{ setTimeout(()=>inline(steps,done),20); }
-}
-function inline(steps,done){ let err=''; for(let i=0;i<steps.length;i++) try{ return done({svg:archifyRender(steps[i]),i}) }catch(e){err=e.message} done({err}); }
-function show(o){
-  tpCur=o; $('tpw').hidden=true;
-  $('tpn').textContent=[o.hidden?tr('tp.grp'):'',o.simple?tr('tp.simp'):''].filter(Boolean).join(' ');
-  host.innerHTML='<style>'+(MODE==='light'?ARCHIFY_CSS_LIGHT:ARCHIFY_CSS)+':host{display:block}svg{display:block}[data-node-id]{cursor:pointer}</style>'+o.svg;
-  const s=host.querySelector('svg'); let b=s.viewBox.baseVal, x0=b.x,y0=b.y,x1=b.x+b.width,y1=b.y+b.height; for(const p of s.querySelectorAll('path[data-edge-from],path.a-default,path[marker-end]')) try{const q=p.getBBox();x0=Math.min(x0,q.x-14);y0=Math.min(y0,q.y-14);x1=Math.max(x1,q.x+q.width+14);y1=Math.max(y1,q.y+q.height+14)}catch{} s.setAttribute('viewBox',[x0,y0,x1-x0,y1-y0].join(' ')); s.dataset.w=x1-x0; s.dataset.h=y1-y0; zoom();
-}
-function zoom(){ const s=host.querySelector('svg'); if(!s) return; const cw=$('tpv').clientWidth-2, w=+s.dataset.w, f=Math.max(Math.min(cw/w,1.35),Math.min(.72,.72)); s.style.width=w*f*tpZ+'px'; s.style.height='auto'; s.style.margin=w*f*tpZ<cw?'0 auto':'0'; }
-$('tpm').onclick=e=>{const b=e.target.closest('button'); if(b){tpM=b.dataset.m;tpZ=1;topo()}}; $('tpf').onclick=()=>{tpFull=!tpFull;topo()};
-$('zi').onclick=()=>{tpZ=Math.min(4,tpZ*1.25);zoom()}; $('zo').onclick=()=>{tpZ=Math.max(.3,tpZ/1.25);zoom()}; $('zf').onclick=()=>{const s=host.querySelector('svg'); if(s){const cw=$('tpv').clientWidth-2,w=+s.dataset.w;tpZ=Math.min(1,(cw/w)/Math.max(Math.min(cw/w,1.35),.72));zoom()}};
-new ResizeObserver(()=>zoom()).observe($('tpv'));
-host.addEventListener('click',e=>{ const n=e.target.closest&&e.target.closest('[data-node-id]'); if(!n||!tpCur) return; const f=tpCur.info[n.dataset.nodeId]; if(!f||!f.ips.length) return; if(tpM==='cmp') openB(); const ip=new Set(f.ips),set=new Set(); let t=dur; for(const c of R.C) if(ip.has(c.a)||ip.has(c.b)){set.add(c.id);t=Math.min(t,c.t0)} if(set.size) setFocus(()=>tr('tp.host',{x:f.label}),set,t); });
-$('tpj').onclick=e=>{ if(tpCur) copy(JSON.stringify(tpCur.doc,null,2),e.target) };
-const svgFile=()=>{ const s=host.querySelector('svg').cloneNode(true); s.removeAttribute('style'); s.setAttribute('width',s.dataset.w); s.setAttribute('height',s.dataset.h); s.setAttribute('xmlns','http://www.w3.org/2000/svg'); const st=document.createElementNS('http://www.w3.org/2000/svg','style'); st.textContent=MODE==='light'?ARCHIFY_CSS_LIGHT:ARCHIFY_CSS; s.prepend(st); const bg=document.createElementNS('http://www.w3.org/2000/svg','rect'),v=s.getAttribute('viewBox').split(' '); [['x',v[0]],['y',v[1]],['width',v[2]],['height',v[3]],['fill',col('stage')]].forEach(a=>bg.setAttribute(...a)); st.after(bg); { const h=+v[3]+30; s.setAttribute('viewBox',[v[0],v[1],v[2],h].join(' ')); s.setAttribute('height',h); bg.setAttribute('height',h); const t=document.createElementNS('http://www.w3.org/2000/svg','text'); [['x',+v[0]+16],['y',+v[1]+h-12],['fill','#7f92a8'],['font-size','12'],['font-family','sans-serif']].forEach(q=>t.setAttribute(...q)); t.textContent='PacketTriage'; s.append(t); } return new XMLSerializer().serializeToString(s); };
+let dl=null;
 async function save(filename,blob,b,k){ if(dl){ try{await dl.save({filename,data:blob})}catch{b.textContent=tr('x.nodl');setTimeout(()=>b.textContent=tr(k),1800)} } else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); } }
-let canDl=false; const dlUI=()=>{ $('tpd').hidden=!canDl; $('exd').hidden=!canDl||!exKey; };
-canDl=true; dlUI();
-$('tpd').onclick=e=>{ if(host.querySelector('svg')) save(name.replace(/\.[^.]*$/,'').replace(/[^\w.-]+/g,'_')+'-topology.svg',new Blob([svgFile()],{type:'image/svg+xml'}),e.target,'tp.svg') };
-
+const dlUI=()=>{ $('exd').hidden=!exKey; };
 
 /* ================= compare ================= */
 let cA=null, cB=null, cmp=null, cmpNo=0, cLv=null;
@@ -470,7 +436,7 @@ function compareView(){
   const F=(k,a)=>`<div><h3>${esc(tr(k))}</h3>${a.map(d=>`<p class="${d.sev}"><span style="color:var(--c)">●</span> ${esc(Engine.txt(d).t)}</p>`).join('')||`<p class="mut">${esc(tr('m.fnone'))}</p>`}</div>`; $('cfs').innerHTML=F('m.fn',cmp.fNew)+F('m.fg',cmp.fGone)+F('m.fs',cmp.fSame);
 }
 $('cdl').onclick=e=>{const b=e.target.closest('button'); if(!b) return; openB(); if(b.dataset.dx!==undefined){ go('diagnosis'); openCase(b.dataset.dx); } else { const c=cmp.cards[b.dataset.c]; setFocus(()=>(c.name||c.ip)+(c.port?':'+c.port:''),c.B.ids,Engine.least([...c.B.ids].map(i=>R.C[i].t0))); }};
-$('clv').onclick=e=>{const b=e.target.closest('button'); if(b){cLv=b.dataset.l;compareView()}}; $('cto').onclick=()=>{tpM='cmp';tpZ=1;go('topology')};
+$('clv').onclick=e=>{const b=e.target.closest('button'); if(b){cLv=b.dataset.l;compareView()}}; $('cto').onclick=()=>Inv.view('diff');
 $('crp').onclick=e=>{ const q=c=>{ const x=s=>!s?tr('l0.none'):s.fail+s.soft?tr('l0.bad',{b:s.fail+s.soft,n:s.ok+s.fail+s.soft,w:s.top?tr(s.top[0],s.top[1]):''}):tr('l0.ok',{ok:s.ok||s.n})+(s.mr!=null?', '+tr('l0.net',{x:s.mr}):'')+(s.mt!=null?', '+tr('l0.srv',{x:s.mt}):''); return `| ${tr('r.'+c.st)} | ${c.name||''} ${c.ip}${c.port?':'+c.port:''} | ${x(c.A)} | ${x(c.B)} | ${tr(c.x[0],c.x[1])} |`; };
   copy('# '+tr('rp.c')+'\n\n- '+tr('m.a')+': '+cA.name+'\n- '+tr('m.b')+': '+cB.name+'\n\n**'+$('chx').querySelector('.h').textContent+'**\n\n| '+[tr('f.sit'),tr('cv.server'),tr('m.a'),tr('m.b'),tr('cv.why')].join(' | ')+' |\n|---|---|---|---|---|\n'+cmp.cards.map(q).join('\n')+'\n\n## '+tr('u.t')+'\n\n'+(cmp.U.map(uT).map(x=>`- ${x[0]}: ${x[1]} → ${x[2]}`).join('\n')||tr('u.none'))+'\n'+SIGN(),e.target); };
 async function put(s,u8,nm,demo){ if(!demo&&/\.json$/i.test(nm)) return putBase(s,u8,nm); const M=$(s==='A'?'aM':'bM'), b=$(s==='A'?'aP':'bP'), fin=()=>{ if(!jobs[s]) b.textContent=tr('m.pick'); }; try{ const w=read(s,u8,t=>{ M.textContent=nm+'. '+t; b.textContent=tr('x.stop'); }); b.textContent=tr('x.stop'); const r=await w; fin(); if(!r){ if(!jobs[s]) compareView(); return false; } const c={name:nm,R:r,demo}; if(s==='A') cA=c; else cB=c; cLv=null; compareView(); return true; }catch(e){ console.warn(e); fin(); compareView(); M.textContent=nice(e); return false; } }
@@ -488,7 +454,7 @@ function texts(){
   for(const b of $('lgm').children){ const on=b.dataset.l===I18N.lang; b.setAttribute('aria-pressed',on); if(on){ const n=tr('x.lang')+': '+b.textContent; $('lgb').replaceChildren(b.firstChild.cloneNode(true),b.dataset.c); $('lgb').title=n; $('lgb').setAttribute('aria-label',n); } }
   $('ex').innerHTML=`<option value="">${esc(tr('x.examples'))}</option>`+[['company','x.ex0'],['office','x.ex1'],['intrusion','x.ex2'],['before','x.ex3'],['after','x.ex4']].map(x=>`<option value="${x[0]}">${esc(tr(x[1]))}</option>`).join(''); $('ex').value=exKey; modeBtn(); $('play').textContent=tr(playing?'x.pause':'x.play');
 }
-function setLang(l){ I18N.lang=l; try{localStorage.setItem('pt.lang',l)}catch{} texts(); setView(view); if(R){ headText(); findings(); services(); signatures(); intel(); const s=shown; apply(); shown=s; table(); } compareView(); toolTexts(); vtTab(); aiTabV(); $('crumb').textContent=$('t-'+tab).querySelector('span').textContent; if(tab==='topology') topo(); }
+function setLang(l){ I18N.lang=l; try{localStorage.setItem('pt.lang',l)}catch{} texts(); setView(view); if(R){ headText(); findings(); services(); signatures(); intel(); const s=shown; apply(); shown=s; table(); } compareView(); toolTexts(); vtTab(); aiTabV(); $('crumb').textContent=$('t-'+tab).querySelector('span').textContent; }
 // the header shows only the language in use, and the others open from it
 function langMenu(on,back){ $('lgm').hidden=!on; $('lgb').setAttribute('aria-expanded',on); if(on) $('lgm').querySelector('[aria-pressed=true]').focus({preventScroll:true}); else if(back) $('lgb').focus({preventScroll:true}); }
 $('lgb').onclick=()=>langMenu($('lgm').hidden,true);
