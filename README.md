@@ -33,7 +33,7 @@ Free, nothing to install, no account. Four example captures come built in.
 
 Wireshark shows you everything. That is the problem at 2 a.m., when the ERP is down, a change window has just closed and somebody hands you a capture with 300,000 packets.
 
-PacketTriage is the step **before** Wireshark. It reads the whole file, names what is broken, explains it to someone who is not a network specialist, shows the packets that prove it, and gives you the Wireshark filter to check it yourself.
+PacketTriage is the step **before the deep dive** in Wireshark. It reads the whole file, names what is broken, explains it to someone who is not a network specialist, shows the packets that prove it, and gives you the Wireshark filter to check it yourself.
 
 > **10.20.0.30:5432 (postgres) does not answer.** 7 connection attempts from 10.20.1.40, 28 SYNs sent, and nothing came back.
 >
