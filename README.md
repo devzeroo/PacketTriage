@@ -75,7 +75,7 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
     <td width="50%"><img src="docs/media/map.png" alt="Map of the external communication"></td>
   </tr>
   <tr>
-    <td><b>Follow the evidence.</b> The investigation graph links addresses, names, certificates, findings and indicators, and says what was seen and what was inferred.</td>
+    <td><b>Follow the evidence.</b> The investigation graph groups the addresses by network and by role, puts what has a finding on its own, and writes the service on each link.</td>
     <td><b>Where the traffic goes.</b> Countries and operators on a map that works without internet. Synthetic traffic. <a href="https://db-ip.com/">IP Geolocation by DB-IP</a>.</td>
   </tr>
   <tr>
@@ -103,11 +103,11 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
     <td><b>What did the change break?</b> Every integration, before and after, with a verdict against your limits.</td>
   </tr>
   <tr>
-    <td><img src="docs/media/topology.png" alt="Topology tab"></td>
+    <td><img src="docs/media/path.png" alt="Investigation graph, network path"></td>
     <td><img src="docs/media/signatures.png" alt="Signatures tab"></td>
   </tr>
   <tr>
-    <td><b>Topology from the packets.</b> Who talks to whom, what fails, and how many hops away each network is.</td>
+    <td><b>The network path, from the packets.</b> Which router leads out, who shares the link of the capture, and how many hops away each network is.</td>
     <td><b>All signatures.</b> What matched comes first, by severity. What did not occur and what could not be evaluated is one click away.</td>
   </tr>
   <tr>
@@ -219,7 +219,13 @@ The case and the notes live only in the open page: export before you close it. E
 
 ## Investigation graph and global traffic
 
-**Investigation graph.** Each link says whether it was **seen** in packets, and opens them, or **inferred**, and says why. A name resolves to an address only when a DNS answer says so, and two certificates are the same only when their whole content is the same. Search, filter, look around one entity, bookmark it, and export what is selected in JSON or CSV. The table below the graph has the same content, for the keyboard and for screen readers.
+**Investigation graph.** It has three views:
+
+- **Conversations.** Networks become areas, and similar addresses become one block, such as "31 web servers". What stands out in the findings has a block of its own. Select a block to see its links, with the service of each one, and select it again to open it.
+- **Path.** Routers, who is on the same link as the capture, and how many hops away each network is, from the MAC addresses, the TTL and ICMP.
+- **Changes.** What broke, got worse, is gone or is new between the two captures of **Compare**.
+
+Each link says whether it was **seen** in packets, and opens them, or **inferred**, and says why. A name resolves to an address only when a DNS answer says so, and two certificates are the same only when their whole content is the same. Search, filter, look around one entity, bookmark it, and export what is selected in JSON or CSV, or the drawing as an image. The table below the graph has the same content, for the keyboard and for screen readers.
 
 <img src="docs/media/heatmap.png" alt="Heatmap of the traffic by country, from a synthetic capture. IP Geolocation by DB-IP">
 
@@ -233,7 +239,7 @@ Addresses change hands, so the database gets old. To use a newer one, or one wit
 
 A place is an estimate about a point of the network, never about a person. Private, documentation and other special addresses never go to the map. When the database knows only the country, the mark is a ring at a point that stands for the country, not a location. The place of your own network is never guessed: you can declare it.
 
-Limits: records of NetFlow are not in these two views, the direction of the bytes between two public addresses is not known, and the graph draws at most 1,000 entities at a time. The files export all that the filters select.
+Limits: records of NetFlow are not in these two views, the direction of the bytes between two public addresses is not known, and the layouts by connection and by type draw at most 1,000 entities at a time. The files export all that the filters select.
 
 ## VirusTotal and Flima AI
 
@@ -335,13 +341,11 @@ flowchart LR
   C --> I[intel.js<br>assets, root cause, hunting]
   C --> M[graph.js, geo.js<br>investigation graph, map]
   C --> F[compare, validate, points<br>two captures]
-  C --> G[topo.js<br>Archify diagram]
   E --> H[the page]
   E --> X[cli.js]
   F --> H
   I --> H
   M --> H
-  G --> H
 ```
 
 The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so the page keeps responding while a large file is analyzed, and you can cancel at any time. An error message split between packets, repeated or out of order is put back together before it is read. A damaged record is skipped, and the page says so. Detectors only produce **data**: which signature, which conversations, which numbers. The text is applied when the screen is drawn, so switching languages does not analyze the file again.
@@ -355,20 +359,18 @@ The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so
 | `src/sigs.js` | One line per signature: stage, group, severity, traffic needed, certainty, explanation |
 | `src/analyze.js` | TCP state machine, verdict of each conversation, detectors |
 | `src/intel.js` | Assets, performance, root cause, hunting, indicators and MITRE ATT&CK |
-| `src/graph.js`, `src/geo.js`, `src/world.js` | Investigation graph, sums by country and operator, shapes of the countries ([Natural Earth](https://www.naturalearthdata.com/), made by `tools/world.py`) |
+| `src/graph.js`, `src/geo.js`, `src/world.js` | Investigation graph, network path, sums by country and operator, shapes of the countries ([Natural Earth](https://www.naturalearthdata.com/), made by `tools/world.py`) |
 | `src/hash.js`, `src/oui.txt` | SHA-256 in pieces, table of network card makers |
 | `src/compare.js`, `src/validate.js`, `src/points.js` | Comparison of two captures, verdict of a change and baselines, two capture points |
 | `src/frames.js`, `src/anon.js` | Fields and bytes of a packet, export and the anonymizer |
 | `src/rules.js`, `src/sources.js`, `src/netflow.js` | Your own rules, logs of Zeek and Suricata, GeoIP tables, NetFlow and IPFIX |
 | `src/report.js`, `src/pdf.js` | Reports, the same for the page and the command line, and the PDF writer |
 | `src/cli.js`, `src/app/` | Command line, and what makes a hosted copy installable |
-| `src/topo.js` | Topology |
 | `src/catalog/` | Titles, evidence, causes and next steps in three languages |
-| `src/app.js`, `src/views.js`, `src/tools.js`, `src/graph-view.js`, `src/geo-view.js`, `src/pane.js`, `src/vt.js`, `src/ai.js`, `src/page.html`, `src/skin.css` | The page |
+| `src/app.js`, `src/views.js`, `src/tools.js`, `src/graph-view.js`, `src/graph-iso.js`, `src/geo-view.js`, `src/pane.js`, `src/vt.js`, `src/ai.js`, `src/page.html`, `src/skin.css` | The page |
 | `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.js`, `src/ui-map.js`, `src/ui-vt.js`, `src/ui-ai.js` | The texts of the page |
 | `examples/` | The four example captures and the scripts that generate them |
 | `tests/` | Planted faults, near misses, damaged files, real captures and the runners |
-| `vendor/archify.js` | [Archify](https://github.com/tt-a1i/archify), adapted to run in the browser |
 
 ## Example captures
 
@@ -453,7 +455,7 @@ All text lives in `src/catalog/`, `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.
 
 The license covers the program. Your captures, and what the reports say about them, are yours.
 
-Archify, the fonts, the table of card makers and the MITRE ATT&CK® data keep their own licenses, listed in [NOTICE](NOTICE). The built-in GeoIP database is DB-IP Lite, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): [IP Geolocation by DB-IP](https://db-ip.com). Whoever shows its results has to keep that link. Databases that you open have licenses of their own.
+The fonts, the table of card makers and the MITRE ATT&CK® data keep their own licenses, listed in [NOTICE](NOTICE). The built-in GeoIP database is DB-IP Lite, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): [IP Geolocation by DB-IP](https://db-ip.com). Whoever shows its results has to keep that link. Databases that you open have licenses of their own.
 
 PacketTriage is not affiliated with the Wireshark Foundation. Wireshark is a registered trademark of its owner. MITRE ATT&CK® is a registered trademark of The MITRE Corporation.
 
