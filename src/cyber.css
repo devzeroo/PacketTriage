@@ -69,9 +69,9 @@
 [data-skin=cyber] .pg i{box-shadow:0 0 10px var(--pri)}
 
 /* the button that changes the look */
-.rail-links{align-items:center}#cyb{min-height:26px;padding:0 9px;margin-left:auto;font:600 11px/1 'Inter Variable',sans-serif;color:var(--mut);background:none;border:1px solid var(--line);border-radius:4px;white-space:nowrap}#cyb:hover{background:#fcee0a;border-color:#fcee0a;color:#0a0900}
-[data-skin=cyber] #cyb{font:450 11px/1 system-ui,sans-serif;letter-spacing:0;color:#b9b9b9;background:#2b2b2b;border-color:#5a5a5a;border-radius:4px!important}[data-skin=cyber] #cyb:hover{background:#e6e6e6;border-color:#e6e6e6;color:#222}
-@media(max-width:850px){.rail-links{display:block;padding:8px 0 0}.rail-links a{display:none}#cyb{min-height:40px;padding:0 14px;font-size:12px}
+.rail-links{align-items:center}#cyb{min-height:26px;padding:0 9px;margin-left:auto;font:600 11px/1 'Inter Variable',sans-serif;color:var(--mut);background:none;border:1px solid var(--line);border-radius:4px;white-space:nowrap}@media(hover:hover){#cyb:hover{background:#fcee0a;border-color:#fcee0a;color:#0a0900}}
+[data-skin=cyber] #cyb{font:450 11px/1 system-ui,sans-serif;letter-spacing:0;color:#b9b9b9;background:#2b2b2b;border-color:#5a5a5a;border-radius:4px!important}@media(hover:hover){[data-skin=cyber] #cyb:hover{background:#e6e6e6;border-color:#e6e6e6;color:#222}}
+@media(max-width:850px){#cyb,[data-skin=cyber] #cyb{flex:1 0 calc(100% + 12px);margin:8px -6px 0;min-height:46px;font-size:13px}
 [data-skin=cyber] #br{margin:0 -14px;padding:14px}}
 @media(max-width:600px){[data-skin=cyber] #br{margin:0 -10px;padding:12px 10px}}
 @media(min-width:851px) and (max-width:1180px){[data-skin=cyber] #br{margin:0 -10px 4px;padding-left:12px;padding-right:12px}.rail-links{gap:10px;padding:0 2px}#cyb{padding:0 7px}}

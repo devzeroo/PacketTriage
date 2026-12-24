@@ -365,6 +365,8 @@ const modeBtn=()=>{ const b=$('mode'), t=tr(MODE==='light'?'x.dark':'x.light'); 
 const relook=()=>{ look(); pal(); $('notes').textContent=nick($('notes').textContent); dots=[]; fdots=[]; texts(); bmTab(); aiTabV(); $('crumb').textContent=$('t-'+tab).querySelector('span').textContent; if(R){ drawHist(); draw(performance.now()); } Inv.paint(); Atlas.paint(); };
 $('mode').onclick=()=>{ MODE=MODE==='light'?'dark':'light'; try{localStorage.setItem('pt.mode',MODE)}catch{} relook(); };
 $('cyb').onclick=()=>{ CYB=!CYB; try{ if(CYB) localStorage.setItem('pt.skin','cyber'); else localStorage.removeItem('pt.skin'); }catch{} tear(); relook(); if(CYB) document.fonts.load('500 12px "Chakra Petch"').then(()=>{ Inv.paint(); Atlas.paint(); }); };
+// on a phone there is no side menu: the button goes to the end of the page
+const small=matchMedia('(max-width:850px)'), cybAt=()=>document.querySelector(small.matches?'main>footer':'.rail-links').append($('cyb')); small.onchange=cybAt; cybAt();
 // bands of color that cross the screen while the look changes
 function tear(){ if(RM) return; const d=document.createElement('div'); d.className='cytear'; for(let i=0;i<16;i++){ const b=document.createElement('i'); b.style.cssText=`top:${Math.random()*100}%;height:${2+Math.random()**2*70}px;background:${['#fcee0a','#22dcff','#ff2a6d','#060509'][i%4]};animation-delay:${Math.random()*.12}s;opacity:.9`; d.append(b); } document.body.append(d); setTimeout(()=>d.remove(),600); }
 let qt; $('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(apply,180)}; $('pr').onchange=$('sit').onchange=()=>apply();
