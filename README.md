@@ -59,8 +59,8 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
     <td width="50%"><img src="docs/media/case.png" alt="A case explained"></td>
   </tr>
   <tr>
-    <td><b>Where does it break?</b> One sentence sums up the capture. The strip follows a connection through local network, DNS, path, server and application.</td>
-    <td><b>One case at a time.</b> Plain words, how it should go, what happened here, causes, next steps and the Wireshark filter.</td>
+    <td><b>Where does it break?</b> Three numbers sum up the capture, and one case says where to start. The strip follows a connection through local network, DNS, path, server and application.</td>
+    <td><b>One case at a time.</b> What to do and why first, then the evidence: how it should go, what happened here and the Wireshark filter.</td>
   </tr>
   <tr>
     <td><img src="docs/media/root-cause.png" alt="Root cause of an intrusion"></td>
@@ -108,7 +108,7 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
   </tr>
   <tr>
     <td><b>Topology from the packets.</b> Who talks to whom, what fails, and how many hops away each network is.</td>
-    <td><b>All signatures.</b> What matched, what was checked and did not occur, and what could not be evaluated.</td>
+    <td><b>All signatures.</b> What matched comes first, by severity. What did not occur and what could not be evaluated is one click away.</td>
   </tr>
   <tr>
     <td><img src="docs/media/packet.png" alt="A packet with its fields"></td>
