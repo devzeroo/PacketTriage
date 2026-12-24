@@ -203,7 +203,7 @@ bar.onpointerdown=e=>{bar.setPointerCapture(e.pointerId);at(e);bar.onpointermove
 bar.onkeydown=e=>{const k={ArrowRight:.02,ArrowLeft:-.02,PageUp:.1,PageDown:-.1}[e.key]; if(k){holdEnd=0;seek(T+k*dur);e.preventDefault()} if(e.key==='Home'){seek(0);e.preventDefault()} if(e.key==='End'){seek(dur);e.preventDefault()}};
 
 /* ---------- diagnosis ---------- */
-let sel=0, first=0, dStep=0, dOrd='sev';
+let sel=0, first=0, dStep=0, dGrp='', dOrd='sev', dV='cases', dT='act';
 const VC={fail:'✕',warn:'!',ok:'✓',na:'–'};
 async function copy(txt,b){ const o=b.textContent; try{await navigator.clipboard.writeText(txt);b.textContent=tr('x.copied')}catch{b.textContent=tr('x.nocopy')} setTimeout(()=>b.textContent=o,1600); }
 // `command` becomes code with a copy button
@@ -212,18 +212,34 @@ const stepOf=d=>Engine.SIG[d.sig].step;
 function stepState(k){ const D=R.D.filter(d=>stepOf(d)===k), n=D.filter(d=>d.sev!=='info').length;
   if(D.some(d=>d.sev==='crit')) return ['fail',tr('ss.bad',{n})]; if(n) return ['warn',tr('ss.bad',{n})]; if(D.length) return ['ok',tr('ss.note',{n:D.length})];
   return R.sigs.some(s=>s.step===k&&s.state==='clear')?['ok',tr('ss.ok')]:['na',tr('ss.na')]; }
+// the four groups of the list. They add up to the numbers at the top
+const grpOf=d=>d.sev==='info'?'info':stepOf(d)===6?'sec':d.sev, GRP={crit:['sv.crit','fail'],warn:['sv.warn','warn'],sec:['st.6','sec'],info:['sv.info','info']};
+const inCut=d=>(!dStep||stepOf(d)===dStep)&&(!dGrp||grpOf(d)===dGrp);
+// draws again and keeps the keyboard where it was
+function redraw(box,at,f){ const a=document.activeElement, v=a&&box.contains(a)?a.closest(`[${at}]`):null; f(); if(v){ const x=box.querySelector(`[${at}="${v.getAttribute(at)}"]`); if(x) x.focus({preventScroll:true}); } }
+const byGroup=()=>{ const N={crit:0,warn:0,sec:0}; for(const d of R.D) if(grpOf(d) in N) N[grpOf(d)]++; return N; };
+// the same verdict in one sentence, for the reports
+const verdictText=()=>{ const N=byGroup(); return (Object.keys(N).filter(k=>N[k]).map(k=>tr('v.'+k,{n:N[k]})).join(', ')||tr('v.none'))+'.'; };
 function verdict(){
-  const D=R.D, net=D.filter(d=>stepOf(d)<6), cr=net.filter(d=>d.sev==='crit').length, wa=net.filter(d=>d.sev==='warn').length, se=D.filter(d=>stepOf(d)===6&&d.sev!=='info').length;
-  const parts=[cr&&tr('v.crit',{n:cr}),wa&&tr('v.warn',{n:wa}),se&&tr('v.sec',{n:se})].filter(Boolean);
-  $('dvt').textContent=(parts.length?parts.join(', '):tr('v.none'))+'.';
-  $('dvs').innerHTML=parts.length?esc(tr('v.start',{t:'\u0001'})).replace('\u0001',`<button data-d="${first}">${esc(Engine.txt(D[first]).t)}</button>`)+' <span class="mut">'+esc(tr('v.how'))+'</span>':esc(tr('v.scope'));
-  $('dsp').innerHTML=[1,2,3,4,5,6].map(k=>{ const [s,t]=stepState(k); return (k===6?'<i></i>':'')+`<button class="stp ${s}${k===5?' l':k===6?' s':''}" data-k="${k}" aria-pressed="${dStep===k}"><u aria-hidden="true">${VC[s]}</u><b>${esc(tr('st.'+k))}</b><small>${esc(tr('sq.'+k))}</small><em>${esc(t)}</em></button>`; }).join('');
+  const D=R.D, N=byGroup(), any=N.crit+N.warn+N.sec, f=D[first], say=(k,n)=>{ const t=tr('v.'+k,{n}), z=nf(n); return t.startsWith(z)?t.slice(z.length).trim():t; };
+  redraw($('dvn'),'data-g',()=>{ $('dvn').innerHTML=any?Object.keys(N).filter(k=>N[k]).map(k=>`<button class="${GRP[k][1]}" data-g="${k}" aria-pressed="${dGrp===k}"><b>${nf(N[k])}</b> <span>${esc(say(k,N[k]))}</span></button>`).join(''):`<p class="big">${esc(tr('v.none'))}.</p>`; });
+  if(any){ const x=Engine.txt(f); $('dvs').innerHTML=`<h3>${esc(tr('dv.start'))}</h3><p class="big">${esc(x.t)}</p>${x.x[0]?`<p>${rich(esc(x.x[0]))}</p>`:''}<button class="pri" data-d="${first}">${esc(tr('dv.open'))}</button>`; } else $('dvs').innerHTML=`<p>${esc(tr('v.scope'))}</p>`;
+  redraw($('dsp'),'data-k',()=>{ $('dsp').innerHTML=[1,2,3,4,5,6].map(k=>{ const [c,t]=stepState(k); return `<button class="stp ${c}${k===5?' l':k===6?' s':''}" data-k="${k}" aria-pressed="${dStep===k}"><u aria-hidden="true">${VC[c]}</u><span><b>${esc(tr('st.'+k))}</b> <em>${esc(t)}</em><small>${esc(tr('sq.'+k))}</small></span></button>`; }).join(''); });
 }
 function caseList(){
-  const D=R.D.filter(d=>!dStep||stepOf(d)===dStep); if(dOrd==='time') D.sort((a,b)=>a.t-b.t); else D.sort((a,b)=>SO[a.sev]-SO[b.sev]);
+  const D=R.D.filter(inCut); if(dOrd==='time') D.sort((a,b)=>a.t-b.t); else D.sort((a,b)=>SO[a.sev]-SO[b.sev]);
   for(const b of document.querySelectorAll('#dlh [data-o]')) b.setAttribute('aria-pressed',b.dataset.o===dOrd);
-  $('dfx').hidden=!dStep; $('rep').hidden=!R.D.length; $('dg').hidden=!R.D.length;
-  $('dl').innerHTML=D.map(d=>`<button class="ci ${d.sev}" data-d="${d.id}" ${d.id===sel?'aria-current="true"':''}><span><b>${esc(Engine.txt(d).t)}</b><small><em>${esc(tr('sv.'+d.sev))}</em> · ${esc(tr('st.'+stepOf(d)))} · ${esc(sec(d.t))}</small></span></button>`).join('')||`<p class="sh mut">${esc(tr('ss.ok'))}</p>`;
+  const cut=dStep?tr('st.'+dStep):dGrp?tr(GRP[dGrp][0]):''; $('dfx').hidden=!cut; $('dfx').textContent=cut+' ✕'; $('dfx').title=tr('d.all'); $('dfx').setAttribute('aria-label',cut+'. '+tr('d.all')); $('rep').hidden=!R.D.length; $('dg').hidden=!R.D.length;
+  const row=d=>`<button class="ci ${d.sev}" data-d="${d.id}" ${d.id===sel?'aria-current="true"':''}><i title="${esc(tr('sv.'+d.sev))}"></i><span><b>${esc(Engine.txt(d).t)}</b><small>${esc(tr('st.'+stepOf(d)))}</small></span><time>${esc(sec(d.t))}</time></button>`;
+  redraw($('dl'),'data-d',()=>{ $('dl').innerHTML=(dOrd==='time'?D.map(row).join(''):Object.keys(GRP).map(k=>{ const L=D.filter(d=>grpOf(d)===k); return L.length?`<h3 class="${GRP[k][1]}">${esc(tr(GRP[k][0]))}<span>${nf(L.length)}</span></h3>${L.map(row).join('')}`:''; }).join(''))||`<p class="sh mut">${esc(tr('ss.ok'))}</p>`; });
+}
+// the cases in the order of the list, for the arrows of the case
+const listed=()=>[...$('dl').querySelectorAll('.ci')].map(b=>+b.dataset.d);
+// what each part of the diagnosis has to show
+function views(){
+  const V=[['cases',R.D.filter(d=>d.sev!=='info').length],['root',R.rca.trees.length],['perf','']].filter(v=>v[0]==='cases'?R.D.length:(v[0]==='root'?!$('rc').hidden:!$('sv').hidden||!$('pf').hidden)); if(!V.some(v=>v[0]===dV)) dV=V.length?V[0][0]:'cases';
+  redraw($('dtb'),'data-v',()=>{ $('dtb').innerHTML=V.map(([k,n])=>`<button data-v="${k}" aria-pressed="${dV===k}">${esc(tr('dv.'+k))}${n?` <b>${nf(n)}</b>`:''}</button>`).join(''); });
+  $('dtb').hidden=V.length<2; $('dbar').className=dV; for(const k of ['cases','root','perf']) $('dv-'+k).hidden=k!==dV;
 }
 const evC=e=>e?tr('e.'+e):'';
 function arrows(c,from,n){ const L=c.pk.slice(from,from+n); let pv=null; return L.map(i=>{ const p=R.P.at(i),k=Engine.EV[p.ev],gap=pv===null?0:p.t-pv; pv=p.t; return `<div class="ar ${p.dir?'b':''} ${p.ev==='drop'?'drop':''} ${k||''}">${k?`<em>${esc(evC(p.ev))}</em> · `:''}${esc(Engine.info(p).slice(0,72))}${gap>.2?` <small>${esc(tr('d.after',{t:gap}))}</small>`:''}</div>`; }).join(''); }
@@ -242,26 +258,35 @@ function caseCard(){
   const s=Engine.SIG[d.sig], x=Engine.txt(d,true), h=Engine.txt(d).t, L=LEARN[s.grp], ln=I18N.lang==='en'?0:I18N.lang==='pt'?1:2, tt=times([d]), sn=seen(d);
   const exp=L.e.map(e=>{ const l=e.slice(1); return `<div class="ar g ${e[0]==='<'?'b':''}">${esc(/^l\./.test(l)?tr(l):l)}</div>`; }).join('');
   const cl=(d.p.clients||[]).filter(Boolean), cs=[...d.convs].map(i=>R.C[i]);
+  const [sure,why]=(t=>{ const i=t.indexOf(':'); return i<0?[t,'']:[t.slice(0,i),t.slice(i+1).trim()]; })(tr(d.conf)), a=Engine.least(tt), b=Engine.most(tt), L0=listed(), at=L0.indexOf(sel);
+  const fact=(k,v,sm)=>`<div><dt>${esc(tr(k))}</dt><dd>${v}${sm?`<small>${esc(sm)}</small>`:''}</dd></div>`, steps=(k,X,cp)=>`<h3>${esc(tr(k))}</h3><ol>${X.map(t=>`<li>${cp?rich(esc(t),1):rich(t)}</li>`).join('')}</ol>`;
   $('dc').className='pan '+d.sev;
-  $('dc').innerHTML=`<button id="dbk">${esc(tr('d.back'))}</button><div id="dck"><b>${esc(tr('sv.'+d.sev))}</b><span>${esc(tr('st.'+s.step))}</span><span>${esc(tr(d.conf))}</span></div>
+  $('dc').innerHTML=`<button id="dbk">${esc(tr('d.back'))}</button><div id="dck"><b>${esc(tr('sv.'+d.sev))}</b><span>${esc(tr('st.'+s.step))}</span>${at>=0&&L0.length>1?`<span class="pn"><button data-go="${L0[at-1]??''}" ${at?'':'disabled'} aria-label="${esc(tr('d.prev'))}" title="${esc(tr('d.prev'))}">←</button>${at+1} / ${L0.length}<button data-go="${L0[at+1]??''}" ${at<L0.length-1?'':'disabled'} aria-label="${esc(tr('d.nextc'))}" title="${esc(tr('d.nextc'))}">→</button></span>`:''}</div>
 <h2 class="h">${esc(h)}</h2><p class="w">${x.w}</p>${upLink(d)}
-<section class="pw"><h3>${esc(tr('d.plain'))}</h3><p>${esc(L.x[ln])}</p></section>
-${sn?`<section class="vs">${exp&&!/oc"/.test(sn)?`<div><h3>${esc(tr('d.exp'))}</h3><div class="hd"><span>${esc(tr('tr.cl'))}</span><span>${esc(tr('cv.server'))}</span></div>${exp}</div>`:''}<div ${exp&&!/oc"/.test(sn)?'':'style="grid-column:1/-1"'}>${sn}</div></section>`:''}
-${x.x.length?`<section class="nx"><h3>${esc(tr('d.next'))}</h3><ol>${x.x.map(t=>`<li>${rich(esc(t),1)}</li>`).join('')}</ol></section>`:''}
-<section class="two">${x.c.length?`<section><h3>${esc(tr('d.cause'))}</h3>${x.c.length>1&&s.step<6?`<p class="hint">${esc(tr('d.caused'))}</p>`:''}<ol>${x.c.map(t=>`<li>${rich(t)}</li>`).join('')}</ol></section>`:''}
-<section><h3>${esc(tr('d.when'))}</h3><div class="strip">${strip(tt)}</div><p class="hint" style="margin-top:6px">${esc(tr('d.whend',{a:sec(Engine.least(tt)),b:sec(Engine.most(tt))}))}</p>${cl.length?`<h3 style="margin-top:16px">${esc(tr('d.who'))}</h3><div class="chips">${cl.slice(0,10).map(c=>`<span>${esc(c)}</span>`).join('')}${cl.length>10?`<span>+${cl.length-10}</span>`:''}</div>`:''}</section></section>
-${x.up.length||x.dn.length?`<section><h3>${esc(tr('d.sure'))}</h3><p>${esc(tr(d.conf))}</p><ul class="cf">${x.up.map(t=>`<li class="ok">${esc(t)}</li>`).join('')}${x.dn.map(t=>`<li class="warn">${esc(t)}</li>`).join('')}</ul></section>`:''}
-<section><h3>${esc(tr('d.ws'))}</h3><div class="wf"><code>${esc(d.ws)}</code><button data-ws>${esc(tr('x.copy'))}</button>${d.convs.size&&R.cap.files.length?`<button data-xp>${esc(tr('xp.case'))}</button>`:''}${d.convs.size?`<button class="pri" data-see>${esc(tr('x.see'))}</button>`:''}</div></section>
+<dl class="facts">${cl.length?fact('d.who',`<span class="mono">${esc(cl[0])}</span>`,cl.length>1?tr('d.more',{n:cl.length-1}):''):''}${fact('d.when',esc(sec(a)),b-a>1?tr('d.until',{t:sec(b)}):'')}${fact('d.sure',esc(sure),why)}</dl>
+<div class="dct"><div class="seg" role="group" data-ct>${['act','ev'].map(k=>`<button data-t2="${k}" aria-pressed="${dT===k}">${esc(tr('dc.'+k))}</button>`).join('')}</div>${d.convs.size?`<button class="pri" data-see>${esc(tr('x.see'))}</button>`:''}</div>
+<div ${dT==='act'?'':'hidden'} data-part="act">${x.x.length?`<section class="nx">${steps('d.next',x.x,1)}</section>`:''}
+<section class="two"><section><h3>${esc(tr('d.plain'))}</h3><p>${esc(L.x[ln])}</p></section>${x.c.length?`<section>${steps('d.cause',x.c)}${x.c.length>1&&s.step<6?`<p class="hint">${esc(tr('d.caused'))}</p>`:''}</section>`:''}</section>
 ${d.rel.length?`<section><h3>${esc(tr('d.rel'))}</h3>${d.rel.map(i=>`<p><button class="lk" data-d="${i}">${esc(Engine.txt(R.D[i]).t)}</button></p>`).join('')}</section>`:''}
-${L.t.length?`<section><h3>${esc(tr('d.words'))}</h3><dl>${L.t.map(k=>{const [a,b]=tr('g.'+k).split('|');return `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`}).join('')}</dl></section>`:''}
-<section><p><a class="lk" target="_blank" rel="noopener" href="${REPO}/issues/new?template=wrong-diagnosis.yml&signature=${d.sig}&version=${VERSION}&title=${encodeURIComponent('['+d.sig+'] ')}">${esc(tr('b.wrong'))}</a></p><p class="hint">${esc(tr('b.wrongd'))}</p></section>`;
+${L.t.length?`<section><h3>${esc(tr('d.words'))}</h3><dl class="words">${L.t.map(k=>{const [a,b]=tr('g.'+k).split('|');return `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`}).join('')}</dl></section>`:''}</div>
+<div ${dT==='ev'?'':'hidden'} data-part="ev">${sn?`<section class="vs">${exp&&!/oc"/.test(sn)?`<div><h3>${esc(tr('d.exp'))}</h3><div class="hd"><span>${esc(tr('tr.cl'))}</span><span>${esc(tr('cv.server'))}</span></div>${exp}</div>`:''}<div ${exp&&!/oc"/.test(sn)?'':'style="grid-column:1/-1"'}>${sn}</div></section>`:''}
+<section><h3>${esc(tr('d.when'))}</h3><div class="strip">${strip(tt)}</div><p class="hint">${esc(tr('d.whend',{a:sec(a),b:sec(b)}))}</p></section>
+${cl.length?`<section><h3>${esc(tr('d.who'))}</h3><div class="chips">${cl.slice(0,10).map(c=>`<span>${esc(c)}</span>`).join('')}${cl.length>10?`<span>+${cl.length-10}</span>`:''}</div></section>`:''}
+${x.up.length||x.dn.length?`<section><h3>${esc(tr('d.sure'))}</h3><p>${esc(tr(d.conf))}</p><ul class="cf">${x.up.map(t=>`<li class="ok">${esc(t)}</li>`).join('')}${x.dn.map(t=>`<li class="warn">${esc(t)}</li>`).join('')}</ul></section>`:''}
+<section><h3>${esc(tr('d.ws'))}</h3><div class="wf"><code>${esc(d.ws)}</code><button data-ws>${esc(tr('x.copy'))}</button>${d.convs.size&&R.cap.files.length?`<button data-xp>${esc(tr('xp.case'))}</button>`:''}</div></section></div>
+<footer><a class="lk" target="_blank" rel="noopener" href="${REPO}/issues/new?template=wrong-diagnosis.yml&signature=${d.sig}&version=${VERSION}&title=${encodeURIComponent('['+d.sig+'] ')}">${esc(tr('b.wrong'))}</a><p class="hint">${esc(tr('b.wrongd'))}</p></footer>`;
 }
 function findings(){ verdict(); caseList(); caseCard(); }
-function openCase(i,scroll=true){ sel=+i; if(dStep&&stepOf(R.D[sel])!==dStep) dStep=0; verdict(); caseList(); caseCard(); const c=document.querySelector('.ci[aria-current]'); if(c) c.scrollIntoView({block:'nearest'}); if(scroll) $('dc').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'}); }
-$('dsp').onclick=e=>{const b=e.target.closest('.stp'); if(!b) return; const k=+b.dataset.k; dStep=dStep===k?0:k; const f=R.D.find(d=>stepOf(d)===dStep); if(f) sel=f.id; findings()}; $('dfx').onclick=()=>{dStep=0;findings()};
-$('dlh').onclick=e=>{const b=e.target.closest('[data-o]'); if(b){dOrd=b.dataset.o;caseList()}};
+function openCase(i,scroll=true){ sel=+i; if(!inCut(R.D[sel])){ dStep=0; dGrp=''; } dV='cases'; views(); verdict(); caseList(); caseCard();
+  const c=document.querySelector('.ci[aria-current]'), l=$('dlb'); if(c&&l.scrollHeight>l.clientHeight){ const y=c.getBoundingClientRect(), z=l.getBoundingClientRect(), top=z.top+$('dlh').offsetHeight+34; if(y.top<top) l.scrollTop-=top-y.top; else if(y.bottom>z.bottom) l.scrollTop+=y.bottom-z.bottom+8; }
+  if(scroll) $('dc').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'}); }
+// a number or a stage at the top: only its cases, starting from the first one
+function cutTo(k,g){ dStep=k; dGrp=g; dV='cases'; views(); caseList(); const L=listed(); if(L.length&&(k||g)) sel=L[0]; findings(); }
+$('dsp').onclick=e=>{ const b=e.target.closest('.stp'); if(b) cutTo(dStep===+b.dataset.k?0:+b.dataset.k,''); }; $('dvn').onclick=e=>{ const b=e.target.closest('[data-g]'); if(b) cutTo(0,dGrp===b.dataset.g?'':b.dataset.g); }; $('dfx').onclick=()=>cutTo(0,'');
+$('dtb').onclick=e=>{ const b=e.target.closest('[data-v]'); if(b){ dV=b.dataset.v; views(); } };
+$('dlh').onclick=e=>{const b=e.target.closest('[data-o]'); if(b){dOrd=b.dataset.o;caseList();caseCard()}};
 $('dl').onclick=$('dvs').onclick=e=>{const b=e.target.closest('[data-d]'); if(b) openCase(b.dataset.d,innerWidth<=1000||e.currentTarget.id==='dvs')};
-$('dc').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const d=R.D[sel]; if(b.id==='dbk') $('dlb').scrollIntoView(); else if(b.dataset.cmd!==undefined) copy(b.dataset.cmd,b); else if(b.dataset.ws!==undefined) copy(d.ws,b); else if(b.dataset.xp!==undefined) exportBox({t:()=>Engine.txt(d).t,convs:d.convs}); else if(b.dataset.lad) ladder(R.C[b.dataset.lad]); else if(b.dataset.d) openCase(b.dataset.d); else if(b.dataset.see!==undefined) seeCase(d); };
+$('dc').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const d=R.D[sel]; if(b.id==='dbk') $('dlb').scrollIntoView(); else if(b.dataset.t2) redraw($('dc'),'data-t2',()=>{ dT=b.dataset.t2; caseCard(); }); else if(b.dataset.go!==undefined){ const up=b===b.parentNode.firstChild; openCase(b.dataset.go,false); const B=$('dc').querySelectorAll('.pn button'), x=B[up?0:1]; if(x) (x.disabled?B[up?1:0]:x).focus({preventScroll:true}); } else if(b.dataset.cmd!==undefined) copy(b.dataset.cmd,b); else if(b.dataset.ws!==undefined) copy(d.ws,b); else if(b.dataset.xp!==undefined) exportBox({t:()=>Engine.txt(d).t,convs:d.convs}); else if(b.dataset.lad) ladder(R.C[b.dataset.lad]); else if(b.dataset.d) openCase(b.dataset.d); else if(b.dataset.see!==undefined) seeCase(d); };
 const seeCase=d=>setFocus(()=>Engine.txt(d).t,d.convs,d.t);
 function setFocus(t,set,when){ focus={t,set}; $('q').value='';$('pr').value='';$('sit').value=''; T=Math.max(0,when-dur*.01); holdEnd=0; go('traffic'); apply(); if(!RM) setPlay(true); $('lt').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}); }
 $('focx').onclick=()=>{focus=null;apply()};
@@ -310,7 +335,7 @@ function headText(){ if(jobs.main&&jobs.main.now){ $('state').textContent=tr('x.
   const n=R.notes.map(x=>tr(x[0],x[1])).concat(R.caps.filter(x=>x.sig!=='cap-snap'||x.p.n>R.P.length*.5).map(x=>I18N.fmt(I18N.sig(x.sig).w||I18N.sig(x.sig).t,x.p))); $('notes').hidden=!n.length; $('notes').textContent=n.join(' ');
   const auto=dur/50, ops=[.001,.01,.1,.5,1,2,5,10,60,300], lab=v=>I18N.num(v>=10?Math.round(v):+v.toPrecision(2),{maximumFractionDigits:5})+'×'; $('spd').innerHTML=`<option value="${auto}">${esc(tr('tr.auto',{x:lab(auto)}))}</option>`+ops.filter(v=>dur/v>2&&dur/v<36000).map(v=>`<option value="${v}">${lab(v)}</option>`).join(''); $('spd').value=String(speed); if($('spd').selectedIndex<0) $('spd').selectedIndex=0; }
 function setCap(r,nm,key){
-  R=r; name=nm; exKey=key||''; dur=Math.max(r.stats.dur,.001); focus=null; $('q').value=hot.q||'';$('pr').value=hot.pr||'';$('sit').value=''; hot={}; speed=dur/50; dStep=0; { const D=r.D.filter(d=>d.sev!=='info'), S=D.filter(d=>stepOf(d)===6); dOrd=S.length>=3&&S.length>=D.length*.7?'time':'sev'; first=sel=dOrd==='time'?S.reduce((a,d)=>d.t<a.t?d:a).id:r.D.length?r.D.reduce((a,d)=>SO[d.sev]<SO[a.sev]?d:a).id:0; }
+  R=r; name=nm; exKey=key||''; dur=Math.max(r.stats.dur,.001); focus=null; $('q').value=hot.q||'';$('pr').value=hot.pr||'';$('sit').value=''; hot={}; speed=dur/50; dStep=0; dGrp=''; dV='cases'; dT='act'; sgC=''; sgS=r.sigs.some(s=>s.state==='hit')?'hit':'all'; { const D=r.D.filter(d=>d.sev!=='info'), S=D.filter(d=>stepOf(d)===6); dOrd=S.length>=3&&S.length>=D.length*.7?'time':'sev'; first=sel=dOrd==='time'?S.reduce((a,d)=>d.t<a.t?d:a).id:r.D.length?r.D.reduce((a,d)=>SO[d.sev]<SO[a.sev]?d:a).id:0; }
   headText(); $('ex').value=exKey; dlUI(); newCap();
   T=RM?dur:key==='office'||key==='company'?dur*.3:0; holdEnd=0; ratio=1; wn=wk=0; bucket=45; if(tab==='traffic') scrollTo(0,0); capNo++; for(const k of [...tpCache.keys()]) if(!k.includes('|cmp|')) tpCache.delete(k); if(tw){tw.terminate();tw=null} twKey=''; tpCur=null; tpZ=1; if(tpM==='cmp') tpM='flow'; findings(); services(); signatures(); ruleView(); demoWith(key); intel(true); apply(); setPlay(!RM); badges(); if(tab==='topology') topo(); else setTimeout(()=>{ if(!tw&&tab!=='topology'&&R===r&&r.stats.n<200000) topo(); },1800);
 }
@@ -344,23 +369,33 @@ $('tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-
 addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(TABS.includes(h)) go(h,false)});
 
 /* ================= signatures ================= */
-let sgS='all';
+let sgS='hit', sgC='';
+const sigSev=s=>s.hits.map(i=>R.D[i].sev).sort((a,b)=>SO[a]-SO[b])[0]||'info', needs=s=>s.state!=='na'?'':s.why?tr(s.why):tr('n.'+s.need)?tr('g1.needs',{x:tr('n.'+s.need)}):'';
 function signatures(){
-  if(!R) return; const S=R.sigs.map(s=>({...s,x:I18N.sig(s.id)})), n=s=>S.filter(x=>x.state===s).length, q=$('sgq').value.trim().toLowerCase();
-  $('sgs').textContent=tr('g1.d',{n:S.length,f:name,h:n('hit'),c:n('clear'),x:n('na')});
-  $('sgb').innerHTML=[['all',S.length],['hit',n('hit')],['clear',n('clear')],['na',n('na')]].map(x=>`<button data-s="${x[0]}" aria-pressed="${sgS===x[0]}">${esc(tr('g1.'+x[0]))}<b>${x[1]}</b></button>`).join('');
-  const vis2=S.filter(s=>(sgS==='all'||s.state===sgS)&&(!q||(s.x.n+' '+s.x.look+' '+tr('c.'+s.cat)+' '+s.id+' '+s.x.c.join(' ')+' '+s.hits.map(i=>Engine.txt(R.D[i]).t).join(' ')).toLowerCase().includes(q)));
-  const cats=[...new Set(S.map(s=>s.cat))].map(c=>[c,vis2.filter(s=>s.cat===c),S.filter(s=>s.cat===c)]).filter(x=>x[1].length).sort((a,b)=>b[2].some(s=>s.state==='hit')-a[2].some(s=>s.state==='hit'));
-  $('sgl').innerHTML=cats.map(([c,l,all])=>{ const h=l.filter(s=>s.state==='hit'),o=l.filter(s=>s.state!=='hit'),k=all.filter(s=>s.state==='hit').length;
-    return `<div class="cat"><h3>${esc(tr('c.'+c))}<span>${esc(k?tr('g1.of',{k,n:all.length}):tr('g1.zero',{n:all.length}))}</span></h3>${h.map(hit).join('')}<div class="sgo">${o.map(s=>`<div class="${s.state}"><span class="ic" aria-label="${esc(tr('g1.'+s.state))}">${s.state==='clear'?'✓':'–'}</span><span><b>${esc(s.x.n)}</b><p>${esc(s.x.look)}${s.state!=='na'?'':s.why?'. '+esc(tr(s.why)):tr('n.'+s.need)?'. '+esc(tr('g1.needs',{x:tr('n.'+s.need)})):''}</p></span></div>`).join('')}</div></div>`; }).join('')||`<p class="sh mut">${esc(tr('g1.none'))}</p>`;
+  if(!R) return; const S=R.sigs.map(s=>({...s,x:I18N.sig(s.id)})), q=$('sgq').value.trim().toLowerCase(), all={}; for(const s of S) all[s.state]=(all[s.state]||0)+1;
+  if(sgC&&!S.some(s=>s.cat===sgC)) sgC='';
+  // a search looks at every signature. The group and the state only cut what it found
+  const F=q?S.filter(s=>(s.x.n+' '+s.x.look+' '+tr('c.'+s.cat)+' '+s.id+' '+s.x.c.join(' ')+' '+s.hits.map(i=>Engine.txt(R.D[i]).t).join(' ')).toLowerCase().includes(q)):S, G=sgC?F.filter(s=>s.cat===sgC):F, n=s=>G.filter(x=>x.state===s).length;
+  $('sgs').textContent=tr('g1.d',{n:S.length,f:name,h:all.hit||0,c:all.clear||0,x:all.na||0});
+  $('sgm').innerHTML=['hit','clear','na'].map(k=>all[k]?`<i class="${k}" style="flex:${all[k]}"></i>`:'').join('');
+  redraw($('sgb'),'data-s',()=>{ $('sgb').innerHTML=[['hit',n('hit')],['clear',n('clear')],['na',n('na')],['all',G.length]].map(x=>`<button class="${x[0]}" data-s="${x[0]}" aria-pressed="${sgS===x[0]}">${esc(tr('g1.'+x[0]))} <b>${x[1]}</b></button>`).join(''); });
+  const cats=[...new Set(S.map(s=>s.cat))].map(c=>[c,S.filter(s=>s.cat===c)]).map(([c,l])=>[c,l,l.filter(s=>s.state==='hit').length]).sort((a,b)=>!!b[2]-!!a[2]), left=c=>F.some(s=>s.cat===c);
+  redraw($('sgc'),'data-c',()=>{ $('sgc').innerHTML=`<button data-c="" aria-pressed="${!sgC}"><span>${esc(tr('g1.anyc'))}</span><b>${all.hit||0}</b></button>`+cats.map(([c,l,h])=>`<button data-c="${c}" aria-pressed="${sgC===c}" class="${left(c)?'':'none'}" aria-label="${esc(tr('c.'+c)+'. '+(h?tr('g1.of',{k:h,n:l.length}):tr('g1.zero',{n:l.length})))}"><span>${esc(tr('c.'+c))}</span>${h?`<b>${h}</b>`:''}<u aria-hidden="true">${[...l].sort((a,b)=>'hcn'.indexOf(a.state[0])-'hcn'.indexOf(b.state[0])).map(s=>`<i class="${s.state==='hit'?sigSev(s):s.state}"></i>`).join('')}</u></button>`).join(''); });
+  const V=G.filter(s=>sgS==='all'||s.state===sgS), rest=l=>`<div class="sgo">${l.map(s=>`<div class="${s.state}"><i aria-label="${esc(tr('g1.'+s.state))}" role="img"></i><span><b>${esc(s.x.n)}</b><p>${esc(s.x.look)}${needs(s)?'. '+esc(needs(s)):''}</p></span></div>`).join('')}</div>`;
+  const other=[['clear',n('clear')],['na',n('na')]].filter(x=>x[1]);
+  $('sgl').innerHTML=!V.length?`<div class="sgn"><p>${esc(tr('g1.none'))}</p>${G.length?`<button data-s="all">${esc(tr('g1.see',{n:G.length}))}</button>`:''}</div>`:sgS==='hit'?['crit','warn','info'].map(v=>{ const l=V.filter(s=>sigSev(s)===v); return l.length?`<h3 class="${v}">${esc(tr('sv.'+v))}<span>${l.length}</span></h3>${l.map(s=>hit(s,1)).join('')}`:''; }).join('')+(other.length?`<p class="sgf2">${other.map(x=>`<button class="lk" data-s="${x[0]}">${esc(tr('g1.'+x[0]+'n',{n:x[1]}))}</button>`).join('')}</p>`:'')
+    :cats.map(([c,l,k])=>{ const v=V.filter(s=>s.cat===c), h=v.filter(s=>s.state==='hit'), o=v.filter(s=>s.state!=='hit'), a=o.filter(s=>s.state==='clear').length, b=o.length-a; return v.length?`<section><h3>${esc(tr('c.'+c))}<span>${esc(k?tr('g1.of',{k,n:l.length}):tr('g1.zero',{n:l.length}))}</span></h3>${h.map(s=>hit(s)).join('')}${!o.length?'':sgS!=='all'?rest(o):`<details class="sgd" ${q||sgC?'open':''}><summary>${esc([a&&tr('g1.clearn',{n:a}),b&&tr('g1.nan',{n:b})].filter(Boolean).join(' · '))}</summary>${rest(o)}</details>`}</section>`:''; }).join('');
 }
 const SO={crit:0,warn:1,info:2};
-function hit(s){
-  const D=s.hits.map(i=>R.D[i]), sev=D.length?D.map(d=>d.sev).sort((a,b)=>SO[a]-SO[b])[0]:'info', n=D.reduce((a,d)=>a+d.n,0);
-  return `<details class="sgh ${sev}"><summary><span class="m">${esc(tr('sv.'+sev))}</span><span><b>${esc(s.x.n)}</b><small>${esc(s.x.look)}</small></span><span class="strip">${D.length?strip(times(D)):''}</span><span class="q">${n?nf(n)+'×':''}</span></summary>${D.map(d=>{const x=Engine.txt(d);return `<div class="hr"><p>${esc(x.t)}<span>${esc(x.w)}</span></p>${d.convs.size?`<button data-see="${d.id}">${esc(tr('x.see'))}</button>`:''}<button data-dx="${d.id}">${esc(tr('g1.dx'))}</button></div>`}).join('')}${s.caps.map(c=>`<div class="hr"><p>${esc(I18N.fmt(s.x.t,c.p))}<span>${esc(I18N.fmt(s.x.w,c.p))}</span></p></div>`).join('')}</details>`;
+function hit(s,cat){
+  const D=s.hits.map(i=>R.D[i]), n=D.reduce((a,d)=>a+d.n,0), sev=sigSev(s);
+  return `<details class="sgh ${sev}"><summary><i title="${esc(tr('sv.'+sev))}"></i><span><b>${esc(s.x.n)}</b><small>${esc(s.x.look)}</small></span><span class="gc">${cat?esc(tr('c.'+s.cat)):''}</span><span class="strip">${D.length?strip(times(D)):''}</span><span class="q">${n?nf(n)+'×':''}</span></summary>${D.map(d=>{const x=Engine.txt(d);return `<div class="hr"><p>${esc(x.t)}<span>${esc(x.w)}</span></p>${d.convs.size?`<button data-see="${d.id}">${esc(tr('x.see'))}</button>`:''}<button data-dx="${d.id}">${esc(tr('g1.dx'))}</button></div>`}).join('')}${s.caps.map(c=>`<div class="hr"><p>${esc(I18N.fmt(s.x.t,c.p))}<span>${esc(I18N.fmt(s.x.w,c.p))}</span></p></div>`).join('')}</details>`;
 }
-$('sgb').onclick=e=>{const b=e.target.closest('button'); if(b){sgS=b.dataset.s;signatures()}}; $('sgq').oninput=signatures;
-$('sgl').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.see) seeCase(R.D[b.dataset.see]); else { go('diagnosis'); openCase(b.dataset.dx); } };
+const sgSet=k=>{ sgS=k; signatures(); };
+$('sgb').onclick=e=>{ const b=e.target.closest('button'); if(b) sgSet(b.dataset.s); }; $('sgc').onclick=e=>{ const b=e.target.closest('button'); if(b){ sgC=b.dataset.c; if(sgC&&sgS==='hit'&&!R.sigs.some(s=>s.cat===sgC&&s.state==='hit')) sgS='all'; signatures(); } };
+{ let was=''; $('sgq').oninput=()=>{ const q=$('sgq').value.trim(); if(q&&!was){ was=sgS; sgS='all'; } else if(!q&&was){ sgS=was; was=''; } signatures(); }; }
+$('sgr').onclick=()=>{ $('rudt').open=true; $('ru').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}); $('rux').focus({preventScroll:true}); };
+$('sgl').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.s) sgSet(b.dataset.s); else if(b.dataset.see) seeCase(R.D[b.dataset.see]); else { go('diagnosis'); openCase(b.dataset.dx); } };
 
 /* ================= topology (Archify) ================= */
 let tpM='flow', tpFull=false, tpZ=1, tw=null, twKey='', tpCache=new Map(), capNo=0, tpT=0, tpCur=null, dl=null;

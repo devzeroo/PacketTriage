@@ -169,7 +169,7 @@ $('gef').onchange=e=>{ const F=[...e.target.files]; e.target.value=''; geoAdd(F)
 function lineCard(){ const all=events(false).length<5, E=events(all); $('tlc').hidden=E.length<2; if(E.length<2) return; $('tlp').textContent=tr('tl.god',{n:E.length,a:sec(E[0].t),b:sec(E[E.length-1].t)}); const L=E.length>80?E.filter(e=>e.sev!=='info').slice(0,80):E;
   $('tls').innerHTML=L.map((e,i)=>`<button class="${e.sev==='crit'?'fail':e.sev}" data-k="${esc(e.k)}" style="left:${Math.max(0,Math.min(100,e.t/dur*100)).toFixed(2)}%" title="${esc(sec(e.t)+' · '+e.title)}" aria-label="${esc(sec(e.t)+' · '+e.title)}"></button>`).join(''); lineCard.all=all; }
 const toLine=k=>{ sV='tl'; sN=Math.max(sN,k?EVS.length+100:100); tAll=lineCard.all; go('security'); security(); if(k){ const i=EVS.findIndex(e=>e.k===k), x=$('scb').querySelector(`[data-e="${i}"]`); if(x){ x.scrollIntoView({block:'center'}); x.classList.add('flash'); setTimeout(()=>x.classList.remove('flash'),1800); } } };
-$('tlg').onclick=()=>toLine(); $('tls').onclick=e=>{ const b=e.target.closest('button'); if(b) toLine(b.dataset.k); };
+$('tlg').onclick=()=>toLine(); $('tls').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const d=R.D.find(d=>dKey(d)===b.dataset.k); if(d) openCase(d.id,innerWidth<=1000); else toLine(b.dataset.k); }; // a case opens here, and the rest is in the timeline
 
 /* ---------- texts of these views ---------- */
 function toolTexts(){ critForm(); slotNames(); setCx(cxV); ruleView(); if(R){ const v=$('iff').value; if(!$('iff').hidden){ $('iff').options[0].textContent=tr('px.anyif'); $('iff').value=v; } drawMore(); } if(XP&&$('xpd').open) drawXp(); $('aL').title=$('bL').title=tr('bl.d'); }
