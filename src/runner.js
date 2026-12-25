@@ -1,6 +1,6 @@
 /* ================= the run: what plays when the person turns on Cyber Punk =================
    The screens of the app are laid flat, side by side, and somebody runs over them: every panel is a platform, at the place where it really is.
-   It starts and ends on the screen the person was looking at: a hero falls from above, breaks that copy of the screen and runs away from there. A click, a tap or any key skips it, and who asked for less motion never sees it.
+   It starts and ends on the screen the person was looking at: a hero falls from above, breaks that copy and the glass in front of it, and runs away from there. A click, a tap or any key skips it, and who asked for less motion never sees it.
    The screens are copies made at that moment. They stay in this page and are thrown away at the end. */
 const Run=(()=>{
   const FALL=520, HIT=900, A=2450, TIME=A+8550, YEL='#fcee0a', CYA='#22dcff', MAG='#ff2a6d', RED='#ff3b5c', INK='#060509', rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), ease=k=>k<.5?4*k*k*k:1-(2-2*k)**3/2, lerp=(a,b,k)=>a+(b-a)*k;
@@ -73,20 +73,16 @@ const Run=(()=>{
       const P=a=>a.map(p=>p.map(v=>v.toFixed(1)+'px').join(' ')).join(','); Object.assign(B.style,{position:'absolute',margin:0,left:E.offsetLeft+'px',top:E.offsetTop+'px',width:w+'px',height:h+'px',boxSizing:'border-box'}); E.after(B); paint(E,B); const z=B.getBoundingClientRect(); if(Math.abs(z.left-q.left)>2||Math.abs(z.top-q.top)>2){ B.style.left=E.offsetLeft+q.left-z.left+'px'; B.style.top=E.offsetTop+q.top-z.top+'px'; }
       E.style.clipPath=`polygon(-9px -9px,${P(cut)},-9px ${h+9}px)`; B.style.clipPath=`polygon(${w+9}px -9px,${P(cut)},${w+9}px ${h+9}px)`; E.style.transformOrigin='0 0'; B.style.transformOrigin='100% 0'; half=[[E,Math.asin(clamp(drop/c,0,.3))],[B,-Math.asin(clamp(drop/(w-c),0,.3))]]; for(const n of near){ const i=all.indexOf(n.e); if(i>=0&&n.cx>x) n.e=twin[i]; } }
     for(const [i,n] of near.slice(0,34).entries()){ const side=n.cx<x?-1:1, loose=i<9||i<20&&Math.random()<.4; bits.push({e:n.e,at:HIT+n.d/2.6,loose,vx:side*rnd(.06,.42),vy:-rnd(.35,1.05),w:side*rnd(.0008,.0042),r:side*rnd(.05,.2)*clamp(1.5-n.d/(W*.4),.25,1),dy:rnd(2,16)}); n.e.style.transformOrigin=loose?'50% 50%':side<0?'0 0':'100% 0'; n.e.style.willChange='transform'; }
-    // the glass: cracks from the point of the impact, some branches, and rings between them
-    const cracks=[], main=[], grow=(px,py,a,len,sub)=>{ const p=[[px,py]]; let l=0; while(l<len){ const s=rnd(26,74), b=a+rnd(-.27,.27); px+=Math.cos(b)*s; py+=Math.sin(b)*s; l+=s; p.push([px,py]); if(!sub&&l>tall*.4&&Math.random()<.22) grow(px,py,a+(Math.random()<.5?-1:1)*rnd(.35,.7),rnd(.3,.9)*tall,1); } cracks.push(p); return p; };
-    for(let i=0,n=15;i<n;i++){ const a=i/n*Math.PI*2+rnd(-.15,.15); main.push(grow(x,y,a,tall*rnd(1.1,2.7)*(Math.sin(a)<-.3?.7:1.15),0)); }
-    for(const k of [.5,.8,1.25,1.8]) for(let i=0;i<main.length;i++){ const on=p=>p.find(q=>Math.hypot(q[0]-x,q[1]-y)>k*tall), a=on(main[i]), b=on(main[(i+1)%main.length]); if(a&&b&&Math.hypot(a[0]-b[0],a[1]-b[1])<k*tall*.9&&Math.random()<.8) cracks.push([a,b]); }
     const hole=[]; for(let i=0;i<=22;i++){ const a=i/22*Math.PI, w=tall*(.66+rnd(-.09,.09)); hole.push([x-Math.cos(a)*w,y+drop*.4+Math.sin(a)*(drop*.6+tall*.2)*rnd(.8,1.15)]); } for(let i=9;i>0;i--) hole.push([x+(i/10*2-1)*tall*.6,y+drop*.4*(1-Math.abs(i/5-1))+rnd(-7,5)]);
     const shards=Array.from({length:W<=850?22:36},()=>{ const z=rnd(5,tall*.15), n=3+(Math.random()*3|0), a=rnd(-2.75,-.4), f=rnd(.35,1.45); return {x:x+rnd(-.5,.5)*tall,y:y,vx:Math.cos(a)*f,vy:Math.sin(a)*f,w:rnd(-.012,.012),r:rnd(0,6),p:Array.from({length:n},(_,i)=>[Math.cos(i/n*6.28)*z*rnd(.5,1.1),Math.sin(i/n*6.28)*z*rnd(.5,1.1)]),c:[CYA,MAG,YEL,'#8f7bff'][Math.random()*4|0]}; });
     const puff=document.createElement('canvas'); puff.width=puff.height=96; { const q=puff.getContext('2d'), d=q.createRadialGradient(48,48,2,48,48,48); d.addColorStop(0,'#8d7fc4'); d.addColorStop(.5,'#5a4c8866'); d.addColorStop(1,'#2a214500'); q.fillStyle=d; q.fillRect(0,0,96,96); }
-    const smoke=Array.from({length:18},(_,i)=>({s:i%2?1:-1,v:rnd(.5,2.1),z:rnd(.4,1),u:rnd(.05,.45),l:rnd(800,1700)})), web=max=>{ const w=new Path2D(); for(const c of cracks){ let pen=false; for(const p of c){ if(Math.hypot(p[0]-x,p[1]-y)>max) break; pen?w.lineTo(...p):w.moveTo(...p); pen=true; } } return w; }; let whole=null; const pit=new Path2D(); hole.forEach((p,i)=>i?pit.lineTo(...p):pit.moveTo(...p)); pit.closePath();
+    const smoke=Array.from({length:18},(_,i)=>({s:i%2?1:-1,v:rnd(.5,2.1),z:rnd(.4,1),u:rnd(.05,.45),l:rnd(800,1700)})); const pit=new Path2D(); hole.forEach((p,i)=>i?pit.lineTo(...p):pit.moveTo(...p)); pit.closePath();
     return {x,y,drop,ok:p=>!(E&&E.contains(p.e))&&![...hurt].some(h=>h.contains(p.e)),
       step(t){ const q=t-HIT; if(q<0) return; if(half&&q<1500){ const k=1-Math.exp(-q/70)*Math.cos(q*.021); for(const [e,a] of half) e.style.transform=`rotate(${a*k}rad)`; }
         for(const b of bits){ const a=t-b.at; if(a<0||b.end) continue; if(b.loose){ if(!b.off){ b.off=1; Object.assign(b.e.style,{background:'#120e1f',outline:'1px solid #22dcff66',zIndex:9}); if(getComputedStyle(b.e).position==='static'&&b.e.tagName!=='TR') b.e.style.position='relative'; } const dy=b.vy*a+.00135*a*a; b.e.style.transform=`translate(${b.vx*a}px,${dy}px) rotate(${b.w*a}rad)`; if(dy>H*1.2){ b.e.style.visibility='hidden'; b.end=1; } } else { const k=1-Math.exp(-a/230)*Math.cos(a*.014); b.e.style.transform=`translateY(${b.dy*k}px) rotate(${b.r*k}rad)`; if(a>1700) b.end=1; } } },
       draw(g,t,cam,base){ const q=t-HIT; g.globalCompositeOperation='source-over';
         if(q<0){ const k=clamp(t/HIT,0,1), z=tall*(1.5-k); cam(); g.globalAlpha=.75*k; g.strokeStyle=RED; g.lineWidth=2; g.beginPath(); g.ellipse(x,y,z,z*.2,0,0,7); g.stroke(); g.globalAlpha=.28*k; g.fillStyle=RED; g.beginPath(); g.ellipse(x,y,z*.8,z*.15,0,0,7); g.fill(); const l=g.createLinearGradient(0,y-H,0,y); l.addColorStop(0,CYA+'00'); l.addColorStop(1,CYA); g.fillStyle=l; g.globalAlpha=.32*k; g.fillRect(x-tall*.16*k,y-H,tall*.32*k,H); base(); return; }
-        cam(); const reach=q*7, w=reach<tall*5?web(reach):whole||(whole=web(1e9)), hot=Math.exp(-q/800); g.lineJoin='miter'; g.lineCap='butt'; g.globalAlpha=.92; g.strokeStyle='#000'; g.lineWidth=3.4; g.stroke(w); g.globalAlpha=.55; g.strokeStyle='#dff1ff'; g.lineWidth=.9; g.translate(1.6,1.6); g.stroke(w); g.translate(-1.6,-1.6); g.globalCompositeOperation='lighter'; g.strokeStyle=CYA; g.globalAlpha=.14+.86*hot; g.lineWidth=1.1; g.stroke(w); if(hot>.06){ g.globalAlpha=.3*hot; g.lineWidth=8; g.stroke(w); }
+        cam(); const hot=Math.exp(-q/800);
         g.globalCompositeOperation='source-over'; g.globalAlpha=1; g.fillStyle='#030207'; g.fill(pit); const f=g.createRadialGradient(x,y+drop,2,x,y+drop,tall*.75); f.addColorStop(0,'#ff9a3c'); f.addColorStop(.45,'#ff2a6d88'); f.addColorStop(1,'#ff2a6d00'); g.fillStyle=f; g.globalAlpha=.25+.75*hot; g.fill(pit); g.globalAlpha=.9; g.strokeStyle=YEL; g.lineWidth=1.8; g.stroke(pit);
         // loose wires
         g.globalCompositeOperation='lighter'; if(Math.random()<.75) for(let i=0;i<3;i++){ let a=x+rnd(-.65,.65)*tall, b=y+drop*.5; g.globalAlpha=rnd(.4,1); g.strokeStyle=i?CYA:'#fff'; g.lineWidth=1.5; g.beginPath(); g.moveTo(a,b); for(let j=0;j<5;j++) g.lineTo(a+=rnd(-17,17),b-=rnd(-3,15)); g.stroke(); }
@@ -96,21 +92,55 @@ const Run=(()=>{
         base(); if(q<190){ g.globalCompositeOperation='source-over'; g.globalAlpha=.6*(1-q/190); g.fillStyle='#eafcff'; g.fillRect(0,0,W,H); } g.globalAlpha=1; } };
   }
 
+  /* ---------- the glass of the person's own screen: it breaks from edge to edge, over everything, and it does not move with the camera ---------- */
+  function glass(c,x,y,W,H,D,tall){
+    const g=c.getContext('2d'), tiny=W<=850, far=Math.max(Math.hypot(x,y),Math.hypot(W-x,y),Math.hypot(x,H-y),Math.hypot(W-x,H-y)), n=tiny?15:21, U=Math.min(W,H*1.2), K=[0,.035,.075,.13,.21,.33,.5,.76,1.1,1.6,2.3].map(k=>k*U).filter((k,i,a)=>!i||a[i-1]<far);
+    // rays, from the impact to beyond the edges, and the points where the rings cross them
+    const ray=Array.from({length:n},(_,i)=>{ const a=(i+rnd(-.33,.33))/n*Math.PI*2; let b=a; return K.map((k,j)=>{ b+=rnd(-.055,.055); const d=j?k*rnd(.86,1.14):0; return [x+Math.cos(b)*d,y+Math.sin(b)*d]; }); });
+    const path=p=>{ g.beginPath(); p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q)); }, off=(p,a,b)=>p.map(q=>[q[0]+a,q[1]+b]), mid=(a,b,k,z=0)=>[lerp(a[0],b[0],k)+rnd(-z,z),lerp(a[1],b[1],k)+rnd(-z,z)];
+    // a crack: its shadow, the side of the glass, and the edge that catches the light, with a little of its colors apart
+    const crack=(p,w,o=1)=>{ g.lineJoin='miter'; g.lineCap='butt'; const t=1.1+w*.9; for(const [dx,dy,c,z,a] of [[t+1,t+1,'#000',w*1.9+1.6,.5],[-1.2,0,CYA,w*.8,.34],[1.4,.4,MAG,w*.8,.3],[t,t*.6,'#9fb4c8',w*.55,.42],[0,0,'#f6fbff',w,.95]]){ g.strokeStyle=c; g.lineWidth=z; g.globalAlpha=a*o; path(off(p,dx,dy)); g.stroke(); } };
+    g.setTransform(D,0,0,D,0,0);
+    // every piece sits at its own angle, so each one takes the light in its own way
+    for(let i=0;i<n;i++) for(let j=0;j<K.length-1;j++){ const a=ray[i], b=ray[(i+1)%n], p=j?[a[j],a[j+1],b[j+1],b[j]]:[a[0],a[1],b[1]], v=Math.random(), q=g.createLinearGradient(...p[0],...p[2]), near=1-j/K.length; if(v<.5){ const o=rnd(.03,.17)*(.55+near*.8); q.addColorStop(0,`rgba(225,240,255,${o})`); q.addColorStop(rnd(.3,.7),`rgba(225,240,255,${o*.25})`); q.addColorStop(1,'rgba(225,240,255,0)'); } else if(v<.82){ q.addColorStop(0,`rgba(0,0,0,${rnd(.1,.42)})`); q.addColorStop(1,'rgba(0,0,0,.02)'); } else continue; g.globalAlpha=1; g.fillStyle=q; path(p); g.closePath(); g.fill(); }
+    // the rings: whole near the impact, only here and there far from it
+    for(let j=1;j<K.length;j++) for(let i=0;i<n;i++) if(Math.random()<[0,1,.96,.9,.78,.62,.48,.36,.3,.25,.2][j]){ const a=ray[i][j], b=ray[(i+1)%n][j], z=K[j]*.035; crack([a,mid(a,b,rnd(.35,.65),z),b],j<4?.9:rnd(.6,1.1),j<4?.9:.75); }
+    for(const p of ray){ const w=rnd(.9,1.9); for(let j=0;j<p.length-1;j++) crack([p[j],p[j+1]],Math.max(.6,w*(1-j*.07))); }
+    // splinters that leave a ray and die
+    for(let i=0;i<n*2;i++){ const p=ray[i%n], j=2+(Math.random()*(K.length-4)|0), a=Math.atan2(p[j+1][1]-p[j][1],p[j+1][0]-p[j][0])+(Math.random()<.5?-1:1)*rnd(.25,.7), l=(K[j+1]-K[j])*rnd(.4,1.1); let q=mid(p[j],p[j+1],Math.random()); const o=[q]; for(let k=1;k<4;k++) o.push(q=[q[0]+Math.cos(a+rnd(-.12,.12))*l/3,q[1]+Math.sin(a+rnd(-.12,.12))*l/3]); crack(o,.6,.7); }
+    // where it was hit, the glass is powder
+    const R=U*.062; for(let i=0;i<(tiny?130:230);i++){ const a=rnd(0,6.283), d=R*Math.random()**.7*1.5, z=rnd(1.2,R*.2), px=x+Math.cos(a)*d, py=y+Math.sin(a)*d*.9; g.globalAlpha=rnd(.12,.8)*(1-d/(R*1.7)); g.fillStyle=Math.random()<.68?'#f2f8ff':Math.random()<.5?'#05060a':'#a9bdd2'; path([[px,py],[px+rnd(-z,z),py+rnd(-z,z)],[px+rnd(-z,z),py+rnd(-z,z)]]); g.closePath(); g.fill(); }
+    // thinner over the person who lands there, who has to be seen
+    g.globalCompositeOperation='destination-out'; g.globalAlpha=1; { const v=y-tall*.5, q=g.createRadialGradient(x,v,0,x,v,tall*.62); q.addColorStop(0,'rgba(0,0,0,.86)'); q.addColorStop(.6,'rgba(0,0,0,.72)'); q.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=q; g.fillRect(x-tall,v-tall,tall*2,tall*2); } g.globalCompositeOperation='source-over';
+    // the panel behind the glass suffers too: dead lines from top to bottom, and a stain of ink
+    const dead=Array.from({length:tiny?5:8},(_,i)=>({x:x+(i%2?1:-1)*(tall*.42+rnd(0,.2)*U*(i<3?.4:1.4)),w:Math.random()<.3?rnd(3,6):rnd(1,2),c:['#3dff8f',MAG,'#fff',CYA,'#7a5cff'][i%5],o:rnd(.45,.95),f:rnd(3,9)})), ink=[]; for(let i=0;i<26;i++){ const a=i/26*Math.PI*2, d=U*.085*rnd(.62,1.2); ink.push([x+U*.03+Math.cos(a)*d*1.5,y+U*.045+Math.sin(a)*d*.8]); }
+    const chips=Array.from({length:tiny?16:28},()=>{ const a=rnd(0,6.283), f=rnd(.15,1.05); return {vx:Math.cos(a)*f,vy:Math.sin(a)*f-.25,z:rnd(5,U*.034),w:rnd(-.012,.012),r:rnd(0,6),k:rnd(.9,1.25)}; }); let cut='';
+    // it opens in three jumps, as glass does, and at the end it closes again
+    const open=[[0,130,0,.42],[330,410,.42,.68],[720,840,.68,1]];
+    return {step(t){ const q=t-HIT; let k=0; if(q>0) for(const [a,b,u,v] of open) if(q>=a) k=lerp(u,v,clamp((q-a)/(b-a),0,1)); k*=1-ease(clamp((t-(TIME-1150))/750,0,1)); const v=k<=0?'circle(0px at 0 0)':`circle(${Math.ceil(k*far*1.05)}px at ${x}px ${y}px)`; if(v!==cut) c.style.clipPath=cut=v; c.style.opacity=lerp(1,.72,clamp((t-A)/900,0,1)); },
+      stain(g,t){ const q=t-HIT, o=1-clamp((t-A)/1100,0,1); if(q<0||o<=0) return; g.globalCompositeOperation='source-over'; g.fillStyle='#010103'; g.globalAlpha=.8*o; g.beginPath(); ink.forEach((p,i)=>g[i?'lineTo':'moveTo'](...p)); g.closePath(); g.fill(); g.globalAlpha=1; },
+      draw(g,t){ const q=t-HIT, o=1-clamp((t-A)/1100,0,1); if(q<0||o<=0) return; g.globalCompositeOperation='source-over';
+        for(const l of dead){ if(Math.sin(t*.001*l.f*6)+Math.sin(t*.0137*l.f)<-.9) continue; g.globalAlpha=l.o*o; g.fillStyle=l.c; g.fillRect(l.x,0,l.w,H); } if(q<390&&(q/130|0)%2===0){ g.globalAlpha=.22; g.fillStyle=CYA; for(let i=0;i<5;i++) g.fillRect(0,rnd(0,H),W,rnd(2,14)); }
+        // chips that jump out to the person
+        if(q<1500) for(const p of chips){ const k=1+q*.0011*p.k, px=x+p.vx*q*k, py=y+p.vy*q*k+.0009*q*q, z=p.z*k, r=p.r+p.w*q; g.globalAlpha=clamp(1.5-q/1000,0,1)*.9; g.save(); g.translate(px,py); g.rotate(r); g.scale(1,.35+.65*Math.abs(Math.cos(q*.006*p.k+p.r))); const f=g.createLinearGradient(-z,-z,z,z); f.addColorStop(0,'#ffffffd9'); f.addColorStop(.5,'#a8c4dc40'); f.addColorStop(1,'#eaf6ffb0'); g.fillStyle=f; g.beginPath(); g.moveTo(-z,z*.55); g.lineTo(z*.25,-z); g.lineTo(z,z*.7); g.closePath(); g.fill(); g.strokeStyle='#fff'; g.lineWidth=.8; g.stroke(); g.restore(); }
+        g.globalAlpha=1; } };
+  }
+
   async function play(done){
     if(on) return on.end(); if(RM||!R||document.hidden){ done(); return; }
     const W=innerWidth, H=innerHeight, tiny=W<=850, S=tiny?.82:.74, tall=tiny?clamp(W*.3,96,140):clamp(H*.2,140,190), GAP=tiny?54:110, here=tab, was=playing, root=document.createElement('div'), DPR2=Math.min(devicePixelRatio||1,tiny?2:1.5);
-    root.id='cyrun'; root.setAttribute('aria-hidden','true'); root.innerHTML='<canvas></canvas><div class="cystrip" inert></div><canvas></canvas>'; const [bg,strip,fx]=root.children, skip=document.createElement('button'); skip.id='cyskip'; skip.type='button'; skip.textContent=tr('cy.skip');
+    root.id='cyrun'; root.setAttribute('aria-hidden','true'); root.innerHTML='<canvas></canvas><div class="cystrip" inert></div><canvas></canvas><canvas class="cyglass"></canvas>'; const [bg,strip,fx,front]=root.children, skip=document.createElement('button'); skip.id='cyskip'; skip.type='button'; skip.textContent=tr('cy.skip');
     let raf=0, over=false; const end=()=>{ if(over) return; over=true; cancelAnimationFrame(raf); root.remove(); skip.remove(); removeEventListener('keydown',key,true); removeEventListener('resize',end); on=null; if(tab!==here) go(here,false); if(was) setPlay(true); done(); }, key=e=>{ if(['Shift','Control','Alt','Meta'].includes(e.key)) return; e.preventDefault(); e.stopPropagation(); end(); };
     on={end}; root.onclick=skip.onclick=end; addEventListener('keydown',key,true); addEventListener('resize',end);
     try{
-      setPlay(false); for(const c of [bg,fx]){ c.width=W*DPR2; c.height=H*DPR2; }
+      setPlay(false); for(const c of [bg,fx,front]){ c.width=W*DPR2; c.height=H*DPR2; }
       const first=view(); strip.append(first); document.body.append(root,skip); paint(document.querySelector('body>main'),first.firstChild.firstChild); tear(); await new Promise(requestAnimationFrame); if(over) return;
       // the other screens are opened behind the first copy, one at each frame
       const L=[{el:first,w:W,home:1}], T=['traffic','diagnosis','security','graph','global','signatures','assets'].filter(t=>t!==here).slice(0,tiny?6:5), box=document.querySelector('body>main'), pad=getComputedStyle(box), wide=box.clientWidth-parseFloat(pad.paddingLeft)-parseFloat(pad.paddingRight);
       for(const t of T){ go(t,false); await new Promise(requestAnimationFrame); if(over) return; const s=document.createElement('div'), h=document.createElement('p'); s.className='cysec'; h.className='cyname'; h.textContent=$('crumb').textContent; s.append(copy($('p-'+t))); L.push({el:s,w:wide,name:h}); }
       go(here,false); if(tiny) scrollTo(0,0); await new Promise(requestAnimationFrame); if(over) return; L.push({el:view(),w:W,home:1});
       let x=0; for(const s of L){ s.x=x; s.el.style.cssText=`left:${x}px;width:${s.w}px;height:${H}px`; if(s.el!==first) strip.append(s.el); if(s.name){ s.name.style.left=x+'px'; strip.append(s.name); } x+=s.w+GAP; }
-      const last=L[L.length-1], edges=L.map(s=>ledges(s.el,s.x,H,tall)), hit=crash(first,edges[0],W,H,tall), P=[...edges[0].filter(hit.ok),...edges.slice(1).flat()];
+      const last=L[L.length-1], edges=L.map(s=>ledges(s.el,s.x,H,tall)), hit=crash(first,edges[0],W,H,tall), pane=glass(front,hit.x,Math.min(H*.86,hit.y+hit.drop+tall*.16),W,H,DPR2,tall), P=[...edges[0].filter(hit.ok),...edges.slice(1).flat()];
 
       /* the way: known before the first step. X: where the person is at each moment; spans: running, jumping or sliding, one after the other */
       const x0=hit.x, y0=hit.y+hit.drop, x1=last.x+W*(tiny?.5:.56), B=TIME-1750, C=TIME-1250, D=x1-x0, v=D/(B-A+(C-B)*.5-250); // ms; v: units for each ms
@@ -137,7 +167,7 @@ const Run=(()=>{
         const inn=ease(clamp((t-(A-400))/900,0,1)), out=ease(clamp((t-(C-350))/900,0,1)), z=1+(tiny?.16:.3)*ease(clamp((t-HIT-60)/1000,0,1)), sc=out?lerp(S,1,out):lerp(z,S,inn), ty=lerp(hit.y*(1-z)-(z-1)*H*.02,(H-H*sc)*.62,inn), run=W*(tiny?.4:.36)-rx*sc, tx=out?lerp(run,-last.x*sc,out):lerp(hit.x*(1-z),run,inn), quake=t>HIT&&t<HIT+620?(1-(t-HIT)/620)**2*(tiny?15:24):0, shake=quake+(bang&&t-bang.t<320?(1-(t-bang.t)/320)*7:0), qx=rnd(-1,1)*shake, qy=rnd(-1,1)*shake;
         strip.style.transform=`translate3d(${tx+qx}px,${ty+qy}px,0) scale(${sc})`; const sx=x=>x*sc+tx+qx, sy=y=>y*sc+ty+qy;
         b.setTransform(DPR2,0,0,DPR2,0,0); b.fillStyle=sky; b.fillRect(0,0,W,H); for(const [c,f] of [[farC,.12],[nearC,.3]]){ let o=(tx*f)%c.width; if(o>0) o-=c.width; for(;o<W;o+=c.width) b.drawImage(c,o,0); }
-        g.setTransform(DPR2,0,0,DPR2,0,0); g.clearRect(0,0,W,H); if(sx(W+GAP)>-W*.2){ hit.step(t); hit.draw(g,t,()=>g.setTransform(DPR2*sc,0,0,DPR2*sc,DPR2*(tx+qx),DPR2*(ty+qy)),()=>g.setTransform(DPR2,0,0,DPR2,0,0)); } g.globalCompositeOperation='lighter';
+        g.setTransform(DPR2,0,0,DPR2,0,0); g.clearRect(0,0,W,H); if(sx(W+GAP)>-W*.2){ hit.step(t); hit.draw(g,t,()=>g.setTransform(DPR2*sc,0,0,DPR2*sc,DPR2*(tx+qx),DPR2*(ty+qy)),()=>g.setTransform(DPR2,0,0,DPR2,0,0)); pane.stain(g,t); } g.globalCompositeOperation='lighter';
         // speed, at the edges of the screen
         if(t>A+300&&t<B){ g.fillStyle=CYA; for(let i=0;i<(tiny?5:9);i++){ g.globalAlpha=rnd(.05,.22); const l=rnd(60,260); g.fillRect(rnd(-60,W),Math.random()<.5?rnd(0,H*.2):rnd(H*.82,H),l,1.4); } }
         // panels light up under the feet, and platforms of light where there is no panel
@@ -166,7 +196,7 @@ const Run=(()=>{
           else { // it breaks into strips of light
             const n=26, h=w/n; for(let i=0;i<n;i++){ const o=(i%2?1:-1)*gone*gone*W*.5*((i*7%5+2)/6); g.globalAlpha=1-gone; const c=i%3===0?tintC:i%3===1?spr:tintM; g.drawImage(c,0,i*Z/n,Z,Z/n,hx-w/2+o,hy-w/2+i*h,w,h+.5); } if(!dead){ dead=1; spark(rx,hipY,40,[CYA,MAG,YEL],1.6); } } }
         g.globalCompositeOperation='lighter'; dust=dust.filter(p=>(p.a+=dt)<p.l); for(const p of dust){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=.0011*dt; g.globalAlpha=1-p.a/p.l; g.fillStyle=p.c; g.fillRect(sx(p.x),sy(p.y),p.s,p.s); }
-        g.globalAlpha=1; g.globalCompositeOperation='source-over'; root.classList.toggle('fin',t>TIME-230);
+        pane.step(t); pane.draw(g,t); g.globalAlpha=1; g.globalCompositeOperation='source-over'; root.classList.toggle('fin',t>TIME-230);
       };
       started=performance.now(); draw(started);
     }catch(e){ console.error(e); end(); }
