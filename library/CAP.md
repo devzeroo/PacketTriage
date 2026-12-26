@@ -314,7 +314,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 **What to expect.** With the sample, PacketTriage says:
 
-> **The clock of the capture jumped forward 30.0 s** It was after 39.0 s of the capture, at packet 355. 4 machines write their own clock in their packets, and none of them shows this time going by. Durations that cross this point are wrong.
+> **The clock of the capture jumped forward 30.0 s** The time jumped 30.0 s forward after 39.0 s of the capture, at packet 355. 4 machines write their own clock in their packets, and none of them shows this time going by. Durations that cross this point are wrong.
 
 - What this sample shows changes the severity from Attention to **Note**.
 - **It can also be:** A virtual machine that was suspended together with all the machines of the capture.
