@@ -4,18 +4,18 @@
 
 What the capture itself cannot prove, because of how it was made. 10 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Severity | Confidence Level |
-|---|---|---|---|---|
-| [PT-CAP-001](#pt-cap-001) | Direct return in use | Requests pass through the balancer and the replies do not | Note | Certain |
-| [PT-CAP-002](#pt-cap-002) | Only one direction captured | Most connections appear in one direction | Note | Likely |
-| [PT-CAP-003](#pt-cap-003) | Duplicate packets from the capture | Same packet seen twice | Note | Certain |
-| [PT-CAP-004](#pt-cap-004) | The capture lost packets | ACK of data that is not in the file | Note | Certain |
-| [PT-CAP-005](#pt-cap-005) | Incomplete file | File ends in the middle of a packet | Note | Certain |
-| [PT-CAP-006](#pt-cap-006) | Packets saved in part | Short snaplen | Note | Certain |
-| [PT-CAP-007](#pt-cap-007) | The time goes back in the file | A packet recorded with an earlier time than the one before it | Note | Certain |
-| [PT-CAP-008](#pt-cap-008) | Damaged structure of the pcapng file | Blocks of the pcapng that contradict themselves | Note | Certain |
-| [PT-CAP-009](#pt-cap-009) | The clock of the capture jumped | The time of the capture advanced 5 seconds or more, and the clocks of two or more machines did not | Attention | Likely |
-| [PT-CAP-010](#pt-cap-010) | Packets larger than the network carries | TCP segments of more than twice the size agreed at the start of the connection | Note | Likely |
+| Code | Detection | Looks for | Type of finding | Severity | Confidence Level |
+|---|---|---|---|---|---|
+| [PT-CAP-001](#pt-cap-001) | Direct return in use | Requests pass through the balancer and the replies do not | Evidence limitation | Note | Certain |
+| [PT-CAP-002](#pt-cap-002) | Only one direction captured | Most connections appear in one direction | Evidence limitation | Note | Likely |
+| [PT-CAP-003](#pt-cap-003) | Duplicate packets from the capture | Same packet seen twice | Evidence limitation | Note | Certain |
+| [PT-CAP-004](#pt-cap-004) | The capture lost packets | ACK of data that is not in the file | Evidence limitation | Note | Certain |
+| [PT-CAP-005](#pt-cap-005) | Incomplete file | File ends in the middle of a packet | Evidence limitation | Note | Certain |
+| [PT-CAP-006](#pt-cap-006) | Packets saved in part | Short snaplen | Evidence limitation | Note | Certain |
+| [PT-CAP-007](#pt-cap-007) | The time goes back in the file | A packet recorded with an earlier time than the one before it | Evidence limitation | Note | Certain |
+| [PT-CAP-008](#pt-cap-008) | Damaged structure of the pcapng file | Blocks of the pcapng that contradict themselves | Evidence limitation | Note | Certain |
+| [PT-CAP-009](#pt-cap-009) | The clock of the capture jumped | The time of the capture advanced 5 seconds or more, and the clocks of two or more machines did not | Evidence limitation | Attention | Likely |
+| [PT-CAP-010](#pt-cap-010) | Packets larger than the network carries | TCP segments of more than twice the size agreed at the start of the connection | Evidence limitation | Note | Likely |
 
 ---
 
@@ -23,7 +23,7 @@ What the capture itself cannot prove, because of how it was made. 10 detections.
 
 ### PT-CAP-001 · Direct return in use
 
-`dsr-on` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
+`dsr-on` · Type of finding: **Evidence limitation** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
 
 **Looks for.** Requests pass through the balancer and the replies do not.
 
@@ -69,7 +69,7 @@ ip.dst == 192.168.10.80
 
 ### PT-CAP-002 · Only one direction captured
 
-`cap-oneway` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: TCP
+`cap-oneway` · Type of finding: **Evidence limitation** · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** Most connections appear in one direction.
 
@@ -103,7 +103,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 ### PT-CAP-003 · Duplicate packets from the capture
 
-`cap-dup` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
+`cap-dup` · Type of finding: **Evidence limitation** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
 
 **Looks for.** Same packet seen twice.
 
@@ -136,7 +136,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 ### PT-CAP-004 · The capture lost packets
 
-`cap-lost` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TCP
+`cap-lost` · Type of finding: **Evidence limitation** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** ACK of data that is not in the file.
 
@@ -168,7 +168,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 ### PT-CAP-005 · Incomplete file
 
-`cap-cut` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
+`cap-cut` · Type of finding: **Evidence limitation** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
 
 **Looks for.** File ends in the middle of a packet.
 
@@ -199,7 +199,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 ### PT-CAP-006 · Packets saved in part
 
-`cap-snap` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
+`cap-snap` · Type of finding: **Evidence limitation** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
 
 **Looks for.** Short snaplen.
 
@@ -229,7 +229,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 ### PT-CAP-007 · The time goes back in the file
 
-`cap-time-back` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
+`cap-time-back` · Type of finding: **Evidence limitation** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
 
 **Looks for.** A packet recorded with an earlier time than the one before it.
 
@@ -265,7 +265,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 ### PT-CAP-008 · Damaged structure of the pcapng file
 
-`cap-ng-meta` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
+`cap-ng-meta` · Type of finding: **Evidence limitation** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
 
 **Looks for.** Blocks of the pcapng that contradict themselves.
 
@@ -300,7 +300,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 ### PT-CAP-009 · The clock of the capture jumped
 
-`cap-clock-jump` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: any traffic
+`cap-clock-jump` · Type of finding: **Evidence limitation** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: any traffic
 
 **Looks for.** The time of the capture advanced 5 seconds or more, and the clocks of two or more machines did not.
 
@@ -336,7 +336,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 ### PT-CAP-010 · Packets larger than the network carries
 
-`cap-tcp-offload` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: TCP with data
+`cap-tcp-offload` · Type of finding: **Evidence limitation** · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: TCP with data
 
 **Looks for.** TCP segments of more than twice the size agreed at the start of the connection.
 

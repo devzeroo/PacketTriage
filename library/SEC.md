@@ -4,92 +4,92 @@
 
 Behavior that resembles an attack, and doors left open. 84 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Severity | Confidence Level |
-|---|---|---|---|---|
-| [PT-SEC-001](#pt-sec-001) | ARP sweep | One host asking for 20 or more IPs | Attention | Likely |
-| [PT-SEC-002](#pt-sec-002) | Port scan | One source trying 15 or more ports | Attention | Certain |
-| [PT-SEC-003](#pt-sec-003) | Host sweep | One source trying the same port on 15 or more hosts, or a ping on 30 | Attention | Certain |
-| [PT-SEC-004](#pt-sec-004) | Impossible TCP flags | NULL, XMAS or SYN+FIN packets | Attention | Certain |
-| [PT-SEC-005](#pt-sec-005) | SYN flood | Many incomplete handshakes against one port | Broken | Likely |
-| [PT-SEC-006](#pt-sec-006) | Repeated login attempts | Ten or more short connections to SSH, RDP, Telnet, FTP or VNC | Attention | Likely |
-| [PT-SEC-007](#pt-sec-007) | Contact at regular intervals | Eight or more connections at a near-constant interval, or twelve or more, for 20 minutes or longer, around an interval that varies within a band | Attention | Clue |
-| [PT-SEC-008](#pt-sec-008) | Possible DNS tunnel | Many long and distinct subdomains | Attention | Clue |
-| [PT-SEC-009](#pt-sec-009) | Random domain names | Many non-existent and random domains | Attention | Likely |
-| [PT-SEC-010](#pt-sec-010) | Possible ICMP tunnel | Many pings with large payload | Attention | Clue |
-| [PT-SEC-011](#pt-sec-011) | Large upload to the outside | More than 10 MB sent, 20 times more than received. Or, as a note, the same volume in small uploads for an hour or longer, or 20 MB in one hour to five or more services | Attention | Clue |
-| [PT-SEC-012](#pt-sec-012) | Access to many internal hosts | One host opening SMB, RDP, RPC or WinRM on five or more hosts | Attention | Clue |
-| [PT-SEC-013](#pt-sec-013) | Administrative share accessed | Connection to C$, ADMIN$ or remote service control | Attention | Likely |
-| [PT-SEC-014](#pt-sec-014) | Repeated contact only one host makes | Twelve or more small connections, over an hour or longer, to a destination no other host uses | Note | Clue |
-| [PT-SEC-015](#pt-sec-015) | Service account on a personal computer | An account made for a program, used from the computer of a person | Note | Clue |
-| [PT-SEC-016](#pt-sec-016) | First remote control of a server | A personal computer opening RDP or WinRM on a server for the first time well into the capture | Note | Clue |
-| [PT-SEC-017](#pt-sec-017) | Large read followed by an upload | 20 MB or more read from an internal server, and then a similar volume sent outside | Note | Clue |
-| [PT-SEC-018](#pt-sec-018) | Host that does not behave like its peers | A personal computer far above the others of the same network | Note | Clue |
-| [PT-SEC-019](#pt-sec-019) | Several signs of attack on one host | Signs of three or more steps of an attack on the same host | Attention | Likely |
-| [PT-SEC-020](#pt-sec-020) | Program downloaded over HTTP | Executable or script over HTTP | Attention | Likely |
-| [PT-SEC-021](#pt-sec-021) | Attack attempt on a website | SQL injection, path traversal or known exploit in the URL | Attention | Certain |
-| [PT-SEC-022](#pt-sec-022) | Cryptocurrency mining | Stratum protocol | Broken | Certain |
-| [PT-SEC-023](#pt-sec-023) | Password in plain HTTP | Authorization: Basic without encryption | Attention | Certain |
-| [PT-SEC-024](#pt-sec-024) | Login form in plain HTTP | Password field sent without encryption | Attention | Certain |
-| [PT-SEC-025](#pt-sec-025) | LDAP password without encryption | Simple bind on port 389 | Attention | Certain |
-| [PT-SEC-026](#pt-sec-026) | Telnet or FTP in use | Protocol without encryption | Note | Certain |
-| [PT-SEC-027](#pt-sec-027) | SMBv1 in use | Old and vulnerable SMB version | Attention | Certain |
-| [PT-SEC-028](#pt-sec-028) | NTLM instead of Kerberos | NTLM authentication | Note | Certain |
-| [PT-SEC-029](#pt-sec-029) | SNMP with default community | Community public or private | Attention | Certain |
-| [PT-SEC-030](#pt-sec-030) | Names resolved by LLMNR | LLMNR queries | Note | Certain |
-| [PT-SEC-031](#pt-sec-031) | Automatic proxy search | Queries for the name wpad | Note | Certain |
-| [PT-SEC-032](#pt-sec-032) | SSH on an unusual port | SSH banner outside port 22 | Note | Certain |
-| [PT-SEC-033](#pt-sec-033) | Many service tickets with weak cipher | Five or more services asked by the same client, in RC4 | Attention | Likely |
-| [PT-SEC-034](#pt-sec-034) | Kerberos without previous proof | Ticket given to someone who did not prove the password | Attention | Likely |
-| [PT-SEC-035](#pt-sec-035) | Many users with Kerberos error | Eight or more users that fail from the same machine | Attention | Likely |
-| [PT-SEC-036](#pt-sec-036) | Many failed logins on file shares | Ten refusals, or five users, from the same machine | Attention | Likely |
-| [PT-SEC-037](#pt-sec-037) | Login with NTLMv1 | 24 byte answer in the NTLM login | Attention | Certain |
-| [PT-SEC-038](#pt-sec-038) | Two different answers to the same DNS query | Second answer with the same number and other addresses | Broken | Likely |
-| [PT-SEC-039](#pt-sec-039) | Name with internal and external addresses | The same name with private and public answers | Note | Clue |
-| [PT-SEC-040](#pt-sec-040) | SNMP without encryption | SNMP version 1 or 2c | Note | Certain |
-| [PT-SEC-041](#pt-sec-041) | Cookie of F5 shows the internal address | BIGipServer cookie that is not encrypted | Note | Certain |
-| [PT-SEC-042](#pt-sec-042) | Search for hidden pages | One client asks for dozens of addresses that do not exist | Attention | Certain |
-| [PT-SEC-043](#pt-sec-043) | Password guessing on the web | Ten or more logins refused at the same address | Attention | Certain |
-| [PT-SEC-044](#pt-sec-044) | Secret file handed over | Content of a password or key file in a reply with 200 | Broken | Certain |
-| [PT-SEC-045](#pt-sec-045) | SSH with a weak algorithm | Algorithm retired by the standards in use | Note | Certain |
-| [PT-SEC-046](#pt-sec-046) | Mail password without encryption | Mail login with no TLS | Attention | Certain |
-| [PT-SEC-047](#pt-sec-047) | Service without a login | Administration service answers without asking who it is | Attention | Certain |
-| [PT-SEC-048](#pt-sec-048) | SMB lets in as guest | Login accepted as guest | Attention | Certain |
-| [PT-SEC-049](#pt-sec-049) | SMB without mandatory signing | Server that does not require signing, with NTLM in use | Note | Certain |
-| [PT-SEC-050](#pt-sec-050) | Copy of the passwords of the domain | Replication of the directory asked by who is not a domain controller | Broken | Likely |
-| [PT-SEC-051](#pt-sec-051) | Remote command by WMI | Execution call of WMI on another computer | Attention | Certain |
-| [PT-SEC-052](#pt-sec-052) | Service created remotely | Creation of a service on another computer | Attention | Certain |
-| [PT-SEC-053](#pt-sec-053) | Task scheduled remotely | Creation of a scheduled task on another computer | Attention | Certain |
-| [PT-SEC-054](#pt-sec-054) | Server forced to sign in | Call that makes a server connect to whoever asks | Broken | Likely |
-| [PT-SEC-055](#pt-sec-055) | Dozens of domain logins in sequence | Fifty or more Netlogon authentications in the same direction | Broken | Likely |
-| [PT-SEC-056](#pt-sec-056) | PowerShell on another computer | Remote session of PowerShell by WinRM | Note | Certain |
-| [PT-SEC-057](#pt-sec-057) | Certificate page without HTTPS | Web enrollment of Windows certificates over HTTP | Attention | Certain |
-| [PT-SEC-058](#pt-sec-058) | Files renamed in series | Dozens of files with the same new extension, or the same note in many folders | Broken | Likely |
-| [PT-SEC-059](#pt-sec-059) | SMB to the Internet | Windows file sharing with an external address | Broken | Likely |
-| [PT-SEC-060](#pt-sec-060) | File is not what it says | Reply says image, document or archive, and the content has no known format | Attention | Likely |
-| [PT-SEC-061](#pt-sec-061) | Upload to an unusual port | Over 100 kB sent to an external address with no name, on an unusual port | Attention | Clue |
-| [PT-SEC-062](#pt-sec-062) | Download by the number | HTTP to an external IP address, with no name | Note | Clue |
-| [PT-SEC-063](#pt-sec-063) | Script that downloads from the Internet | PowerShell, CertUtil or Windows Script Host asking for something outside | Attention | Likely |
-| [PT-SEC-064](#pt-sec-064) | Computer that sends mail to many servers | Client with eight or more external mail servers | Attention | Likely |
-| [PT-SEC-065](#pt-sec-065) | DNS hidden in HTTPS or TLS | Connection to a public DNS service with encryption | Note | Certain |
-| [PT-SEC-066](#pt-sec-066) | Whole DNS zone delivered | Zone transfer accepted | Attention | Certain |
-| [PT-SEC-067](#pt-sec-067) | DNS used to attack another | Many large answers to the same question, sent to the same address | Broken | Likely |
-| [PT-SEC-068](#pt-sec-068) | DNS always from the same port | Dozens of questions to several servers from a single port | Attention | Likely |
-| [PT-SEC-069](#pt-sec-069) | Double VLAN tag | Frames with two tags coming from a common port | Attention | Likely |
-| [PT-SEC-070](#pt-sec-070) | Port that accepts to become a trunk | DTP in negotiation mode | Note | Certain |
-| [PT-SEC-071](#pt-sec-071) | Routing password anyone can read | Clear text authentication in the routing or gateway protocol | Attention | Certain |
-| [PT-SEC-072](#pt-sec-072) | Web attack that worked | The server calls out, or prints the output of a command, right after an attack | Broken | Likely |
-| [PT-SEC-073](#pt-sec-073) | Remote terminal in the clear | Prompt or banner of a command interpreter in an ordinary connection | Broken | Certain |
-| [PT-SEC-074](#pt-sec-074) | Login after many refusals | Ten or more failed logins and then one session that stays | Broken | Clue |
-| [PT-SEC-075](#pt-sec-075) | NTLM login passed on (relay) | The same login challenge in two different connections | Broken | Likely |
-| [PT-SEC-076](#pt-sec-076) | Windows registry copied remotely | Remote call that saves parts of the registry to a file | Broken | Likely |
-| [PT-SEC-077](#pt-sec-077) | Account or group changed remotely | Remote call that creates an account or adds a member to a group | Attention | Certain |
-| [PT-SEC-078](#pt-sec-078) | The SSH server key changed | The same address with two different keys of the same type | Attention | Certain |
-| [PT-SEC-079](#pt-sec-079) | Screen or files without a password | VNC, X11 or rsync that opens the session without a login | Attention | Certain |
-| [PT-SEC-080](#pt-sec-080) | Same TCP data, two contents | The same bytes of a connection sent twice with different content | Attention | Certain |
-| [PT-SEC-081](#pt-sec-081) | Access token in plain HTTP | Bearer, API key or token in a request without encryption | Attention | Certain |
-| [PT-SEC-082](#pt-sec-082) | Two answers for a local name | LLMNR or NetBIOS name answered by two machines, or one machine that answers for every name | Attention | Likely |
-| [PT-SEC-083](#pt-sec-083) | Outside server with a self-signed certificate | A public address signs its own certificate, the host accepts it, and at least two other signs agree | Attention | Clue |
-| [PT-SEC-084](#pt-sec-084) | Many files changed on a server | 100 or more files that already existed changed within 5 minutes, in 3 or more folders, with the server confirming each one | Attention | Clue |
+| Code | Detection | Looks for | Type of finding | Severity | Confidence Level |
+|---|---|---|---|---|---|
+| [PT-SEC-001](#pt-sec-001) | ARP sweep | One host asking for 20 or more IPs | Suspicious behavior | Attention | Likely |
+| [PT-SEC-002](#pt-sec-002) | Port scan | One source trying 15 or more ports | Suspicious behavior | Attention | Certain |
+| [PT-SEC-003](#pt-sec-003) | Host sweep | One source trying the same port on 15 or more hosts, or a ping on 30 | Suspicious behavior | Attention | Certain |
+| [PT-SEC-004](#pt-sec-004) | Impossible TCP flags | NULL, XMAS or SYN+FIN packets | Suspicious behavior | Attention | Certain |
+| [PT-SEC-005](#pt-sec-005) | SYN flood | Many incomplete handshakes against one port | Suspicious behavior | Broken | Likely |
+| [PT-SEC-006](#pt-sec-006) | Repeated login attempts | Ten or more short connections to SSH, RDP, Telnet, FTP or VNC | Suspicious behavior | Attention | Likely |
+| [PT-SEC-007](#pt-sec-007) | Contact at regular intervals | Eight or more connections at a near-constant interval, or twelve or more, for 20 minutes or longer, around an interval that varies within a band | Suspicious behavior | Attention | Clue |
+| [PT-SEC-008](#pt-sec-008) | Possible DNS tunnel | Many long and distinct subdomains | Suspicious behavior | Attention | Clue |
+| [PT-SEC-009](#pt-sec-009) | Random domain names | Many non-existent and random domains | Suspicious behavior | Attention | Likely |
+| [PT-SEC-010](#pt-sec-010) | Possible ICMP tunnel | Many pings with large payload | Suspicious behavior | Attention | Clue |
+| [PT-SEC-011](#pt-sec-011) | Large upload to the outside | More than 10 MB sent, 20 times more than received. Or, as a note, the same volume in small uploads for an hour or longer, or 20 MB in one hour to five or more services | Suspicious behavior | Attention | Clue |
+| [PT-SEC-012](#pt-sec-012) | Access to many internal hosts | One host opening SMB, RDP, RPC or WinRM on five or more hosts | Suspicious behavior | Attention | Clue |
+| [PT-SEC-013](#pt-sec-013) | Administrative share accessed | Connection to C$, ADMIN$ or remote service control | Suspicious behavior | Attention | Likely |
+| [PT-SEC-014](#pt-sec-014) | Repeated contact only one host makes | Twelve or more small connections, over an hour or longer, to a destination no other host uses | Suspicious behavior | Note | Clue |
+| [PT-SEC-015](#pt-sec-015) | Service account on a personal computer | An account made for a program, used from the computer of a person | Suspicious behavior | Note | Clue |
+| [PT-SEC-016](#pt-sec-016) | First remote control of a server | A personal computer opening RDP or WinRM on a server for the first time well into the capture | Suspicious behavior | Note | Clue |
+| [PT-SEC-017](#pt-sec-017) | Large read followed by an upload | 20 MB or more read from an internal server, and then a similar volume sent outside | Correlated hypothesis | Note | Clue |
+| [PT-SEC-018](#pt-sec-018) | Host that does not behave like its peers | A personal computer far above the others of the same network | Suspicious behavior | Note | Clue |
+| [PT-SEC-019](#pt-sec-019) | Several signs of attack on one host | Signs of three or more steps of an attack on the same host | Correlated hypothesis | Attention | Likely |
+| [PT-SEC-020](#pt-sec-020) | Program downloaded over HTTP | Executable or script over HTTP | Suspicious behavior | Attention | Likely |
+| [PT-SEC-021](#pt-sec-021) | Attack attempt on a website | SQL injection, path traversal or known exploit in the URL | Suspicious behavior | Attention | Certain |
+| [PT-SEC-022](#pt-sec-022) | Cryptocurrency mining | Stratum protocol | Suspicious behavior | Broken | Certain |
+| [PT-SEC-023](#pt-sec-023) | Password in plain HTTP | Authorization: Basic without encryption | Security exposure | Attention | Certain |
+| [PT-SEC-024](#pt-sec-024) | Login form in plain HTTP | Password field sent without encryption | Security exposure | Attention | Certain |
+| [PT-SEC-025](#pt-sec-025) | LDAP password without encryption | Simple bind on port 389 | Security exposure | Attention | Certain |
+| [PT-SEC-026](#pt-sec-026) | Telnet or FTP in use | Protocol without encryption | Security exposure | Note | Certain |
+| [PT-SEC-027](#pt-sec-027) | SMBv1 in use | Old and vulnerable SMB version | Security exposure | Attention | Certain |
+| [PT-SEC-028](#pt-sec-028) | NTLM instead of Kerberos | NTLM authentication | Security exposure | Note | Certain |
+| [PT-SEC-029](#pt-sec-029) | SNMP with default community | Community public or private | Security exposure | Attention | Certain |
+| [PT-SEC-030](#pt-sec-030) | Names resolved by LLMNR | LLMNR queries | Security exposure | Note | Certain |
+| [PT-SEC-031](#pt-sec-031) | Automatic proxy search | Queries for the name wpad | Security exposure | Note | Certain |
+| [PT-SEC-032](#pt-sec-032) | SSH on an unusual port | SSH banner outside port 22 | Protocol event | Note | Certain |
+| [PT-SEC-033](#pt-sec-033) | Many service tickets with weak cipher | Five or more services asked by the same client, in RC4 | Suspicious behavior | Attention | Likely |
+| [PT-SEC-034](#pt-sec-034) | Kerberos without previous proof | Ticket given to someone who did not prove the password | Suspicious behavior | Attention | Likely |
+| [PT-SEC-035](#pt-sec-035) | Many users with Kerberos error | Eight or more users that fail from the same machine | Suspicious behavior | Attention | Likely |
+| [PT-SEC-036](#pt-sec-036) | Many failed logins on file shares | Ten refusals, or five users, from the same machine | Suspicious behavior | Attention | Likely |
+| [PT-SEC-037](#pt-sec-037) | Login with NTLMv1 | 24 byte answer in the NTLM login | Security exposure | Attention | Certain |
+| [PT-SEC-038](#pt-sec-038) | Two different answers to the same DNS query | Second answer with the same number and other addresses | Suspicious behavior | Broken | Likely |
+| [PT-SEC-039](#pt-sec-039) | Name with internal and external addresses | The same name with private and public answers | Protocol event | Note | Clue |
+| [PT-SEC-040](#pt-sec-040) | SNMP without encryption | SNMP version 1 or 2c | Security exposure | Note | Certain |
+| [PT-SEC-041](#pt-sec-041) | Cookie of F5 shows the internal address | BIGipServer cookie that is not encrypted | Security exposure | Note | Certain |
+| [PT-SEC-042](#pt-sec-042) | Search for hidden pages | One client asks for dozens of addresses that do not exist | Suspicious behavior | Attention | Certain |
+| [PT-SEC-043](#pt-sec-043) | Password guessing on the web | Ten or more logins refused at the same address | Suspicious behavior | Attention | Certain |
+| [PT-SEC-044](#pt-sec-044) | Secret file handed over | Content of a password or key file in a reply with 200 | Security exposure | Broken | Certain |
+| [PT-SEC-045](#pt-sec-045) | SSH with a weak algorithm | Algorithm retired by the standards in use | Security exposure | Note | Certain |
+| [PT-SEC-046](#pt-sec-046) | Mail password without encryption | Mail login with no TLS | Security exposure | Attention | Certain |
+| [PT-SEC-047](#pt-sec-047) | Service without a login | Administration service answers without asking who it is | Security exposure | Attention | Certain |
+| [PT-SEC-048](#pt-sec-048) | SMB lets in as guest | Login accepted as guest | Security exposure | Attention | Certain |
+| [PT-SEC-049](#pt-sec-049) | SMB without mandatory signing | Server that does not require signing, with NTLM in use | Security exposure | Note | Certain |
+| [PT-SEC-050](#pt-sec-050) | Copy of the passwords of the domain | Replication of the directory asked by who is not a domain controller | Suspicious behavior | Broken | Likely |
+| [PT-SEC-051](#pt-sec-051) | Remote command by WMI | Execution call of WMI on another computer | Suspicious behavior | Attention | Certain |
+| [PT-SEC-052](#pt-sec-052) | Service created remotely | Creation of a service on another computer | Suspicious behavior | Attention | Certain |
+| [PT-SEC-053](#pt-sec-053) | Task scheduled remotely | Creation of a scheduled task on another computer | Suspicious behavior | Attention | Certain |
+| [PT-SEC-054](#pt-sec-054) | Server forced to sign in | Call that makes a server connect to whoever asks | Suspicious behavior | Broken | Likely |
+| [PT-SEC-055](#pt-sec-055) | Dozens of domain logins in sequence | Fifty or more Netlogon authentications in the same direction | Suspicious behavior | Broken | Likely |
+| [PT-SEC-056](#pt-sec-056) | PowerShell on another computer | Remote session of PowerShell by WinRM | Protocol event | Note | Certain |
+| [PT-SEC-057](#pt-sec-057) | Certificate page without HTTPS | Web enrollment of Windows certificates over HTTP | Security exposure | Attention | Certain |
+| [PT-SEC-058](#pt-sec-058) | Files renamed in series | Dozens of files with the same new extension, or the same note in many folders | Suspicious behavior | Broken | Likely |
+| [PT-SEC-059](#pt-sec-059) | SMB to the Internet | Windows file sharing with an external address | Suspicious behavior | Broken | Likely |
+| [PT-SEC-060](#pt-sec-060) | File is not what it says | Reply says image, document or archive, and the content has no known format | Suspicious behavior | Attention | Likely |
+| [PT-SEC-061](#pt-sec-061) | Upload to an unusual port | Over 100 kB sent to an external address with no name, on an unusual port | Suspicious behavior | Attention | Clue |
+| [PT-SEC-062](#pt-sec-062) | Download by the number | HTTP to an external IP address, with no name | Suspicious behavior | Note | Clue |
+| [PT-SEC-063](#pt-sec-063) | Script that downloads from the Internet | PowerShell, CertUtil or Windows Script Host asking for something outside | Suspicious behavior | Attention | Likely |
+| [PT-SEC-064](#pt-sec-064) | Computer that sends mail to many servers | Client with eight or more external mail servers | Suspicious behavior | Attention | Likely |
+| [PT-SEC-065](#pt-sec-065) | DNS hidden in HTTPS or TLS | Connection to a public DNS service with encryption | Protocol event | Note | Certain |
+| [PT-SEC-066](#pt-sec-066) | Whole DNS zone delivered | Zone transfer accepted | Security exposure | Attention | Certain |
+| [PT-SEC-067](#pt-sec-067) | DNS used to attack another | Many large answers to the same question, sent to the same address | Suspicious behavior | Broken | Likely |
+| [PT-SEC-068](#pt-sec-068) | DNS always from the same port | Dozens of questions to several servers from a single port | Security exposure | Attention | Likely |
+| [PT-SEC-069](#pt-sec-069) | Double VLAN tag | Frames with two tags coming from a common port | Suspicious behavior | Attention | Likely |
+| [PT-SEC-070](#pt-sec-070) | Port that accepts to become a trunk | DTP in negotiation mode | Security exposure | Note | Certain |
+| [PT-SEC-071](#pt-sec-071) | Routing password anyone can read | Clear text authentication in the routing or gateway protocol | Security exposure | Attention | Certain |
+| [PT-SEC-072](#pt-sec-072) | Web attack that worked | The server calls out, or prints the output of a command, right after an attack | Correlated hypothesis | Broken | Likely |
+| [PT-SEC-073](#pt-sec-073) | Remote terminal in the clear | Prompt or banner of a command interpreter in an ordinary connection | Suspicious behavior | Broken | Certain |
+| [PT-SEC-074](#pt-sec-074) | Login after many refusals | Ten or more failed logins and then one session that stays | Correlated hypothesis | Broken | Clue |
+| [PT-SEC-075](#pt-sec-075) | NTLM login passed on (relay) | The same login challenge in two different connections | Suspicious behavior | Broken | Likely |
+| [PT-SEC-076](#pt-sec-076) | Windows registry copied remotely | Remote call that saves parts of the registry to a file | Suspicious behavior | Broken | Likely |
+| [PT-SEC-077](#pt-sec-077) | Account or group changed remotely | Remote call that creates an account or adds a member to a group | Suspicious behavior | Attention | Certain |
+| [PT-SEC-078](#pt-sec-078) | The SSH server key changed | The same address with two different keys of the same type | Suspicious behavior | Attention | Certain |
+| [PT-SEC-079](#pt-sec-079) | Screen or files without a password | VNC, X11 or rsync that opens the session without a login | Security exposure | Attention | Certain |
+| [PT-SEC-080](#pt-sec-080) | Same TCP data, two contents | The same bytes of a connection sent twice with different content | Suspicious behavior | Attention | Certain |
+| [PT-SEC-081](#pt-sec-081) | Access token in plain HTTP | Bearer, API key or token in a request without encryption | Security exposure | Attention | Certain |
+| [PT-SEC-082](#pt-sec-082) | Two answers for a local name | LLMNR or NetBIOS name answered by two machines, or one machine that answers for every name | Suspicious behavior | Attention | Likely |
+| [PT-SEC-083](#pt-sec-083) | Outside server with a self-signed certificate | A public address signs its own certificate, the host accepts it, and at least two other signs agree | Correlated hypothesis | Attention | Clue |
+| [PT-SEC-084](#pt-sec-084) | Many files changed on a server | 100 or more files that already existed changed within 5 minutes, in 3 or more folders, with the server confirming each one | Suspicious behavior | Attention | Clue |
 
 ---
 
@@ -97,7 +97,7 @@ Behavior that resembles an attack, and doors left open. 84 detections. [Back to 
 
 ### PT-SEC-001 · ARP sweep
 
-`arp-scan` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: ARP · [T1018](https://attack.mitre.org/techniques/T1018/) Remote System Discovery
+`arp-scan` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: ARP · [T1018](https://attack.mitre.org/techniques/T1018/) Remote System Discovery
 
 **Looks for.** One host asking for 20 or more IPs.
 
@@ -144,7 +144,7 @@ arp.src.proto_ipv4 == 192.168.10.21
 
 ### PT-SEC-002 · Port scan
 
-`scan-port` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP · [T1046](https://attack.mitre.org/techniques/T1046/) Network Service Discovery
+`scan-port` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP · [T1046](https://attack.mitre.org/techniques/T1046/) Network Service Discovery
 
 **Looks for.** One source trying 15 or more ports.
 
@@ -192,7 +192,7 @@ ip.src == 203.0.113.66 && tcp.flags.syn == 1 && tcp.flags.ack == 0
 
 ### PT-SEC-003 · Host sweep
 
-`scan-host` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP · [T1046](https://attack.mitre.org/techniques/T1046/) Network Service Discovery
+`scan-host` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP · [T1046](https://attack.mitre.org/techniques/T1046/) Network Service Discovery
 
 **Looks for.** One source trying the same port on 15 or more hosts, or a ping on 30.
 
@@ -239,7 +239,7 @@ ip.src == 203.0.113.66 && tcp.flags.syn == 1 && tcp.flags.ack == 0
 
 ### PT-SEC-004 · Impossible TCP flags
 
-`scan-flag` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP · [T1046](https://attack.mitre.org/techniques/T1046/) Network Service Discovery
+`scan-flag` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP · [T1046](https://attack.mitre.org/techniques/T1046/) Network Service Discovery
 
 **Looks for.** NULL, XMAS or SYN+FIN packets.
 
@@ -278,7 +278,7 @@ tcp.flags == 0 || (tcp.flags.syn == 1 && tcp.flags.fin == 1) || tcp.flags == 0x2
 
 ### PT-SEC-005 · SYN flood
 
-`syn-flood` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP · [T1498.001](https://attack.mitre.org/techniques/T1498/001/) Network Denial of Service: Direct Network Flood
+`syn-flood` · Type of finding: **Suspicious behavior** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP · [T1498.001](https://attack.mitre.org/techniques/T1498/001/) Network Denial of Service: Direct Network Flood
 
 **Looks for.** Many incomplete handshakes against one port.
 
@@ -325,7 +325,7 @@ ip.addr == 10.20.0.80 && tcp.flags.syn == 1
 
 ### PT-SEC-006 · Repeated login attempts
 
-`brute` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP · [T1110](https://attack.mitre.org/techniques/T1110/) Brute Force
+`brute` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP · [T1110](https://attack.mitre.org/techniques/T1110/) Brute Force
 
 **Looks for.** Ten or more short connections to SSH, RDP, Telnet, FTP or VNC.
 
@@ -372,7 +372,7 @@ ip.addr == 203.0.113.66 && ip.addr == 10.20.0.80 && tcp.port == 22
 
 ### PT-SEC-007 · Contact at regular intervals
 
-`beacon` · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: TCP · [T1071](https://attack.mitre.org/techniques/T1071/) Application Layer Protocol
+`beacon` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: TCP · [T1071](https://attack.mitre.org/techniques/T1071/) Application Layer Protocol
 
 **Looks for.** Eight or more connections at a near-constant interval, or twelve or more, for 20 minutes or longer, around an interval that varies within a band.
 
@@ -420,7 +420,7 @@ ip.addr == 192.168.10.21 && ip.addr == 203.0.113.99 && tcp.flags.syn == 1
 
 ### PT-SEC-008 · Possible DNS tunnel
 
-`dns-tun` · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: DNS · [T1071.004](https://attack.mitre.org/techniques/T1071/004/) Application Layer Protocol: DNS · [T1572](https://attack.mitre.org/techniques/T1572/) Protocol Tunneling
+`dns-tun` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: DNS · [T1071.004](https://attack.mitre.org/techniques/T1071/004/) Application Layer Protocol: DNS · [T1572](https://attack.mitre.org/techniques/T1572/) Protocol Tunneling
 
 **Looks for.** Many long and distinct subdomains.
 
@@ -467,7 +467,7 @@ dns.qry.name contains "example.com"
 
 ### PT-SEC-009 · Random domain names
 
-`dns-dga` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: DNS · [T1568.002](https://attack.mitre.org/techniques/T1568/002/) Dynamic Resolution: Domain Generation Algorithms
+`dns-dga` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: DNS · [T1568.002](https://attack.mitre.org/techniques/T1568/002/) Dynamic Resolution: Domain Generation Algorithms
 
 **Looks for.** Many non-existent and random domains.
 
@@ -513,7 +513,7 @@ ip.addr == 192.168.10.21 && dns.flags.rcode == 3
 
 ### PT-SEC-010 · Possible ICMP tunnel
 
-`icmp-tun` · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: ping · [T1095](https://attack.mitre.org/techniques/T1095/) Non-Application Layer Protocol · [T1572](https://attack.mitre.org/techniques/T1572/) Protocol Tunneling
+`icmp-tun` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: ping · [T1095](https://attack.mitre.org/techniques/T1095/) Non-Application Layer Protocol · [T1572](https://attack.mitre.org/techniques/T1572/) Protocol Tunneling
 
 **Looks for.** Many pings with large payload.
 
@@ -560,7 +560,7 @@ icmp && data.len > 200
 
 ### PT-SEC-011 · Large upload to the outside
 
-`exfil` · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: TCP · [T1041](https://attack.mitre.org/techniques/T1041/) Exfiltration Over C2 Channel · [T1048](https://attack.mitre.org/techniques/T1048/) Exfiltration Over Alternative Protocol
+`exfil` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: TCP · [T1041](https://attack.mitre.org/techniques/T1041/) Exfiltration Over C2 Channel · [T1048](https://attack.mitre.org/techniques/T1048/) Exfiltration Over Alternative Protocol
 
 **Looks for.** More than 10 MB sent, 20 times more than received. Or, as a note, the same volume in small uploads for an hour or longer, or 20 MB in one hour to five or more services.
 
@@ -607,7 +607,7 @@ ip.addr == 203.0.113.99 && tcp.port == 443
 
 ### PT-SEC-012 · Access to many internal hosts
 
-`lateral` · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: TCP · [T1021](https://attack.mitre.org/techniques/T1021/) Remote Services
+`lateral` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: TCP · [T1021](https://attack.mitre.org/techniques/T1021/) Remote Services
 
 **Looks for.** One host opening SMB, RDP, RPC or WinRM on five or more hosts.
 
@@ -655,7 +655,7 @@ ip.src == 192.168.10.21 && tcp.flags.syn == 1
 
 ### PT-SEC-013 · Administrative share accessed
 
-`smb-admin` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: SMB · [T1021.002](https://attack.mitre.org/techniques/T1021/002/) Remote Services: SMB/Windows Admin Shares
+`smb-admin` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: SMB · [T1021.002](https://attack.mitre.org/techniques/T1021/002/) Remote Services: SMB/Windows Admin Shares
 
 **Looks for.** Connection to C$, ADMIN$ or remote service control.
 
@@ -697,7 +697,7 @@ smb2.tree || dcerpc
 
 ### PT-SEC-014 · Repeated contact only one host makes
 
-`far-calls` · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: TCP · [T1071](https://attack.mitre.org/techniques/T1071/) Application Layer Protocol
+`far-calls` · Type of finding: **Suspicious behavior** · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: TCP · [T1071](https://attack.mitre.org/techniques/T1071/) Application Layer Protocol
 
 **Looks for.** Twelve or more small connections, over an hour or longer, to a destination no other host uses.
 
@@ -744,7 +744,7 @@ ip.addr == 192.168.20.37 && (ip.addr == 203.0.113.77) && tcp.flags.syn == 1
 
 ### PT-SEC-015 · Service account on a personal computer
 
-`acct-odd` · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: any traffic · [T1078](https://attack.mitre.org/techniques/T1078/) Valid Accounts
+`acct-odd` · Type of finding: **Suspicious behavior** · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: any traffic · [T1078](https://attack.mitre.org/techniques/T1078/) Valid Accounts
 
 **Looks for.** An account made for a program, used from the computer of a person.
 
@@ -786,7 +786,7 @@ ip.addr == 192.168.20.37 && (kerberos.CNameString == "svc-backup" || ntlmssp.aut
 
 ### PT-SEC-016 · First remote control of a server
 
-`admin-new` · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: TCP · [T1021](https://attack.mitre.org/techniques/T1021/) Remote Services
+`admin-new` · Type of finding: **Suspicious behavior** · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: TCP · [T1021](https://attack.mitre.org/techniques/T1021/) Remote Services
 
 **Looks for.** A personal computer opening RDP or WinRM on a server for the first time well into the capture.
 
@@ -832,7 +832,7 @@ ip.addr == 192.168.20.37 && (ip.addr == 10.20.0.41) && tcp.port in {3389, 5985, 
 
 ### PT-SEC-017 · Large read followed by an upload
 
-`stage-out` · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: TCP · [T1039](https://attack.mitre.org/techniques/T1039/) Data from Network Shared Drive · [T1567](https://attack.mitre.org/techniques/T1567/) Exfiltration Over Web Service
+`stage-out` · Type of finding: **Correlated hypothesis** · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: TCP · [T1039](https://attack.mitre.org/techniques/T1039/) Data from Network Shared Drive · [T1567](https://attack.mitre.org/techniques/T1567/) Exfiltration Over Web Service
 
 **Looks for.** 20 MB or more read from an internal server, and then a similar volume sent outside.
 
@@ -880,7 +880,7 @@ ip.addr == 192.168.20.37 && (ip.addr == 10.20.0.13 || ip.addr == 203.0.113.201 |
 
 ### PT-SEC-018 · Host that does not behave like its peers
 
-`peer-odd` · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: TCP
+`peer-odd` · Type of finding: **Suspicious behavior** · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: TCP
 
 **Looks for.** A personal computer far above the others of the same network.
 
@@ -926,7 +926,7 @@ ip.addr == 192.168.20.32
 
 ### PT-SEC-019 · Several signs of attack on one host
 
-`host-risk` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: any traffic
+`host-risk` · Type of finding: **Correlated hypothesis** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: any traffic
 
 **Looks for.** Signs of three or more steps of an attack on the same host.
 
@@ -973,7 +973,7 @@ ip.addr == 192.168.20.37
 
 ### PT-SEC-020 · Program downloaded over HTTP
 
-`exe-http` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: unencrypted HTTP · [T1105](https://attack.mitre.org/techniques/T1105/) Ingress Tool Transfer
+`exe-http` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: unencrypted HTTP · [T1105](https://attack.mitre.org/techniques/T1105/) Ingress Tool Transfer
 
 **Looks for.** Executable or script over HTTP.
 
@@ -1018,7 +1018,7 @@ http && ip.addr == 10.20.0.80
 
 ### PT-SEC-021 · Attack attempt on a website
 
-`web-attack` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1190](https://attack.mitre.org/techniques/T1190/) Exploit Public-Facing Application
+`web-attack` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1190](https://attack.mitre.org/techniques/T1190/) Exploit Public-Facing Application
 
 **Looks for.** SQL injection, path traversal or known exploit in the URL.
 
@@ -1062,7 +1062,7 @@ http.request && ip.addr == 192.168.10.21
 
 ### PT-SEC-022 · Cryptocurrency mining
 
-`miner` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP with data · [T1496.001](https://attack.mitre.org/techniques/T1496/001/) Resource Hijacking: Compute Hijacking
+`miner` · Type of finding: **Suspicious behavior** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP with data · [T1496.001](https://attack.mitre.org/techniques/T1496/001/) Resource Hijacking: Compute Hijacking
 
 **Looks for.** Stratum protocol.
 
@@ -1107,7 +1107,7 @@ ip.addr == 10.20.0.80 && tcp.port == 3333
 
 ### PT-SEC-023 · Password in plain HTTP
 
-`clear-auth` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
+`clear-auth` · Type of finding: **Security exposure** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
 
 **Looks for.** Authorization: Basic without encryption.
 
@@ -1147,7 +1147,7 @@ http.authbasic
 
 ### PT-SEC-024 · Login form in plain HTTP
 
-`clear-form` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
+`clear-form` · Type of finding: **Security exposure** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
 
 **Looks for.** Password field sent without encryption.
 
@@ -1187,7 +1187,7 @@ http.request.method == "POST"
 
 ### PT-SEC-025 · LDAP password without encryption
 
-`clear-ldap` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: LDAP · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
+`clear-ldap` · Type of finding: **Security exposure** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: LDAP · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
 
 **Looks for.** Simple bind on port 389.
 
@@ -1227,7 +1227,7 @@ ldap.simple
 
 ### PT-SEC-026 · Telnet or FTP in use
 
-`clear-proto` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TCP · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
+`clear-proto` · Type of finding: **Security exposure** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TCP · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
 
 **Looks for.** Protocol without encryption.
 
@@ -1268,7 +1268,7 @@ telnet || ftp
 
 ### PT-SEC-027 · SMBv1 in use
 
-`smb1` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SMB
+`smb1` · Type of finding: **Security exposure** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SMB
 
 **Looks for.** Old and vulnerable SMB version.
 
@@ -1310,7 +1310,7 @@ smb
 
 ### PT-SEC-028 · NTLM instead of Kerberos
 
-`ntlm` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TCP with data
+`ntlm` · Type of finding: **Security exposure** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TCP with data
 
 **Looks for.** NTLM authentication.
 
@@ -1351,7 +1351,7 @@ ntlmssp
 
 ### PT-SEC-029 · SNMP with default community
 
-`snmp-weak` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SNMP · [T1602.001](https://attack.mitre.org/techniques/T1602/001/) Data from Configuration Repository: SNMP (MIB Dump)
+`snmp-weak` · Type of finding: **Security exposure** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SNMP · [T1602.001](https://attack.mitre.org/techniques/T1602/001/) Data from Configuration Repository: SNMP (MIB Dump)
 
 **Looks for.** Community public or private.
 
@@ -1392,7 +1392,7 @@ snmp.community
 
 ### PT-SEC-030 · Names resolved by LLMNR
 
-`llmnr` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: UDP · [T1557.001](https://attack.mitre.org/techniques/T1557/001/) Adversary-in-the-Middle: Name Resolution Poisoning and SMB Relay
+`llmnr` · Type of finding: **Security exposure** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: UDP · [T1557.001](https://attack.mitre.org/techniques/T1557/001/) Adversary-in-the-Middle: Name Resolution Poisoning and SMB Relay
 
 **Looks for.** LLMNR queries.
 
@@ -1435,7 +1435,7 @@ llmnr
 
 ### PT-SEC-031 · Automatic proxy search
 
-`wpad` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: UDP · [T1557.001](https://attack.mitre.org/techniques/T1557/001/) Adversary-in-the-Middle: Name Resolution Poisoning and SMB Relay
+`wpad` · Type of finding: **Security exposure** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: UDP · [T1557.001](https://attack.mitre.org/techniques/T1557/001/) Adversary-in-the-Middle: Name Resolution Poisoning and SMB Relay
 
 **Looks for.** Queries for the name wpad.
 
@@ -1476,7 +1476,7 @@ dns.qry.name contains "wpad"
 
 ### PT-SEC-032 · SSH on an unusual port
 
-`ssh-odd` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TCP with data · [T1571](https://attack.mitre.org/techniques/T1571/) Non-Standard Port
+`ssh-odd` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TCP with data · [T1571](https://attack.mitre.org/techniques/T1571/) Non-Standard Port
 
 **Looks for.** SSH banner outside port 22.
 
@@ -1523,7 +1523,7 @@ ip.addr == 10.20.0.80 && tcp.port == 2222
 
 ### PT-SEC-033 · Many service tickets with weak cipher
 
-`krb-roast` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: Kerberos · [T1558.003](https://attack.mitre.org/techniques/T1558/003/) Steal or Forge Kerberos Tickets: Kerberoasting
+`krb-roast` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: Kerberos · [T1558.003](https://attack.mitre.org/techniques/T1558/003/) Steal or Forge Kerberos Tickets: Kerberoasting
 
 **Looks for.** Five or more services asked by the same client, in RC4.
 
@@ -1571,7 +1571,7 @@ kerberos.msg_type == 13 && kerberos.etype == 23 && ip.addr == 192.168.10.21
 
 ### PT-SEC-034 · Kerberos without previous proof
 
-`krb-asrep` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: Kerberos · [T1558.004](https://attack.mitre.org/techniques/T1558/004/) Steal or Forge Kerberos Tickets: AS-REP Roasting
+`krb-asrep` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: Kerberos · [T1558.004](https://attack.mitre.org/techniques/T1558/004/) Steal or Forge Kerberos Tickets: AS-REP Roasting
 
 **Looks for.** Ticket given to someone who did not prove the password.
 
@@ -1613,7 +1613,7 @@ kerberos.msg_type == 11
 
 ### PT-SEC-035 · Many users with Kerberos error
 
-`krb-spray` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: Kerberos · [T1110.003](https://attack.mitre.org/techniques/T1110/003/) Brute Force: Password Spraying
+`krb-spray` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: Kerberos · [T1110.003](https://attack.mitre.org/techniques/T1110/003/) Brute Force: Password Spraying
 
 **Looks for.** Eight or more users that fail from the same machine.
 
@@ -1661,7 +1661,7 @@ kerberos.error_code in {6, 18, 24} && ip.addr == 192.168.10.21
 
 ### PT-SEC-036 · Many failed logins on file shares
 
-`ntlm-spray` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: SMB · [T1110.003](https://attack.mitre.org/techniques/T1110/003/) Brute Force: Password Spraying
+`ntlm-spray` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: SMB · [T1110.003](https://attack.mitre.org/techniques/T1110/003/) Brute Force: Password Spraying
 
 **Looks for.** Ten refusals, or five users, from the same machine.
 
@@ -1710,7 +1710,7 @@ smb2.nt_status == 0xc000006d && ip.addr == 192.168.10.21
 
 ### PT-SEC-037 · Login with NTLMv1
 
-`ntlm-v1` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SMB
+`ntlm-v1` · Type of finding: **Security exposure** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SMB
 
 **Looks for.** 24 byte answer in the NTLM login.
 
@@ -1752,7 +1752,7 @@ ntlmssp.ntlmclientchallenge || ntlmssp.auth.ntresponse
 
 ### PT-SEC-038 · Two different answers to the same DNS query
 
-`dns-poison` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DNS · [T1557](https://attack.mitre.org/techniques/T1557/) Adversary-in-the-Middle
+`dns-poison` · Type of finding: **Suspicious behavior** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DNS · [T1557](https://attack.mitre.org/techniques/T1557/) Adversary-in-the-Middle
 
 **Looks for.** Second answer with the same number and other addresses.
 
@@ -1796,7 +1796,7 @@ dns.flags.response == 1 && dns.qry.name == "bank.example.com"
 
 ### PT-SEC-039 · Name with internal and external addresses
 
-`dns-mixed` · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: DNS
+`dns-mixed` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: DNS
 
 **Looks for.** The same name with private and public answers.
 
@@ -1841,7 +1841,7 @@ dns.qry.name == "portal.example.com"
 
 ### PT-SEC-040 · SNMP without encryption
 
-`snmp-clear` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: SNMP · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
+`snmp-clear` · Type of finding: **Security exposure** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: SNMP · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
 
 **Looks for.** SNMP version 1 or 2c.
 
@@ -1882,7 +1882,7 @@ snmp.version < 3
 
 ### PT-SEC-041 · Cookie of F5 shows the internal address
 
-`lb-cookie` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`lb-cookie` · Type of finding: **Security exposure** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** BIGipServer cookie that is not encrypted.
 
@@ -1923,7 +1923,7 @@ http.set_cookie contains "BIGipServer"
 
 ### PT-SEC-042 · Search for hidden pages
 
-`web-scan` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1595.003](https://attack.mitre.org/techniques/T1595/003/) Active Scanning: Wordlist Scanning
+`web-scan` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1595.003](https://attack.mitre.org/techniques/T1595/003/) Active Scanning: Wordlist Scanning
 
 **Looks for.** One client asks for dozens of addresses that do not exist.
 
@@ -1972,7 +1972,7 @@ http.response.code == 404 && ip.addr == 192.168.10.21
 
 ### PT-SEC-043 · Password guessing on the web
 
-`web-brute` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1110](https://attack.mitre.org/techniques/T1110/) Brute Force
+`web-brute` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1110](https://attack.mitre.org/techniques/T1110/) Brute Force
 
 **Looks for.** Ten or more logins refused at the same address.
 
@@ -2021,7 +2021,7 @@ http.response.code in {401, 403} && ip.addr == 192.168.10.21
 
 ### PT-SEC-044 · Secret file handed over
 
-`web-leak` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1552.001](https://attack.mitre.org/techniques/T1552/001/) Unsecured Credentials: Credentials In Files
+`web-leak` · Type of finding: **Security exposure** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1552.001](https://attack.mitre.org/techniques/T1552/001/) Unsecured Credentials: Credentials In Files
 
 **Looks for.** Content of a password or key file in a reply with 200.
 
@@ -2065,7 +2065,7 @@ http.response.code == 200 && ip.addr == 10.20.0.80
 
 ### PT-SEC-045 · SSH with a weak algorithm
 
-`ssh-weak` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: SSH
+`ssh-weak` · Type of finding: **Security exposure** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: SSH
 
 **Looks for.** Algorithm retired by the standards in use.
 
@@ -2107,7 +2107,7 @@ ssh.message_code == 20 && ip.addr == 10.20.0.80
 
 ### PT-SEC-046 · Mail password without encryption
 
-`clear-mail` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SMTP · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
+`clear-mail` · Type of finding: **Security exposure** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SMTP · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
 
 **Looks for.** Mail login with no TLS.
 
@@ -2150,7 +2150,7 @@ In Wireshark, this filter shows 1 packet:
 
 ### PT-SEC-047 · Service without a login
 
-`svc-open` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP · [T1190](https://attack.mitre.org/techniques/T1190/) Exploit Public-Facing Application
+`svc-open` · Type of finding: **Security exposure** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP · [T1190](https://attack.mitre.org/techniques/T1190/) Exploit Public-Facing Application
 
 **Looks for.** Administration service answers without asking who it is.
 
@@ -2198,7 +2198,7 @@ ip.addr == 10.20.0.80 && tcp.port == 6379
 
 ### PT-SEC-048 · SMB lets in as guest
 
-`smb-guest` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SMB · [T1078.001](https://attack.mitre.org/techniques/T1078/001/) Valid Accounts: Default Accounts
+`smb-guest` · Type of finding: **Security exposure** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SMB · [T1078.001](https://attack.mitre.org/techniques/T1078/001/) Valid Accounts: Default Accounts
 
 **Looks for.** Login accepted as guest.
 
@@ -2242,7 +2242,7 @@ smb2.ses_flags.guest == 1
 
 ### PT-SEC-049 · SMB without mandatory signing
 
-`smb-nosign` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: SMB · [T1557.001](https://attack.mitre.org/techniques/T1557/001/) Adversary-in-the-Middle: Name Resolution Poisoning and SMB Relay
+`smb-nosign` · Type of finding: **Security exposure** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: SMB · [T1557.001](https://attack.mitre.org/techniques/T1557/001/) Adversary-in-the-Middle: Name Resolution Poisoning and SMB Relay
 
 **Looks for.** Server that does not require signing, with NTLM in use.
 
@@ -2284,7 +2284,7 @@ smb2.sec_mode.sign_required == 0 && smb2.flags.response == 1
 
 ### PT-SEC-050 · Copy of the passwords of the domain
 
-`ad-dcsync` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DCE/RPC · [T1003.006](https://attack.mitre.org/techniques/T1003/006/) OS Credential Dumping: DCSync
+`ad-dcsync` · Type of finding: **Suspicious behavior** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DCE/RPC · [T1003.006](https://attack.mitre.org/techniques/T1003/006/) OS Credential Dumping: DCSync
 
 **Looks for.** Replication of the directory asked by who is not a domain controller.
 
@@ -2329,7 +2329,7 @@ drsuapi && dcerpc.opnum == 3
 
 ### PT-SEC-051 · Remote command by WMI
 
-`wmi-exec` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DCE/RPC · [T1047](https://attack.mitre.org/techniques/T1047/) Windows Management Instrumentation
+`wmi-exec` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DCE/RPC · [T1047](https://attack.mitre.org/techniques/T1047/) Windows Management Instrumentation
 
 **Looks for.** Execution call of WMI on another computer.
 
@@ -2373,7 +2373,7 @@ dcerpc.opnum in {24, 25} && ip.addr == 192.168.10.21
 
 ### PT-SEC-052 · Service created remotely
 
-`win-svc` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DCE/RPC · [T1543.003](https://attack.mitre.org/techniques/T1543/003/) Create or Modify System Process: Windows Service · [T1569.002](https://attack.mitre.org/techniques/T1569/002/) System Services: Service Execution
+`win-svc` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DCE/RPC · [T1543.003](https://attack.mitre.org/techniques/T1543/003/) Create or Modify System Process: Windows Service · [T1569.002](https://attack.mitre.org/techniques/T1569/002/) System Services: Service Execution
 
 **Looks for.** Creation of a service on another computer.
 
@@ -2417,7 +2417,7 @@ svcctl && dcerpc.opnum in {12, 24, 44, 45, 60}
 
 ### PT-SEC-053 · Task scheduled remotely
 
-`win-task` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DCE/RPC · [T1053.005](https://attack.mitre.org/techniques/T1053/005/) Scheduled Task/Job: Scheduled Task
+`win-task` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DCE/RPC · [T1053.005](https://attack.mitre.org/techniques/T1053/005/) Scheduled Task/Job: Scheduled Task
 
 **Looks for.** Creation of a scheduled task on another computer.
 
@@ -2460,7 +2460,7 @@ atsvc || taskschedulerservice
 
 ### PT-SEC-054 · Server forced to sign in
 
-`win-coerce` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DCE/RPC · [T1187](https://attack.mitre.org/techniques/T1187/) Forced Authentication
+`win-coerce` · Type of finding: **Suspicious behavior** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DCE/RPC · [T1187](https://attack.mitre.org/techniques/T1187/) Forced Authentication
 
 **Looks for.** Call that makes a server connect to whoever asks.
 
@@ -2505,7 +2505,7 @@ In Wireshark, this filter shows 2 packets:
 
 ### PT-SEC-055 · Dozens of domain logins in sequence
 
-`zerologon` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DCE/RPC · [T1210](https://attack.mitre.org/techniques/T1210/) Exploitation of Remote Services
+`zerologon` · Type of finding: **Suspicious behavior** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DCE/RPC · [T1210](https://attack.mitre.org/techniques/T1210/) Exploitation of Remote Services
 
 **Looks for.** Fifty or more Netlogon authentications in the same direction.
 
@@ -2554,7 +2554,7 @@ rpc_netlogon && dcerpc.opnum in {4, 15, 26}
 
 ### PT-SEC-056 · PowerShell on another computer
 
-`winrm-ps` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1021.006](https://attack.mitre.org/techniques/T1021/006/) Remote Services: Windows Remote Management
+`winrm-ps` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1021.006](https://attack.mitre.org/techniques/T1021/006/) Remote Services: Windows Remote Management
 
 **Looks for.** Remote session of PowerShell by WinRM.
 
@@ -2597,7 +2597,7 @@ http.request.uri contains "wsman" && ip.addr == 192.168.10.21
 
 ### PT-SEC-057 · Certificate page without HTTPS
 
-`adcs-web` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1649](https://attack.mitre.org/techniques/T1649/) Steal or Forge Authentication Certificates
+`adcs-web` · Type of finding: **Security exposure** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1649](https://attack.mitre.org/techniques/T1649/) Steal or Forge Authentication Certificates
 
 **Looks for.** Web enrollment of Windows certificates over HTTP.
 
@@ -2639,7 +2639,7 @@ http.request.uri contains "certsrv" && ip.addr == 10.20.0.80
 
 ### PT-SEC-058 · Files renamed in series
 
-`smb-ransom` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: SMB · [T1486](https://attack.mitre.org/techniques/T1486/) Data Encrypted for Impact
+`smb-ransom` · Type of finding: **Suspicious behavior** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: SMB · [T1486](https://attack.mitre.org/techniques/T1486/) Data Encrypted for Impact
 
 **Looks for.** Dozens of files with the same new extension, or the same note in many folders.
 
@@ -2688,7 +2688,7 @@ smb2.filename contains ".lk7qz" || smb2.file_rename_info
 
 ### PT-SEC-059 · SMB to the Internet
 
-`smb-out` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP · [T1105](https://attack.mitre.org/techniques/T1105/) Ingress Tool Transfer · [T1187](https://attack.mitre.org/techniques/T1187/) Forced Authentication
+`smb-out` · Type of finding: **Suspicious behavior** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP · [T1105](https://attack.mitre.org/techniques/T1105/) Ingress Tool Transfer · [T1187](https://attack.mitre.org/techniques/T1187/) Forced Authentication
 
 **Looks for.** Windows file sharing with an external address.
 
@@ -2736,7 +2736,7 @@ ip.addr == 192.168.10.21 && ip.addr == 198.51.100.77 && tcp.port in {139, 445}
 
 ### PT-SEC-060 · File is not what it says
 
-`odd-file` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: unencrypted HTTP · [T1105](https://attack.mitre.org/techniques/T1105/) Ingress Tool Transfer
+`odd-file` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: unencrypted HTTP · [T1105](https://attack.mitre.org/techniques/T1105/) Ingress Tool Transfer
 
 **Looks for.** Reply says image, document or archive, and the content has no known format.
 
@@ -2780,7 +2780,7 @@ http.response && ip.addr == 198.51.100.77
 
 ### PT-SEC-061 · Upload to an unusual port
 
-`odd-up` · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: TCP · [T1041](https://attack.mitre.org/techniques/T1041/) Exfiltration Over C2 Channel · [T1571](https://attack.mitre.org/techniques/T1571/) Non-Standard Port
+`odd-up` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: TCP · [T1041](https://attack.mitre.org/techniques/T1041/) Exfiltration Over C2 Channel · [T1571](https://attack.mitre.org/techniques/T1571/) Non-Standard Port
 
 **Looks for.** Over 100 kB sent to an external address with no name, on an unusual port.
 
@@ -2828,7 +2828,7 @@ ip.addr == 198.51.100.77 && tcp.port == 7788
 
 ### PT-SEC-062 · Download by the number
 
-`raw-ip` · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: unencrypted HTTP · [T1105](https://attack.mitre.org/techniques/T1105/) Ingress Tool Transfer
+`raw-ip` · Type of finding: **Suspicious behavior** · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: unencrypted HTTP · [T1105](https://attack.mitre.org/techniques/T1105/) Ingress Tool Transfer
 
 **Looks for.** HTTP to an external IP address, with no name.
 
@@ -2877,7 +2877,7 @@ http && ip.addr == 198.51.100.77
 
 ### PT-SEC-063 · Script that downloads from the Internet
 
-`agent-odd` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: unencrypted HTTP · [T1105](https://attack.mitre.org/techniques/T1105/) Ingress Tool Transfer
+`agent-odd` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: unencrypted HTTP · [T1105](https://attack.mitre.org/techniques/T1105/) Ingress Tool Transfer
 
 **Looks for.** PowerShell, CertUtil or Windows Script Host asking for something outside.
 
@@ -2921,7 +2921,7 @@ http.user_agent && ip.addr == 198.51.100.77
 
 ### PT-SEC-064 · Computer that sends mail to many servers
 
-`mail-fan` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
+`mail-fan` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** Client with eight or more external mail servers.
 
@@ -2969,7 +2969,7 @@ ip.src == 192.168.10.21 && tcp.dstport in {25, 465, 587} && tcp.flags.syn == 1
 
 ### PT-SEC-065 · DNS hidden in HTTPS or TLS
 
-`dns-doh` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TLS · [T1071.004](https://attack.mitre.org/techniques/T1071/004/) Application Layer Protocol: DNS
+`dns-doh` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TLS · [T1071.004](https://attack.mitre.org/techniques/T1071/004/) Application Layer Protocol: DNS
 
 **Looks for.** Connection to a public DNS service with encryption.
 
@@ -3012,7 +3012,7 @@ ip.addr == 192.168.10.21 && (tls.handshake.extensions_server_name || tcp.port ==
 
 ### PT-SEC-066 · Whole DNS zone delivered
 
-`dns-axfr` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DNS · [T1590.002](https://attack.mitre.org/techniques/T1590/002/) Gather Victim Network Information: DNS
+`dns-axfr` · Type of finding: **Security exposure** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DNS · [T1590.002](https://attack.mitre.org/techniques/T1590/002/) Gather Victim Network Information: DNS
 
 **Looks for.** Zone transfer accepted.
 
@@ -3055,7 +3055,7 @@ dns.qry.type == 252
 
 ### PT-SEC-067 · DNS used to attack another
 
-`dns-amp` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DNS · [T1498.002](https://attack.mitre.org/techniques/T1498/002/) Network Denial of Service: Reflection Amplification
+`dns-amp` · Type of finding: **Suspicious behavior** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DNS · [T1498.002](https://attack.mitre.org/techniques/T1498/002/) Network Denial of Service: Reflection Amplification
 
 **Looks for.** Many large answers to the same question, sent to the same address.
 
@@ -3101,7 +3101,7 @@ ip.addr == 198.51.100.77 && dns.flags.response == 1 && udp.length > 512
 
 ### PT-SEC-068 · DNS always from the same port
 
-`dns-port` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: DNS
+`dns-port` · Type of finding: **Security exposure** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: DNS
 
 **Looks for.** Dozens of questions to several servers from a single port.
 
@@ -3149,7 +3149,7 @@ ip.src == 192.168.10.2 && udp.srcport == 53053
 
 ### PT-SEC-069 · Double VLAN tag
 
-`vlan-hop` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: any traffic · [T1599](https://attack.mitre.org/techniques/T1599/) Network Boundary Bridging
+`vlan-hop` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: any traffic · [T1599](https://attack.mitre.org/techniques/T1599/) Network Boundary Bridging
 
 **Looks for.** Frames with two tags coming from a common port.
 
@@ -3194,7 +3194,7 @@ vlan && eth.src == 02:42:c0:a8:0a:15
 
 ### PT-SEC-070 · Port that accepts to become a trunk
 
-`dtp-on` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: DTP
+`dtp-on` · Type of finding: **Security exposure** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: DTP
 
 **Looks for.** DTP in negotiation mode.
 
@@ -3235,7 +3235,7 @@ dtp
 
 ### PT-SEC-071 · Routing password anyone can read
 
-`route-clear` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: any traffic · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
+`route-clear` · Type of finding: **Security exposure** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: any traffic · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
 
 **Looks for.** Clear text authentication in the routing or gateway protocol.
 
@@ -3281,7 +3281,7 @@ ospf.auth.type == 1 || isis.hello.clv.type == 10 || vrrp.auth_type == 1 || hsrp.
 
 ### PT-SEC-072 · Web attack that worked
 
-`web-hit` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: unencrypted HTTP · [T1190](https://attack.mitre.org/techniques/T1190/) Exploit Public-Facing Application · [T1505.003](https://attack.mitre.org/techniques/T1505/003/) Server Software Component: Web Shell
+`web-hit` · Type of finding: **Correlated hypothesis** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: unencrypted HTTP · [T1190](https://attack.mitre.org/techniques/T1190/) Exploit Public-Facing Application · [T1505.003](https://attack.mitre.org/techniques/T1505/003/) Server Software Component: Web Shell
 
 **Looks for.** The server calls out, or prints the output of a command, right after an attack.
 
@@ -3328,7 +3328,7 @@ In Wireshark, this filter shows 3 packets:
 
 ### PT-SEC-073 · Remote terminal in the clear
 
-`rev-shell` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP with data · [T1059](https://attack.mitre.org/techniques/T1059/) Command and Scripting Interpreter · [T1095](https://attack.mitre.org/techniques/T1095/) Non-Application Layer Protocol
+`rev-shell` · Type of finding: **Suspicious behavior** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP with data · [T1059](https://attack.mitre.org/techniques/T1059/) Command and Scripting Interpreter · [T1095](https://attack.mitre.org/techniques/T1095/) Non-Application Layer Protocol
 
 **Looks for.** Prompt or banner of a command interpreter in an ordinary connection.
 
@@ -3377,7 +3377,7 @@ ip.addr == 10.20.0.80 && ip.addr == 198.51.100.77 && tcp.port == 4444
 
 ### PT-SEC-074 · Login after many refusals
 
-`login-won` · Severity: **Broken** · Confidence Level: **Clue** · Traffic needed: TCP · [T1110](https://attack.mitre.org/techniques/T1110/) Brute Force · [T1078](https://attack.mitre.org/techniques/T1078/) Valid Accounts
+`login-won` · Type of finding: **Correlated hypothesis** · Severity: **Broken** · Confidence Level: **Clue** · Traffic needed: TCP · [T1110](https://attack.mitre.org/techniques/T1110/) Brute Force · [T1078](https://attack.mitre.org/techniques/T1078/) Valid Accounts
 
 **Looks for.** Ten or more failed logins and then one session that stays.
 
@@ -3428,7 +3428,7 @@ ip.addr == 192.168.10.21 && ip.addr == 10.20.0.80 && tcp.port == 22
 
 ### PT-SEC-075 · NTLM login passed on (relay)
 
-`ntlm-relay` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP with data · [T1557.001](https://attack.mitre.org/techniques/T1557/001/) Adversary-in-the-Middle: Name Resolution Poisoning and SMB Relay
+`ntlm-relay` · Type of finding: **Suspicious behavior** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP with data · [T1557.001](https://attack.mitre.org/techniques/T1557/001/) Adversary-in-the-Middle: Name Resolution Poisoning and SMB Relay
 
 **Looks for.** The same login challenge in two different connections.
 
@@ -3473,7 +3473,7 @@ ntlmssp.ntlmserverchallenge == 11:12:13:14:15:16:17:18
 
 ### PT-SEC-076 · Windows registry copied remotely
 
-`reg-save` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DCE/RPC · [T1003.002](https://attack.mitre.org/techniques/T1003/002/) OS Credential Dumping: Security Account Manager
+`reg-save` · Type of finding: **Suspicious behavior** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DCE/RPC · [T1003.002](https://attack.mitre.org/techniques/T1003/002/) OS Credential Dumping: Security Account Manager
 
 **Looks for.** Remote call that saves parts of the registry to a file.
 
@@ -3521,7 +3521,7 @@ winreg && dcerpc.opnum in {20, 31}
 
 ### PT-SEC-077 · Account or group changed remotely
 
-`acct-new` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DCE/RPC · [T1136](https://attack.mitre.org/techniques/T1136/) Create Account · [T1098.007](https://attack.mitre.org/techniques/T1098/007/) Account Manipulation: Additional Local or Domain Groups
+`acct-new` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DCE/RPC · [T1136](https://attack.mitre.org/techniques/T1136/) Create Account · [T1098.007](https://attack.mitre.org/techniques/T1098/007/) Account Manipulation: Additional Local or Domain Groups
 
 **Looks for.** Remote call that creates an account or adds a member to a group.
 
@@ -3566,7 +3566,7 @@ samr && dcerpc.opnum in {12, 22, 31, 50, 52}
 
 ### PT-SEC-078 · The SSH server key changed
 
-`ssh-hostkey` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SSH · [T1557](https://attack.mitre.org/techniques/T1557/) Adversary-in-the-Middle
+`ssh-hostkey` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SSH · [T1557](https://attack.mitre.org/techniques/T1557/) Adversary-in-the-Middle
 
 **Looks for.** The same address with two different keys of the same type.
 
@@ -3612,7 +3612,7 @@ ssh.message_code in {31, 33} && ip.addr == 10.20.0.80
 
 ### PT-SEC-079 · Screen or files without a password
 
-`desk-open` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP · [T1021.005](https://attack.mitre.org/techniques/T1021/005/) Remote Services: VNC
+`desk-open` · Type of finding: **Security exposure** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP · [T1021.005](https://attack.mitre.org/techniques/T1021/005/) Remote Services: VNC
 
 **Looks for.** VNC, X11 or rsync that opens the session without a login.
 
@@ -3660,7 +3660,7 @@ ip.addr == 10.20.0.80 && tcp.port == 5900
 
 ### PT-SEC-080 · Same TCP data, two contents
 
-`tcp-conflict` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP with data
+`tcp-conflict` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP with data
 
 **Looks for.** The same bytes of a connection sent twice with different content.
 
@@ -3705,7 +3705,7 @@ frame.number in {5, 6}
 
 ### PT-SEC-081 · Access token in plain HTTP
 
-`clear-token` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
+`clear-token` · Type of finding: **Security exposure** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
 
 **Looks for.** Bearer, API key or token in a request without encryption.
 
@@ -3750,7 +3750,7 @@ ip.addr == 10.20.0.80 && (http.authorization)
 
 ### PT-SEC-082 · Two answers for a local name
 
-`name-conflict-local` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: UDP · [T1557.001](https://attack.mitre.org/techniques/T1557/001/) Adversary-in-the-Middle: Name Resolution Poisoning and SMB Relay
+`name-conflict-local` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: UDP · [T1557.001](https://attack.mitre.org/techniques/T1557/001/) Adversary-in-the-Middle: Name Resolution Poisoning and SMB Relay
 
 **Looks for.** LLMNR or NetBIOS name answered by two machines, or one machine that answers for every name.
 
@@ -3796,7 +3796,7 @@ In Wireshark, this filter shows 2 packets:
 
 ### PT-SEC-083 · Outside server with a self-signed certificate
 
-`cert-out` · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: a visible certificate (TLS 1.2 or older) · [T1573](https://attack.mitre.org/techniques/T1573/) Encrypted Channel · [T1071](https://attack.mitre.org/techniques/T1071/) Application Layer Protocol
+`cert-out` · Type of finding: **Correlated hypothesis** · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: a visible certificate (TLS 1.2 or older) · [T1573](https://attack.mitre.org/techniques/T1573/) Encrypted Channel · [T1071](https://attack.mitre.org/techniques/T1071/) Application Layer Protocol
 
 **Looks for.** A public address signs its own certificate, the host accepts it, and at least two other signs agree.
 
@@ -3846,7 +3846,7 @@ ip.addr == 192.168.10.21 && ip.addr == 198.51.100.77 && tcp.port == 443 && tls
 
 ### PT-SEC-084 · Many files changed on a server
 
-`smb-mass-write` · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: SMB · [T1485](https://attack.mitre.org/techniques/T1485/) Data Destruction
+`smb-mass-write` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: SMB · [T1485](https://attack.mitre.org/techniques/T1485/) Data Destruction
 
 **Looks for.** 100 or more files that already existed changed within 5 minutes, in 3 or more folders, with the server confirming each one.
 

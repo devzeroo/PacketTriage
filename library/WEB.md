@@ -4,33 +4,33 @@
 
 HTTP/1.1, HTTP/2, HTTP/3, WebSocket and proxies: errors, delays and refusals. 25 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Severity | Confidence Level |
-|---|---|---|---|---|
-| [PT-WEB-001](#pt-web-001) | Server takes long to reply | More than 1 s from request to first byte | Attention | Certain |
-| [PT-WEB-002](#pt-web-002) | Request without reply | Server takes the request and never replies | Attention | Likely |
-| [PT-WEB-003](#pt-web-003) | HTTP 500 | Internal error in the application | Attention | Certain |
-| [PT-WEB-004](#pt-web-004) | HTTP 502 or 504 | Proxy could not get a reply from the server behind it | Broken | Certain |
-| [PT-WEB-005](#pt-web-005) | HTTP 503 | Service unavailable | Broken | Certain |
-| [PT-WEB-006](#pt-web-006) | HTTP 401 or 403 | Access denied by the application | Attention | Certain |
-| [PT-WEB-007](#pt-web-007) | Repeated HTTP 404 | Three or more 404 replies | Note | Certain |
-| [PT-WEB-008](#pt-web-008) | HTTP 400 | Request the server did not understand | Attention | Certain |
-| [PT-WEB-009](#pt-web-009) | HTTP 429 | Request limit reached | Attention | Certain |
-| [PT-WEB-010](#pt-web-010) | Request too large | HTTP 413, 414 or 431 | Attention | Certain |
-| [PT-WEB-011](#pt-web-011) | Method not accepted | HTTP 405, 406 or 415 | Attention | Certain |
-| [PT-WEB-012](#pt-web-012) | HTTP 408 | Server gave up waiting for the client | Attention | Certain |
-| [PT-WEB-013](#pt-web-013) | Browser blocked by CORS | OPTIONS request answered with an error | Attention | Certain |
-| [PT-WEB-014](#pt-web-014) | Endless redirect | Five or more 30x replies in a row | Attention | Certain |
-| [PT-WEB-015](#pt-web-015) | WebSocket refused | Upgrade request without a 101 reply | Attention | Certain |
-| [PT-WEB-016](#pt-web-016) | Proxy refuses the destination | CONNECT answered with an error | Attention | Certain |
-| [PT-WEB-017](#pt-web-017) | One connection per request | Twenty or more connections with a single request | Note | Likely |
-| [PT-WEB-018](#pt-web-018) | HTTP and HTTPS swapped | Plain HTTP on a TLS port, or TLS on an HTTP port | Attention | Certain |
-| [PT-WEB-019](#pt-web-019) | HTTP/2 connection closed by the other side | GOAWAY with an error code | Attention | Certain |
-| [PT-WEB-020](#pt-web-020) | HTTP/2 requests aborted | RST\_STREAM with an error other than cancel | Attention | Certain |
-| [PT-WEB-021](#pt-web-021) | HTTP/2 protocol error | PROTOCOL\_ERROR, FLOW\_CONTROL\_ERROR and similar | Attention | Certain |
-| [PT-WEB-022](#pt-web-022) | QUIC version not accepted | Version Negotiation packet | Note | Certain |
-| [PT-WEB-023](#pt-web-023) | QUIC asks to start again more than once | Two or more Retry packets in the same conversation | Attention | Likely |
-| [PT-WEB-024](#pt-web-024) | QUIC does not finish opening | Handshake with answers, and no data after it | Attention | Likely |
-| [PT-WEB-025](#pt-web-025) | Blocked by an application firewall | Block page of a known firewall in the reply | Attention | Certain |
+| Code | Detection | Looks for | Type of finding | Severity | Confidence Level |
+|---|---|---|---|---|---|
+| [PT-WEB-001](#pt-web-001) | Server takes long to reply | More than 1 s from request to first byte | Performance anomaly | Attention | Certain |
+| [PT-WEB-002](#pt-web-002) | Request without reply | Server takes the request and never replies | Operational fault | Attention | Likely |
+| [PT-WEB-003](#pt-web-003) | HTTP 500 | Internal error in the application | Operational fault | Attention | Certain |
+| [PT-WEB-004](#pt-web-004) | HTTP 502 or 504 | Proxy could not get a reply from the server behind it | Operational fault | Broken | Certain |
+| [PT-WEB-005](#pt-web-005) | HTTP 503 | Service unavailable | Operational fault | Broken | Certain |
+| [PT-WEB-006](#pt-web-006) | HTTP 401 or 403 | Access denied by the application | Operational fault | Attention | Certain |
+| [PT-WEB-007](#pt-web-007) | Repeated HTTP 404 | Three or more 404 replies | Protocol event | Note | Certain |
+| [PT-WEB-008](#pt-web-008) | HTTP 400 | Request the server did not understand | Operational fault | Attention | Certain |
+| [PT-WEB-009](#pt-web-009) | HTTP 429 | Request limit reached | Operational fault | Attention | Certain |
+| [PT-WEB-010](#pt-web-010) | Request too large | HTTP 413, 414 or 431 | Operational fault | Attention | Certain |
+| [PT-WEB-011](#pt-web-011) | Method not accepted | HTTP 405, 406 or 415 | Operational fault | Attention | Certain |
+| [PT-WEB-012](#pt-web-012) | HTTP 408 | Server gave up waiting for the client | Operational fault | Attention | Certain |
+| [PT-WEB-013](#pt-web-013) | Browser blocked by CORS | OPTIONS request answered with an error | Operational fault | Attention | Certain |
+| [PT-WEB-014](#pt-web-014) | Endless redirect | Five or more 30x replies in a row | Operational fault | Attention | Certain |
+| [PT-WEB-015](#pt-web-015) | WebSocket refused | Upgrade request without a 101 reply | Operational fault | Attention | Certain |
+| [PT-WEB-016](#pt-web-016) | Proxy refuses the destination | CONNECT answered with an error | Operational fault | Attention | Certain |
+| [PT-WEB-017](#pt-web-017) | One connection per request | Twenty or more connections with a single request | Performance anomaly | Note | Likely |
+| [PT-WEB-018](#pt-web-018) | HTTP and HTTPS swapped | Plain HTTP on a TLS port, or TLS on an HTTP port | Operational fault | Attention | Certain |
+| [PT-WEB-019](#pt-web-019) | HTTP/2 connection closed by the other side | GOAWAY with an error code | Operational fault | Attention | Certain |
+| [PT-WEB-020](#pt-web-020) | HTTP/2 requests aborted | RST\_STREAM with an error other than cancel | Operational fault | Attention | Certain |
+| [PT-WEB-021](#pt-web-021) | HTTP/2 protocol error | PROTOCOL\_ERROR, FLOW\_CONTROL\_ERROR and similar | Operational fault | Attention | Certain |
+| [PT-WEB-022](#pt-web-022) | QUIC version not accepted | Version Negotiation packet | Protocol event | Note | Certain |
+| [PT-WEB-023](#pt-web-023) | QUIC asks to start again more than once | Two or more Retry packets in the same conversation | Operational fault | Attention | Likely |
+| [PT-WEB-024](#pt-web-024) | QUIC does not finish opening | Handshake with answers, and no data after it | Operational fault | Attention | Likely |
+| [PT-WEB-025](#pt-web-025) | Blocked by an application firewall | Block page of a known firewall in the reply | Operational fault | Attention | Certain |
 
 ---
 
@@ -38,7 +38,7 @@ HTTP/1.1, HTTP/2, HTTP/3, WebSocket and proxies: errors, delays and refusals. 25
 
 ### PT-WEB-001 · Server takes long to reply
 
-`app-slow` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP with data
+`app-slow` · Type of finding: **Performance anomaly** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP with data
 
 **Looks for.** More than 1 s from request to first byte.
 
@@ -83,7 +83,7 @@ ip.addr == 10.20.0.80 && tcp.port == 9101 && tcp.time_delta > 1
 
 ### PT-WEB-002 · Request without reply
 
-`app-none` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP with data
+`app-none` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP with data
 
 **Looks for.** Server takes the request and never replies.
 
@@ -132,7 +132,7 @@ ip.addr == 10.20.0.80 && tcp.port == 9102
 
 ### PT-WEB-003 · HTTP 500
 
-`http-500` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`http-500` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Internal error in the application.
 
@@ -174,7 +174,7 @@ http.response.code == 500 && ip.addr == 10.20.0.80
 
 ### PT-WEB-004 · HTTP 502 or 504
 
-`http-gw` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`http-gw` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Proxy could not get a reply from the server behind it.
 
@@ -216,7 +216,7 @@ http.response.code == 504 && ip.addr == 10.20.0.80
 
 ### PT-WEB-005 · HTTP 503
 
-`http-503` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`http-503` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Service unavailable.
 
@@ -257,7 +257,7 @@ http.response.code == 503 && ip.addr == 10.20.0.80
 
 ### PT-WEB-006 · HTTP 401 or 403
 
-`http-auth` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`http-auth` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Access denied by the application.
 
@@ -301,7 +301,7 @@ http.response.code == 401 && ip.addr == 10.20.0.80
 
 ### PT-WEB-007 · Repeated HTTP 404
 
-`http-404` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`http-404` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Three or more 404 replies.
 
@@ -347,7 +347,7 @@ http.response.code == 404 && ip.addr == 10.20.0.80
 
 ### PT-WEB-008 · HTTP 400
 
-`http-400` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`http-400` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Request the server did not understand.
 
@@ -389,7 +389,7 @@ http.response.code == 400 && ip.addr == 10.20.0.80
 
 ### PT-WEB-009 · HTTP 429
 
-`http-429` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`http-429` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Request limit reached.
 
@@ -430,7 +430,7 @@ http.response.code == 429 && ip.addr == 10.20.0.80
 
 ### PT-WEB-010 · Request too large
 
-`http-big` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`http-big` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** HTTP 413, 414 or 431.
 
@@ -471,7 +471,7 @@ http.response.code == 413 && ip.addr == 10.20.0.80
 
 ### PT-WEB-011 · Method not accepted
 
-`http-method` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`http-method` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** HTTP 405, 406 or 415.
 
@@ -512,7 +512,7 @@ http.response.code == 405 && ip.addr == 10.20.0.80
 
 ### PT-WEB-012 · HTTP 408
 
-`http-timeout` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`http-timeout` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Server gave up waiting for the client.
 
@@ -553,7 +553,7 @@ http.response.code == 408 && ip.addr == 10.20.0.80
 
 ### PT-WEB-013 · Browser blocked by CORS
 
-`http-cors` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`http-cors` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** OPTIONS request answered with an error.
 
@@ -595,7 +595,7 @@ http.response.code == 403 && ip.addr == 10.20.0.80
 
 ### PT-WEB-014 · Endless redirect
 
-`http-loop` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`http-loop` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Five or more 30x replies in a row.
 
@@ -643,7 +643,7 @@ http.response.code >= 300 && http.response.code < 400 && ip.addr == 10.20.0.80
 
 ### PT-WEB-015 · WebSocket refused
 
-`ws-fail` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`ws-fail` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Upgrade request without a 101 reply.
 
@@ -684,7 +684,7 @@ http.response.code == 400 && ip.addr == 10.20.0.80
 
 ### PT-WEB-016 · Proxy refuses the destination
 
-`proxy-deny` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`proxy-deny` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** CONNECT answered with an error.
 
@@ -725,7 +725,7 @@ http.response.code == 403 && ip.addr == 10.20.0.80
 
 ### PT-WEB-017 · One connection per request
 
-`http-noka` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: unencrypted HTTP
+`http-noka` · Type of finding: **Performance anomaly** · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Twenty or more connections with a single request.
 
@@ -772,7 +772,7 @@ ip.addr == 10.20.0.80 && tcp.port == 80
 
 ### PT-WEB-018 · HTTP and HTTPS swapped
 
-`tls-mix` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP with data
+`tls-mix` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP with data
 
 **Looks for.** Plain HTTP on a TLS port, or TLS on an HTTP port.
 
@@ -816,7 +816,7 @@ ip.addr == 10.20.0.80 && tcp.port == 8443
 
 ### PT-WEB-019 · HTTP/2 connection closed by the other side
 
-`h2-goaway` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: HTTP/2 without TLS
+`h2-goaway` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: HTTP/2 without TLS
 
 **Looks for.** GOAWAY with an error code.
 
@@ -859,7 +859,7 @@ http2.goaway.error != 0
 
 ### PT-WEB-020 · HTTP/2 requests aborted
 
-`h2-rst` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: HTTP/2 without TLS
+`h2-rst` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: HTTP/2 without TLS
 
 **Looks for.** RST\_STREAM with an error other than cancel.
 
@@ -902,7 +902,7 @@ http2.rst_stream.error != 0
 
 ### PT-WEB-021 · HTTP/2 protocol error
 
-`h2-proto` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: HTTP/2 without TLS
+`h2-proto` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: HTTP/2 without TLS
 
 **Looks for.** PROTOCOL\_ERROR, FLOW\_CONTROL\_ERROR and similar.
 
@@ -946,7 +946,7 @@ http2.goaway.error != 0
 
 ### PT-WEB-022 · QUIC version not accepted
 
-`quic-ver` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: QUIC
+`quic-ver` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: QUIC
 
 **Looks for.** Version Negotiation packet.
 
@@ -989,7 +989,7 @@ quic.version == 0
 
 ### PT-WEB-023 · QUIC asks to start again more than once
 
-`quic-retry` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: QUIC
+`quic-retry` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: QUIC
 
 **Looks for.** Two or more Retry packets in the same conversation.
 
@@ -1032,7 +1032,7 @@ quic.long.packet_type == 3
 
 ### PT-WEB-024 · QUIC does not finish opening
 
-`quic-fail` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: QUIC
+`quic-fail` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: QUIC
 
 **Looks for.** Handshake with answers, and no data after it.
 
@@ -1082,7 +1082,7 @@ quic && ip.addr == 198.51.100.7
 
 ### PT-WEB-025 · Blocked by an application firewall
 
-`waf-block` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+`waf-block` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Block page of a known firewall in the reply.
 

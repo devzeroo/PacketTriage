@@ -4,16 +4,16 @@
 
 What the database answers when it cannot serve: login, limits, locks and slow queries. 8 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Severity | Confidence Level |
-|---|---|---|---|---|
-| [PT-DBS-001](#pt-dbs-001) | Database refuses the login | Authentication error from the database | Broken | Certain |
-| [PT-DBS-002](#pt-dbs-002) | Database out of capacity | Connection or memory limit reached | Broken | Certain |
-| [PT-DBS-003](#pt-dbs-003) | Deadlock | Deadlock error from the database | Attention | Certain |
-| [PT-DBS-004](#pt-dbs-004) | Lock or query timeout | Wait or query cancelled by timeout | Attention | Certain |
-| [PT-DBS-005](#pt-dbs-005) | Write on a read-only database | Write refused by a replica | Broken | Certain |
-| [PT-DBS-006](#pt-dbs-006) | Database or service does not exist | Listener or server does not know the requested database | Broken | Certain |
-| [PT-DBS-007](#pt-dbs-007) | Slow query | Database takes over 1 s to reply | Attention | Certain |
-| [PT-DBS-008](#pt-dbs-008) | Database error | Other errors returned by the database | Note | Certain |
+| Code | Detection | Looks for | Type of finding | Severity | Confidence Level |
+|---|---|---|---|---|---|
+| [PT-DBS-001](#pt-dbs-001) | Database refuses the login | Authentication error from the database | Operational fault | Broken | Certain |
+| [PT-DBS-002](#pt-dbs-002) | Database out of capacity | Connection or memory limit reached | Operational fault | Broken | Certain |
+| [PT-DBS-003](#pt-dbs-003) | Deadlock | Deadlock error from the database | Operational fault | Attention | Certain |
+| [PT-DBS-004](#pt-dbs-004) | Lock or query timeout | Wait or query cancelled by timeout | Operational fault | Attention | Certain |
+| [PT-DBS-005](#pt-dbs-005) | Write on a read-only database | Write refused by a replica | Operational fault | Broken | Certain |
+| [PT-DBS-006](#pt-dbs-006) | Database or service does not exist | Listener or server does not know the requested database | Operational fault | Broken | Certain |
+| [PT-DBS-007](#pt-dbs-007) | Slow query | Database takes over 1 s to reply | Performance anomaly | Attention | Certain |
+| [PT-DBS-008](#pt-dbs-008) | Database error | Other errors returned by the database | Protocol event | Note | Certain |
 
 ---
 
@@ -21,7 +21,7 @@ What the database answers when it cannot serve: login, limits, locks and slow qu
 
 ### PT-DBS-001 · Database refuses the login
 
-`db-auth` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: database traffic
+`db-auth` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Authentication error from the database.
 
@@ -69,7 +69,7 @@ ip.addr == 10.20.0.80 && tcp.port == 5432
 
 ### PT-DBS-002 · Database out of capacity
 
-`db-full` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: database traffic
+`db-full` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Connection or memory limit reached.
 
@@ -116,7 +116,7 @@ ip.addr == 10.20.0.80 && tcp.port == 3306
 
 ### PT-DBS-003 · Deadlock
 
-`db-dead` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: database traffic
+`db-dead` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Deadlock error from the database.
 
@@ -162,7 +162,7 @@ ip.addr == 10.20.0.80 && tcp.port == 5432
 
 ### PT-DBS-004 · Lock or query timeout
 
-`db-lock` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: database traffic
+`db-lock` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Wait or query cancelled by timeout.
 
@@ -209,7 +209,7 @@ ip.addr == 10.20.0.80 && tcp.port == 3306
 
 ### PT-DBS-005 · Write on a read-only database
 
-`db-ro` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: database traffic
+`db-ro` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Write refused by a replica.
 
@@ -255,7 +255,7 @@ ip.addr == 10.20.0.80 && tcp.port == 6379
 
 ### PT-DBS-006 · Database or service does not exist
 
-`db-list` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: database traffic
+`db-list` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Listener or server does not know the requested database.
 
@@ -301,7 +301,7 @@ ip.addr == 10.20.0.80 && tcp.port == 1521
 
 ### PT-DBS-007 · Slow query
 
-`db-slow` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: database traffic
+`db-slow` · Type of finding: **Performance anomaly** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Database takes over 1 s to reply.
 
@@ -345,7 +345,7 @@ ip.addr == 10.20.0.80 && tcp.port == 1433 && tcp.time_delta > 1
 
 ### PT-DBS-008 · Database error
 
-`db-err` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: database traffic
+`db-err` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Other errors returned by the database.
 

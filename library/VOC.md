@@ -4,12 +4,12 @@
 
 Calls that fail, and voice that arrives with holes. 4 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Severity | Confidence Level |
-|---|---|---|---|---|
-| [PT-VOC-001](#pt-voc-001) | SIP call with error | SIP 4xx, 5xx or 6xx reply | Attention | Certain |
-| [PT-VOC-002](#pt-voc-002) | Voice packets lost | More than 1% of RTP lost | Attention | Certain |
-| [PT-VOC-003](#pt-voc-003) | One-way audio | Voice going in only one direction | Broken | Likely |
-| [PT-VOC-004](#pt-voc-004) | Irregular voice | Jitter above 30 ms | Attention | Certain |
+| Code | Detection | Looks for | Type of finding | Severity | Confidence Level |
+|---|---|---|---|---|---|
+| [PT-VOC-001](#pt-voc-001) | SIP call with error | SIP 4xx, 5xx or 6xx reply | Operational fault | Attention | Certain |
+| [PT-VOC-002](#pt-voc-002) | Voice packets lost | More than 1% of RTP lost | Performance anomaly | Attention | Certain |
+| [PT-VOC-003](#pt-voc-003) | One-way audio | Voice going in only one direction | Operational fault | Broken | Likely |
+| [PT-VOC-004](#pt-voc-004) | Irregular voice | Jitter above 30 ms | Performance anomaly | Attention | Certain |
 
 ---
 
@@ -17,7 +17,7 @@ Calls that fail, and voice that arrives with holes. 4 detections. [Back to the l
 
 ### PT-VOC-001 · SIP call with error
 
-`sip-err` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SIP
+`sip-err` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SIP
 
 **Looks for.** SIP 4xx, 5xx or 6xx reply.
 
@@ -59,7 +59,7 @@ sip.Status-Code >= 400
 
 ### PT-VOC-002 · Voice packets lost
 
-`voip-loss` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: voice (RTP)
+`voip-loss` · Type of finding: **Performance anomaly** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: voice (RTP)
 
 **Looks for.** More than 1% of RTP lost.
 
@@ -108,7 +108,7 @@ rtp && ip.addr == 192.168.10.21
 
 ### PT-VOC-003 · One-way audio
 
-`voip-oneway` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: voice (RTP)
+`voip-oneway` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: voice (RTP)
 
 **Looks for.** Voice going in only one direction.
 
@@ -158,7 +158,7 @@ rtp && ip.addr == 192.168.10.21
 
 ### PT-VOC-004 · Irregular voice
 
-`voip-jit` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: voice (RTP)
+`voip-jit` · Type of finding: **Performance anomaly** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: voice (RTP)
 
 **Looks for.** Jitter above 30 ms.
 

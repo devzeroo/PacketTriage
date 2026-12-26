@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i), esc=I18N.esc, trh=I18N.trh, nf=n=>I18N.nu
 const REPO='https://github.com/devzeroo/PacketTriage', VERSION='/*VERSION*/', SIGN=()=>'\n---\nPacketTriage '+VERSION+' ('+REPO+'). '+tr('b.foot')+'\n';
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let MODE='dark'; try{ if(localStorage.getItem('pt.mode')==='light') MODE='light'; }catch{}
-let CYB=false; try{ CYB=localStorage.getItem('pt.skin')==='cyber'; }catch{} // the Cyber Punk look. It is always dark; MODE keeps the choice of the normal look
+let CYB=false; try{ CYB=localStorage.getItem('pt.skin')==='cyber'; }catch{} // the CP Theme. It is always dark; MODE keeps the choice of the normal look
 const nick=t=>CYB?t.replaceAll('Boss Mode','NSA Mode'):t.replaceAll('NSA Mode','Boss Mode'), look=()=>{ const d=document.documentElement.dataset; d.mode=CYB?'dark':MODE; if(CYB) d.skin='cyber'; else delete d.skin;
   for(const k of ['bm.tab','bm.add','bm.on','bm.off','bm.aikd','bm.ai','a.a4']) I18N.D[k]=I18N.D[k].map(nick); }; look(); // on screen only: the reports and the log of the case always say Boss Mode
 const css=getComputedStyle(document.documentElement), col=n=>css.getPropertyValue('--'+n).trim();
@@ -80,13 +80,13 @@ function toss(p,now,late){
 }
 // a packet opens the gates at its height; a blocked one finds them shut
 function knock(y,c,v,shut){ for(const b of gates){ const q=(y-b.y)/11, n=v*Math.exp(-q*q); if(n<(shut?.25:.06)||(!shut&&b.shut&&b.v>.3)) continue; if(shut||n>b.v){ b.v=n; b.c=c; b.shut=!!shut; } } }
-// Cyber Punk: a packet is a comet, with a tail that fades and a halo that adds light where packets meet
+// CP Theme: a packet is a comet, with a tail that fades and a halo that adds light where packets meet
 const halo=new Map(); function haloOf(c){ let h=halo.get(c); if(!h){ h=document.createElement('canvas'); h.width=h.height=64; const x=h.getContext('2d'), q=x.createRadialGradient(32,32,0,32,32,32); q.addColorStop(0,c); q.addColorStop(.25,c+'88'); q.addColorStop(1,c+'00'); x.fillStyle=q; x.fillRect(0,0,64,64); halo.set(c,h); } return h; }
 function comet(ax,ay,x,y,c,z){ const q=g.createLinearGradient(ax,ay,x,y), r=13*z; q.addColorStop(0,c+'00'); q.addColorStop(1,c); g.globalCompositeOperation='lighter'; g.strokeStyle=q; g.lineCap='round'; g.globalAlpha=.8; g.lineWidth=2.4*z; g.beginPath(); g.moveTo(ax,ay); g.lineTo(x,y); g.stroke(); g.globalAlpha=.75; g.drawImage(haloOf(c),x-r,y-r,r*2,r*2); g.globalAlpha=1; g.globalCompositeOperation='source-over'; }
 function drawWall(now){
   if(W<20) return; g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H);
   const mx=W/2; g.font=fontOf(600,13); g.textAlign='center'; g.fillStyle=col('mut'); g.fillText(tr('tr.net'),mx,21);
-  if(CYB) for(const [w,a] of [[70,.1],[14,.22],[1.5,.7]]){ const q=g.createLinearGradient(mx-w,0,mx+w,0); q.addColorStop(0,SC.fail+'00'); q.addColorStop(.5,SC.fail); q.addColorStop(1,SC.fail+'00'); g.globalAlpha=a*(RM?1:.86+.14*Math.sin(now*.004)); g.fillStyle=q; g.fillRect(mx-w,34,w*2,H-34); } g.globalAlpha=1; // Cyber Punk: a wall of light behind the gates
+  if(CYB) for(const [w,a] of [[70,.1],[14,.22],[1.5,.7]]){ const q=g.createLinearGradient(mx-w,0,mx+w,0); q.addColorStop(0,SC.fail+'00'); q.addColorStop(.5,SC.fail); q.addColorStop(1,SC.fail+'00'); g.globalAlpha=a*(RM?1:.86+.14*Math.sin(now*.004)); g.fillStyle=q; g.fillRect(mx-w,34,w*2,H-34); } g.globalAlpha=1; // CP Theme: a wall of light behind the gates
   // the network: a column of gates
   const dt=Math.min(100,Math.max(0,now-gAt)); gAt=now;
   for(const b of gates){ b.v*=Math.exp(-dt/330); if(b.v<.02) b.shut=false; b.o+=((b.shut?0:Math.min(1,b.v*1.5)*8)-b.o)*Math.min(1,dt/40);
@@ -215,7 +215,7 @@ const VC={fail:'✕',warn:'!',ok:'✓',na:'–'};
 async function copy(txt,b){ const o=b.textContent; try{await navigator.clipboard.writeText(txt);b.textContent=tr('x.copied')}catch{b.textContent=tr('x.nocopy')} setTimeout(()=>b.textContent=o,1600); }
 // `command` becomes code with a copy button
 const rich=(t,cp)=>t.split('`').map((x,i)=>i%2?`<code>${x}</code>${cp?`<button class="cpb" data-cmd="${x}">${esc(tr('x.copy'))}</button>`:''}`:x).join('');
-const stepOf=d=>Engine.SIG[d.sig].step;
+const stepOf=d=>Engine.SIG[d.sig].step, typeOf=d=>Engine.SIG[d.sig].type;
 function stepState(k){ const D=R.D.filter(d=>stepOf(d)===k), n=D.filter(d=>d.sev!=='info').length;
   if(D.some(d=>d.sev==='crit')) return ['fail',tr('ss.bad',{n})]; if(n) return ['warn',tr('ss.bad',{n})]; if(D.length) return ['ok',tr('ss.note',{n:D.length})];
   return R.sigs.some(s=>s.step===k&&s.state==='clear')?['ok',tr('ss.ok')]:['na',tr('ss.na')]; }
@@ -237,8 +237,8 @@ function caseList(){
   const D=R.D.filter(inCut); if(dOrd==='time') D.sort((a,b)=>a.t-b.t); else D.sort((a,b)=>SO[a.sev]-SO[b.sev]);
   for(const b of document.querySelectorAll('#dlh [data-o]')) b.setAttribute('aria-pressed',b.dataset.o===dOrd);
   const cut=dStep?tr('st.'+dStep):dGrp?tr(GRP[dGrp][0]):''; $('dfx').hidden=!cut; $('dfx').textContent=cut+' ✕'; $('dfx').title=tr('d.all'); $('dfx').setAttribute('aria-label',cut+'. '+tr('d.all')); $('rep').hidden=!R.D.length; $('dg').hidden=!R.D.length;
-  const row=d=>`<button class="ci ${d.sev}" data-d="${d.id}" ${d.id===sel?'aria-current="true"':''}><i title="${esc(tr('sv.'+d.sev))}"></i><span><b>${esc(Engine.txt(d).t)}</b><small>${esc(tr('st.'+stepOf(d)))}</small></span><time>${esc(sec(d.t))}</time></button>`;
-  redraw($('dl'),'data-d',()=>{ $('dl').innerHTML=(dOrd==='time'?D.map(row).join(''):Object.keys(GRP).map(k=>{ const L=D.filter(d=>grpOf(d)===k); return L.length?`<h3 class="${GRP[k][1]}">${esc(tr(GRP[k][0]))}<span>${nf(L.length)}</span></h3>${L.map(row).join('')}`:''; }).join(''))||`<p class="sh mut">${esc(tr('ss.ok'))}</p>`; });
+  const row=d=>`<button class="ci ${d.sev}" data-d="${d.id}" ${d.id===sel?'aria-current="true"':''}><i title="${esc(tr('sv.'+d.sev))}"></i><span><b>${esc(Engine.txt(d).t)}</b><small>${esc(tr('st.'+stepOf(d))+(dOrd==='type'?'':' · '+tr('ty.'+typeOf(d))))}</small></span><time>${esc(sec(d.t))}</time></button>`;
+  redraw($('dl'),'data-d',()=>{ $('dl').innerHTML=(dOrd==='time'?D.map(row).join(''):dOrd==='type'?Object.keys(Engine.TYPES).map(k=>{ const L=D.filter(d=>typeOf(d)===k); return L.length?`<h3 class="ty" title="${esc(tr('ty.'+k+'.d'))}">${esc(tr('ty.'+k))}<span>${nf(L.length)}</span></h3>${L.map(row).join('')}`:''; }).join(''):Object.keys(GRP).map(k=>{ const L=D.filter(d=>grpOf(d)===k); return L.length?`<h3 class="${GRP[k][1]}">${esc(tr(GRP[k][0]))}<span>${nf(L.length)}</span></h3>${L.map(row).join('')}`:''; }).join(''))||`<p class="sh mut">${esc(tr('ss.ok'))}</p>`; });
 }
 // the cases in the order of the list, for the arrows of the case
 const listed=()=>[...$('dl').querySelectorAll('.ci')].map(b=>+b.dataset.d);
@@ -270,7 +270,7 @@ function caseCard(){
   $('dc').className='pan '+d.sev;
   $('dc').innerHTML=`<button id="dbk">${esc(tr('d.back'))}</button><div id="dck"><b>${esc(tr('sv.'+d.sev))}</b><span>${esc(tr('st.'+s.step))}</span>${at>=0&&L0.length>1?`<span class="pn"><button data-go="${L0[at-1]??''}" ${at?'':'disabled'} aria-label="${esc(tr('d.prev'))}" title="${esc(tr('d.prev'))}">←</button>${at+1} / ${L0.length}<button data-go="${L0[at+1]??''}" ${at<L0.length-1?'':'disabled'} aria-label="${esc(tr('d.nextc'))}" title="${esc(tr('d.nextc'))}">→</button></span>`:''}</div>
 <h2 class="h">${esc(h)}</h2><p class="w">${x.w}</p>${upLink(d)}
-<dl class="facts">${cl.length?fact('d.who',`<span class="mono">${esc(cl[0])}</span>`,cl.length>1?tr('d.more',{n:cl.length-1}):''):''}${fact('d.when',esc(sec(a)),b-a>1?tr('d.until',{t:sec(b)}):'')}${fact('d.sure',esc(sure),why)}</dl>
+<dl class="facts">${cl.length?fact('d.who',`<span class="mono">${esc(cl[0])}</span>`,cl.length>1?tr('d.more',{n:cl.length-1}):''):''}${fact('d.when',esc(sec(a)),b-a>1?tr('d.until',{t:sec(b)}):'')}${fact('d.sure',esc(sure),why)}${fact('ty.t',esc(tr('ty.'+s.type)),tr('ty.'+s.type+'.d'))}</dl>
 <div class="dct"><div class="seg" role="group" data-ct>${['act','ev'].map(k=>`<button data-t2="${k}" aria-pressed="${dT===k}">${esc(tr('dc.'+k))}</button>`).join('')}</div>${d.convs.size?`<button class="pri" data-see>${esc(tr('x.see'))}</button>`:''}</div>
 <div ${dT==='act'?'':'hidden'} data-part="act">${x.x.length?`<section class="nx">${steps('d.next',x.x,1)}</section>`:''}
 <section class="two"><section><h3>${esc(tr('d.plain'))}</h3><p>${esc(L.x[ln])}</p></section>${x.c.length?`<section>${steps('d.cause',x.c)}${x.c.length>1&&s.step<6?`<p class="hint">${esc(tr('d.caused'))}</p>`:''}</section>`:''}</section>
@@ -389,7 +389,7 @@ function signatures(){
   if(!R) return; const S=R.sigs.map(s=>({...s,x:I18N.sig(s.id)})), q=$('sgq').value.trim().toLowerCase(), all={}; for(const s of S){ all[s.state]=(all[s.state]||0)+1; if(s.part) all.part=(all.part||0)+1; }
   if(sgC&&!S.some(s=>s.cat===sgC)) sgC='';
   // a search looks at every signature. The group and the state only cut what it found
-  const F=q?S.filter(s=>(s.x.n+' '+s.x.look+' '+tr('c.'+s.cat)+' '+s.id+' '+s.x.c.join(' ')+' '+s.hits.map(i=>Engine.txt(R.D[i]).t).join(' ')).toLowerCase().includes(q)):S, G=sgC?F.filter(s=>s.cat===sgC):F, is=(s,k)=>k==='part'?!!s.part:s.state===k, n=k=>G.filter(s=>is(s,k)).length; if(sgS==='part'&&!all.part) sgS='all';
+  const F=q?S.filter(s=>(s.x.n+' '+s.x.look+' '+tr('c.'+s.cat)+' '+tr('ty.'+s.type)+' '+s.id+' '+s.x.c.join(' ')+' '+s.hits.map(i=>Engine.txt(R.D[i]).t).join(' ')).toLowerCase().includes(q)):S, G=sgC?F.filter(s=>s.cat===sgC):F, is=(s,k)=>k==='part'?!!s.part:s.state===k, n=k=>G.filter(s=>is(s,k)).length; if(sgS==='part'&&!all.part) sgS='all';
   $('sgs').textContent=tr('g1.d',{n:S.length,f:name,h:all.hit||0,c:all.clear||0,x:all.na||0})+(all.part?' '+tr('g1.parts',{n:all.part}):'');
   { const half=S.filter(s=>s.part&&s.state==='clear').length; $('sgm').innerHTML=[['hit',all.hit],['clear',(all.clear||0)-half],['clear part',half],['na',all.na]].map(([k,n])=>n?`<i class="${k}" style="flex:${n}"></i>`:'').join(''); }
   redraw($('sgb'),'data-s',()=>{ $('sgb').innerHTML=[['hit',n('hit')],['clear',n('clear')],...(all.part?[['part',n('part')]]:[]),['na',n('na')],['all',G.length]].map(x=>`<button class="${x[0]}" data-s="${x[0]}" aria-pressed="${sgS===x[0]}">${esc(tr('g1.'+x[0]))} <b>${x[1]}</b></button>`).join(''); });
@@ -403,7 +403,7 @@ function signatures(){
 const SO={crit:0,warn:1,info:2};
 function hit(s,cat){
   const D=s.hits.map(i=>R.D[i]), n=D.reduce((a,d)=>a+d.n,0), sev=sigSev(s);
-  return `<details class="sgh ${sev}"><summary><i title="${esc(tr('sv.'+sev))}"></i><span><b>${esc(s.x.n)}</b><small>${esc(s.x.look)}</small></span><span class="gc">${cat?esc(tr('c.'+s.cat)):''}</span><span class="strip">${D.length?strip(times(D)):''}</span><span class="q">${n?nf(n)+'×':''}</span></summary>${D.map(d=>{const x=Engine.txt(d);return `<div class="hr"><p>${esc(x.t)}<span>${esc(x.w)}</span></p>${d.convs.size?`<button data-see="${d.id}">${esc(tr('x.see'))}</button>`:''}<button data-dx="${d.id}">${esc(tr('g1.dx'))}</button></div>`}).join('')}${s.caps.map(c=>`<div class="hr"><p>${esc(I18N.fmt(s.x.t,c.p))}<span>${esc(I18N.fmt(s.x.w,c.p))}</span></p></div>`).join('')}${s.part?`<div class="hr"><p><span>${esc(tr('g1.partl')+'. '+partWhy(s))}</span></p></div>`:''}</details>`;
+  return `<details class="sgh ${sev}"><summary><i title="${esc(tr('sv.'+sev))}"></i><span><b>${esc(s.x.n)}</b><small>${esc(s.x.look)}</small></span><span class="gc">${cat?esc(tr('c.'+s.cat)):''}</span><span class="strip">${D.length?strip(times(D)):''}</span><span class="q">${n?nf(n)+'×':''}</span></summary>${D.map(d=>{const x=Engine.txt(d);return `<div class="hr"><p>${esc(x.t)}<span>${esc(tr('ty.'+s.type))}. ${esc(x.w)}</span></p>${d.convs.size?`<button data-see="${d.id}">${esc(tr('x.see'))}</button>`:''}<button data-dx="${d.id}">${esc(tr('g1.dx'))}</button></div>`}).join('')}${s.caps.map(c=>`<div class="hr"><p>${esc(I18N.fmt(s.x.t,c.p))}<span>${esc(I18N.fmt(s.x.w,c.p))}</span></p></div>`).join('')}${s.part?`<div class="hr"><p><span>${esc(tr('g1.partl')+'. '+partWhy(s))}</span></p></div>`:''}</details>`;
 }
 const sgSet=k=>{ sgS=k; signatures(); };
 $('sgb').onclick=e=>{ const b=e.target.closest('button'); if(b) sgSet(b.dataset.s); }; $('sgc').onclick=e=>{ const b=e.target.closest('button'); if(b){ sgC=b.dataset.c; if(sgC&&sgS==='hit'&&!R.sigs.some(s=>s.cat===sgC&&s.state==='hit')) sgS='all'; signatures(); } };

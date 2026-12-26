@@ -23,7 +23,7 @@ const Atlas=(()=>{
   /* ---------- drawing ---------- */
   const at=(s,v)=>[s.x*v.z+v.x,s.y*v.z+v.y], size1=s=>(4+7*Math.sqrt(val(s)/(spots[0]&&val(spots[0])||1)))*Math.min(1,Math.max(.6,P.w/760)), hub=()=>home&&PLACE.get(home)?{x:PLACE.get(home)[0],y:-PLACE.get(home)[1]}:null;
   function curve(g,a,b,lift){ const dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy), c=lift?[a[0]+dx*.28,Math.min(b[1]+30,a[1]-Math.abs(dy)*.72)]:[(a[0]+b[0])/2-dy*.12*Math.sign(dx||1),(a[1]+b[1])/2-Math.abs(dx)*.24-d*.05]; g.beginPath(); g.moveTo(...a); g.quadraticCurveTo(...c,...b); g.stroke(); return c; }
-  // Cyber Punk: the land is made of points of light, with the same size at any zoom
+  // CP Theme: the land is made of points of light, with the same size at any zoom
   let dotc=null; function dots(g,s){ if(!dotc){ dotc=document.createElement('canvas'); dotc.width=dotc.height=12; const x=dotc.getContext('2d'); x.fillStyle='#1a1630'; x.fillRect(0,0,12,12); x.fillStyle='#6a5fa8'; x.beginPath(); x.arc(6,6,2.7,0,7); x.fill(); } const p=g.createPattern(dotc,'repeat'); p.setTransform(new DOMMatrix().scale(.42/s)); return p; }
   function draw(g,w,h,v,dpr){
     if(!X) return; const s=v.z; g.save(); g.beginPath(); g.rect(0,0,w,h-strip()); g.clip(); g.setTransform(dpr*s,0,0,dpr*s,dpr*v.x,dpr*v.y);

@@ -1,5 +1,5 @@
 
-/* Cyber Punk: the other look, turned on by the button beside About. Everything here depends on data-skin=cyber, so the normal look does not change.
+/* CP Theme: the other look, turned on by the button beside About. Everything here depends on data-skin=cyber, so the normal look does not change.
    Yellow is only for what the person can act on or has chosen. The colors of protocols and of severity keep their meaning. */
 :root[data-skin=cyber]{--bg:#060509;--pan:#0c0b13;--pan2:#14121e;--line:#2a2640;--l2:#4d4770;--l3:#38334f;--stage:#08070e;--row:#131120;--ink:#f3f1ff;--ink2:#cbc7e0;--mut:#9f9abb;--dim:#8782a6;--on:#0a0900;--pri:#fcee0a;--prih:#fff76b;--link:#3fe7ff;--sel:#2c2a08;--note:#0a1c24;--noteb:#14505f;--chip:#242036;--back:#030207d9;--railbg:#09080f;
 --tcp:#22dcff;--udp:#ffb8f2;--icmp:#5b8cff;--out:#b48cff;--slow:#ff4fd8;--fail:#ff3b5c;--warn:#ff9a3d;--ok:#2bf5a0;--acc:#fcee0a;--flima:#22dcff;--boss:#b48cff;--betab:#0a0900;--betaf:#fcee0a;--okb:#08281c;--okf:#2bf5a0;--hotb:#3d0a18;--hotf:#ff8ba0;--lift:none;--cut:14px;--disp:'Chakra Petch','Inter Variable',sans-serif}

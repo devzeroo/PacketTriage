@@ -40,6 +40,18 @@ It follows the main branch, which is what runs on [the site](https://packettriag
 | **Attention** | It works badly, or deserves a look |
 | **Note** | Good to know. Alone, it is not a problem |
 
+| Type of finding | What it says | Detections |
+|---|---|---:|
+| **Operational fault** | Something does not work. | 164 |
+| **Performance anomaly** | It works, but slowly or with waste. | 24 |
+| **Correlated hypothesis** | A conclusion that joins several signs. None of them proves it alone. | 5 |
+| **Suspicious behavior** | It resembles an attack or misuse. The packets do not show the purpose. | 51 |
+| **Security exposure** | A door that is open or weak. It does not say that anyone used it. | 30 |
+| **Protocol event** | Something the protocol recorded. Alone, it is not a problem. | 39 |
+| **Evidence limitation** | It is about the capture, not about the network. | 10 |
+
+The type does not depend on the severity. A suspicious behavior is not something broken, and a limitation of the evidence is not a fault of the network.
+
 | Confidence Level | What it says |
 |---|---|
 | **Certain** | The fact is written in the packets |

@@ -1,326 +1,336 @@
   /* ---------- catalog: id, stage (1 local network, 2 names, 3 path, 4 server, 5 application, 6 security, 7 capture),
-     group, severity, traffic needed, certainty (3 certain, 2 likely, 1 clue), family of the explanation ---------- */
-  const SIGS=`tcp-timeout 3 conn crit tcp 2 noans
-tcp-host 3 conn crit tcp 2 noans
-tcp-interm 3 conn crit tcp 3 noans
-tcp-synretry 3 conn warn tcp 3 noans
-tcp-refused 4 conn crit tcp 3 refused
-tcp-half 3 conn warn tcp 2 half
-tcp-reset 4 conn warn tcp 3 reset
-tcp-rst-ttl 3 conn warn tcp 2 reset
-tcp-idle 3 conn warn tcp 2 idle
-tcp-kadead 3 conn warn tcp 2 idle
-tcp-empty 4 conn info tcp 1 half
-v6-fallback 3 conn warn v6 2 noans
-tcp-loss 3 perf crit tcp 3 loss
-tcp-stuck 3 perf crit tcp 3 loss
-tcp-ooo 3 perf warn tcp 3 loss
-tcp-spur 3 perf info tcp 3 loss
-tcp-win-shrink 4 perf info tcpdata 2 zerow
-tcp-zero 4 perf warn tcp 3 zerow
-tcp-dack 5 perf info tcp 2 delay
-tcp-nows 4 perf info tcp 3 delay
-rtt-high 3 perf warn tcp 3 delay
-rtt-jit 3 perf warn tcp 3 delay
-mtu-icmp 3 mtu crit ip 3 mtu
-mtu-hole 3 mtu crit tcp 2 mtu
-mss-low 3 mtu info tcp 2 mtu
-ip-frag 3 mtu info ip 3 mtu
-app-slow 5 web warn tcpdata 3 slow
-app-none 5 web warn tcpdata 2 slow
-http-500 5 web warn http 3 apperr
-http-gw 5 web crit http 3 apperr
-http-503 5 web crit http 3 apperr
-http-auth 5 web warn http 3 auth
-http-404 5 web info http 3 apperr
-http-400 5 web warn http 3 apperr
-http-429 5 web warn http 3 apperr
-http-big 5 web warn http 3 apperr
-http-method 5 web warn http 3 apperr
-http-timeout 5 web warn http 3 apperr
-http-cors 5 web warn http 3 apperr
-http-loop 5 web warn http 3 apperr
-ws-fail 5 web warn http 3 apperr
-proxy-deny 5 web warn http 3 apperr
-http-noka 5 web info http 2 delay
-tls-mix 5 web warn tcpdata 3 apperr
-db-auth 5 db crit db 3 auth
-db-full 5 db crit db 3 apperr
-db-dead 5 db warn db 3 apperr
-db-lock 5 db warn db 3 apperr
-db-ro 5 db crit db 3 apperr
-db-list 5 db crit db 3 apperr
-db-slow 5 db warn db 3 slow
-db-err 5 db info db 3 apperr
-ldap-auth 5 ident crit ldap 3 auth
-krb-skew 5 ident crit krb 3 clock
-krb-pass 5 ident warn krb 3 auth
-krb-spn 5 ident warn krb 3 auth
-krb-enc 5 ident warn krb 3 auth
-krb-err 5 ident info krb 3 auth
-radius-rej 5 ident warn radius 3 auth
-rdp-nego 5 ident warn rdp 3 auth
-smb-logon 5 files crit smb 3 auth
-smb-denied 5 files warn smb 3 auth
-smb-path 5 files warn smb 3 apperr
-iscsi-login 5 files crit iscsi 3 auth
-ftp-login 5 files warn ftp 3 auth
-ftp-data 5 files warn ftp 3 apperr
-smtp-rej 5 msg warn mail 3 apperr
-smtp-temp 5 msg info mail 3 apperr
-mail-login 5 msg warn mbox 3 auth
-amqp-close 5 msg warn amqp 3 apperr
-mqtt-ref 5 msg warn mqtt 3 auth
-sip-err 5 voip warn sip 3 apperr
-voip-loss 3 voip warn rtp 3 voice
-voip-oneway 3 voip crit rtp 2 voice
-voip-jit 3 voip warn rtp 3 voice
-tls-cert 5 tls crit tls 3 cert
-tls-hs 5 tls crit tls 3 cert
-tls-mtls 5 tls warn tls 2 cert
-tls-mute 5 tls warn tls 2 cert
-tls-reset 5 tls warn tls 2 cert
-tls-exp 5 tls crit cert 3 cert
-tls-soon 5 tls warn cert 3 cert
-tls-self 5 tls info cert 3 cert
-tls-old 5 tls info tls 3 cert
-tls-weak 5 tls warn tls 3 cert
-dns-none 2 dns crit dns 2 dns
-dns-nx 2 dns info dns 3 dns
-dns-fail 2 dns warn dns 3 dns
-dns-refused 2 dns warn dns 3 dns
-dns-slow 2 dns warn dns 3 dns
-dns-empty 2 dns info dns 3 dns
-dns-trunc 2 dns warn dns 2 dns
-dns-split 2 dns warn dns 3 dns
-dns-search 2 dns info dns 2 dns
-dns-aaaa 2 dns warn dns 2 dns
-dns-public 2 dns info dns 3 dns
-icmp-filter 3 ip crit ip 3 blocked
-icmp-unreach 3 ip warn ip 3 route
-icmp-port 4 ip warn ip 3 udp
-route-loop 3 ip crit ip 3 route
-route-trace 3 ip info ip 2 route
-route-redir 3 ip warn ip 3 route
-route-change 3 ip info ip 2 route
-ip-ecn 3 ip info ip 3 loss
-ip-sum 3 ip warn ip 2 loss
-ping-dead 3 ip crit ping 1 udp
-ping-loss 3 ip warn ping 2 loss
-udp-none 4 ip warn udp 2 udp
-quic-none 3 ip info udp 2 udp
-ospf-mis 3 ip crit ospf 3 route
-bfd-down 3 ip crit bfd 3 route
-bgp 3 ip crit bgp 3 route
-arp-dup 1 lan crit arp 2 arp
-arp-multi 1 lan warn arp 1 arp
-arp-none 1 lan warn arp 2 arp
-arp-scan 6 sec warn arp 2 recon
-l2-storm 1 lan crit l2 3 l2
-l2-loop 1 lan crit l2 2 l2
-stp-tc 1 lan warn stp 3 l2
-stp-root 1 lan crit stp 3 l2
-fhrp 1 lan warn fhrp 3 l2
-ra-multi 1 lan warn ra 2 arp
-dhcp-none 1 netsvc crit dhcp 2 dhcp
-dhcp-nak 1 netsvc warn dhcp 3 dhcp
-dhcp-rogue 1 netsvc warn dhcp 2 dhcp
-dhcp-dec 1 netsvc warn dhcp 3 dhcp
-apipa 1 netsvc warn ip 3 dhcp
-ntp-bad 5 netsvc warn ntp 3 clock
-ntp-off 5 netsvc warn ntp 2 clock
-scan-port 6 sec warn tcp 3 recon
-scan-host 6 sec warn tcp 3 recon
-scan-flag 6 sec warn tcp 3 recon
-syn-flood 6 sec crit tcp 2 recon
-brute 6 sec warn tcp 2 recon
-beacon 6 sec warn tcp 1 malw
-dns-tun 6 sec warn dns 1 malw
-dns-dga 6 sec warn dns 2 malw
-icmp-tun 6 sec warn ping 1 malw
-exfil 6 sec warn tcp 1 malw
-lateral 6 sec warn tcp 1 malw
-smb-admin 6 sec warn smb 2 malw
-far-calls 6 sec info tcp 1 malw
-acct-odd 6 sec info any 1 malw
-admin-new 6 sec info tcp 1 malw
-stage-out 6 sec info tcp 1 malw
-peer-odd 6 sec info tcp 1 malw
-host-risk 6 sec warn any 2 malw
-exe-http 6 sec warn http 2 malw
-web-attack 6 sec warn http 3 recon
-miner 6 sec crit tcpdata 3 malw
-clear-auth 6 sec warn http 3 plain
-clear-form 6 sec warn http 3 plain
-clear-ldap 6 sec warn ldap 3 plain
-clear-proto 6 sec info tcp 3 plain
-smb1 6 sec warn smb 3 plain
-ntlm 6 sec info tcpdata 3 auth
-snmp-weak 6 sec warn snmp 3 plain
-llmnr 6 sec info udp 3 dns
-wpad 6 sec info udp 3 dns
-ssh-odd 6 sec info tcpdata 3 malw
-k8s-dns 2 cloud warn dns 2 dns
-pod-none 3 cloud crit tun 2 noans
-vni-mix 3 cloud warn tun 1 route
-vxlan-mtu 3 cloud warn tun 3 mtu
-grpc-down 5 cloud crit grpc 3 apperr
-grpc-auth 5 cloud warn grpc 3 auth
-grpc-err 5 cloud info grpc 3 apperr
-h2-goaway 5 web warn h2 3 apperr
-h2-rst 5 web warn h2 3 apperr
-h2-proto 5 web warn h2 3 apperr
-quic-ver 5 web info quic 3 apperr
-quic-retry 5 web warn quic 2 half
-quic-fail 5 web warn quic 2 half
-kafka-auth 5 msg crit kafka 3 auth
-kafka-broker 5 msg crit kafka 3 apperr
-kafka-throttle 5 msg warn kafka 3 slow
-kafka-err 5 msg warn kafka 3 apperr
-nfs-err 5 files warn nfs 3 apperr
-nfs-sess 5 files warn nfs 3 apperr
-nfs-none 5 files crit nfs 2 slow
-tls-alpn 5 tls crit tls 3 cert
-tls-sni 5 tls warn tls 3 cert
-tls-name 5 tls crit cert 3 cert
-nd-none 1 lan warn nd 2 arp
-nd-dup 1 lan crit nd 2 arp
-v6-frag 3 mtu warn v6 2 mtu
-bgp-flap 3 ip crit bgp 3 route
-bgp-wd 3 ip info bgp 3 route
-ike-none 3 vpn crit ike 2 udp
-ike-prop 3 vpn crit ike 3 auth
-ike-auth 3 vpn crit ike 2 auth
-esp-oneway 3 vpn crit esp 2 blocked
-snmp-err 5 netsvc info snmp 3 apperr
-snmp-auth 5 netsvc warn snmp 3 auth
-ot-modbus 5 ot warn modbus 3 apperr
-ot-dnp3 5 ot warn dnp3 3 apperr
-ot-s7 5 ot warn s7 3 apperr
-ot-bacnet 5 ot warn bacnet 3 apperr
-ot-write 6 ot info ot 2 malw
-ot-public 6 ot crit ot 3 plain
-krb-roast 6 sec warn krb 2 malw
-krb-asrep 6 sec warn krb 2 malw
-krb-spray 6 sec warn krb 2 recon
-ntlm-spray 6 sec warn smb 2 recon
-ntlm-v1 6 sec warn smb 3 plain
-dns-poison 6 sec crit dns 2 malw
-dns-mixed 6 sec info dns 1 dns
-snmp-clear 6 sec info snmp 3 plain
-rst-why 4 conn warn tcp 3 reset
-tcp-reuse 4 conn warn tcp 3 half
-tcp-backlog 4 conn crit tcp 2 slow
-dsr-src 3 conn crit tcp 3 half
-dsr-arp 1 lan crit arp 2 arp
-dsr-on 7 cap info any 3 capt
-lb-probe 4 conn warn tcp 2 refused
-lb-cookie 6 sec info http 3 plain
-waf-block 5 web warn http 3 blocked
-fw-log 3 ip warn syslog 3 blocked
-fw-ha 1 netsvc warn ha 2 l2
-fw-id 3 ip info any 3 blocked
-tls-inspect 5 tls info tls 3 cert
-web-scan 6 sec warn http 3 recon
-web-brute 6 sec warn http 3 recon
-web-leak 6 sec crit http 3 plain
-ssh-alg 5 ident crit ssh 3 cert
-ssh-weak 6 sec info ssh 3 cert
-ssh-drop 4 ident warn tcp 2 reset
-syslog-err 5 netsvc info syslog 3 apperr
-clear-mail 6 sec warn mail 3 plain
-svc-open 6 sec warn tcp 3 plain
-tftp-err 5 files warn tftp 3 apperr
-rpc-port 5 files warn rpc 3 apperr
-nfs-mount 5 files warn rpc 3 auth
-tacacs-drop 5 ident crit tacacs 2 auth
-smb-guest 6 sec warn smb 3 auth
-smb-nosign 6 sec info smb 3 auth
-ad-dcsync 6 sec crit dce 2 malw
-wmi-exec 6 sec warn dce 3 malw
-win-svc 6 sec warn dce 3 malw
-win-task 6 sec warn dce 3 malw
-win-coerce 6 sec crit dce 2 malw
-zerologon 6 sec crit dce 2 malw
-winrm-ps 6 sec info http 3 malw
-adcs-web 6 sec warn http 3 auth
-smb-ransom 6 sec crit smb 2 malw
-smb-out 6 sec crit tcp 2 malw
-odd-file 6 sec warn http 2 malw
-odd-up 6 sec warn tcp 1 malw
-raw-ip 6 sec info http 1 malw
-agent-odd 6 sec warn http 2 malw
-mail-fan 6 sec warn tcp 2 malw
-dns-cname 2 dns warn dns 3 dns
-dns-ttl 2 dns info dns 3 dns
-dns-edns 2 dns warn dns 2 dns
-dns-dnssec 2 dns crit dns 3 dns
-dns-block 2 dns info dns 2 dns
-dns-doh 6 sec info tls 3 dns
-dns-axfr 6 sec warn dns 3 recon
-dns-amp 6 sec crit dns 2 recon
-dns-upd 2 dns warn dns 3 dns
-dns-loop 2 dns crit dns 2 dns
-dns-port 6 sec warn dns 2 dns
-dot1x-fail 1 ident crit eapol 3 auth
-dot1x-none 1 ident warn eapol 2 auth
-lacp-down 1 lan crit lacp 3 l2
-lacp-split 1 lan crit lacp 3 l2
-igmp-none 1 netsvc warn igmp 2 l2
-igmp-multi 1 netsvc warn igmp 2 l2
-vlan-native 1 lan warn any 3 l2
-vlan-hop 6 sec warn any 2 l2
-vlan-leak 1 lan crit arp 2 l2
-dtp-on 6 sec info dtp 3 l2
-link-duplex 1 lan warn neigh 3 loss
-capwap-none 1 netsvc crit capwap 2 dhcp
-fhrp-mis 3 ip crit fhrp 3 route
-ospf-mtu 3 ip crit ospf 3 mtu
-ospf-rid 3 ip crit ospf 3 route
-ospf-auth 3 ip crit ospf 3 auth
-ospf-oneway 3 ip crit ospf 2 route
-ospf-flap 3 ip crit ospf 3 route
-route-clear 6 sec warn any 3 plain
-eigrp-mis 3 ip crit eigrp 3 route
-eigrp-sia 3 ip crit eigrp 3 route
-isis-mis 3 ip crit isis 3 route
-isis-mtu 3 ip crit isis 2 mtu
-isis-auth 3 ip crit isis 3 auth
-isis-oneway 3 ip crit isis 2 route
-isis-dup 3 ip crit isis 3 route
-isis-over 3 ip info isis 3 route
-bgp-md5 3 ip crit bgp 2 auth
-bgp-loop 3 ip warn bgp 3 route
-bgp-origin 3 ip warn bgp 2 route
-ot-enip 5 ot warn enip 3 apperr
-ot-iec104 5 ot warn iec104 3 apperr
-ot-opcua 5 ot warn opcua 3 apperr
-opcua-none 6 ot warn opcua 3 plain
-pn-name 1 ot crit pn 3 arp
-pn-stop 5 ot crit pn 3 apperr
-ot-stop 6 ot crit ot 3 malw
-web-hit 6 sec crit http 2 malw
-rev-shell 6 sec crit tcpdata 3 malw
-login-won 6 sec crit tcp 1 auth
-ntlm-relay 6 sec crit tcpdata 2 auth
-reg-save 6 sec crit dce 2 malw
-acct-new 6 sec warn dce 3 auth
-dc-none 2 ident crit dns 2 dns
-ssh-hostkey 6 sec warn ssh 3 cert
-desk-open 6 sec warn tcp 3 plain
-upd-fail 5 netsvc warn ip 2 apperr
-tcp-conflict 6 sec warn tcpdata 3 malw
-clear-token 6 sec warn http 3 plain
-name-conflict-local 6 sec warn udp 2 malw
-cert-out 6 sec warn cert 1 malw
-smb-mass-write 6 sec warn smb 1 malw
-cap-oneway 7 cap info tcp 2 capt
-cap-dup 7 cap info any 3 capt
-cap-lost 7 cap info tcp 3 capt
-cap-cut 7 cap info any 3 capt
-cap-snap 7 cap info any 3 capt
-cap-time-back 7 cap info any 3 capt
-cap-ng-meta 7 cap info any 3 capt
-cap-clock-jump 7 cap warn any 2 capt
-cap-tcp-offload 7 cap info tcpdata 2 capt`.split('\n').map(l=>{const x=l.split(' ');return {id:x[0],step:+x[1],cat:x[2],sev:x[3],need:x[4],conf:+x[5],grp:x[6]}});
+     group, severity, traffic needed, certainty (3 certain, 2 likely, 1 clue), family of the explanation, type.
+     The type says what kind of statement the finding is, and does not depend on how serious it is:
+       event   what the protocol recorded. Alone, it is not a problem
+       fault   something does not work
+       perf    it works, but slowly or with waste
+       expose  a door that is open or weak. It does not say that anyone used it
+       behave  traffic that resembles an attack or misuse. The purpose is not in the packets
+       hypo    a conclusion that joins several signs. None of them proves it alone
+       limit   what the capture itself cannot show ---------- */
+  const SIGS=`tcp-timeout 3 conn crit tcp 2 noans fault
+tcp-host 3 conn crit tcp 2 noans fault
+tcp-interm 3 conn crit tcp 3 noans fault
+tcp-synretry 3 conn warn tcp 3 noans perf
+tcp-refused 4 conn crit tcp 3 refused fault
+tcp-half 3 conn warn tcp 2 half fault
+tcp-reset 4 conn warn tcp 3 reset fault
+tcp-rst-ttl 3 conn warn tcp 2 reset event
+tcp-idle 3 conn warn tcp 2 idle fault
+tcp-kadead 3 conn warn tcp 2 idle fault
+tcp-empty 4 conn info tcp 1 half event
+v6-fallback 3 conn warn v6 2 noans fault
+tcp-loss 3 perf crit tcp 3 loss perf
+tcp-stuck 3 perf crit tcp 3 loss fault
+tcp-ooo 3 perf warn tcp 3 loss perf
+tcp-spur 3 perf info tcp 3 loss perf
+tcp-win-shrink 4 perf info tcpdata 2 zerow perf
+tcp-zero 4 perf warn tcp 3 zerow perf
+tcp-dack 5 perf info tcp 2 delay perf
+tcp-nows 4 perf info tcp 3 delay perf
+rtt-high 3 perf warn tcp 3 delay perf
+rtt-jit 3 perf warn tcp 3 delay perf
+mtu-icmp 3 mtu crit ip 3 mtu fault
+mtu-hole 3 mtu crit tcp 2 mtu fault
+mss-low 3 mtu info tcp 2 mtu event
+ip-frag 3 mtu info ip 3 mtu perf
+app-slow 5 web warn tcpdata 3 slow perf
+app-none 5 web warn tcpdata 2 slow fault
+http-500 5 web warn http 3 apperr fault
+http-gw 5 web crit http 3 apperr fault
+http-503 5 web crit http 3 apperr fault
+http-auth 5 web warn http 3 auth fault
+http-404 5 web info http 3 apperr event
+http-400 5 web warn http 3 apperr fault
+http-429 5 web warn http 3 apperr fault
+http-big 5 web warn http 3 apperr fault
+http-method 5 web warn http 3 apperr fault
+http-timeout 5 web warn http 3 apperr fault
+http-cors 5 web warn http 3 apperr fault
+http-loop 5 web warn http 3 apperr fault
+ws-fail 5 web warn http 3 apperr fault
+proxy-deny 5 web warn http 3 apperr fault
+http-noka 5 web info http 2 delay perf
+tls-mix 5 web warn tcpdata 3 apperr fault
+db-auth 5 db crit db 3 auth fault
+db-full 5 db crit db 3 apperr fault
+db-dead 5 db warn db 3 apperr fault
+db-lock 5 db warn db 3 apperr fault
+db-ro 5 db crit db 3 apperr fault
+db-list 5 db crit db 3 apperr fault
+db-slow 5 db warn db 3 slow perf
+db-err 5 db info db 3 apperr event
+ldap-auth 5 ident crit ldap 3 auth fault
+krb-skew 5 ident crit krb 3 clock fault
+krb-pass 5 ident warn krb 3 auth fault
+krb-spn 5 ident warn krb 3 auth fault
+krb-enc 5 ident warn krb 3 auth fault
+krb-err 5 ident info krb 3 auth event
+radius-rej 5 ident warn radius 3 auth fault
+rdp-nego 5 ident warn rdp 3 auth fault
+smb-logon 5 files crit smb 3 auth fault
+smb-denied 5 files warn smb 3 auth fault
+smb-path 5 files warn smb 3 apperr fault
+iscsi-login 5 files crit iscsi 3 auth fault
+ftp-login 5 files warn ftp 3 auth fault
+ftp-data 5 files warn ftp 3 apperr fault
+smtp-rej 5 msg warn mail 3 apperr fault
+smtp-temp 5 msg info mail 3 apperr event
+mail-login 5 msg warn mbox 3 auth fault
+amqp-close 5 msg warn amqp 3 apperr fault
+mqtt-ref 5 msg warn mqtt 3 auth fault
+sip-err 5 voip warn sip 3 apperr fault
+voip-loss 3 voip warn rtp 3 voice perf
+voip-oneway 3 voip crit rtp 2 voice fault
+voip-jit 3 voip warn rtp 3 voice perf
+tls-cert 5 tls crit tls 3 cert fault
+tls-hs 5 tls crit tls 3 cert fault
+tls-mtls 5 tls warn tls 2 cert fault
+tls-mute 5 tls warn tls 2 cert fault
+tls-reset 5 tls warn tls 2 cert fault
+tls-exp 5 tls crit cert 3 cert fault
+tls-soon 5 tls warn cert 3 cert event
+tls-self 5 tls info cert 3 cert expose
+tls-old 5 tls info tls 3 cert expose
+tls-weak 5 tls warn tls 3 cert expose
+dns-none 2 dns crit dns 2 dns fault
+dns-nx 2 dns info dns 3 dns event
+dns-fail 2 dns warn dns 3 dns fault
+dns-refused 2 dns warn dns 3 dns fault
+dns-slow 2 dns warn dns 3 dns perf
+dns-empty 2 dns info dns 3 dns event
+dns-trunc 2 dns warn dns 2 dns fault
+dns-split 2 dns warn dns 3 dns event
+dns-search 2 dns info dns 2 dns event
+dns-aaaa 2 dns warn dns 2 dns perf
+dns-public 2 dns info dns 3 dns event
+icmp-filter 3 ip crit ip 3 blocked fault
+icmp-unreach 3 ip warn ip 3 route fault
+icmp-port 4 ip warn ip 3 udp fault
+route-loop 3 ip crit ip 3 route fault
+route-trace 3 ip info ip 2 route event
+route-redir 3 ip warn ip 3 route event
+route-change 3 ip info ip 2 route event
+ip-ecn 3 ip info ip 3 loss perf
+ip-sum 3 ip warn ip 2 loss fault
+ping-dead 3 ip crit ping 1 udp fault
+ping-loss 3 ip warn ping 2 loss perf
+udp-none 4 ip warn udp 2 udp fault
+quic-none 3 ip info udp 2 udp event
+ospf-mis 3 ip crit ospf 3 route fault
+bfd-down 3 ip crit bfd 3 route fault
+bgp 3 ip crit bgp 3 route fault
+arp-dup 1 lan crit arp 2 arp fault
+arp-multi 1 lan warn arp 1 arp event
+arp-none 1 lan warn arp 2 arp fault
+arp-scan 6 sec warn arp 2 recon behave
+l2-storm 1 lan crit l2 3 l2 fault
+l2-loop 1 lan crit l2 2 l2 fault
+stp-tc 1 lan warn stp 3 l2 event
+stp-root 1 lan crit stp 3 l2 event
+fhrp 1 lan warn fhrp 3 l2 event
+ra-multi 1 lan warn ra 2 arp event
+dhcp-none 1 netsvc crit dhcp 2 dhcp fault
+dhcp-nak 1 netsvc warn dhcp 3 dhcp fault
+dhcp-rogue 1 netsvc warn dhcp 2 dhcp fault
+dhcp-dec 1 netsvc warn dhcp 3 dhcp fault
+apipa 1 netsvc warn ip 3 dhcp fault
+ntp-bad 5 netsvc warn ntp 3 clock fault
+ntp-off 5 netsvc warn ntp 2 clock fault
+scan-port 6 sec warn tcp 3 recon behave
+scan-host 6 sec warn tcp 3 recon behave
+scan-flag 6 sec warn tcp 3 recon behave
+syn-flood 6 sec crit tcp 2 recon behave
+brute 6 sec warn tcp 2 recon behave
+beacon 6 sec warn tcp 1 malw behave
+dns-tun 6 sec warn dns 1 malw behave
+dns-dga 6 sec warn dns 2 malw behave
+icmp-tun 6 sec warn ping 1 malw behave
+exfil 6 sec warn tcp 1 malw behave
+lateral 6 sec warn tcp 1 malw behave
+smb-admin 6 sec warn smb 2 malw behave
+far-calls 6 sec info tcp 1 malw behave
+acct-odd 6 sec info any 1 malw behave
+admin-new 6 sec info tcp 1 malw behave
+stage-out 6 sec info tcp 1 malw hypo
+peer-odd 6 sec info tcp 1 malw behave
+host-risk 6 sec warn any 2 malw hypo
+exe-http 6 sec warn http 2 malw behave
+web-attack 6 sec warn http 3 recon behave
+miner 6 sec crit tcpdata 3 malw behave
+clear-auth 6 sec warn http 3 plain expose
+clear-form 6 sec warn http 3 plain expose
+clear-ldap 6 sec warn ldap 3 plain expose
+clear-proto 6 sec info tcp 3 plain expose
+smb1 6 sec warn smb 3 plain expose
+ntlm 6 sec info tcpdata 3 auth expose
+snmp-weak 6 sec warn snmp 3 plain expose
+llmnr 6 sec info udp 3 dns expose
+wpad 6 sec info udp 3 dns expose
+ssh-odd 6 sec info tcpdata 3 malw event
+k8s-dns 2 cloud warn dns 2 dns fault
+pod-none 3 cloud crit tun 2 noans fault
+vni-mix 3 cloud warn tun 1 route fault
+vxlan-mtu 3 cloud warn tun 3 mtu perf
+grpc-down 5 cloud crit grpc 3 apperr fault
+grpc-auth 5 cloud warn grpc 3 auth fault
+grpc-err 5 cloud info grpc 3 apperr event
+h2-goaway 5 web warn h2 3 apperr fault
+h2-rst 5 web warn h2 3 apperr fault
+h2-proto 5 web warn h2 3 apperr fault
+quic-ver 5 web info quic 3 apperr event
+quic-retry 5 web warn quic 2 half fault
+quic-fail 5 web warn quic 2 half fault
+kafka-auth 5 msg crit kafka 3 auth fault
+kafka-broker 5 msg crit kafka 3 apperr fault
+kafka-throttle 5 msg warn kafka 3 slow perf
+kafka-err 5 msg warn kafka 3 apperr fault
+nfs-err 5 files warn nfs 3 apperr fault
+nfs-sess 5 files warn nfs 3 apperr fault
+nfs-none 5 files crit nfs 2 slow fault
+tls-alpn 5 tls crit tls 3 cert fault
+tls-sni 5 tls warn tls 3 cert fault
+tls-name 5 tls crit cert 3 cert fault
+nd-none 1 lan warn nd 2 arp fault
+nd-dup 1 lan crit nd 2 arp fault
+v6-frag 3 mtu warn v6 2 mtu fault
+bgp-flap 3 ip crit bgp 3 route fault
+bgp-wd 3 ip info bgp 3 route event
+ike-none 3 vpn crit ike 2 udp fault
+ike-prop 3 vpn crit ike 3 auth fault
+ike-auth 3 vpn crit ike 2 auth fault
+esp-oneway 3 vpn crit esp 2 blocked fault
+snmp-err 5 netsvc info snmp 3 apperr event
+snmp-auth 5 netsvc warn snmp 3 auth fault
+ot-modbus 5 ot warn modbus 3 apperr fault
+ot-dnp3 5 ot warn dnp3 3 apperr fault
+ot-s7 5 ot warn s7 3 apperr fault
+ot-bacnet 5 ot warn bacnet 3 apperr fault
+ot-write 6 ot info ot 2 malw event
+ot-public 6 ot crit ot 3 plain expose
+krb-roast 6 sec warn krb 2 malw behave
+krb-asrep 6 sec warn krb 2 malw behave
+krb-spray 6 sec warn krb 2 recon behave
+ntlm-spray 6 sec warn smb 2 recon behave
+ntlm-v1 6 sec warn smb 3 plain expose
+dns-poison 6 sec crit dns 2 malw behave
+dns-mixed 6 sec info dns 1 dns event
+snmp-clear 6 sec info snmp 3 plain expose
+rst-why 4 conn warn tcp 3 reset fault
+tcp-reuse 4 conn warn tcp 3 half fault
+tcp-backlog 4 conn crit tcp 2 slow fault
+dsr-src 3 conn crit tcp 3 half fault
+dsr-arp 1 lan crit arp 2 arp fault
+dsr-on 7 cap info any 3 capt limit
+lb-probe 4 conn warn tcp 2 refused fault
+lb-cookie 6 sec info http 3 plain expose
+waf-block 5 web warn http 3 blocked fault
+fw-log 3 ip warn syslog 3 blocked event
+fw-ha 1 netsvc warn ha 2 l2 fault
+fw-id 3 ip info any 3 blocked event
+tls-inspect 5 tls info tls 3 cert event
+web-scan 6 sec warn http 3 recon behave
+web-brute 6 sec warn http 3 recon behave
+web-leak 6 sec crit http 3 plain expose
+ssh-alg 5 ident crit ssh 3 cert fault
+ssh-weak 6 sec info ssh 3 cert expose
+ssh-drop 4 ident warn tcp 2 reset fault
+syslog-err 5 netsvc info syslog 3 apperr event
+clear-mail 6 sec warn mail 3 plain expose
+svc-open 6 sec warn tcp 3 plain expose
+tftp-err 5 files warn tftp 3 apperr fault
+rpc-port 5 files warn rpc 3 apperr fault
+nfs-mount 5 files warn rpc 3 auth fault
+tacacs-drop 5 ident crit tacacs 2 auth fault
+smb-guest 6 sec warn smb 3 auth expose
+smb-nosign 6 sec info smb 3 auth expose
+ad-dcsync 6 sec crit dce 2 malw behave
+wmi-exec 6 sec warn dce 3 malw behave
+win-svc 6 sec warn dce 3 malw behave
+win-task 6 sec warn dce 3 malw behave
+win-coerce 6 sec crit dce 2 malw behave
+zerologon 6 sec crit dce 2 malw behave
+winrm-ps 6 sec info http 3 malw event
+adcs-web 6 sec warn http 3 auth expose
+smb-ransom 6 sec crit smb 2 malw behave
+smb-out 6 sec crit tcp 2 malw behave
+odd-file 6 sec warn http 2 malw behave
+odd-up 6 sec warn tcp 1 malw behave
+raw-ip 6 sec info http 1 malw behave
+agent-odd 6 sec warn http 2 malw behave
+mail-fan 6 sec warn tcp 2 malw behave
+dns-cname 2 dns warn dns 3 dns fault
+dns-ttl 2 dns info dns 3 dns perf
+dns-edns 2 dns warn dns 2 dns fault
+dns-dnssec 2 dns crit dns 3 dns fault
+dns-block 2 dns info dns 2 dns event
+dns-doh 6 sec info tls 3 dns event
+dns-axfr 6 sec warn dns 3 recon expose
+dns-amp 6 sec crit dns 2 recon behave
+dns-upd 2 dns warn dns 3 dns fault
+dns-loop 2 dns crit dns 2 dns fault
+dns-port 6 sec warn dns 2 dns expose
+dot1x-fail 1 ident crit eapol 3 auth fault
+dot1x-none 1 ident warn eapol 2 auth fault
+lacp-down 1 lan crit lacp 3 l2 fault
+lacp-split 1 lan crit lacp 3 l2 fault
+igmp-none 1 netsvc warn igmp 2 l2 fault
+igmp-multi 1 netsvc warn igmp 2 l2 fault
+vlan-native 1 lan warn any 3 l2 fault
+vlan-hop 6 sec warn any 2 l2 behave
+vlan-leak 1 lan crit arp 2 l2 fault
+dtp-on 6 sec info dtp 3 l2 expose
+link-duplex 1 lan warn neigh 3 loss perf
+capwap-none 1 netsvc crit capwap 2 dhcp fault
+fhrp-mis 3 ip crit fhrp 3 route fault
+ospf-mtu 3 ip crit ospf 3 mtu fault
+ospf-rid 3 ip crit ospf 3 route fault
+ospf-auth 3 ip crit ospf 3 auth fault
+ospf-oneway 3 ip crit ospf 2 route fault
+ospf-flap 3 ip crit ospf 3 route fault
+route-clear 6 sec warn any 3 plain expose
+eigrp-mis 3 ip crit eigrp 3 route fault
+eigrp-sia 3 ip crit eigrp 3 route fault
+isis-mis 3 ip crit isis 3 route fault
+isis-mtu 3 ip crit isis 2 mtu fault
+isis-auth 3 ip crit isis 3 auth fault
+isis-oneway 3 ip crit isis 2 route fault
+isis-dup 3 ip crit isis 3 route fault
+isis-over 3 ip info isis 3 route event
+bgp-md5 3 ip crit bgp 2 auth fault
+bgp-loop 3 ip warn bgp 3 route event
+bgp-origin 3 ip warn bgp 2 route event
+ot-enip 5 ot warn enip 3 apperr fault
+ot-iec104 5 ot warn iec104 3 apperr fault
+ot-opcua 5 ot warn opcua 3 apperr fault
+opcua-none 6 ot warn opcua 3 plain expose
+pn-name 1 ot crit pn 3 arp fault
+pn-stop 5 ot crit pn 3 apperr fault
+ot-stop 6 ot crit ot 3 malw behave
+web-hit 6 sec crit http 2 malw hypo
+rev-shell 6 sec crit tcpdata 3 malw behave
+login-won 6 sec crit tcp 1 auth hypo
+ntlm-relay 6 sec crit tcpdata 2 auth behave
+reg-save 6 sec crit dce 2 malw behave
+acct-new 6 sec warn dce 3 auth behave
+dc-none 2 ident crit dns 2 dns fault
+ssh-hostkey 6 sec warn ssh 3 cert behave
+desk-open 6 sec warn tcp 3 plain expose
+upd-fail 5 netsvc warn ip 2 apperr fault
+tcp-conflict 6 sec warn tcpdata 3 malw behave
+clear-token 6 sec warn http 3 plain expose
+name-conflict-local 6 sec warn udp 2 malw behave
+cert-out 6 sec warn cert 1 malw hypo
+smb-mass-write 6 sec warn smb 1 malw behave
+cap-oneway 7 cap info tcp 2 capt limit
+cap-dup 7 cap info any 3 capt limit
+cap-lost 7 cap info tcp 3 capt limit
+cap-cut 7 cap info any 3 capt limit
+cap-snap 7 cap info any 3 capt limit
+cap-time-back 7 cap info any 3 capt limit
+cap-ng-meta 7 cap info any 3 capt limit
+cap-clock-jump 7 cap warn any 2 capt limit
+cap-tcp-offload 7 cap info tcpdata 2 capt limit`.split('\n').map(l=>{const x=l.split(' ');return {id:x[0],step:+x[1],cat:x[2],sev:x[3],need:x[4],conf:+x[5],grp:x[6],type:x[7]}});
   const SIG=Object.fromEntries(SIGS.map(s=>[s.id,s]));
+  // the names of the types in the files that the app writes, and in the rules
+  const TYPES={fault:'operational_fault',perf:'performance_anomaly',hypo:'correlated_hypothesis',behave:'suspicious_behavior',expose:'security_exposure',event:'protocol_event',limit:'evidence_limitation'};

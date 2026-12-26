@@ -4,45 +4,45 @@
 
 ICMP, firewalls, and the conversation between routers: OSPF, IS-IS, EIGRP, BGP, HSRP and VRRP. 37 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Severity | Confidence Level |
-|---|---|---|---|---|
-| [PT-RTG-001](#pt-rtg-001) | Blocked, and the device said so | ICMP administratively prohibited | Broken | Certain |
-| [PT-RTG-002](#pt-rtg-002) | Network or host unreachable | ICMP destination unreachable | Attention | Certain |
-| [PT-RTG-003](#pt-rtg-003) | UDP port closed | ICMP port unreachable | Attention | Certain |
-| [PT-RTG-004](#pt-rtg-004) | Routing loop | Same packet passing again with a lower TTL | Broken | Certain |
-| [PT-RTG-005](#pt-rtg-005) | Traceroute | Several routers replying in sequence | Note | Likely |
-| [PT-RTG-006](#pt-rtg-006) | ICMP Redirect | Router telling the host to use another gateway | Attention | Certain |
-| [PT-RTG-007](#pt-rtg-007) | Path changed mid-conversation | Hop count of the server changes | Note | Likely |
-| [PT-RTG-008](#pt-rtg-008) | Congestion signalled by the network | Packets marked by ECN | Note | Certain |
-| [PT-RTG-009](#pt-rtg-009) | Bad IP checksum | IPv4 header with a wrong checksum | Attention | Likely |
-| [PT-RTG-010](#pt-rtg-010) | Ping with no reply | All pings lost | Broken | Clue |
-| [PT-RTG-011](#pt-rtg-011) | Ping with loss | Part of the pings lost | Attention | Likely |
-| [PT-RTG-012](#pt-rtg-012) | UDP service does not answer | NTP, SNMP, RADIUS, SIP, IKE or TFTP without reply | Attention | Likely |
-| [PT-RTG-013](#pt-rtg-013) | QUIC blocked | UDP 443 without reply | Note | Likely |
-| [PT-RTG-014](#pt-rtg-014) | OSPF neighbours do not match | Hello, dead interval or area differ | Broken | Certain |
-| [PT-RTG-015](#pt-rtg-015) | BFD down | BFD session in the Down state | Broken | Certain |
-| [PT-RTG-016](#pt-rtg-016) | BGP session dropped | BGP NOTIFICATION message | Broken | Certain |
-| [PT-RTG-017](#pt-rtg-017) | BGP session goes up and down | Three or more sessions opened between the same routers | Broken | Certain |
-| [PT-RTG-018](#pt-rtg-018) | BGP routes withdrawn | Prefixes withdrawn and not announced again, or that come and go | Note | Certain |
-| [PT-RTG-019](#pt-rtg-019) | The firewall says it blocked | Log of a firewall, by syslog, with a refused connection | Attention | Certain |
-| [PT-RTG-020](#pt-rtg-020) | Firewall identified | Cluster messages, log format, block page, certificate or name | Note | Certain |
-| [PT-RTG-021](#pt-rtg-021) | Gateways with different virtual addresses | Same group of VRRP or HSRP and different virtual IPs | Broken | Certain |
-| [PT-RTG-022](#pt-rtg-022) | OSPF stuck by the MTU | Database description with different MTUs | Broken | Certain |
-| [PT-RTG-023](#pt-rtg-023) | Two routers with the same OSPF ID | Same router ID in two routers of the segment | Broken | Certain |
-| [PT-RTG-024](#pt-rtg-024) | OSPF with different authentication | Type or password different between the routers | Broken | Certain |
-| [PT-RTG-025](#pt-rtg-025) | OSPF neighbor that does not hear | Hello that does not list a neighbor that is speaking | Broken | Likely |
-| [PT-RTG-026](#pt-rtg-026) | OSPF neighbor that goes and comes | Neighbor that leaves the hello list two or more times | Broken | Certain |
-| [PT-RTG-027](#pt-rtg-027) | EIGRP neighbors do not match | Different K values or autonomous system | Broken | Certain |
-| [PT-RTG-028](#pt-rtg-028) | EIGRP waiting too long for a route | SIA-Query, sent when an answer does not come | Broken | Certain |
-| [PT-RTG-029](#pt-rtg-029) | IS-IS neighbors do not match | Different level or area | Broken | Certain |
-| [PT-RTG-030](#pt-rtg-030) | IS-IS stuck by the MTU | Hellos filled up to different sizes | Broken | Likely |
-| [PT-RTG-031](#pt-rtg-031) | IS-IS with different authentication | Type of authentication different in the hellos | Broken | Certain |
-| [PT-RTG-032](#pt-rtg-032) | IS-IS neighbor that does not hear | Hello that does not list a neighbor that is speaking | Broken | Likely |
-| [PT-RTG-033](#pt-rtg-033) | Two routers with the same IS-IS ID | Same system ID in two routers | Broken | Certain |
-| [PT-RTG-034](#pt-rtg-034) | Router asks to be avoided | Overload bit on in IS-IS | Note | Certain |
-| [PT-RTG-035](#pt-rtg-035) | BGP with a password on one side | TCP MD5 on only one side, or without an answer | Broken | Likely |
-| [PT-RTG-036](#pt-rtg-036) | Routes refused for having the own AS | Route received with the number of the router itself in the path | Attention | Certain |
-| [PT-RTG-037](#pt-rtg-037) | Same network announced by two AS | The same prefix with different origins | Attention | Likely |
+| Code | Detection | Looks for | Type of finding | Severity | Confidence Level |
+|---|---|---|---|---|---|
+| [PT-RTG-001](#pt-rtg-001) | Blocked, and the device said so | ICMP administratively prohibited | Operational fault | Broken | Certain |
+| [PT-RTG-002](#pt-rtg-002) | Network or host unreachable | ICMP destination unreachable | Operational fault | Attention | Certain |
+| [PT-RTG-003](#pt-rtg-003) | UDP port closed | ICMP port unreachable | Operational fault | Attention | Certain |
+| [PT-RTG-004](#pt-rtg-004) | Routing loop | Same packet passing again with a lower TTL | Operational fault | Broken | Certain |
+| [PT-RTG-005](#pt-rtg-005) | Traceroute | Several routers replying in sequence | Protocol event | Note | Likely |
+| [PT-RTG-006](#pt-rtg-006) | ICMP Redirect | Router telling the host to use another gateway | Protocol event | Attention | Certain |
+| [PT-RTG-007](#pt-rtg-007) | Path changed mid-conversation | Hop count of the server changes | Protocol event | Note | Likely |
+| [PT-RTG-008](#pt-rtg-008) | Congestion signalled by the network | Packets marked by ECN | Performance anomaly | Note | Certain |
+| [PT-RTG-009](#pt-rtg-009) | Bad IP checksum | IPv4 header with a wrong checksum | Operational fault | Attention | Likely |
+| [PT-RTG-010](#pt-rtg-010) | Ping with no reply | All pings lost | Operational fault | Broken | Clue |
+| [PT-RTG-011](#pt-rtg-011) | Ping with loss | Part of the pings lost | Performance anomaly | Attention | Likely |
+| [PT-RTG-012](#pt-rtg-012) | UDP service does not answer | NTP, SNMP, RADIUS, SIP, IKE or TFTP without reply | Operational fault | Attention | Likely |
+| [PT-RTG-013](#pt-rtg-013) | QUIC blocked | UDP 443 without reply | Protocol event | Note | Likely |
+| [PT-RTG-014](#pt-rtg-014) | OSPF neighbours do not match | Hello, dead interval or area differ | Operational fault | Broken | Certain |
+| [PT-RTG-015](#pt-rtg-015) | BFD down | BFD session in the Down state | Operational fault | Broken | Certain |
+| [PT-RTG-016](#pt-rtg-016) | BGP session dropped | BGP NOTIFICATION message | Operational fault | Broken | Certain |
+| [PT-RTG-017](#pt-rtg-017) | BGP session goes up and down | Three or more sessions opened between the same routers | Operational fault | Broken | Certain |
+| [PT-RTG-018](#pt-rtg-018) | BGP routes withdrawn | Prefixes withdrawn and not announced again, or that come and go | Protocol event | Note | Certain |
+| [PT-RTG-019](#pt-rtg-019) | The firewall says it blocked | Log of a firewall, by syslog, with a refused connection | Protocol event | Attention | Certain |
+| [PT-RTG-020](#pt-rtg-020) | Firewall identified | Cluster messages, log format, block page, certificate or name | Protocol event | Note | Certain |
+| [PT-RTG-021](#pt-rtg-021) | Gateways with different virtual addresses | Same group of VRRP or HSRP and different virtual IPs | Operational fault | Broken | Certain |
+| [PT-RTG-022](#pt-rtg-022) | OSPF stuck by the MTU | Database description with different MTUs | Operational fault | Broken | Certain |
+| [PT-RTG-023](#pt-rtg-023) | Two routers with the same OSPF ID | Same router ID in two routers of the segment | Operational fault | Broken | Certain |
+| [PT-RTG-024](#pt-rtg-024) | OSPF with different authentication | Type or password different between the routers | Operational fault | Broken | Certain |
+| [PT-RTG-025](#pt-rtg-025) | OSPF neighbor that does not hear | Hello that does not list a neighbor that is speaking | Operational fault | Broken | Likely |
+| [PT-RTG-026](#pt-rtg-026) | OSPF neighbor that goes and comes | Neighbor that leaves the hello list two or more times | Operational fault | Broken | Certain |
+| [PT-RTG-027](#pt-rtg-027) | EIGRP neighbors do not match | Different K values or autonomous system | Operational fault | Broken | Certain |
+| [PT-RTG-028](#pt-rtg-028) | EIGRP waiting too long for a route | SIA-Query, sent when an answer does not come | Operational fault | Broken | Certain |
+| [PT-RTG-029](#pt-rtg-029) | IS-IS neighbors do not match | Different level or area | Operational fault | Broken | Certain |
+| [PT-RTG-030](#pt-rtg-030) | IS-IS stuck by the MTU | Hellos filled up to different sizes | Operational fault | Broken | Likely |
+| [PT-RTG-031](#pt-rtg-031) | IS-IS with different authentication | Type of authentication different in the hellos | Operational fault | Broken | Certain |
+| [PT-RTG-032](#pt-rtg-032) | IS-IS neighbor that does not hear | Hello that does not list a neighbor that is speaking | Operational fault | Broken | Likely |
+| [PT-RTG-033](#pt-rtg-033) | Two routers with the same IS-IS ID | Same system ID in two routers | Operational fault | Broken | Certain |
+| [PT-RTG-034](#pt-rtg-034) | Router asks to be avoided | Overload bit on in IS-IS | Protocol event | Note | Certain |
+| [PT-RTG-035](#pt-rtg-035) | BGP with a password on one side | TCP MD5 on only one side, or without an answer | Operational fault | Broken | Likely |
+| [PT-RTG-036](#pt-rtg-036) | Routes refused for having the own AS | Route received with the number of the router itself in the path | Protocol event | Attention | Certain |
+| [PT-RTG-037](#pt-rtg-037) | Same network announced by two AS | The same prefix with different origins | Protocol event | Attention | Likely |
 
 ---
 
@@ -50,7 +50,7 @@ ICMP, firewalls, and the conversation between routers: OSPF, IS-IS, EIGRP, BGP, 
 
 ### PT-RTG-001 · Blocked, and the device said so
 
-`icmp-filter` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: IP
+`icmp-filter` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: IP
 
 **Looks for.** ICMP administratively prohibited.
 
@@ -90,7 +90,7 @@ icmp || icmpv6
 
 ### PT-RTG-002 · Network or host unreachable
 
-`icmp-unreach` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: IP
+`icmp-unreach` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: IP
 
 **Looks for.** ICMP destination unreachable.
 
@@ -129,7 +129,7 @@ icmp || icmpv6
 
 ### PT-RTG-003 · UDP port closed
 
-`icmp-port` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: IP
+`icmp-port` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: IP
 
 **Looks for.** ICMP port unreachable.
 
@@ -170,7 +170,7 @@ icmp || icmpv6
 
 ### PT-RTG-004 · Routing loop
 
-`route-loop` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: IP
+`route-loop` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: IP
 
 **Looks for.** Same packet passing again with a lower TTL.
 
@@ -211,7 +211,7 @@ icmp.type == 11
 
 ### PT-RTG-005 · Traceroute
 
-`route-trace` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: IP
+`route-trace` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: IP
 
 **Looks for.** Several routers replying in sequence.
 
@@ -255,7 +255,7 @@ icmp.type == 11
 
 ### PT-RTG-006 · ICMP Redirect
 
-`route-redir` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: IP · [T1557](https://attack.mitre.org/techniques/T1557/) Adversary-in-the-Middle
+`route-redir` · Type of finding: **Protocol event** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: IP · [T1557](https://attack.mitre.org/techniques/T1557/) Adversary-in-the-Middle
 
 **Looks for.** Router telling the host to use another gateway.
 
@@ -294,7 +294,7 @@ icmp.type == 5
 
 ### PT-RTG-007 · Path changed mid-conversation
 
-`route-change` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: IP
+`route-change` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: IP
 
 **Looks for.** Hop count of the server changes.
 
@@ -339,7 +339,7 @@ ip.addr == 10.20.0.80 && tcp.port == 9106
 
 ### PT-RTG-008 · Congestion signalled by the network
 
-`ip-ecn` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: IP
+`ip-ecn` · Type of finding: **Performance anomaly** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: IP
 
 **Looks for.** Packets marked by ECN.
 
@@ -382,7 +382,7 @@ ip.dsfield.ecn == 3
 
 ### PT-RTG-009 · Bad IP checksum
 
-`ip-sum` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IP
+`ip-sum` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IP
 
 **Looks for.** IPv4 header with a wrong checksum.
 
@@ -429,7 +429,7 @@ ip.checksum.status == "Bad"
 
 ### PT-RTG-010 · Ping with no reply
 
-`ping-dead` · Severity: **Broken** · Confidence Level: **Clue** · Traffic needed: ping
+`ping-dead` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Clue** · Traffic needed: ping
 
 **Looks for.** All pings lost.
 
@@ -476,7 +476,7 @@ icmp && ip.addr == 10.20.0.80
 
 ### PT-RTG-011 · Ping with loss
 
-`ping-loss` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: ping
+`ping-loss` · Type of finding: **Performance anomaly** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: ping
 
 **Looks for.** Part of the pings lost.
 
@@ -523,7 +523,7 @@ icmp && ip.addr == 10.20.0.80
 
 ### PT-RTG-012 · UDP service does not answer
 
-`udp-none` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: UDP
+`udp-none` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: UDP
 
 **Looks for.** NTP, SNMP, RADIUS, SIP, IKE or TFTP without reply.
 
@@ -566,7 +566,7 @@ ip.addr == 10.20.0.80 && udp.port == 161
 
 ### PT-RTG-013 · QUIC blocked
 
-`quic-none` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: UDP
+`quic-none` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: UDP
 
 **Looks for.** UDP 443 without reply.
 
@@ -609,7 +609,7 @@ ip.addr == 198.51.100.7 && udp.port == 443
 
 ### PT-RTG-014 · OSPF neighbours do not match
 
-`ospf-mis` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: OSPF
+`ospf-mis` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: OSPF
 
 **Looks for.** Hello, dead interval or area differ.
 
@@ -650,7 +650,7 @@ ospf.msg == 1
 
 ### PT-RTG-015 · BFD down
 
-`bfd-down` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: BFD
+`bfd-down` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: BFD
 
 **Looks for.** BFD session in the Down state.
 
@@ -689,7 +689,7 @@ bfd.sta == 1
 
 ### PT-RTG-016 · BGP session dropped
 
-`bgp` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: BGP
+`bgp` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: BGP
 
 **Looks for.** BGP NOTIFICATION message.
 
@@ -727,7 +727,7 @@ bgp.type == 3
 
 ### PT-RTG-017 · BGP session goes up and down
 
-`bgp-flap` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: BGP
+`bgp-flap` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: BGP
 
 **Looks for.** Three or more sessions opened between the same routers.
 
@@ -776,7 +776,7 @@ bgp.type == 1 && ip.addr == 10.0.0.2
 
 ### PT-RTG-018 · BGP routes withdrawn
 
-`bgp-wd` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: BGP
+`bgp-wd` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: BGP
 
 **Looks for.** Prefixes withdrawn and not announced again, or that come and go.
 
@@ -819,7 +819,7 @@ bgp.update.withdrawn_routes.length > 0 || bgp.update.path_attribute.mp_unreach_n
 
 ### PT-RTG-019 · The firewall says it blocked
 
-`fw-log` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: syslog
+`fw-log` · Type of finding: **Protocol event** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: syslog
 
 **Looks for.** Log of a firewall, by syslog, with a refused connection.
 
@@ -862,7 +862,7 @@ syslog && ip.addr == 192.168.10.1
 
 ### PT-RTG-020 · Firewall identified
 
-`fw-id` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
+`fw-id` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
 
 **Looks for.** Cluster messages, log format, block page, certificate or name.
 
@@ -907,7 +907,7 @@ In Wireshark, this filter shows 0 packets:
 
 ### PT-RTG-021 · Gateways with different virtual addresses
 
-`fhrp-mis` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: VRRP or HSRP
+`fhrp-mis` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: VRRP or HSRP
 
 **Looks for.** Same group of VRRP or HSRP and different virtual IPs.
 
@@ -952,7 +952,7 @@ vrrp
 
 ### PT-RTG-022 · OSPF stuck by the MTU
 
-`ospf-mtu` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: OSPF
+`ospf-mtu` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: OSPF
 
 **Looks for.** Database description with different MTUs.
 
@@ -995,7 +995,7 @@ ospf.msg == 2
 
 ### PT-RTG-023 · Two routers with the same OSPF ID
 
-`ospf-rid` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: OSPF
+`ospf-rid` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: OSPF
 
 **Looks for.** Same router ID in two routers of the segment.
 
@@ -1040,7 +1040,7 @@ ospf.srcrouter == 10.0.0.1
 
 ### PT-RTG-024 · OSPF with different authentication
 
-`ospf-auth` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: OSPF
+`ospf-auth` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: OSPF
 
 **Looks for.** Type or password different between the routers.
 
@@ -1085,7 +1085,7 @@ ospf.auth.type
 
 ### PT-RTG-025 · OSPF neighbor that does not hear
 
-`ospf-oneway` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: OSPF
+`ospf-oneway` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: OSPF
 
 **Looks for.** Hello that does not list a neighbor that is speaking.
 
@@ -1134,7 +1134,7 @@ ospf.msg == 1
 
 ### PT-RTG-026 · OSPF neighbor that goes and comes
 
-`ospf-flap` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: OSPF
+`ospf-flap` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: OSPF
 
 **Looks for.** Neighbor that leaves the hello list two or more times.
 
@@ -1183,7 +1183,7 @@ ospf.msg == 1 && ip.addr == 192.168.10.2
 
 ### PT-RTG-027 · EIGRP neighbors do not match
 
-`eigrp-mis` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: EIGRP
+`eigrp-mis` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: EIGRP
 
 **Looks for.** Different K values or autonomous system.
 
@@ -1228,7 +1228,7 @@ eigrp.opcode == 5
 
 ### PT-RTG-028 · EIGRP waiting too long for a route
 
-`eigrp-sia` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: EIGRP
+`eigrp-sia` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: EIGRP
 
 **Looks for.** SIA-Query, sent when an answer does not come.
 
@@ -1270,7 +1270,7 @@ eigrp.opcode == 10 || eigrp.opcode == 11
 
 ### PT-RTG-029 · IS-IS neighbors do not match
 
-`isis-mis` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: IS-IS
+`isis-mis` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: IS-IS
 
 **Looks for.** Different level or area.
 
@@ -1315,7 +1315,7 @@ isis.hello
 
 ### PT-RTG-030 · IS-IS stuck by the MTU
 
-`isis-mtu` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: IS-IS
+`isis-mtu` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: IS-IS
 
 **Looks for.** Hellos filled up to different sizes.
 
@@ -1362,7 +1362,7 @@ isis.hello.pdu_length
 
 ### PT-RTG-031 · IS-IS with different authentication
 
-`isis-auth` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: IS-IS
+`isis-auth` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: IS-IS
 
 **Looks for.** Type of authentication different in the hellos.
 
@@ -1407,7 +1407,7 @@ isis.hello
 
 ### PT-RTG-032 · IS-IS neighbor that does not hear
 
-`isis-oneway` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: IS-IS
+`isis-oneway` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: IS-IS
 
 **Looks for.** Hello that does not list a neighbor that is speaking.
 
@@ -1455,7 +1455,7 @@ isis.hello
 
 ### PT-RTG-033 · Two routers with the same IS-IS ID
 
-`isis-dup` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: IS-IS
+`isis-dup` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: IS-IS
 
 **Looks for.** Same system ID in two routers.
 
@@ -1500,7 +1500,7 @@ isis.hello.source_id == 0102.0304.0506
 
 ### PT-RTG-034 · Router asks to be avoided
 
-`isis-over` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: IS-IS
+`isis-over` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: IS-IS
 
 **Looks for.** Overload bit on in IS-IS.
 
@@ -1543,7 +1543,7 @@ isis.lsp.overload == 1
 
 ### PT-RTG-035 · BGP with a password on one side
 
-`bgp-md5` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: BGP
+`bgp-md5` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: BGP
 
 **Looks for.** TCP MD5 on only one side, or without an answer.
 
@@ -1588,7 +1588,7 @@ tcp.port == 179 && tcp.flags.syn == 1 && ip.addr == 10.0.0.2
 
 ### PT-RTG-036 · Routes refused for having the own AS
 
-`bgp-loop` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: BGP
+`bgp-loop` · Type of finding: **Protocol event** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: BGP
 
 **Looks for.** Route received with the number of the router itself in the path.
 
@@ -1629,7 +1629,7 @@ bgp.type == 2 && bgp.update.path_attribute.as_path_segment.as4 == 65001 || bgp.u
 
 ### PT-RTG-037 · Same network announced by two AS
 
-`bgp-origin` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: BGP
+`bgp-origin` · Type of finding: **Protocol event** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: BGP
 
 **Looks for.** The same prefix with different origins.
 

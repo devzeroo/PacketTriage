@@ -1,4 +1,4 @@
-/* ================= the run: what plays when the person turns on Cyber Punk =================
+/* ================= the run: what plays when the person turns on CP Theme =================
    The screens of the app are laid flat, side by side, and somebody runs over them: every panel is a platform, at the place where it really is.
    It starts and ends on the screen the person was looking at: a hero falls from above, breaks that copy of the screen and runs away from there. A click, a tap or any key skips it, and who asked for less motion never sees it.
    The screens are copies made at that moment. They stay in this page and are thrown away at the end. */

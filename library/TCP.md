@@ -4,25 +4,25 @@
 
 Connections that do not open, are refused, or fall. 17 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Severity | Confidence Level |
-|---|---|---|---|---|
-| [PT-TCP-001](#pt-tcp-001) | Port does not answer | Repeated SYN with no SYN-ACK and no RST | Broken | Likely |
-| [PT-TCP-002](#pt-tcp-002) | Whole host is silent | Two or more ports of the same host with no answer at all | Broken | Likely |
-| [PT-TCP-003](#pt-tcp-003) | Port answers only sometimes | Same port: some connections open, others get no answer | Broken | Certain |
-| [PT-TCP-004](#pt-tcp-004) | Connection opens only after retries | SYN has to be repeated before the SYN-ACK arrives | Attention | Certain |
-| [PT-TCP-005](#pt-tcp-005) | Connection refused | RST right after the SYN | Broken | Certain |
-| [PT-TCP-006](#pt-tcp-006) | Handshake never completes | Server sends SYN-ACK and the client never confirms | Attention | Likely |
-| [PT-TCP-007](#pt-tcp-007) | Server drops the connection mid-request | Server RST after a request with no reply | Attention | Certain |
-| [PT-TCP-008](#pt-tcp-008) | RST not sent by the server | RST with a hop count that differs from the server's other packets | Attention | Likely |
-| [PT-TCP-009](#pt-tcp-009) | Session dies after being idle | Over 60 s of silence, then only retransmissions or RST | Attention | Likely |
-| [PT-TCP-010](#pt-tcp-010) | Keep-alive without reply | Three or more keep-alives in a row without reply | Attention | Likely |
-| [PT-TCP-011](#pt-tcp-011) | Connections with no data | Five or more connections that open and close empty | Note | Clue |
-| [PT-TCP-012](#pt-tcp-012) | IPv6 fails before IPv4 works | IPv6 connection without answer and IPv4 fine for the same name | Attention | Likely |
-| [PT-TCP-013](#pt-tcp-013) | Reset with its reason | RST that carries a text with the reason | Attention | Certain |
-| [PT-TCP-014](#pt-tcp-014) | Port reused too soon | SYN answered by a plain ACK, and not by a SYN-ACK | Attention | Certain |
-| [PT-TCP-015](#pt-tcp-015) | Accept queue full | The server repeats the SYN-ACK although the client already confirmed it | Broken | Likely |
-| [PT-TCP-016](#pt-tcp-016) | Answer from the wrong address | The reply comes from an address that the client did not call | Broken | Certain |
-| [PT-TCP-017](#pt-tcp-017) | Health check always fails | The same small check at an even pace, and always with an error | Attention | Likely |
+| Code | Detection | Looks for | Type of finding | Severity | Confidence Level |
+|---|---|---|---|---|---|
+| [PT-TCP-001](#pt-tcp-001) | Port does not answer | Repeated SYN with no SYN-ACK and no RST | Operational fault | Broken | Likely |
+| [PT-TCP-002](#pt-tcp-002) | Whole host is silent | Two or more ports of the same host with no answer at all | Operational fault | Broken | Likely |
+| [PT-TCP-003](#pt-tcp-003) | Port answers only sometimes | Same port: some connections open, others get no answer | Operational fault | Broken | Certain |
+| [PT-TCP-004](#pt-tcp-004) | Connection opens only after retries | SYN has to be repeated before the SYN-ACK arrives | Performance anomaly | Attention | Certain |
+| [PT-TCP-005](#pt-tcp-005) | Connection refused | RST right after the SYN | Operational fault | Broken | Certain |
+| [PT-TCP-006](#pt-tcp-006) | Handshake never completes | Server sends SYN-ACK and the client never confirms | Operational fault | Attention | Likely |
+| [PT-TCP-007](#pt-tcp-007) | Server drops the connection mid-request | Server RST after a request with no reply | Operational fault | Attention | Certain |
+| [PT-TCP-008](#pt-tcp-008) | RST not sent by the server | RST with a hop count that differs from the server's other packets | Protocol event | Attention | Likely |
+| [PT-TCP-009](#pt-tcp-009) | Session dies after being idle | Over 60 s of silence, then only retransmissions or RST | Operational fault | Attention | Likely |
+| [PT-TCP-010](#pt-tcp-010) | Keep-alive without reply | Three or more keep-alives in a row without reply | Operational fault | Attention | Likely |
+| [PT-TCP-011](#pt-tcp-011) | Connections with no data | Five or more connections that open and close empty | Protocol event | Note | Clue |
+| [PT-TCP-012](#pt-tcp-012) | IPv6 fails before IPv4 works | IPv6 connection without answer and IPv4 fine for the same name | Operational fault | Attention | Likely |
+| [PT-TCP-013](#pt-tcp-013) | Reset with its reason | RST that carries a text with the reason | Operational fault | Attention | Certain |
+| [PT-TCP-014](#pt-tcp-014) | Port reused too soon | SYN answered by a plain ACK, and not by a SYN-ACK | Operational fault | Attention | Certain |
+| [PT-TCP-015](#pt-tcp-015) | Accept queue full | The server repeats the SYN-ACK although the client already confirmed it | Operational fault | Broken | Likely |
+| [PT-TCP-016](#pt-tcp-016) | Answer from the wrong address | The reply comes from an address that the client did not call | Operational fault | Broken | Certain |
+| [PT-TCP-017](#pt-tcp-017) | Health check always fails | The same small check at an even pace, and always with an error | Operational fault | Attention | Likely |
 
 ---
 
@@ -30,7 +30,7 @@ Connections that do not open, are refused, or fall. 17 detections. [Back to the 
 
 ### PT-TCP-001 · Port does not answer
 
-`tcp-timeout` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP
+`tcp-timeout` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** Repeated SYN with no SYN-ACK and no RST.
 
@@ -76,7 +76,7 @@ ip.addr == 10.20.0.80 && tcp.port == 5432
 
 ### PT-TCP-002 · Whole host is silent
 
-`tcp-host` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP
+`tcp-host` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** Two or more ports of the same host with no answer at all.
 
@@ -125,7 +125,7 @@ ip.addr == 10.20.0.80 && tcp.flags.syn == 1
 
 ### PT-TCP-003 · Port answers only sometimes
 
-`tcp-interm` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP
+`tcp-interm` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** Same port: some connections open, others get no answer.
 
@@ -175,7 +175,7 @@ ip.addr == 10.20.0.80 && tcp.port == 8000
 
 ### PT-TCP-004 · Connection opens only after retries
 
-`tcp-synretry` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
+`tcp-synretry` · Type of finding: **Performance anomaly** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** SYN has to be repeated before the SYN-ACK arrives.
 
@@ -217,7 +217,7 @@ ip.addr == 10.20.0.80 && tcp.port == 9200 && tcp.analysis.retransmission
 
 ### PT-TCP-005 · Connection refused
 
-`tcp-refused` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP
+`tcp-refused` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** RST right after the SYN.
 
@@ -260,7 +260,7 @@ ip.addr == 10.20.0.80 && tcp.port == 81 && tcp.flags.reset == 1
 
 ### PT-TCP-006 · Handshake never completes
 
-`tcp-half` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
+`tcp-half` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** Server sends SYN-ACK and the client never confirms.
 
@@ -307,7 +307,7 @@ ip.addr == 10.20.0.80 && tcp.port == 82
 
 ### PT-TCP-007 · Server drops the connection mid-request
 
-`tcp-reset` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
+`tcp-reset` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** Server RST after a request with no reply.
 
@@ -349,7 +349,7 @@ ip.addr == 10.20.0.80 && tcp.port == 83 && tcp.flags.reset == 1
 
 ### PT-TCP-008 · RST not sent by the server
 
-`tcp-rst-ttl` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
+`tcp-rst-ttl` · Type of finding: **Protocol event** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** RST with a hop count that differs from the server's other packets.
 
@@ -390,7 +390,7 @@ ip.addr == 10.20.0.80 && tcp.flags.reset == 1
 
 ### PT-TCP-009 · Session dies after being idle
 
-`tcp-idle` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
+`tcp-idle` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** Over 60 s of silence, then only retransmissions or RST.
 
@@ -438,7 +438,7 @@ ip.addr == 10.20.0.80 && tcp.port == 1521
 
 ### PT-TCP-010 · Keep-alive without reply
 
-`tcp-kadead` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
+`tcp-kadead` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** Three or more keep-alives in a row without reply.
 
@@ -483,7 +483,7 @@ tcp.analysis.keep_alive && ip.addr == 10.20.0.80
 
 ### PT-TCP-011 · Connections with no data
 
-`tcp-empty` · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: TCP
+`tcp-empty` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: TCP
 
 **Looks for.** Five or more connections that open and close empty.
 
@@ -530,7 +530,7 @@ ip.addr == 10.20.0.80 && tcp.port == 86
 
 ### PT-TCP-012 · IPv6 fails before IPv4 works
 
-`v6-fallback` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IPv6
+`v6-fallback` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IPv6
 
 **Looks for.** IPv6 connection without answer and IPv4 fine for the same name.
 
@@ -573,7 +573,7 @@ ipv6.addr == 2001:db8:1::80 && tcp.port == 443
 
 ### PT-TCP-013 · Reset with its reason
 
-`rst-why` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
+`rst-why` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** RST that carries a text with the reason.
 
@@ -614,7 +614,7 @@ tcp.flags.reset == 1 && tcp.len > 0
 
 ### PT-TCP-014 · Port reused too soon
 
-`tcp-reuse` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
+`tcp-reuse` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** SYN answered by a plain ACK, and not by a SYN-ACK.
 
@@ -658,7 +658,7 @@ ip.addr == 10.20.0.80 && tcp.port == 8080 && tcp.flags.syn == 1
 
 ### PT-TCP-015 · Accept queue full
 
-`tcp-backlog` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP
+`tcp-backlog` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** The server repeats the SYN-ACK although the client already confirmed it.
 
@@ -706,7 +706,7 @@ ip.addr == 10.20.0.80 && tcp.flags == 0x012 && tcp.analysis.retransmission
 
 ### PT-TCP-016 · Answer from the wrong address
 
-`dsr-src` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP
+`dsr-src` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** The reply comes from an address that the client did not call.
 
@@ -755,7 +755,7 @@ tcp.port == 8443 && (ip.addr == 10.20.0.80 || ip.addr == 10.20.0.81)
 
 ### PT-TCP-017 · Health check always fails
 
-`lb-probe` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
+`lb-probe` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** The same small check at an even pace, and always with an error.
 

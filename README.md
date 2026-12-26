@@ -123,7 +123,7 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
     <td width="50%"><img src="docs/media/reports.png" alt="Reports tab"></td>
   </tr>
   <tr>
-    <td><b>323 signatures.</b> What matched comes first, by severity. What did not occur, what was evaluated only in part and what could not be evaluated is one click away.</td>
+    <td><b>323 signatures.</b> What matched comes first, by severity. What did not occur, what was evaluated only in part and what could not be evaluated is one click away. Each one also says [what kind of finding it is](#types-of-finding).</td>
     <td><b>Evidence you can trace.</b> What the capture lets you conclude, SHA-256, case data, notes, and reports in HTML, PDF, JSON, Markdown and CSV.</td>
   </tr>
   <tr>
@@ -357,6 +357,20 @@ To sort a table, here and in the other tabs, click the title of a column. A seco
 
 To share a capture, export it **anonymized**. Addresses, names, accounts and contents are replaced, consistently, so that conversations, sizes, times, flags and error codes survive. PacketTriage analyzes the copy and tells you which findings it still shows. Review the copy before you send it: the pattern of the traffic remains, and it can say something about the network.
 
+## Types of finding
+
+Severity says how serious a finding is. The type says what kind of statement it makes, because a possible data theft is not something broken, and a capture with holes is not a fault of the network. **Diagnosis** can list the cases by type, and the reports, the JSON and the [library](library/README.md) carry it too.
+
+| Type | What it says |
+|---|---|
+| **Operational fault** | Something does not work |
+| **Performance anomaly** | It works, but slowly or with waste |
+| **Correlated hypothesis** | A conclusion that joins several signs. None of them proves it alone |
+| **Suspicious behavior** | It resembles an attack or misuse. The packets do not show the purpose |
+| **Security exposure** | A door that is open or weak. It does not say that anyone used it |
+| **Protocol event** | Something the protocol recorded. Alone, it is not a problem |
+| **Evidence limitation** | It is about the capture, not about the network |
+
 ## Your own rules
 
 What matters only in your network can become a signature, without code. In **Signatures**, open *Your own rules* and write conditions in JSON:
@@ -372,7 +386,7 @@ What matters only in your network can become a signature, without code. In **Sig
     "mitre": ["T1021"] } ] }
 ```
 
-The fields and comparisons are listed on the page. A rule can also count, such as one client that talks to more than eight servers in a minute.
+The fields and comparisons are listed on the page. `finding_type` is optional and takes the names of the table above, such as `security_exposure`. Without it, the finding is a protocol event. A rule can also count, such as one client that talks to more than eight servers in a minute.
 
 ## Compare before and after
 
@@ -438,7 +452,7 @@ The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so
 | `src/packets.js` | The packets kept in detail, in columns outside the memory limit of objects |
 | `src/stream.js` | Reassembly of TCP streams, with limits per message, per flow and in total |
 | `src/job.js` | The analysis in a Web Worker, with progress and cancel |
-| `src/sigs.js` | One line per signature: stage, group, severity, traffic needed, certainty, explanation |
+| `src/sigs.js` | One line per signature: stage, group, severity, traffic needed, certainty, explanation, type of finding |
 | `src/lan.js`, `src/serv.js` | Protocols of the local network, of routers and of servers: VLAN, LACP, OSPF, IS-IS, BGP, SSH, syslog, RPC, equipment |
 | `src/analyze.js`, `src/finds.js` | TCP state machine, verdict of each conversation, detectors |
 | `src/signs.js` | Weak signs of an intrusion and the hosts to investigate |

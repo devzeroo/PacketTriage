@@ -6,6 +6,9 @@ const ids=Engine.SIGS.map(s=>s.id), par=t=>[...new Set([...t.matchAll(/\{(\w+)/g
   for(const l of ['en','pt','es']) for(const id of ids){ const a=I18N.S.en[id],b=I18N.S[l][id]; ok(a&&b,l+' missing '+id); if(a&&b) for(const k of ['t','w','c','x']) ok(par([].concat(a[k]).join(' '))===par([].concat(b[k]).join(' ')),`${l} ${id}.${k}: different parameters`); }
   for(const [k,v] of Object.entries(I18N.D)) ok(v.length===3&&v.every(x=>typeof x==='string'),'text '+k+' needs three languages');
   ok(!I18N.twice.length,'the same key names two texts: '+I18N.twice);
+  // the type of finding: one of the seven for each signature, with a name and an explanation, and in agreement with the stage
+  for(const s of Engine.SIGS){ ok(Object.hasOwn(Engine.TYPES,s.type)&&I18N.D['ty.'+s.type]&&I18N.D['ty.'+s.type+'.d'],s.id+': type of finding '+s.type); ok((s.type==='limit')===(s.step===7),s.id+': only what judges the capture is a limitation of the evidence'); ok(s.step!==6||!/^(fault|perf)$/.test(s.type),s.id+': security is not a fault'); ok(s.step===6||!/^(behave|hypo)$/.test(s.type),s.id+': '+s.type+' outside security'); }
+  { const w={when:{field:'port',value:80},name:'x'}, t=x=>Engine.readRules(JSON.stringify([{...w,...x}])), r=t({finding_type:'security_exposure'}); ok(t({}).rules[0].type==='event'&&r.rules[0].type==='expose','the type of a rule'); ok(t({finding_type:'other'}).bad[0].err[0]==='ru.e.type','a type that does not exist'); }
   // 2. every signature fires on its planted capture, and the clean one stays clean
   const dir=path.join(__dirname,'captures'), seen=new Set(); let n=0;
   for(const f of fs.readdirSync(dir)){ const id=f.replace(/\.pcap(ng)?$/,'').replace(/--.*/,'').replace('route-loop2','route-loop').replace(/^db-auth-.*/,'db-auth'), r=await open(path.join(dir,f)), hit=r.sigs.filter(s=>s.state==='hit').map(s=>s.id);

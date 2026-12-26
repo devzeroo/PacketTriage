@@ -4,25 +4,25 @@
 
 ARP, IPv6 neighbors, spanning tree, VLAN, LACP and loops. 17 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Severity | Confidence Level |
-|---|---|---|---|---|
-| [PT-LAN-001](#pt-lan-001) | Two machines with the same IP | Two or more MACs announcing the same IP | Broken | Likely |
-| [PT-LAN-002](#pt-lan-002) | One MAC answers for several IPs | Same MAC announcing several IPs | Attention | Clue |
-| [PT-LAN-003](#pt-lan-003) | Nobody has this IP | Three or more ARP requests without reply | Attention | Likely |
-| [PT-LAN-004](#pt-lan-004) | Broadcast storm | More than 500 broadcast frames per second | Broken | Certain |
-| [PT-LAN-005](#pt-lan-005) | Switching loop | Same broadcast frame repeated within half a second | Broken | Likely |
-| [PT-LAN-006](#pt-lan-006) | Spanning tree recalculated | Topology change BPDU | Attention | Certain |
-| [PT-LAN-007](#pt-lan-007) | Spanning tree root changed | More than one root bridge | Broken | Certain |
-| [PT-LAN-008](#pt-lan-008) | Active gateway changed | VRRP or HSRP with more than one active device | Attention | Certain |
-| [PT-LAN-009](#pt-lan-009) | More than one IPv6 router announcing | Router advertisements from different sources | Attention | Likely |
-| [PT-LAN-010](#pt-lan-010) | IPv6 neighbor does not answer | Neighbor solicitations without advertisement | Attention | Likely |
-| [PT-LAN-011](#pt-lan-011) | IPv6 address on two machines | The same address announced by different MACs | Broken | Likely |
-| [PT-LAN-012](#pt-lan-012) | Server answers ARP for the virtual address | The balancer and a real server say that the virtual address is theirs | Broken | Likely |
-| [PT-LAN-013](#pt-lan-013) | Bundle of links does not form | LACP that does not reach the state of passing traffic | Broken | Certain |
-| [PT-LAN-014](#pt-lan-014) | Bundle connected to two switches | Ports of the same bundle with different neighbors | Broken | Certain |
-| [PT-LAN-015](#pt-lan-015) | Different native VLAN | The two ends of a trunk with different native VLANs | Attention | Certain |
-| [PT-LAN-016](#pt-lan-016) | Two VLANs joined | The same ARP broadcast in two VLANs at the same time | Broken | Likely |
-| [PT-LAN-017](#pt-lan-017) | Half duplex | CDP says that the port is in half duplex | Attention | Certain |
+| Code | Detection | Looks for | Type of finding | Severity | Confidence Level |
+|---|---|---|---|---|---|
+| [PT-LAN-001](#pt-lan-001) | Two machines with the same IP | Two or more MACs announcing the same IP | Operational fault | Broken | Likely |
+| [PT-LAN-002](#pt-lan-002) | One MAC answers for several IPs | Same MAC announcing several IPs | Protocol event | Attention | Clue |
+| [PT-LAN-003](#pt-lan-003) | Nobody has this IP | Three or more ARP requests without reply | Operational fault | Attention | Likely |
+| [PT-LAN-004](#pt-lan-004) | Broadcast storm | More than 500 broadcast frames per second | Operational fault | Broken | Certain |
+| [PT-LAN-005](#pt-lan-005) | Switching loop | Same broadcast frame repeated within half a second | Operational fault | Broken | Likely |
+| [PT-LAN-006](#pt-lan-006) | Spanning tree recalculated | Topology change BPDU | Protocol event | Attention | Certain |
+| [PT-LAN-007](#pt-lan-007) | Spanning tree root changed | More than one root bridge | Protocol event | Broken | Certain |
+| [PT-LAN-008](#pt-lan-008) | Active gateway changed | VRRP or HSRP with more than one active device | Protocol event | Attention | Certain |
+| [PT-LAN-009](#pt-lan-009) | More than one IPv6 router announcing | Router advertisements from different sources | Protocol event | Attention | Likely |
+| [PT-LAN-010](#pt-lan-010) | IPv6 neighbor does not answer | Neighbor solicitations without advertisement | Operational fault | Attention | Likely |
+| [PT-LAN-011](#pt-lan-011) | IPv6 address on two machines | The same address announced by different MACs | Operational fault | Broken | Likely |
+| [PT-LAN-012](#pt-lan-012) | Server answers ARP for the virtual address | The balancer and a real server say that the virtual address is theirs | Operational fault | Broken | Likely |
+| [PT-LAN-013](#pt-lan-013) | Bundle of links does not form | LACP that does not reach the state of passing traffic | Operational fault | Broken | Certain |
+| [PT-LAN-014](#pt-lan-014) | Bundle connected to two switches | Ports of the same bundle with different neighbors | Operational fault | Broken | Certain |
+| [PT-LAN-015](#pt-lan-015) | Different native VLAN | The two ends of a trunk with different native VLANs | Operational fault | Attention | Certain |
+| [PT-LAN-016](#pt-lan-016) | Two VLANs joined | The same ARP broadcast in two VLANs at the same time | Operational fault | Broken | Likely |
+| [PT-LAN-017](#pt-lan-017) | Half duplex | CDP says that the port is in half duplex | Performance anomaly | Attention | Certain |
 
 ---
 
@@ -30,7 +30,7 @@ ARP, IPv6 neighbors, spanning tree, VLAN, LACP and loops. 17 detections. [Back t
 
 ### PT-LAN-001 · Two machines with the same IP
 
-`arp-dup` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: ARP · [T1557.002](https://attack.mitre.org/techniques/T1557/002/) Adversary-in-the-Middle: ARP Cache Poisoning
+`arp-dup` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: ARP · [T1557.002](https://attack.mitre.org/techniques/T1557/002/) Adversary-in-the-Middle: ARP Cache Poisoning
 
 **Looks for.** Two or more MACs announcing the same IP.
 
@@ -78,7 +78,7 @@ arp.src.proto_ipv4 == 192.168.10.7
 
 ### PT-LAN-002 · One MAC answers for several IPs
 
-`arp-multi` · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: ARP
+`arp-multi` · Type of finding: **Protocol event** · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: ARP
 
 **Looks for.** Same MAC announcing several IPs.
 
@@ -121,7 +121,7 @@ arp.src.hw_mac == 02:00:00:00:00:0c
 
 ### PT-LAN-003 · Nobody has this IP
 
-`arp-none` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: ARP
+`arp-none` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: ARP
 
 **Looks for.** Three or more ARP requests without reply.
 
@@ -167,7 +167,7 @@ arp.dst.proto_ipv4 == 192.168.10.9
 
 ### PT-LAN-004 · Broadcast storm
 
-`l2-storm` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: layer 2 frames
+`l2-storm` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: layer 2 frames
 
 **Looks for.** More than 500 broadcast frames per second.
 
@@ -214,7 +214,7 @@ eth.dst.ig == 1
 
 ### PT-LAN-005 · Switching loop
 
-`l2-loop` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: layer 2 frames
+`l2-loop` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: layer 2 frames
 
 **Looks for.** Same broadcast frame repeated within half a second.
 
@@ -260,7 +260,7 @@ eth.dst.ig == 1
 
 ### PT-LAN-006 · Spanning tree recalculated
 
-`stp-tc` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: spanning tree
+`stp-tc` · Type of finding: **Protocol event** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: spanning tree
 
 **Looks for.** Topology change BPDU.
 
@@ -302,7 +302,7 @@ stp.flags.tc == 1 || stp.type == 0x80
 
 ### PT-LAN-007 · Spanning tree root changed
 
-`stp-root` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: spanning tree
+`stp-root` · Type of finding: **Protocol event** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: spanning tree
 
 **Looks for.** More than one root bridge.
 
@@ -344,7 +344,7 @@ stp.root.hw
 
 ### PT-LAN-008 · Active gateway changed
 
-`fhrp` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: VRRP or HSRP
+`fhrp` · Type of finding: **Protocol event** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: VRRP or HSRP
 
 **Looks for.** VRRP or HSRP with more than one active device.
 
@@ -388,7 +388,7 @@ vrrp
 
 ### PT-LAN-009 · More than one IPv6 router announcing
 
-`ra-multi` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IPv6 router advertisements · [T1557](https://attack.mitre.org/techniques/T1557/) Adversary-in-the-Middle
+`ra-multi` · Type of finding: **Protocol event** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IPv6 router advertisements · [T1557](https://attack.mitre.org/techniques/T1557/) Adversary-in-the-Middle
 
 **Looks for.** Router advertisements from different sources.
 
@@ -428,7 +428,7 @@ icmpv6.type == 134
 
 ### PT-LAN-010 · IPv6 neighbor does not answer
 
-`nd-none` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IPv6 neighbor discovery
+`nd-none` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IPv6 neighbor discovery
 
 **Looks for.** Neighbor solicitations without advertisement.
 
@@ -475,7 +475,7 @@ icmpv6.nd.ns.target_address == 2001:db8::77
 
 ### PT-LAN-011 · IPv6 address on two machines
 
-`nd-dup` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: IPv6 neighbor discovery · [T1557](https://attack.mitre.org/techniques/T1557/) Adversary-in-the-Middle
+`nd-dup` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: IPv6 neighbor discovery · [T1557](https://attack.mitre.org/techniques/T1557/) Adversary-in-the-Middle
 
 **Looks for.** The same address announced by different MACs.
 
@@ -518,7 +518,7 @@ icmpv6.nd.na.target_address == 2001:db8::77
 
 ### PT-LAN-012 · Server answers ARP for the virtual address
 
-`dsr-arp` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: ARP
+`dsr-arp` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: ARP
 
 **Looks for.** The balancer and a real server say that the virtual address is theirs.
 
@@ -566,7 +566,7 @@ arp.src.proto_ipv4 == 192.168.10.80
 
 ### PT-LAN-013 · Bundle of links does not form
 
-`lacp-down` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: LACP
+`lacp-down` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: LACP
 
 **Looks for.** LACP that does not reach the state of passing traffic.
 
@@ -613,7 +613,7 @@ lacp.actor.sysid == 02:aa:00:00:00:10
 
 ### PT-LAN-014 · Bundle connected to two switches
 
-`lacp-split` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: LACP
+`lacp-split` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: LACP
 
 **Looks for.** Ports of the same bundle with different neighbors.
 
@@ -660,7 +660,7 @@ lacp.actor.sysid == 02:aa:00:00:00:10
 
 ### PT-LAN-015 · Different native VLAN
 
-`vlan-native` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: any traffic
+`vlan-native` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: any traffic
 
 **Looks for.** The two ends of a trunk with different native VLANs.
 
@@ -702,7 +702,7 @@ cdp.native_vlan
 
 ### PT-LAN-016 · Two VLANs joined
 
-`vlan-leak` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: ARP
+`vlan-leak` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: ARP
 
 **Looks for.** The same ARP broadcast in two VLANs at the same time.
 
@@ -749,7 +749,7 @@ arp && vlan.id in {10, 20}
 
 ### PT-LAN-017 · Half duplex
 
-`link-duplex` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: CDP or LLDP
+`link-duplex` · Type of finding: **Performance anomaly** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: CDP or LLDP
 
 **Looks for.** CDP says that the port is in half duplex.
 

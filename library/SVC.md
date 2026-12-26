@@ -4,23 +4,23 @@
 
 The services that every network needs, and that nobody remembers until they fail. 15 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Severity | Confidence Level |
-|---|---|---|---|---|
-| [PT-SVC-001](#pt-svc-001) | DHCP does not offer an address | Discover without Offer | Broken | Likely |
-| [PT-SVC-002](#pt-svc-002) | DHCP denies the address | NAK reply | Attention | Certain |
-| [PT-SVC-003](#pt-svc-003) | More than one DHCP server | Offers from different servers | Attention | Likely |
-| [PT-SVC-004](#pt-svc-004) | Offered IP already in use | DHCP Decline | Attention | Certain |
-| [PT-SVC-005](#pt-svc-005) | Host without a valid address | 169.254 address | Attention | Certain |
-| [PT-SVC-006](#pt-svc-006) | Time server out of sync | Stratum 0 or 16, or clock alarm | Attention | Certain |
-| [PT-SVC-007](#pt-svc-007) | Clocks do not match | NTP over 2 s away from the capture clock | Attention | Likely |
-| [PT-SVC-008](#pt-svc-008) | SNMP query refused | Error in the answer of the device | Note | Certain |
-| [PT-SVC-009](#pt-svc-009) | SNMPv3 login refused | Report of unknown user or wrong key | Attention | Certain |
-| [PT-SVC-010](#pt-svc-010) | Firewall pair with only one alive | Heartbeat of a cluster coming from only one of the two | Attention | Likely |
-| [PT-SVC-011](#pt-svc-011) | Device reports an error | Syslog message of level error or worse | Note | Certain |
-| [PT-SVC-012](#pt-svc-012) | Multicast without a querier | Hosts join groups and nobody asks who is there | Attention | Likely |
-| [PT-SVC-013](#pt-svc-013) | Two IGMP queriers | Two routers that ask at the same time | Attention | Likely |
-| [PT-SVC-014](#pt-svc-014) | Access point without a controller | Searches for the controller with no reply | Broken | Likely |
-| [PT-SVC-015](#pt-svc-015) | System cannot update itself | Repeated failures with the update servers of Linux or Windows | Attention | Likely |
+| Code | Detection | Looks for | Type of finding | Severity | Confidence Level |
+|---|---|---|---|---|---|
+| [PT-SVC-001](#pt-svc-001) | DHCP does not offer an address | Discover without Offer | Operational fault | Broken | Likely |
+| [PT-SVC-002](#pt-svc-002) | DHCP denies the address | NAK reply | Operational fault | Attention | Certain |
+| [PT-SVC-003](#pt-svc-003) | More than one DHCP server | Offers from different servers | Operational fault | Attention | Likely |
+| [PT-SVC-004](#pt-svc-004) | Offered IP already in use | DHCP Decline | Operational fault | Attention | Certain |
+| [PT-SVC-005](#pt-svc-005) | Host without a valid address | 169.254 address | Operational fault | Attention | Certain |
+| [PT-SVC-006](#pt-svc-006) | Time server out of sync | Stratum 0 or 16, or clock alarm | Operational fault | Attention | Certain |
+| [PT-SVC-007](#pt-svc-007) | Clocks do not match | NTP over 2 s away from the capture clock | Operational fault | Attention | Likely |
+| [PT-SVC-008](#pt-svc-008) | SNMP query refused | Error in the answer of the device | Protocol event | Note | Certain |
+| [PT-SVC-009](#pt-svc-009) | SNMPv3 login refused | Report of unknown user or wrong key | Operational fault | Attention | Certain |
+| [PT-SVC-010](#pt-svc-010) | Firewall pair with only one alive | Heartbeat of a cluster coming from only one of the two | Operational fault | Attention | Likely |
+| [PT-SVC-011](#pt-svc-011) | Device reports an error | Syslog message of level error or worse | Protocol event | Note | Certain |
+| [PT-SVC-012](#pt-svc-012) | Multicast without a querier | Hosts join groups and nobody asks who is there | Operational fault | Attention | Likely |
+| [PT-SVC-013](#pt-svc-013) | Two IGMP queriers | Two routers that ask at the same time | Operational fault | Attention | Likely |
+| [PT-SVC-014](#pt-svc-014) | Access point without a controller | Searches for the controller with no reply | Operational fault | Broken | Likely |
+| [PT-SVC-015](#pt-svc-015) | System cannot update itself | Repeated failures with the update servers of Linux or Windows | Operational fault | Attention | Likely |
 
 ---
 
@@ -28,7 +28,7 @@ The services that every network needs, and that nobody remembers until they fail
 
 ### PT-SVC-001 · DHCP does not offer an address
 
-`dhcp-none` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DHCP
+`dhcp-none` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DHCP
 
 **Looks for.** Discover without Offer.
 
@@ -72,7 +72,7 @@ dhcp
 
 ### PT-SVC-002 · DHCP denies the address
 
-`dhcp-nak` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DHCP
+`dhcp-nak` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DHCP
 
 **Looks for.** NAK reply.
 
@@ -110,7 +110,7 @@ dhcp.option.dhcp == 6
 
 ### PT-SVC-003 · More than one DHCP server
 
-`dhcp-rogue` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: DHCP · [T1557.003](https://attack.mitre.org/techniques/T1557/003/) Adversary-in-the-Middle: DHCP Spoofing
+`dhcp-rogue` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: DHCP · [T1557.003](https://attack.mitre.org/techniques/T1557/003/) Adversary-in-the-Middle: DHCP Spoofing
 
 **Looks for.** Offers from different servers.
 
@@ -153,7 +153,7 @@ dhcp.option.dhcp == 2
 
 ### PT-SVC-004 · Offered IP already in use
 
-`dhcp-dec` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DHCP
+`dhcp-dec` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DHCP
 
 **Looks for.** DHCP Decline.
 
@@ -191,7 +191,7 @@ dhcp.option.dhcp == 4
 
 ### PT-SVC-005 · Host without a valid address
 
-`apipa` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: IP
+`apipa` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: IP
 
 **Looks for.** 169.254 address.
 
@@ -229,7 +229,7 @@ ip.src == 169.254.0.0/16
 
 ### PT-SVC-006 · Time server out of sync
 
-`ntp-bad` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: NTP
+`ntp-bad` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: NTP
 
 **Looks for.** Stratum 0 or 16, or clock alarm.
 
@@ -270,7 +270,7 @@ ntp.stratum == 0 || ntp.stratum == 16
 
 ### PT-SVC-007 · Clocks do not match
 
-`ntp-off` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: NTP
+`ntp-off` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: NTP
 
 **Looks for.** NTP over 2 s away from the capture clock.
 
@@ -312,7 +312,7 @@ ntp
 
 ### PT-SVC-008 · SNMP query refused
 
-`snmp-err` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: SNMP
+`snmp-err` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: SNMP
 
 **Looks for.** Error in the answer of the device.
 
@@ -354,7 +354,7 @@ snmp.error_status != 0
 
 ### PT-SVC-009 · SNMPv3 login refused
 
-`snmp-auth` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SNMP
+`snmp-auth` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SNMP
 
 **Looks for.** Report of unknown user or wrong key.
 
@@ -395,7 +395,7 @@ snmp.report_element || snmp.data == 8
 
 ### PT-SVC-010 · Firewall pair with only one alive
 
-`fw-ha` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: firewalls in a pair
+`fw-ha` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: firewalls in a pair
 
 **Looks for.** Heartbeat of a cluster coming from only one of the two.
 
@@ -446,7 +446,7 @@ eth.type == 0x8890 || eth.type == 0x8891
 
 ### PT-SVC-011 · Device reports an error
 
-`syslog-err` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: syslog
+`syslog-err` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: syslog
 
 **Looks for.** Syslog message of level error or worse.
 
@@ -487,7 +487,7 @@ syslog.level <= 3 && ip.addr == 192.168.10.2
 
 ### PT-SVC-012 · Multicast without a querier
 
-`igmp-none` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IGMP
+`igmp-none` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IGMP
 
 **Looks for.** Hosts join groups and nobody asks who is there.
 
@@ -534,7 +534,7 @@ igmp
 
 ### PT-SVC-013 · Two IGMP queriers
 
-`igmp-multi` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IGMP
+`igmp-multi` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IGMP
 
 **Looks for.** Two routers that ask at the same time.
 
@@ -581,7 +581,7 @@ igmp.type == 0x11 && igmp.maddr == 0.0.0.0
 
 ### PT-SVC-014 · Access point without a controller
 
-`capwap-none` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: CAPWAP
+`capwap-none` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: CAPWAP
 
 **Looks for.** Searches for the controller with no reply.
 
@@ -627,7 +627,7 @@ capwap.control.header.message_type == 1
 
 ### PT-SVC-015 · System cannot update itself
 
-`upd-fail` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IP
+`upd-fail` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IP
 
 **Looks for.** Repeated failures with the update servers of Linux or Windows.
 

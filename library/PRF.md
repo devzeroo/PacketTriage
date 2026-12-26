@@ -4,18 +4,18 @@
 
 Connections that work, but slowly: loss, delay and full receivers. 10 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Severity | Confidence Level |
-|---|---|---|---|---|
-| [PT-PRF-001](#pt-prf-001) | Packet loss | More than 1% of segments retransmitted in a conversation | Broken | Certain |
-| [PT-PRF-002](#pt-prf-002) | Same data resent, never confirmed | Three or more resends of the same segment with no ACK | Broken | Certain |
-| [PT-PRF-003](#pt-prf-003) | Packets out of order | More than 1% of segments out of order | Attention | Certain |
-| [PT-PRF-004](#pt-prf-004) | Needless retransmission | Data resent after it was confirmed | Note | Certain |
-| [PT-PRF-005](#pt-prf-005) | Receiver is full | Receiver announces zero window | Attention | Certain |
-| [PT-PRF-006](#pt-prf-006) | Sender waits for delayed ACK | Repeated 40 ms or 200 ms pauses waiting for an ACK | Note | Likely |
-| [PT-PRF-007](#pt-prf-007) | Transfer without window scaling | Over 1 MB with high RTT and no Window Scale | Note | Certain |
-| [PT-PRF-008](#pt-prf-008) | High latency | Handshake RTT above 200 ms | Attention | Certain |
-| [PT-PRF-009](#pt-prf-009) | Unstable latency | Worst RTT over 5 times the typical one | Attention | Certain |
-| [PT-PRF-010](#pt-prf-010) | Receive window that shrinks | A receiver takes back, three times or more, room that it had already offered | Note | Likely |
+| Code | Detection | Looks for | Type of finding | Severity | Confidence Level |
+|---|---|---|---|---|---|
+| [PT-PRF-001](#pt-prf-001) | Packet loss | More than 1% of segments retransmitted in a conversation | Performance anomaly | Broken | Certain |
+| [PT-PRF-002](#pt-prf-002) | Same data resent, never confirmed | Three or more resends of the same segment with no ACK | Operational fault | Broken | Certain |
+| [PT-PRF-003](#pt-prf-003) | Packets out of order | More than 1% of segments out of order | Performance anomaly | Attention | Certain |
+| [PT-PRF-004](#pt-prf-004) | Needless retransmission | Data resent after it was confirmed | Performance anomaly | Note | Certain |
+| [PT-PRF-005](#pt-prf-005) | Receiver is full | Receiver announces zero window | Performance anomaly | Attention | Certain |
+| [PT-PRF-006](#pt-prf-006) | Sender waits for delayed ACK | Repeated 40 ms or 200 ms pauses waiting for an ACK | Performance anomaly | Note | Likely |
+| [PT-PRF-007](#pt-prf-007) | Transfer without window scaling | Over 1 MB with high RTT and no Window Scale | Performance anomaly | Note | Certain |
+| [PT-PRF-008](#pt-prf-008) | High latency | Handshake RTT above 200 ms | Performance anomaly | Attention | Certain |
+| [PT-PRF-009](#pt-prf-009) | Unstable latency | Worst RTT over 5 times the typical one | Performance anomaly | Attention | Certain |
+| [PT-PRF-010](#pt-prf-010) | Receive window that shrinks | A receiver takes back, three times or more, room that it had already offered | Performance anomaly | Note | Likely |
 
 ---
 
@@ -23,7 +23,7 @@ Connections that work, but slowly: loss, delay and full receivers. 10 detections
 
 ### PT-PRF-001 · Packet loss
 
-`tcp-loss` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP
+`tcp-loss` · Type of finding: **Performance anomaly** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** More than 1% of segments retransmitted in a conversation.
 
@@ -71,7 +71,7 @@ ip.addr == 10.20.0.80 && tcp.port == 87 && tcp.analysis.retransmission
 
 ### PT-PRF-002 · Same data resent, never confirmed
 
-`tcp-stuck` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP
+`tcp-stuck` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** Three or more resends of the same segment with no ACK.
 
@@ -116,7 +116,7 @@ ip.addr == 10.20.0.80 && tcp.port == 9088 && tcp.analysis.retransmission
 
 ### PT-PRF-003 · Packets out of order
 
-`tcp-ooo` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
+`tcp-ooo` · Type of finding: **Performance anomaly** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** More than 1% of segments out of order.
 
@@ -161,7 +161,7 @@ ip.addr == 10.20.0.80 && tcp.analysis.out_of_order
 
 ### PT-PRF-004 · Needless retransmission
 
-`tcp-spur` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TCP
+`tcp-spur` · Type of finding: **Performance anomaly** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** Data resent after it was confirmed.
 
@@ -207,7 +207,7 @@ tcp.analysis.spurious_retransmission
 
 ### PT-PRF-005 · Receiver is full
 
-`tcp-zero` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
+`tcp-zero` · Type of finding: **Performance anomaly** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** Receiver announces zero window.
 
@@ -249,7 +249,7 @@ tcp.analysis.zero_window && ip.addr == 10.20.0.80
 
 ### PT-PRF-006 · Sender waits for delayed ACK
 
-`tcp-dack` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: TCP
+`tcp-dack` · Type of finding: **Performance anomaly** · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** Repeated 40 ms or 200 ms pauses waiting for an ACK.
 
@@ -294,7 +294,7 @@ ip.addr == 10.20.0.80 && tcp.port == 9093
 
 ### PT-PRF-007 · Transfer without window scaling
 
-`tcp-nows` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TCP
+`tcp-nows` · Type of finding: **Performance anomaly** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** Over 1 MB with high RTT and no Window Scale.
 
@@ -337,7 +337,7 @@ tcp.flags.syn == 1 && !tcp.options.wscale
 
 ### PT-PRF-008 · High latency
 
-`rtt-high` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
+`rtt-high` · Type of finding: **Performance anomaly** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** Handshake RTT above 200 ms.
 
@@ -384,7 +384,7 @@ ip.addr == 10.20.0.80 && tcp.analysis.initial_rtt > 0.2
 
 ### PT-PRF-009 · Unstable latency
 
-`rtt-jit` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
+`rtt-jit` · Type of finding: **Performance anomaly** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** Worst RTT over 5 times the typical one.
 
@@ -430,7 +430,7 @@ ip.addr == 10.20.0.80 && tcp.port == 9096
 
 ### PT-PRF-010 · Receive window that shrinks
 
-`tcp-win-shrink` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: TCP with data
+`tcp-win-shrink` · Type of finding: **Performance anomaly** · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: TCP with data
 
 **Looks for.** A receiver takes back, three times or more, room that it had already offered.
 

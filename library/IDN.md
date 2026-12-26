@@ -4,22 +4,22 @@
 
 LDAP, Kerberos, RADIUS, TACACS+, 802.1X, RDP and SSH: who cannot get in, and why. 14 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Severity | Confidence Level |
-|---|---|---|---|---|
-| [PT-IDN-001](#pt-idn-001) | LDAP refuses the login | Bind answered with an error | Broken | Certain |
-| [PT-IDN-002](#pt-idn-002) | Clock too far off for Kerberos | KRB-ERROR 37 | Broken | Certain |
-| [PT-IDN-003](#pt-idn-003) | Kerberos refuses the password | KRB-ERROR 18, 23 or 24 | Attention | Certain |
-| [PT-IDN-004](#pt-idn-004) | Kerberos does not know the service | KRB-ERROR 7 | Attention | Certain |
-| [PT-IDN-005](#pt-idn-005) | Kerberos cipher not supported | KRB-ERROR 14 | Attention | Certain |
-| [PT-IDN-006](#pt-idn-006) | Other Kerberos errors | Remaining KRB-ERROR codes | Note | Certain |
-| [PT-IDN-007](#pt-idn-007) | RADIUS denies access | Access-Reject reply | Attention | Certain |
-| [PT-IDN-008](#pt-idn-008) | RDP negotiation fails | RDP negotiation failure | Attention | Certain |
-| [PT-IDN-009](#pt-idn-009) | SSH without a common algorithm | The lists of the two sides have nothing in common | Broken | Certain |
-| [PT-IDN-010](#pt-idn-010) | SSH closes before saying hello | TCP opens and the server closes without sending its banner | Attention | Likely |
-| [PT-IDN-011](#pt-idn-011) | TACACS+ hangs up | The server closes the connection without answering | Broken | Likely |
-| [PT-IDN-012](#pt-idn-012) | 802.1X refuses the device | EAP failure with no success after it | Broken | Certain |
-| [PT-IDN-013](#pt-idn-013) | 802.1X without the other side | Requests of 802.1X with no reply | Attention | Likely |
-| [PT-IDN-014](#pt-idn-014) | Server cannot find the domain controller | Search for the domain without a useful answer | Broken | Likely |
+| Code | Detection | Looks for | Type of finding | Severity | Confidence Level |
+|---|---|---|---|---|---|
+| [PT-IDN-001](#pt-idn-001) | LDAP refuses the login | Bind answered with an error | Operational fault | Broken | Certain |
+| [PT-IDN-002](#pt-idn-002) | Clock too far off for Kerberos | KRB-ERROR 37 | Operational fault | Broken | Certain |
+| [PT-IDN-003](#pt-idn-003) | Kerberos refuses the password | KRB-ERROR 18, 23 or 24 | Operational fault | Attention | Certain |
+| [PT-IDN-004](#pt-idn-004) | Kerberos does not know the service | KRB-ERROR 7 | Operational fault | Attention | Certain |
+| [PT-IDN-005](#pt-idn-005) | Kerberos cipher not supported | KRB-ERROR 14 | Operational fault | Attention | Certain |
+| [PT-IDN-006](#pt-idn-006) | Other Kerberos errors | Remaining KRB-ERROR codes | Protocol event | Note | Certain |
+| [PT-IDN-007](#pt-idn-007) | RADIUS denies access | Access-Reject reply | Operational fault | Attention | Certain |
+| [PT-IDN-008](#pt-idn-008) | RDP negotiation fails | RDP negotiation failure | Operational fault | Attention | Certain |
+| [PT-IDN-009](#pt-idn-009) | SSH without a common algorithm | The lists of the two sides have nothing in common | Operational fault | Broken | Certain |
+| [PT-IDN-010](#pt-idn-010) | SSH closes before saying hello | TCP opens and the server closes without sending its banner | Operational fault | Attention | Likely |
+| [PT-IDN-011](#pt-idn-011) | TACACS+ hangs up | The server closes the connection without answering | Operational fault | Broken | Likely |
+| [PT-IDN-012](#pt-idn-012) | 802.1X refuses the device | EAP failure with no success after it | Operational fault | Broken | Certain |
+| [PT-IDN-013](#pt-idn-013) | 802.1X without the other side | Requests of 802.1X with no reply | Operational fault | Attention | Likely |
+| [PT-IDN-014](#pt-idn-014) | Server cannot find the domain controller | Search for the domain without a useful answer | Operational fault | Broken | Likely |
 
 ---
 
@@ -27,7 +27,7 @@ LDAP, Kerberos, RADIUS, TACACS+, 802.1X, RDP and SSH: who cannot get in, and why
 
 ### PT-IDN-001 · LDAP refuses the login
 
-`ldap-auth` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: LDAP
+`ldap-auth` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: LDAP
 
 **Looks for.** Bind answered with an error.
 
@@ -68,7 +68,7 @@ ldap.resultCode != 0
 
 ### PT-IDN-002 · Clock too far off for Kerberos
 
-`krb-skew` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: Kerberos
+`krb-skew` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: Kerberos
 
 **Looks for.** KRB-ERROR 37.
 
@@ -108,7 +108,7 @@ kerberos.error_code
 
 ### PT-IDN-003 · Kerberos refuses the password
 
-`krb-pass` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: Kerberos
+`krb-pass` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: Kerberos
 
 **Looks for.** KRB-ERROR 18, 23 or 24.
 
@@ -150,7 +150,7 @@ kerberos.error_code
 
 ### PT-IDN-004 · Kerberos does not know the service
 
-`krb-spn` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: Kerberos
+`krb-spn` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: Kerberos
 
 **Looks for.** KRB-ERROR 7.
 
@@ -189,7 +189,7 @@ kerberos.error_code
 
 ### PT-IDN-005 · Kerberos cipher not supported
 
-`krb-enc` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: Kerberos
+`krb-enc` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: Kerberos
 
 **Looks for.** KRB-ERROR 14.
 
@@ -227,7 +227,7 @@ kerberos.error_code
 
 ### PT-IDN-006 · Other Kerberos errors
 
-`krb-err` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: Kerberos
+`krb-err` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: Kerberos
 
 **Looks for.** Remaining KRB-ERROR codes.
 
@@ -268,7 +268,7 @@ kerberos.error_code
 
 ### PT-IDN-007 · RADIUS denies access
 
-`radius-rej` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: RADIUS
+`radius-rej` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: RADIUS
 
 **Looks for.** Access-Reject reply.
 
@@ -307,7 +307,7 @@ radius.code == 3
 
 ### PT-IDN-008 · RDP negotiation fails
 
-`rdp-nego` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: RDP
+`rdp-nego` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: RDP
 
 **Looks for.** RDP negotiation failure.
 
@@ -353,7 +353,7 @@ ip.addr == 10.20.0.80 && tcp.port == 3389
 
 ### PT-IDN-009 · SSH without a common algorithm
 
-`ssh-alg` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: SSH
+`ssh-alg` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: SSH
 
 **Looks for.** The lists of the two sides have nothing in common.
 
@@ -396,7 +396,7 @@ ssh.message_code == 20 && ip.addr == 10.20.0.80
 
 ### PT-IDN-010 · SSH closes before saying hello
 
-`ssh-drop` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
+`ssh-drop` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** TCP opens and the server closes without sending its banner.
 
@@ -445,7 +445,7 @@ ip.addr == 10.20.0.80 && tcp.port == 22 && (tcp.flags.fin == 1 || tcp.flags.rese
 
 ### PT-IDN-011 · TACACS+ hangs up
 
-`tacacs-drop` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TACACS+
+`tacacs-drop` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TACACS+
 
 **Looks for.** The server closes the connection without answering.
 
@@ -488,7 +488,7 @@ tacplus && ip.addr == 10.20.0.80
 
 ### PT-IDN-012 · 802.1X refuses the device
 
-`dot1x-fail` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: 802.1X
+`dot1x-fail` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: 802.1X
 
 **Looks for.** EAP failure with no success after it.
 
@@ -532,7 +532,7 @@ eap.code == 4
 
 ### PT-IDN-013 · 802.1X without the other side
 
-`dot1x-none` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: 802.1X
+`dot1x-none` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: 802.1X
 
 **Looks for.** Requests of 802.1X with no reply.
 
@@ -577,7 +577,7 @@ eap.code == 1
 
 ### PT-IDN-014 · Server cannot find the domain controller
 
-`dc-none` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DNS
+`dc-none` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DNS
 
 **Looks for.** Search for the domain without a useful answer.
 

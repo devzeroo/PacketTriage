@@ -4,15 +4,15 @@
 
 Kubernetes, gRPC, VXLAN and Geneve. 7 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Severity | Confidence Level |
-|---|---|---|---|---|
-| [PT-CLD-001](#pt-cld-001) | Kubernetes service name fails | Names under svc.cluster.local with an error or no answer | Attention | Likely |
-| [PT-CLD-002](#pt-cld-002) | Pod or VM unreachable inside the tunnel | SYN without answer inside VXLAN or Geneve | Broken | Likely |
-| [PT-CLD-003](#pt-cld-003) | Same conversation in two virtual networks | The two directions, or the same direction, with different VNIs | Attention | Clue |
-| [PT-CLD-004](#pt-cld-004) | Tunnel packets fragmented | VXLAN or Geneve carried in pieces | Attention | Certain |
-| [PT-CLD-005](#pt-cld-005) | gRPC service unavailable | Status UNAVAILABLE, DEADLINE\_EXCEEDED or RESOURCE\_EXHAUSTED | Broken | Certain |
-| [PT-CLD-006](#pt-cld-006) | gRPC access denied | Status UNAUTHENTICATED or PERMISSION\_DENIED | Attention | Certain |
-| [PT-CLD-007](#pt-cld-007) | gRPC call with error | Other gRPC status codes | Note | Certain |
+| Code | Detection | Looks for | Type of finding | Severity | Confidence Level |
+|---|---|---|---|---|---|
+| [PT-CLD-001](#pt-cld-001) | Kubernetes service name fails | Names under svc.cluster.local with an error or no answer | Operational fault | Attention | Likely |
+| [PT-CLD-002](#pt-cld-002) | Pod or VM unreachable inside the tunnel | SYN without answer inside VXLAN or Geneve | Operational fault | Broken | Likely |
+| [PT-CLD-003](#pt-cld-003) | Same conversation in two virtual networks | The two directions, or the same direction, with different VNIs | Operational fault | Attention | Clue |
+| [PT-CLD-004](#pt-cld-004) | Tunnel packets fragmented | VXLAN or Geneve carried in pieces | Performance anomaly | Attention | Certain |
+| [PT-CLD-005](#pt-cld-005) | gRPC service unavailable | Status UNAVAILABLE, DEADLINE\_EXCEEDED or RESOURCE\_EXHAUSTED | Operational fault | Broken | Certain |
+| [PT-CLD-006](#pt-cld-006) | gRPC access denied | Status UNAUTHENTICATED or PERMISSION\_DENIED | Operational fault | Attention | Certain |
+| [PT-CLD-007](#pt-cld-007) | gRPC call with error | Other gRPC status codes | Protocol event | Note | Certain |
 
 ---
 
@@ -20,7 +20,7 @@ Kubernetes, gRPC, VXLAN and Geneve. 7 detections. [Back to the library](README.m
 
 ### PT-CLD-001 · Kubernetes service name fails
 
-`k8s-dns` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: DNS
+`k8s-dns` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: DNS
 
 **Looks for.** Names under svc.cluster.local with an error or no answer.
 
@@ -67,7 +67,7 @@ dns.qry.name contains "svc.cluster.local" && (dns.flags.rcode != 0 || !dns.respo
 
 ### PT-CLD-002 · Pod or VM unreachable inside the tunnel
 
-`pod-none` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: VXLAN or Geneve
+`pod-none` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: VXLAN or Geneve
 
 **Looks for.** SYN without answer inside VXLAN or Geneve.
 
@@ -113,7 +113,7 @@ ip.addr == 10.20.1.12 && (vxlan.vni == 5001 || geneve.vni == 5001) && tcp.flags.
 
 ### PT-CLD-003 · Same conversation in two virtual networks
 
-`vni-mix` · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: VXLAN or Geneve
+`vni-mix` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: VXLAN or Geneve
 
 **Looks for.** The two directions, or the same direction, with different VNIs.
 
@@ -160,7 +160,7 @@ ip.addr == 10.244.1.7 && ip.addr == 10.244.2.9 && (vxlan || geneve)
 
 ### PT-CLD-004 · Tunnel packets fragmented
 
-`vxlan-mtu` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: VXLAN or Geneve
+`vxlan-mtu` · Type of finding: **Performance anomaly** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: VXLAN or Geneve
 
 **Looks for.** VXLAN or Geneve carried in pieces.
 
@@ -203,7 +203,7 @@ ip.flags.mf == 1 && ip.proto == 17 && ip.addr == 10.20.1.11
 
 ### PT-CLD-005 · gRPC service unavailable
 
-`grpc-down` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: gRPC without TLS
+`grpc-down` · Type of finding: **Operational fault** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: gRPC without TLS
 
 **Looks for.** Status UNAVAILABLE, DEADLINE\_EXCEEDED or RESOURCE\_EXHAUSTED.
 
@@ -251,7 +251,7 @@ ip.addr == 10.20.0.80 && tcp.port == 50051
 
 ### PT-CLD-006 · gRPC access denied
 
-`grpc-auth` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: gRPC without TLS
+`grpc-auth` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: gRPC without TLS
 
 **Looks for.** Status UNAUTHENTICATED or PERMISSION\_DENIED.
 
@@ -297,7 +297,7 @@ ip.addr == 10.20.0.80 && tcp.port == 50051
 
 ### PT-CLD-007 · gRPC call with error
 
-`grpc-err` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: gRPC without TLS
+`grpc-err` · Type of finding: **Protocol event** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: gRPC without TLS
 
 **Looks for.** Other gRPC status codes.
 
