@@ -249,6 +249,15 @@ The **Files** tab puts together again the files that crossed the network, from H
 - **Incomplete files are said.** When packets are missing, there is no hash and no download, because a wrong hash would look like an answer.
 - **It does not read** Windows shares with encryption (SMB 3), which Boss Mode does not open. The tab says when there is one.
 
+## Search inside the packets
+
+The **Search** tab looks for a word, a pattern or bytes in hexadecimal in the content of the packets, not only in names and addresses: a document number, a user name, `cmd.exe`, `4d 5a 90 00`. It also finds what a plain search misses: text cut between two packets, compressed web answers, attachments of e-mail and what [Boss Mode](#boss-mode) opened. Each result shows the text around it, the time, the conversation and a button for the packet. A capture of several GB is read again from the disk, with a progress bar and a button to stop. Up to 5,000 results are listed.
+
+## E-mails and logins in the clear
+
+- **E-mails** shows the messages that crossed SMTP, POP3 and IMAP: sender, recipient, subject, text and attachments. They are shown as plain text. No link can be clicked and nothing is loaded from the internet, and the page says when a link shows one address and goes to another.
+- **Credentials** lists the logins seen in FTP, Telnet, HTTP, POP3, IMAP, SMTP and LDAP without encryption: user, service, client, server, time and whether the server accepted, when the protocol says so. The password is covered until you click. It never goes to Flima AI, and reports and exported lists carry it covered.
+
 ## Investigation graph and global traffic
 
 **Investigation graph.** It has three views:
@@ -426,8 +435,8 @@ The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so
 | `src/report.js`, `src/pdf.js` | Reports, the same for the page and the command line, and the PDF writer |
 | `src/cli.js`, `src/app/` | Command line, and what makes a hosted copy installable |
 | `src/catalog/` | Titles, evidence, causes and next steps in three languages |
-| `src/app.js`, `src/views.js`, `src/tools.js`, `src/graph-view.js`, `src/graph-iso.js`, `src/geo-view.js`, `src/pane.js`, `src/vt.js`, `src/ai.js`, `src/files-view.js`, `src/page.html`, `src/skin.css` | The page |
-| `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.js`, `src/ui-map.js`, `src/ui-vt.js`, `src/ui-ai.js`, `src/ui-files.js` | The texts of the page |
+| `src/app.js`, `src/views.js`, `src/tools.js`, `src/graph-view.js`, `src/graph-iso.js`, `src/geo-view.js`, `src/pane.js`, `src/vt.js`, `src/ai.js`, `src/files-view.js`, `src/content-view.js`, `src/page.html`, `src/skin.css` | The page |
+| `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.js`, `src/ui-map.js`, `src/ui-vt.js`, `src/ui-ai.js`, `src/ui-files.js`, `src/ui-content.js` | The texts of the page |
 | `examples/` | The four example captures and the scripts that generate them |
 | `library/`, `tools/library.js` | The [library of detections](library/README.md): codes, how each one works, samples and what to expect, and the script that writes its pages |
 | `tests/` | Planted faults, near misses, damaged files, real captures and the runners |
@@ -464,6 +473,8 @@ node tests/boss.js         # Boss Mode: TLS made by OpenSSL, opened, damaged and
 node tests/quic.js         # the same for QUIC and HTTP/3, made by aioquic (pip install aioquic)
 node tests/files.js        # files put together again, compared byte by byte with what was sent
 node tests/files-page.js   # the Files tab in a browser (after build.py --app)
+node tests/content.js      # search, logins and e-mails, against conversations with a known answer
+node tests/content-page.js # the same in a browser: what a password never reaches (after build.py --app)
 node tests/vt.js           # lookup on VirusTotal, against a stand-in (after build.py --app)
 node tests/ai.js           # Flima AI, against stand-ins for the providers (after build.py --app)
 node tests/boss-page.js    # Boss Mode in a browser (after build.py)

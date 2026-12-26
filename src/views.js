@@ -179,7 +179,7 @@ function manifest(){
   // the file can prove by itself that it was not edited: hash of this same text without the last field
   const body=JSON.stringify(m,null,2); return body.slice(0,-2)+',\n  "manifest_sha256": "'+Hash.text(body)+'"\n}\n';
 }
-const mdReport=()=>'# '+tr('rp.t',{x:name})+'\n\n'+$('meta').textContent+'\n\n**'+verdictText()+'**\n\n'+R.D.map((d,i)=>{const x=Engine.txt(d);return `## ${i+1}. [${tr('sv.'+d.sev)}] ${x.t}\n\n- ${tr('rp.n')}: ${nf(d.n)}, ${sec(d.t)}\n- ${tr('rp.e')}: ${x.w}\n- ${tr('rp.k')}: ${[tr(d.conf),...x.up,...x.dn].join('. ')}\n- ${tr('d.cause')}: ${x.c.join('; ')}\n- ${tr('d.next')}: ${x.x.join('; ')}\n- ${tr('d.ws')}: \`${d.ws}\`\n`}).join('\n')+SIGN();
+const mdReport=()=>'# '+tr('rp.t',{x:name})+'\n\n'+$('meta').textContent+'\n\n**'+verdictText()+'**\n\n'+R.D.map((d,i)=>{const x=Engine.txt(d);return `## ${i+1}. [${tr('sv.'+d.sev)}] ${x.t}\n\n- ${tr('rp.n')}: ${nf(d.n)}, ${sec(d.t)}\n- ${tr('rp.e')}: ${x.w}\n- ${tr('rp.k')}: ${[tr(d.conf),...x.up,...x.dn].join('. ')}\n- ${tr('d.cause')}: ${x.c.join('; ')}\n- ${tr('d.next')}: ${x.x.join('; ')}\n- ${tr('d.ws')}: \`${d.ws}\`\n`}).join('\n')+crMd()+SIGN();
 function htmlReport(){
   const T=(h,r)=>r.length?`<table><thead><tr>${h.map(x=>`<th>${esc(tr(x))}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'', S=(k,b)=>b?`<section><h2>${esc(tr(k))}</h2>${b}</section>`:'', E=events(true), L=R.rca;
   const dl=a=>'<dl>'+a.filter(x=>x[1]).map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')+'</dl>', V=VERS();
@@ -193,6 +193,7 @@ ${S('tl.t',T(['ld.t','UTC','tl.event','tl.note'],E.slice(0,500).map(e=>[esc(sec(
 ${S('sc.io',IO?`<p>${esc(tr('io.read',{n:IO.list.length,f:IO.fmt,x:IO.name}))} <code>SHA-256 ${IO.sha}</code></p>`+(T(['io.ind','io.where','ex.hosts','ex.first'],ioH.map(h=>[esc(h.v),esc(h.where.map(w=>tr('io.w.'+w)).join(', ')),esc(I18N.list(h.hosts,5)),esc(utc(h.t)||sec(h.t))]))||`<p>${esc(tr('io.clean'))}</p>`):'')}
 ${S('as.t',T(['as.host','as.name','as.role','as.os','as.mac','as.sv','cv.vol'],R.hosts.list.slice(0,200).map(h=>[esc(h.ip),esc(h.nm),esc(h.role.map(r=>tr('ro.'+r)).join(', ')),esc(osName(h.os)+(h.os?' ('+tr('cf.'+h.os.c)+')':'')),esc([h.mac,makers(h.mac)].filter(Boolean).join(' ')),esc(h.sv.slice(0,8).map(s=>s.port).join(', ')),esc(size(h.tx+h.rx))])))}
 ${S('sc.ex',T(['ex.dest','as.name','ex.first','ex.last','ex.hosts','ex.up','ex.dn'],R.hunt.ext.slice(0,200).map(x=>[esc(x.ip)+(GEO.length?' '+geoText(x.ip):'')+(VT.has(vtIp(x.ip))?'<br>VirusTotal: '+vtOne(vtIp(x.ip)):''),esc(x.nm),esc(utc(x.t0)||sec(x.t0)),esc(utc(x.t1)||sec(x.t1)),esc(I18N.list(x.h,3)),size(x.up),size(x.dn)]))+(R.hunt.ext.length&&GEO.length?`<p class="mut">${esc(tr('geo.on',{x:GEO.map(g=>g.nm+(g.built?' ('+I18N.date(g.built)+')':'')).join(', ')}))}. ${geoBy()}</p>`:''))}
+${S('cr.tab',crHtml(T))}
 ${S('rp.log',T(['UTC','tl.event'],K.log.map(l=>[esc(l.t),esc(lgT(l))])))}
 <p class="mut">${esc(tr('ev.limit'))} ${esc(tr('b.foot'))}</p></body></html>`;
 }

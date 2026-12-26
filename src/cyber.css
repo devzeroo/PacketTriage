@@ -91,3 +91,4 @@
 #cyrun .cyname{position:absolute;bottom:auto;top:-74px;margin:0;font:700 52px/1 var(--disp);text-transform:uppercase;white-space:nowrap;color:#fcee0a;text-shadow:-2px 0 #ff2a6d,2px 0 #22dcff}
 [data-skin=cyber] #cyskip{position:fixed;right:18px;bottom:18px;z-index:66;background:#060509cc;border-color:#22dcff80}
 @media(max-width:850px){#cyrun .cyname{top:-44px;font-size:30px}}
+@media(min-width:851px) and (max-height:930px){[data-skin=cyber] #tabs button{min-height:30px}}

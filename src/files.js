@@ -55,19 +55,21 @@
     const ct=head.get('content-type')||'', cd=head.get('content-disposition')||'', bnd=/^multipart\//i.test(ct)?param(';'+ct.replace(/^[^;]*;?/,''),'boundary'):'', enc=(head.get('content-transfer-encoding')||'').toLowerCase().trim();
     if(bnd&&depth<8){ const m='--'+bnd; let p=s; const next=q=>{ for(;;){ const i=seek(b,q,e,m); if(i<0||i===s||b[i-1]===10) return i; q=i+1; } }; p=next(p); while(p>=0){ let q=p+m.length; if(b[q]===45&&b[q+1]===45) return; while(q<e&&b[q]!==10) q++; q++; const z=next(q); if(z<0){ see.end=1; return mime(b,q,e,see,depth+1); } mime(b,q,z-(b[z-2]===13?2:1),see,depth+1); p=z; } return; }
     const name=param(cd,'filename')||param(ct,'name'); if(/^message\/rfc822/i.test(ct)&&depth<8&&!name) return mime(b,s,e,see,depth+1);
-    if(name&&e>s) see(name,ct.split(';')[0].trim(),enc==='base64'?unb64(b,s,e):enc==='quoted-printable'?unqp(b,s,e):b.subarray(s,e),at,e);
+    if(e<=s) return; const inside=()=>enc==='base64'?unb64(b,s,e):enc==='quoted-printable'?unqp(b,s,e):b.subarray(s,e); if(see.leaf) see.leaf(inside(),enc); if(!name&&see.text&&(!ct||/^text\/(plain|html)/i.test(ct))) see.text(ct||'text/plain',inside()); if(!name&&see.field&&param(cd,'name')) see.field(param(cd,'name'),inside());
+    if(name) see(name,ct.split(';')[0].trim(),inside(),at,e);
   }
 
   // want: null to list; or a set of keys, whose content is kept
-  function collector(want){
+  function collector(want,EAR=null,HUNT=null){
+    // EAR: who listens for logins and messages (logins.js). HUNT: who looks for a text in the content (search.js), and then nothing is hashed
     const L=[], FTP=new Map(), MANY=new Map(); let held=0, jobs=[], over=0, last=0; let now=0; const upto=(f,i)=>{ i=Math.max(i,now); if(i>f.e) f.e=i; }; // now: the packet being read. What TLS had inside comes with the packet where the record began
     // one file. up: 1 when the client sent it
     function open(st,pk,p,up,x){
       const c=up?[pk.src,pk.sp,pk.dst,pk.dp]:[pk.dst,pk.dp,pk.src,pk.sp], id=pk.i+(st.dec?'t':'')+'/'; if(id===last) open.n++; else { last=id; open.n=0; } const key=st.key||id+open.n;
-      return {key,i:pk.i,e:pk.i,t:pk.t,p,tls:st.dec?1:0,up,a:c[0],ap:c[1],b:c[2],port:c[3],size:0,wire:0,head:null,h:Hash.sha256(),crc:-1,out:want&&want.has(key)?sink():null,cut:0,enc:'',z:null,ct:'',cd:'',nm:'',url:'',host:'',...x};
+      return {key,i:pk.i,e:pk.i,t:pk.t,p,tls:st.dec?1:0,up,a:c[0],ap:c[1],b:c[2],port:c[3],size:0,wire:0,head:null,h:HUNT?null:Hash.sha256(),crc:-1,out:want&&want.has(key)?sink():null,cut:0,enc:'',z:null,ct:'',cd:'',nm:'',url:'',host:'',...x};
     }
     function take(f,b,o,e){ // content, already without the compression of the way
-      f.size+=e-o; if(!f.h) return; const u=b.subarray(o,e); if(!f.head||f.head.length<SNIFF) f.head=grown(f.head,u,0,Math.min(u.length,SNIFF-(f.head?f.head.length:0))); f.h.add(u); if(f.out){ f.out.put(u); f.crc=crc(f.crc,u); }
+      f.size+=e-o; if(f.hx&&f.enc) HUNT.body(f,b,o,e); if(!f.h) return; const u=b.subarray(o,e); if(EAR&&f.pic!==0) EAR.pic(f,f.head,u); if(!f.head||f.head.length<SNIFF) f.head=grown(f.head,u,0,Math.min(u.length,SNIFF-(f.head?f.head.length:0))); f.h.add(u); if(f.out){ f.out.put(u); f.crc=crc(f.crc,u); }
     }
     function put(f,b,o,e,pk){ if(!f||e<=o) return; upto(f,pk.i); f.wire+=e-o; if(f.cut) return; if(!f.enc) return take(f,b,o,e); if(f.wire>KEEPZ){ f.z=null; f.big=1; return; } (f.z=f.z||[]).push(b.slice(o,e)); }
     const hole=f=>{ if(f&&!f.cut){ f.cut=1; f.h=null; f.z=null; f.out=null; } };
@@ -75,7 +77,7 @@
       if(!f||f.shut) return; f.shut=1; if(!whole) hole(f); if(!f.wire) return; if(L.length>=FMAX){ over++; return; } L.push(f);
       if(f.enc&&f.z){ const z=f.z; f.z=null; jobs.push(open_(z,f.enc).then(async r=>{ if(!r){ f.shutz=1; f.h=null; f.out=null; return; } for(;;){ const x=await r.read(); if(x.done) break; if(f.size+x.value.length>2e9) throw 0; take(f,x.value,0,x.value.length); } }).catch(()=>{ f.shutz=1; f.h=null; f.out=null; f.size=0; }).then(()=>seal(f))); } else { if(f.enc&&!f.cut){ f.shutz=1; f.h=null; } seal(f); }
     }
-    function seal(f){ f.sha=f.h&&!f.cut?f.h.end():''; f.h=null; }
+    function seal(f){ f.sha=f.h&&!f.cut?f.h.end():''; f.h=null; if(EAR) EAR.shown(f); if(f.hx&&f.enc) HUNT.end(f); }
     async function open_(z,enc){ const list=enc==='deflate'?['deflate','deflate-raw']:[enc==='br'?'brotli':enc]; const b=new Blob(z); for(const k of list){ let d; try{ d=new DecompressionStream(k); }catch{ continue; } if(k==='deflate'){ const h=z[0]; if((h[0]&15)!==8||((h[0]<<8|h[1])%31)) continue; } return b.stream().pipeThrough(d).getReader(); } return null; }
 
     /* HTTP/1 */
@@ -83,8 +85,9 @@
     const isHttp=(b,o,e)=>{ if(b[o]<65||b[o]>90) return false; const h=latin(b,o,Math.min(e,o+8)); return METH.some(m=>h.startsWith(m)||m.startsWith(h)); };
     const room=st=>st.fc||(st.fc=st.peer&&st.peer.fc)||(st.fc={asks:[],n:0,used:-1,loose:!st.sync,sid:new Map()}); // what both sides of a conversation have to know
     const ENC=v=>{ v=(v||'').toLowerCase().replace(/\baws-chunked\b[, ]*/,'').replace(/[, ]+$/,'').trim(); return v==='x-gzip'?'gzip':v==='identity'?'':v; };
-    function from(st,pk,p,up,g,ref,code){ // a body, by its headers. null: not a file
-      const ct=g('content-type')||'', cd=g('content-disposition')||'', f=open(st,pk,p,up,{ct,cd,enc:ENC(g('content-encoding')),ref,code}); if(up&&/^application\/x-www-form-urlencoded/i.test(ct)||/^application\/grpc/i.test(ct)) return null; if(up&&/^multipart\/form-data/i.test(ct)){ f.form=[]; f.enc=''; }
+    function from(st,pk,p,up,g,ref,code){ const f=from1(st,pk,p,up,g,ref,code); if(HUNT&&f&&(p!=='http'||f.enc)) HUNT.begin(f,st,pk,up,p); return f; }
+    function from1(st,pk,p,up,g,ref,code){ // a body, by its headers. null: not a file. note: not a file either, but its text matters
+      const ct=g('content-type')||'', cd=g('content-disposition')||'', f=open(st,pk,p,up,{ct,cd,enc:ENC(g('content-encoding')),ref,code}); if(up&&/^application\/x-www-form-urlencoded/i.test(ct)||/^application\/grpc/i.test(ct)) return HUNT||EAR&&up&&!/grpc/i.test(ct)?{...f,h:null,enc:HUNT?f.enc:'',zip:f.enc,note:[]}:null; if(up&&/^multipart\/form-data/i.test(ct)){ f.form=[]; f.enc=''; }
       const q=asked(ref), k=q?/[?&]uploadId=([^&]+)/.exec(q.url):null, n=k&&/[?&]partNumber=(\d+)/.exec(q.url);
       if(up&&k&&q.me==='POST'&&!n){ const U=MANY.get('up '+k[1]); if(U) for(const x of link(f)) U.f.net.add(x); return U?{fin:U,form:[],wire:0}:null; }
       if(up&&/^STREAMING-/i.test(g('x-amz-content-sha256')||'')) f.aws={l:'',left:0,s:0,n:/^\d+$/.test(g('x-amz-decoded-content-length')||'')?+g('x-amz-decoded-content-length'):-1};
@@ -117,12 +120,12 @@
     function unframe(f,b,o,e,pk){ const w=f.wire+e-o, x=f.aws; while(o<e&&x.s<3){ if(x.s===1){ const n=Math.min(x.left,e-o); body(f,b,o,o+n,pk); o+=n; if(!(x.left-=n)) x.s=2; continue; } const c=b[o++]; if(c!==10){ if(x.l.length<2000) x.l+=String.fromCharCode(c); continue; } const l=x.l.trim(); x.l=''; if(x.s===2){ x.s=l?4:0; continue; } const m=/^([0-9a-f]{1,8})(;.*)?$/i.exec(l); if(!m){ x.s=4; break; } x.left=parseInt(m[1],16); x.s=x.left?1:3; } f.wire=w; }
     const link=f=>[f.a+':'+f.ap+'>'+f.b+':'+f.port,f.b+':'+f.port+'>'+f.a+':'+f.ap];
     function add(f,b,o,e,pk){ if(f) f.aws?unframe(f,b,o,e,pk):body(f,b,o,e,pk); }
-    function body(f,b,o,e,pk){ if(f.U){ f.wire+=e-o; if(!f.cut) gave(f,b,o,e,pk); return; } if(f.form){ f.wire+=e-o; upto(f,pk.i); if(f.wire<=MAIL) f.form.push(b.slice(o,e)); return; } put(f,b,o,e,pk); }
+    function body(f,b,o,e,pk){ if(f.hx&&!f.enc) HUNT.body(f,b,o,e,pk); if(f.note&&!f.enc){ f.wire+=e-o; if(EAR&&f.wire<=HEAD1) f.note.push(b.slice(o,e)); return; } if(f.U){ f.wire+=e-o; if(!f.cut) gave(f,b,o,e,pk); return; } if(f.form){ f.wire+=e-o; upto(f,pk.i); if(f.wire<=MAIL) f.form.push(b.slice(o,e)); return; } put(f,b,o,e,pk); }
     // a form with files: each one is a file of its own
-    function done(st,f,whole,pk){ if(!f) return; if(f.aws&&(f.aws.s!==3||f.aws.n>=0&&f.aws.n!==(f.U?f.at:f.size||0)&&!f.enc)) whole=0; if(pk) upto(f.U?f.U.f:f.fin?f.fin.f:f,pk.i); if(f.U) return pieceEnd(f,whole);
+    function done(st,f,whole,pk){ if(!f) return; if(f.hx&&!f.enc) HUNT.end(f); if(f.note&&!f.enc){ if(EAR&&whole&&!f.cut&&!f.zip&&f.wire<=HEAD1) EAR.form(f,query(latin(cat(...f.note),0,f.wire)),'form'); return; } if(f.aws&&(f.aws.s!==3||f.aws.n>=0&&f.aws.n!==(f.U?f.at:f.size||0)&&!f.enc)) whole=0; if(pk) upto(f.U?f.U.f:f.fin?f.fin.f:f,pk.i); if(f.U) return pieceEnd(f,whole);
       if(f.fin){ const t=whole&&f.wire<=MAIL?latin(cat(...f.form),0,f.wire):''; return sealed(f.fin,[...t.matchAll(/<PartNumber>\s*(\d+)/g)].map(x=>+x[1])); } if(!f.form) return shut(f,whole); if(f.wire>MAIL) return; const b=cat(...f.form); each(b,0,b.length,new Map([['content-type',f.ct]]),f,whole); }
     // lost: where, in b, the capture lost something. Only the attachment that it touches is incomplete
-    function each(b,s,e,head,f,whole,lost){ const see=(nm,ct,u,a,z)=>{ const x={...f,key:f.key+'.'+(f.k=(f.k||0)+1),form:null,nm,ct,cd:'attachment',enc:'',size:0,wire:0,head:null,h:Hash.sha256(),crc:-1,cut:0,shut:0,out:null}; if(want&&want.has(x.key)) x.out=sink(); x.wire=u.length; take(x,u,0,u.length); shut(x,whole&&!see.end&&!(lost&&lost.some(i=>i>=a&&i<=z))); }; mime(b,s,e,see,0,head); }
+    function each(b,s,e,head,f,whole,lost){ const see=(nm,ct,u,a,z)=>{ const x={...f,key:f.key+'.'+(f.k=(f.k||0)+1),form:null,nm,ct,cd:'attachment',enc:'',size:0,wire:0,head:null,h:HUNT?null:Hash.sha256(),crc:-1,cut:0,shut:0,out:null,pic:undefined,hx:null}; if(want&&want.has(x.key)) x.out=sink(); x.wire=u.length; take(x,u,0,u.length); shut(x,whole&&!see.end&&!(lost&&lost.some(i=>i>=a&&i<=z))); }; if(f.form&&EAR){ const F=[]; see.field=(k,u)=>{ if(u.length<=500) F.push([k,charset(u,'')]); }; mime(b,s,e,see,0,head); if(whole) EAR.form(f,F,'form'); return; } mime(b,s,e,see,0,head); }
     function http1(st,x,b,o,e,pk){
       const C=room(st);
       while(o<e) switch(x.s){
@@ -133,11 +136,11 @@
           const was=x.h?x.h.length:0; x.h=grown(x.h,b,o,e); const z=seek(x.h,Math.max(0,was-3),x.h.length,'\r\n\r\n'); if(z<0){ if(x.h.length>HEAD1){ x.s=LOST; x.h=null; C.loose=1; } return; }
           const t=u8text(x.h,0,z), k=t.indexOf('\r\n'), line=k<0?t:t.slice(0,k), H=pairs(k<0?'':t.slice(k+2)), g=n=>H.get(n), m=/^HTTP\/1\.\d (\d{3})/.exec(line), q=/^([A-Z]+) (\S+)/.exec(line); o+=z+4-was; x.h=null; x.f=null; if(!m&&!q){ x.s=LOST; break; }
           const te=/chunked/i.test(g('transfer-encoding')||''), cl=/^\d+$/.test(g('content-length')||'')?+g('content-length'):-1; let none=0, code=0, ref;
-          if(q){ ref=ask(g,q[1],q[2],g('host')||''); C.asks.push(ref); if(q[1]==='CONNECT'){ x.s=OFF; return; } none=!te&&cl<=0; } else { code=+m[1]; if(code===101){ x.s=OFF; return; } if(code<200) break; ref=C.n++; if(C.loose){ ref=C.asks.length-1; if(ref===C.used) ref=-1; else C.used=ref; } const a=C.asks[ref]; if(a&&a.me==='CONNECT'&&code<300){ x.s=OFF; return; } none=code===204||code===304||cl===0&&!te||a&&a.me==='HEAD'; }
-          if(none) break; x.f=from(st,pk,'http',q?1:0,g,q?ref:{C,n:ref},code); if(te) x.s=SIZE; else if(cl>0){ x.s=BODY; x.left=cl; } else x.s=REST; x.l=''; break; }
+          if(q){ ref=ask(g,q[1],q[2],g('host')||''); if(EAR){ EAR.ask(ref,g,pk,st,'http'); if(C.soon&&C.soon.has(C.asks.length)) EAR.code(ref,C.soon.get(C.asks.length)); } C.asks.push(ref); if(q[1]==='CONNECT'){ x.s=OFF; return; } none=!te&&cl<=0; } else { code=+m[1]; if(code===101){ x.s=OFF; return; } if(code<200) break; ref=C.n++; if(C.loose){ ref=C.asks.length-1; if(ref===C.used) ref=-1; else C.used=ref; } const a=C.asks[ref]; if(EAR&&ref>=0){ if(a) EAR.code(a,code); else if(!C.loose) (C.soon=C.soon||new Map()).set(ref,code); } if(a&&a.me==='CONNECT'&&code<300){ x.s=OFF; return; } none=code===204||code===304||cl===0&&!te||a&&a.me==='HEAD'; }
+          if(none) break; x.f=from(st,pk,'http',q?1:0,g,q?ref:{C,n:ref},code); if(te&&HUNT&&x.f&&!x.f.hx){ HUNT.begin(x.f,st,pk,q?1:0,'http'); x.f.hx.seam=1; } if(te) x.s=SIZE; else if(cl>0){ x.s=BODY; x.left=cl; } else x.s=REST; x.l=''; break; }
         case BODY: { const n=Math.min(x.left,e-o); add(x.f,b,o,o+n,pk); o+=n; if(!(x.left-=n)){ if(x.ch){ x.s=CEND; x.l=''; } else { done(st,x.f,1,pk); x.f=null; x.s=H1; } } break; }
         case SIZE: case CEND: case TRAIL: { let c=b[o++]; if(c!==10){ if(x.l.length<HEAD1) x.l+=String.fromCharCode(c); break; } const l=x.l.replace(/\r$/,''); x.l='';
-          if(x.s===CEND){ x.ch=0; if(l){ hole(x.f); done(st,x.f,0,pk); x.f=null; x.s=LOST; return; } x.s=SIZE; } else if(x.s===SIZE){ const n=/^\s*([0-9a-f]{1,8})\s*(;.*)?$/i.exec(l); if(!n){ done(st,x.f,0,pk); x.f=null; x.s=LOST; return; } x.left=parseInt(n[1],16); if(x.left){ x.ch=1; x.s=BODY; } else x.s=TRAIL; } else if(!l){ done(st,x.f,1,pk); x.f=null; x.s=H1; } break; }
+          if(x.s===CEND){ x.ch=0; if(l){ hole(x.f); done(st,x.f,0,pk); x.f=null; x.s=LOST; return; } x.s=SIZE; } else if(x.s===SIZE){ const n=/^\s*([0-9a-f]{1,8})\s*(;.*)?$/i.exec(l); if(!n){ done(st,x.f,0,pk); x.f=null; x.s=LOST; return; } x.left=parseInt(n[1],16); if(x.f&&x.f.hx&&x.f.hx.seam) HUNT.seam(x.f); if(x.left){ x.ch=1; x.s=BODY; } else x.s=TRAIL; } else if(!l){ done(st,x.f,1,pk); x.f=null; x.s=H1; } break; }
         case REST: add(x.f,b,o,e,pk); return;
       }
     }
@@ -154,8 +157,8 @@
         if(F.left) return; x.fr=null; const close=whole=>{ const f=x.at.get(F.sid); if(!f) return; x.at.delete(F.sid); done(st,f,whole&&(f.cl<0||f.cl===undefined||f.wire===f.cl),pk); };
         if(F.t===3) close(0); if(F.t===0&&F.fl&1) close(1);
         if(F.t===1||F.t===9||F.t===5){ let p=0, z=F.b?F.b.length:0; if(F.t!==9){ if(F.fl&8){ z-=F.b[0]; p++; } if(F.t===1&&F.fl&32) p+=5; if(F.t===5) p+=4; x.hb=null; x.end=F.t===1&&F.fl&1; x.push=F.t===5; } if(z>p) x.hb=grown(x.hb,F.b,p,z); if(!(F.fl&4)) continue; const hb=x.hb||new Uint8Array(0); x.hb=null;
-          const hs=hpack(x.hk,hb,0,hb.length); if(x.hk.bad){ x.off=1; return gone(st,x); } if(x.push) continue; const g=k=>(hs.find(y=>y[0]===k)||[])[1], me=g(':method'), code=+g(':status')||0;
-          if(me) C.sid.set(F.sid,ask(g,me,g(':path')||'/',g(':authority')||g('host')||'')); if((me||code>=200)&&!x.end){ const f=from(st,pk,'h2',me?1:0,g,me?C.sid.get(F.sid):{C,sid:F.sid},code); if(f){ const l=g('content-length'); f.cl=/^\d+$/.test(l||'')?f.wire+ +l:-1; x.at.set(F.sid,f); } } if(x.end) close(1); }
+          const hs=hpack(x.hk,hb,0,hb.length); if(x.hk.bad){ x.off=1; return gone(st,x); } if(HUNT) HUNT.heads(st,hs,pk); if(x.push) continue; const g=k=>(hs.find(y=>y[0]===k)||[])[1], me=g(':method'), code=+g(':status')||0;
+          if(me){ const r=ask(g,me,g(':path')||'/',g(':authority')||g('host')||''); if(EAR) EAR.ask(r,g,pk,st,'h2'); C.sid.set(F.sid,r); } else if(EAR&&code>=200) EAR.code(C.sid.get(F.sid),code); if((me||code>=200)&&!x.end){ const f=from(st,pk,'h2',me?1:0,g,me?C.sid.get(F.sid):{C,sid:F.sid},code); if(f){ const l=g('content-length'); f.cl=/^\d+$/.test(l||'')?f.wire+ +l:-1; x.at.set(F.sid,f); } } if(x.end) close(1); }
       }
     }
     function gone(st,x){ for(const f of x.at.values()) done(st,f,0); x.at.clear(); }
@@ -164,7 +167,7 @@
     /* HTTP/3 (quic.js), where the headers can come after the body that they describe: until then the body waits. S: a stream, N: its connection */
     const h3at=(N,S,pk)=>({dec:1,key:pk.i+'q'+S.id+(S.d?'b':'a')}), h3cut=f=>{ hole(f); if(f&&f.form) f.wire=MAIL+1; };
     function h3head(N,S,L,pk){
-      const C=N.fc||(N.fc={sid:new Map()}), g=k=>(L.find(y=>y[0]===k)||[])[1], me=g(':method'), code=+g(':status')||0; if(me) C.sid.set(S.id,ask(g,me,g(':path')||'/',g(':authority')||g('host')||''));
+      const C=N.fc||(N.fc={sid:new Map()}), g=k=>(L.find(y=>y[0]===k)||[])[1], me=g(':method'), code=+g(':status')||0; if(HUNT) HUNT.heads({dec:1},L,pk); if(me){ const r=ask(g,me,g(':path')||'/',g(':authority')||g('host')||''); if(EAR){ EAR.ask(r,g,pk,{dec:1},'h3'); if(C.soon&&C.soon.has(S.id)) EAR.code(r,C.soon.get(S.id)); } C.sid.set(S.id,r); } else if(EAR&&code>=200){ const r=C.sid.get(S.id); if(r) EAR.code(r,code); else (C.soon=C.soon||new Map()).set(S.id,code); }
       if(!S.fl&&(me&&me!=='CONNECT'||code>=200)){ const f=S.fl=from(h3at(N,S,pk),pk,'h3',me?1:0,g,me?C.sid.get(S.id):{C,sid:S.id},code); if(f){ const l=g('content-length'); f.cl=/^\d+$/.test(l||'')?f.wire+ +l:-1; if(f.U) f.U.f.nets.push(N.net); else f.net=N.net; } else S.fl=0; }
       if(S.fl===undefined) return; const w=S.fw; S.fw=null; if(w) for(const [x,q] of w) if(x) add(S.fl,x,0,x.length,q); else h3cut(S.fl); if(S.fe!==undefined) h3end(S,S.fe);
     }
@@ -185,8 +188,8 @@
         if(x.left){ const n=Math.min(x.left,e-o); if(x.m) x.m.push(b.slice(o,o+n)); x.n+=n; if(x.n>MAIL) x.m=null; o+=n; if(!(x.left-=n)&&x.last) sent(st,x,pk); continue; }
         if(x.data&&!srv){ if(C.no){ x.data=0; continue; } if(x.lost&&C.fin){ sent(st,x,pk); continue; } o=dotted(x,b,o,e); if(o<0) return; sent(st,x,pk); continue; }
         const c=b[o++]; if(c!==10){ if(x.l.length<2000) x.l+=String.fromCharCode(c); if(x.l.length===1&&c===22){ x.off=1; return; } continue; } const l=x.l.replace(/\r$/,''); x.l='';
-        if(srv){ const k=+l.slice(0,3); C.fin=k!==354; if(k===354) C.no=0; else if(k>=400&&C.ask){ C.no=1; } if(l[3]!=='-') C.ask=0; continue; }
-        const m=/^BDAT (\d+)( LAST)?/i.exec(l); if(m){ if(!x.m||x.dots!==0) { x.m=[]; x.n=0; x.dots=0; x.lost=null; } x.left=+m[1]; x.last=!!m[2]; if(!x.left&&x.last) sent(st,x,pk); } else if(/^DATA\s*$/i.test(l)){ x.data=1; x.m=[]; x.n=0; x.tl=x.lost=null; C.no=C.fin=0; x.dots=1; C.ask=1; } else if(/^MAIL FROM:\s*<([^>]*)>/i.test(l)) x.who=/<([^>]*)>/.exec(l)[1]; else if(/^RSET/i.test(l)) x.m=null;
+        if(srv){ const k=+l.slice(0,3); C.fin=k!==354; if(C.out&&C.out.length&&k!==354&&k&&l[3]!=='-'){ const M=C.out.shift(); M.code=k; M.ans=l.slice(4,204); } if(k===354) C.no=0; else if(k>=400&&C.ask){ C.no=1; } if(l[3]!=='-') C.ask=0; continue; }
+        const m=/^BDAT (\d+)( LAST)?/i.exec(l); if(m){ if(!x.m||x.dots!==0) { x.m=[]; x.n=0; x.dots=0; x.lost=null; } x.left=+m[1]; x.last=!!m[2]; if(!x.left&&x.last) sent(st,x,pk); } else if(/^DATA\s*$/i.test(l)){ x.data=1; x.m=[]; x.n=0; x.tl=x.lost=null; C.no=C.fin=0; x.dots=1; C.ask=1; } else if(/^MAIL FROM:\s*<([^>]*)>/i.test(l)) { x.who=/<([^>]*)>/.exec(l)[1]; x.rc=[]; } else if(/^RCPT TO:\s*<([^>]*)>/i.test(l)){ if(x.rc&&x.rc.length<200) x.rc.push(/<([^>]*)>/.exec(l)[1].slice(0,200)); } else if(/^RSET/i.test(l)) x.m=null;
       }
     }
     // text that ends in a line with only a dot. Answers where it ended, or -1 when it goes on
@@ -195,14 +198,14 @@
       if(z<0){ const n=w.length-Math.min(4,w.length); if(x.m&&n) x.m.push(w.slice(0,n)); x.n+=n; if(x.n>MAIL) x.m=null; x.tl=w.slice(n); return -1; } if(x.m) x.m.push(w.slice(0,z+2)); x.n+=z+2; x.tl=null; x.dots=1; return o+z+5-old.length;
     }
     function sent(st,x,pk){
-      x.data=0; x.last=0; const m=x.m, lost=x.lost; x.m=x.lost=null; if(!m||!m.length) return; letter(st,pk,'smtp',1,x.dots?undot(m,lost):cat(...m),x.who,lost);
+      x.data=0; x.last=0; const m=x.m, lost=x.lost; x.m=x.lost=null; if(!m||!m.length) return; const M=letter(st,pk,'smtp',1,x.dots?undot(m,lost):cat(...m),x.who,lost), C=room(st); if(M){ if(!M.rcpt.length) M.rcpt=x.rc||[]; if(M.n===1) (C.out=C.out||[]).push(M); }
     }
     function undot(m,lost){ const b=cat(...m), r=new Uint8Array(b.length); let n=0, k=0; for(let i=0;i<=b.length;i++){ while(lost&&lost[k]===i) lost[k++]=n; if(i===b.length) break; if(b[i]===46&&(i===0||b[i-1]===10)&&b[i+1]===46) continue; r[n++]=b[i]; } return r.subarray(0,n); }
     // something of a message was lost: the place is kept, and the rest goes on. stop: nothing more of it is coming
     function rip(x){ if(!x.m) return; if(x.tl){ x.m.push(x.tl); x.n+=x.tl.length; x.tl=null; } (x.lost=x.lost||[]).push(x.n); if(!x.n) x.m=null; }
     function stop(st,x){ if(x.k==='imap'){ if(x.left&&x.m&&x.n) lit(st,x,1); return; } if(!x.data&&!x.left||!x.m||!x.pk) return; rip(x); if(x.k==='pop') popped(st,x,x.pk); else sent(st,x,x.pk); }
     // the attachments of one message
-    function letter(st,pk,p,up,b,who,lost){ const h=seek(b,0,Math.min(b.length,HEAD1),'\r\n\r\n'), g=h>0?pairs(u8text(b,0,h)):new Map(), from=g.get('from')||''; each(b,0,b.length,null,open(st,pk,p,up,{ref:null,mail:1,host:who||(/<([^>]*)>/.exec(from)||['',from])[1].slice(0,200),url:words(g.get('subject')||'').slice(0,200)}),1,lost); }
+    function letter(st,pk,p,up,b,who,lost){ const h=seek(b,0,Math.min(b.length,HEAD1),'\r\n\r\n'), g=h>0?pairs(u8text(b,0,h)):new Map(), from=g.get('from')||''; const f=open(st,pk,p,up,{ref:null,mail:1,host:who||(/<([^>]*)>/.exec(from)||['',from])[1].slice(0,200),url:words(g.get('subject')||'').slice(0,200)}), M=EAR?EAR.letter(f,b,g,who,lost):null; if(HUNT) HUNT.letter(b,g,pk,st); each(b,0,b.length,null,f,1,lost); return M; }
 
     /* POP3: after an answer that is not one line alone comes a list or a message, and only a message has headers */
     function pop(st,x,b,o,e,pk){
@@ -225,21 +228,23 @@
     // the end of a literal. over: and of the answer, because the capture lost what came next
     function lit(st,x,over){ const y=x.m?cat(...x.m):null; if(y&&(x.lost||over)) y.lost=[...x.lost||[],...over?[y.length]:[]]; x.t+='\x01'+x.lit.length+'\x02'; x.lit.push(y); x.m=x.lost=null; if(over){ x.left=0; said(st,x,x.t+')',x.pk); } }
     function said(st,x,t,pk){
-      const C=room(st), lit=x.lit; x.t=''; x.lit=[]; if(st.sp===143){ if(C.z&&/^\S+ OK/i.test(t)&&t[0]!=='*') C.off=1; if(/^\* \d+ FETCH /i.test(t)) fetched(st,C.im,t,lit,pk); } else if(/^\S+ COMPRESS /i.test(t)) C.z=1; else if(/^\S+ APPEND /i.test(t)&&lit.length&&lit[lit.length-1]) letter(st,pk,'imap',1,lit[lit.length-1],'',lit[lit.length-1].lost);
+      const C=room(st), lit=x.lit; x.t=''; x.lit=[]; if(st.sp===143){ if(C.z&&/^\S+ OK/i.test(t)&&t[0]!=='*') C.off=1; if(/^\* \d+ FETCH /i.test(t)) fetched(st,C.im,t,lit,pk); } else if(/^\S+ COMPRESS /i.test(t)) C.z=1; else if(/^\S+ (SELECT|EXAMINE) /i.test(t)) C.im.box=t.replace(/^\S+ \S+ /,'').slice(0,200)+' '; else if(/^\S+ APPEND /i.test(t)&&lit.length&&lit[lit.length-1]) letter(st,pk,'imap',1,lit[lit.length-1],'',lit[lit.length-1].lost);
     }
     // the answer as lists inside lists. A literal is the bytes themselves
     function lists(s,lit){ let i=0; const go=d=>{ const r=[]; while(i<s.length&&r.length<5000){ const c=s[i]; if(c===' '){ i++; continue; } if(c===')'){ i++; return r; } if(c==='('){ i++; r.push(d<40?go(d+1):[]); continue; } if(c==='"'){ let v=''; i++; while(i<s.length&&s[i]!=='"'){ if(s[i]==='\\') i++; v+=s[i++]||''; } i++; r.push(v); continue; } if(c==='\x01'){ const z=s.indexOf('\x02',i); r.push(lit[+s.slice(i+1,z)]||null); i=z+1; continue; } let v='', q=0; while(i<s.length&&(q||!' ()"\x01'.includes(s[i]))){ if(s[i]==='[') q=1; else if(s[i]===']') q=0; v+=s[i++]; } if(!v) i++; r.push(v==='NIL'?'':v); } return r; }; return go(0); }
     const str=v=>typeof v==='string'?v:v instanceof Uint8Array?u8text(v,0,v.length):'', plist=L=>Array.isArray(L)?L.reduce((s,k,i)=>i&1?s:s+';'+str(k)+'="'+str(L[i+1]).replace(/(["\\])/g,'\\$1')+'"',''):'';
     function parts(n,at,M){ if(!Array.isArray(n)||at.length>40) return; const p=at?at+'.':''; if(Array.isArray(n[0])){ for(let i=0;Array.isArray(n[i]);i++) parts(n[i],p+(i+1),M); return; }
-      const d=n.find((v,i)=>i>6&&Array.isArray(v)&&/^(attachment|inline)$/i.test(str(v[0]))), me=at||'1', ct=(str(n[0])+'/'+str(n[1])).toLowerCase(); M.set(me,{nm:param(d?plist(d[1]):'','filename')||param(plist(n[2]),'name'),ct,enc:str(n[5]).toLowerCase(),n:+str(n[6])||-1}); if(ct==='message/rfc822'&&Array.isArray(n[8])) parts(n[8],Array.isArray(n[8][0])?me:me+'.1',M); }
+      const d=n.find((v,i)=>i>6&&Array.isArray(v)&&/^(attachment|inline)$/i.test(str(v[0]))), me=at||'1', ct=(str(n[0])+'/'+str(n[1])).toLowerCase(); M.set(me,{nm:param(d?plist(d[1]):'','filename')||param(plist(n[2]),'name'),ct,cs:param(plist(n[2]),'charset'),enc:str(n[5]).toLowerCase(),n:+str(n[6])||-1}); if(ct==='message/rfc822'&&Array.isArray(n[8])) parts(n[8],Array.isArray(n[8][0])?me:me+'.1',M); }
     function fetched(st,I,t,lit,pk){
-      const no=/^\* (\d+)/.exec(t)[1], L=lists(t.slice(t.indexOf('(')+1),lit), kv=[]; for(let i=0;i+1<L.length;i+=2) kv.push([str(L[i]).toUpperCase(),L[i+1]]); const u=kv.find(y=>y[0]==='UID'), id=u?'u'+str(u[1]):'n'+no; let A=I.at.get(id); if(!A){ if(I.at.size>5000) I.at.clear(); I.at.set(id,A={M:new Map(),n:-1}); }
-      for(const [k,v] of kv){ if((k==='BODYSTRUCTURE'||k==='BODY')&&Array.isArray(v)&&(k==='BODYSTRUCTURE'||!A.M.size)) parts(v,'',A.M); else if(k==='RFC822.SIZE') A.n=+str(v); const h=/^BODY\[([\d.]+)\.MIME\]$/.exec(k); if(h&&!(A.M.get(h[1])||{}).nm){ const g=pairs(str(v)), ct=g.get('content-type')||''; A.M.set(h[1],{nm:param(g.get('content-disposition')||'','filename')||param(ct,'name'),ct:ct.split(';')[0],enc:(g.get('content-transfer-encoding')||'').toLowerCase().trim(),n:-1}); } }
-      for(const [k,v] of kv){ const m=/^(?:BODY\[([\d.]*)\]|(BINARY)\[([\d.]+)\]|RFC822)(?:<(\d+)>)?$/.exec(k); if(!m||!v||Array.isArray(v)) continue; const y=typeof v==='string'?Uint8Array.from(v,c=>c.charCodeAt(0)):v, sec=m[1]||m[3]||'', a=sec?A.M.get(sec):null; if(sec&&!(a&&a.nm)) continue; const w={st,pk,sec,a,bin:!!m[2],all:sec?m[2]?-1:a.n:A.n};
+      const no=/^\* (\d+)/.exec(t)[1], L=lists(t.slice(t.indexOf('(')+1),lit), kv=[]; for(let i=0;i+1<L.length;i+=2) kv.push([str(L[i]).toUpperCase(),L[i+1]]); const u=kv.find(y=>y[0]==='UID'), id=(I.box||'')+(u?'u'+str(u[1]):'n'+no); let A=I.at.get(id); if(!A){ if(I.at.size>5000) I.at.clear(); I.at.set(id,A={M:new Map(),n:-1}); }
+      for(const [k,v] of kv){ if((k==='BODYSTRUCTURE'||k==='BODY')&&Array.isArray(v)&&(k==='BODYSTRUCTURE'||!A.M.size)) parts(v,'',A.M); else if(k==='RFC822.SIZE') A.n=+str(v); else if(EAR&&/^(BODY\[HEADER|RFC822\.HEADER)/.test(k)&&v){ const g=pairs(str(v)); if(A.g) for(const [a,b] of A.g) if(!g.has(a)) g.set(a,b); A.g=g; if(A.ml) EAR.heads(A.ml,g); } else if(EAR&&k==='ENVELOPE'&&Array.isArray(v)&&!A.g){ const p=L=>Array.isArray(L)?L.map(a=>Array.isArray(a)?(str(a[0])?'"'+str(a[0])+'" ':'')+'<'+str(a[2])+'@'+str(a[3])+'>':'').join(', '):''; A.g=new Map([['date',str(v[0])],['subject',str(v[1])],['from',p(v[2])],['reply-to',p(v[4])],['to',p(v[5])],['cc',p(v[6])],['message-id',str(v[9])]]); if(A.ml) EAR.heads(A.ml,A.g); } const h=/^BODY\[([\d.]+)\.MIME\]$/.exec(k); if(h&&!(A.M.get(h[1])||{}).nm){ const g=pairs(str(v)), ct=g.get('content-type')||''; A.M.set(h[1],{nm:param(g.get('content-disposition')||'','filename')||param(ct,'name'),ct:ct.split(';')[0],enc:(g.get('content-transfer-encoding')||'').toLowerCase().trim(),n:-1}); } }
+      for(const [k,v] of kv){ const m=/^(?:BODY\[([\d.]*)\]|(BINARY)\[([\d.]+)\]|RFC822)(?:<(\d+)>)?$/.exec(k); if(!m||!v||Array.isArray(v)) continue; const y=typeof v==='string'?Uint8Array.from(v,c=>c.charCodeAt(0)):v, sec=m[1]||m[3]||'', a=sec?A.M.get(sec):null; const read=sec&&!(a&&a.nm)&&(HUNT||EAR&&(a?/^text\/(plain|html)$/.test(a.ct):sec==='1')); if(sec&&!(a&&a.nm)&&!read) continue; const w={st,pk,sec,A,read,a:a||{enc:'',ct:'text/plain',nm:'',n:-1},bin:!!m[2],all:sec?m[2]||!a?-1:a.n:A.n};
         if(m[4]===undefined){ taken(w,y); continue; } const key=id+' '+sec, at=+m[4]; let P=I.got.get(key); if(!at){ if(P) taken(P,cat(...P.l),1); I.got.set(key,P={...w,l:[],k:0,lost:0}); } if(!P||P.k!==at||P.k+y.length>MAIL) continue; P.l.push(y); P.k+=y.length; if(y.lost) P.lost=1; P.pk=pk; if(P.all>0&&P.k>=P.all){ I.got.delete(key); taken(P,cat(...P.l)); } }
     }
+    // A text of the message is not a file, and takes no number.
     // late: nothing says that it is whole. A message with parts says by itself where each one ends
-    function taken(w,b,late){ const lost=b.lost||w.lost&&[0,b.length]; if(!w.sec) return letter(w.st,w.pk,'imap',0,b,'',lost); const a=w.a, u=w.bin?b:a.enc==='base64'?unb64(b,0,b.length):a.enc==='quoted-printable'?unqp(b,0,b.length):b, f=open(w.st,w.pk,'imap',0,{ref:null,mail:1,nm:a.nm,ct:a.ct}); if(late&&w.all!==b.length) f.part=[]; put(f,u,0,u.length,w.pk); if(lost) hole(f); shut(f,1); }
+    function taken(w,b,late){ const lost=b.lost||w.lost&&[0,b.length]; if(!w.sec) return void letter(w.st,w.pk,'imap',0,b,'',lost); const a=w.a, u=w.bin?b:a.enc==='base64'?unb64(b,0,b.length):a.enc==='quoted-printable'?unqp(b,0,b.length):b; if(HUNT&&u!==b) HUNT.whole(u,w.pk,w.st,'mail'); if(w.read&&!EAR) return;
+      const was=[last,open.n], f=open(w.st,w.pk,'imap',0,{ref:null,mail:1,nm:a.nm,ct:a.ct}); if(w.read){ [last,open.n]=was; f.key+='~'+w.sec; } if(EAR){ const M=EAR.partial(w.A,f); if(M){ f.ml=M; if(lost) M.st='cut'; if(w.read){ if(!M.secs) M.secs=new Set(); if(!M.secs.has(w.sec)&&!(late&&w.all!==b.length&&w.all>0&&!b.length)){ M.secs.add(w.sec); M.size+=u.length; EAR.text(M,a.ct,u,a.cs); } } } } if(w.read) return; if(late&&w.all!==b.length) f.part=[]; put(f,u,0,u.length,w.pk); if(lost) hole(f); shut(f,1); }
 
     /* TFTP: the name goes to port 69, and the blocks come from another one. A block shorter than the others is the last */
     const TF=new Map(), tfEnd=(t,whole)=>{ if(t.f){ if(!whole) hole(t.f); shut(t.f,whole); t.f=null; } t.end=1; t.h.clear(); };
@@ -309,37 +314,37 @@
     /* which of them a direction is */
     function begin(st,b,o,e,pk){
       const d=FTP.get(pk.dst+':'+pk.dp)||FTP.get(pk.src+':'+pk.sp), pt=p=>st.sp===p||st.dp===p; if(d&&!pt(21)){ const up=pk.src===d.cl?1:0, f=open(st,pk,'ftp',up,{ref:d}); f.ctl=d.ctl; return {k:'raw',f}; }
-      if(pt(445)||pt(139)){ const C=room(st), base=st.sp===445||st.sp===139?pk.dst+'>'+pk.src+' ':pk.src+'>'+pk.dst+' '; if(!PAIR.has(base)) PAIR.set(base,{base,n:0}); C.two=PAIR.get(base); return {k:'smb',left:0,m:null,h:null,lost:!st.sync}; } if(pt(110)) return {k:'pop',l:'',m:null,n:0}; if(pt(143)) return {k:'imap',l:'',t:'',lit:[],m:null,left:0};
+      if(HUNT&&(pt(445)||pt(139))) return null; if(pt(445)||pt(139)){ const C=room(st), base=st.sp===445||st.sp===139?pk.dst+'>'+pk.src+' ':pk.src+'>'+pk.dst+' '; if(!PAIR.has(base)) PAIR.set(base,{base,n:0}); C.two=PAIR.get(base); return {k:'smb',left:0,m:null,h:null,lost:!st.sync}; } if(pt(110)) return {k:'pop',l:'',m:null,n:0}; if(pt(143)) return {k:'imap',l:'',t:'',lit:[],m:null,left:0};
       if(pt(21)) return {k:'ftp',l:''}; if(pt(25)||pt(587)) return {k:'smtp',l:'',m:null,n:0,left:0};
       const p2=st.peer&&st.peer.fx, two={k:'h2',hk:{t:[],z:0,m:65536,bad:0},at:new Map(),h:null,fr:null,pre:0}; if(e-o>=14&&b[o]===80&&latin(b,o,o+14)==='PRI * HTTP/2.0') return {...two,pre:24}; if(h2(st)||p2&&p2.k==='h2') return b[o]===80&&b[o+1]===82?{...two,pre:24}:isHttp(b,o,e)?{k:'h1',s:H1,h:null,f:null,l:'',ch:0}:two;
       return isHttp(b,o,e)?{k:'h1',s:H1,h:null,f:null,l:'',ch:0}:null;
     }
     return {
       set at(no){ now=no; }, h3head, h3body, h3hole, h3end, udp,
-      bytes(st,b,o,e,pk){ let x=st.fx; if(!x){ x=st.fx=begin(st,b,o,e,pk); if(!x) return; } if(x.off) return; x.pk=pk;
+      bytes(st,b,o,e,pk){ if(EAR) EAR.bytes(st,b,o,e,pk); let x=st.fx; if(!x){ x=st.fx=begin(st,b,o,e,pk); if(!x) return; } if(x.off) return; x.pk=pk;
         if(x.k==='h1') http1(st,x,b,o,e,pk); else if(x.k==='h2') http2(st,x,b,o,e,pk); else if(x.k==='raw') put(x.f,b,o,e,pk); else if(x.k==='smtp') mail(st,x,b,o,e,pk); else if(x.k==='smb') smb(st,x,b,o,e,pk); else if(x.k==='pop') pop(st,x,b,o,e,pk); else if(x.k==='imap') imap(st,x,b,o,e,pk);
         else for(;o<e;o++){ if(b[o]!==10){ if(x.l.length<2000) x.l+=String.fromCharCode(b[o]); continue; } ftp(st,x,pct(x.l.replace(/\r$/,'').replace(/%/g,'%25')),pk); x.l=''; } },
-      gap(st,n){ const x=st.fx; if(!x||x.off) return; if(x.k==='h1') lost1(st,x,n); else if(x.k==='h2') lost2(st,x,n); else if(x.k==='raw') hole(x.f); else if(x.k==='smb') lostS(st,x,n); else if(x.k==='imap'){ rip(x); if(x.left>=n){ if(!(x.left-=n)) lit(st,x); } else { if(x.m&&x.left) lit(st,x,1); x.left=0; x.l=x.t=''; x.lit=[]; x.m=null; } }
+      gap(st,n){ if(EAR) EAR.gap(st); const x=st.fx; if(!x||x.off) return; if(x.k==='h1') lost1(st,x,n); else if(x.k==='h2') lost2(st,x,n); else if(x.k==='raw') hole(x.f); else if(x.k==='smb') lostS(st,x,n); else if(x.k==='imap'){ rip(x); if(x.left>=n){ if(!(x.left-=n)) lit(st,x); } else { if(x.m&&x.left) lit(st,x,1); x.left=0; x.l=x.t=''; x.lit=[]; x.m=null; } }
         else if(x.left){ rip(x); if(x.left>=n){ if(!(x.left-=n)&&x.last) sent(st,x,x.pk); } else { x.left=0; if(x.m) sent(st,x,x.pk); } } else if(x.data) rip(x); else { x.l=''; x.m=null; x.more=0; } },
       // the end of a direction. whole: its last byte was seen
-      close(st,whole,i){ const x=st.fx; st.fx=null; if(!x) return; if(x.f&&i) upto(x.f,i); if(x.k==='h1'){ if(x.f) done(st,x.f,x.s===REST&&whole); } else if(x.k==='h2') gone(st,x); else if(x.k==='raw') shut(x.f,whole); else if(x.k==='smtp'||x.k==='pop'||x.k==='imap') stop(st,x); if(x.k==='imap'&&st.fc&&st.fc.im){ for(const P of st.fc.im.got.values()) taken(P,cat(...P.l),1); st.fc.im.got.clear(); } },
+      close(st,whole,i){ if(EAR) EAR.close(st); const x=st.fx; st.fx=null; if(!x) return; if(x.f&&i) upto(x.f,i); if(x.k==='h1'){ if(x.f) done(st,x.f,x.s===REST&&whole); } else if(x.k==='h2') gone(st,x); else if(x.k==='raw') shut(x.f,whole); else if(x.k==='smtp'||x.k==='pop'||x.k==='imap') stop(st,x); if(x.k==='imap'&&st.fc&&st.fc.im){ for(const P of st.fc.im.got.values()) taken(P,cat(...P.l),1); st.fc.im.got.clear(); } },
       async flush(){ const j=jobs; jobs=[]; await Promise.all(j); await tick(); },
       async end(cap){
         for(const t of TF.values()) if(!t.end) tfEnd(t,0); for(const S of SF.values()) endS(S); SF.clear();
         for(const U of [...MANY.values()]) enough(U,0); await this.flush(); const out=[], got=new Map();
-        for(const f of L){ if(f.p==='ftp'&&f.ref.list) continue; const r=f.ref, q=!r?{}:f.p==='ftp'?{url:r.nm}:r.C?(r.sid!==undefined?r.C.sid.get(r.sid):r.C.asks[r.n])||{}:r, url=f.mail?f.url:q.url||'', host=(f.mail?f.host:q.host||'').replace(/:\d+$/,'');
+        for(const f of L){ if(f.p==='ftp'&&f.ref.list) continue; if(EAR&&f.up&&!f.cut&&f.sha&&f.size<=SNIFF&&/json/i.test(f.ct)&&/^(http|h2|h3)$/.test(f.p)) EAR.json(f); const r=f.ref, q=!r?{}:f.p==='ftp'?{url:r.nm}:r.C?(r.sid!==undefined?r.C.sid.get(r.sid):r.C.asks[r.n])||{}:r, url=f.mail?f.url:q.url||'', host=(f.mail?f.host:q.host||'').replace(/:\d+$/,'');
           let nm=f.nm||param(f.cd,'filename')||''; const path=/^(ftp|tftp|smb)$/.test(f.p); if(!nm&&path) nm=url; if(!nm&&!f.mail){ nm=url.replace(/^[a-z]+:\/\/[^/]*/i,'').split(/[?#]/)[0].replace(/\/+$/,''); nm=pct(nm.slice(nm.lastIndexOf('/')+1).replace(/[^\x00-\xff]/g,'_')); } nm=safeName(nm);
           const own=!!nm, h=f.head||new Uint8Array(0), k=f.shutz||f.big||f.cut&&!h.length?['bin','bin']:f.part&&f.part[0]?['bin','bin']:sniff(h,nm,f.ct); const s3=q.s3===3||q.s3&&k[1]==='xml'&&/\/doc\/2006-03-01|<(Error|ListBucketResult)\b/.test(latin(h,0,Math.min(h.length,600)))?3:q.s3||0; if(s3===3) nm='s3-answer'+(k[1]==='xml'?'.xml':''); if(!nm) nm=safeName((host||f.b).replace(/[^\w.-]/g,'_'))||'file';
           if(f.up&&(f.p==='http'||f.p==='h2'||f.p==='h3')&&f.cd!=='attachment'&&q.me!=='PUT'&&/^(data|web|text)$/.test(k[0])) continue; // what a page sends to an API is not a file
-          const st=f.cut?'cut':f.big?'big':f.shutz?'enc':f.part?'part':'ok', fake=pretends(k,own?nm:'',f.ct), x={key:f.key,i:f.i,e:f.e,ts:(cap.t0||0)+f.t,p:f.p,tls:f.tls,up:f.up,a:f.a,ap:f.ap,b:f.b,port:f.port,host,url:f.mail?url:clean(url),name:nm,ct:f.ct.split(';')[0].trim().slice(0,100),size:f.size||f.wire,k:k[0],ty:k[1],fake,enc:st==='enc'||st==='big'?f.enc:'',st,part:f.part&&f.part.length?f.part:undefined,sha:st==='ok'?f.sha:'',code:f.code||undefined,s3:s3===1||s3===2?1:0};
+          const st=f.cut?'cut':f.big?'big':f.shutz?'enc':f.part?'part':'ok', fake=pretends(k,own?nm:'',f.ct), x={key:f.key,i:f.i,e:f.e,ts:(cap.t0||0)+f.t,p:f.p,tls:f.tls,up:f.up,a:f.a,ap:f.ap,b:f.b,port:f.port,host,url:f.mail?url:clean(url),name:nm,ct:f.ct.split(';')[0].trim().slice(0,100),size:f.size||f.wire,k:k[0],ty:k[1],fake,enc:st==='enc'||st==='big'?f.enc:'',st,part:f.part&&f.part.length?f.part:undefined,sha:st==='ok'?f.sha:'',code:f.code||undefined,s3:s3===1||s3===2?1:0,ml:f.ml?f.ml.key:undefined};
           x.top=!!(fake||s3===2&&(!f.code||f.code<300)||f.p==='ftp'||f.p==='tftp'||f.mail||f.p==='smb'&&st==='ok'||f.cd==='attachment'||/^\s*attachment/i.test(f.cd)||RISK.has(k[0])&&s3!==3&&(!f.code||f.code<300)); x.only=[...link(f),...(f.ctl||[]),...(f.net||[]),...(f.nets||[]).flatMap(n=>[...n])]; out.push(x); if(f.out&&f.sha) got.set(f.key,{f:x,blob:f.out.end('application/octet-stream'),crc:~f.crc>>>0}); }
-        out.sort((x,y)=>x.ts-y.ts||x.i-y.i); return {list:out,over,got,smb:SHUT.size};
+        out.sort((x,y)=>x.ts-y.ts||x.i-y.i); return {list:out,over,got,smb:SHUT.size,...(EAR&&EAR.end(cap))};
       }
     };
   }
 
-  // Everything that crossed. opt: {boss, from, to}, as in decode
-  async function filesOf(src,opt={},prog){ const F=collector(null), cap=await decode(src,p=>prog&&prog(p),false,{...opt,lean:F}), r=await F.end(cap); return {list:r.list,over:r.over,smb:r.smb}; }
+  // Everything that crossed, with the logins, the messages and the small pictures. opt: {boss, from, to}, as in decode
+  async function filesOf(src,opt={},prog){ const F=collector(null,ear()), cap=await decode(src,p=>prog&&prog(p),false,{...opt,lean:F}), r=await F.end(cap); delete r.got; return r; }
   /* The content of some of them, in one more reading that only follows their conversations and stops after the last one.
      zip: {pass, extra: [{name, text}]} for one .zip with all, or nothing for one file as it is. Answers {blob, bad: names that did not come out the same} */
   async function takeFiles(src,opt,want,zip,prog){

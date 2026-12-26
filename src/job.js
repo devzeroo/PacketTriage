@@ -27,6 +27,7 @@ const Job=(()=>{
     let go=null; const next=()=>new Promise(r=>go=r); let free=AHEAD;
     onmessage=async e=>{
       if(e.data.files){ try{ postMessage({k:'files',v:await files(e.data.files,p=>postMessage({k:'say',p}))}); }catch(x){ postMessage({k:'err',m:String(x&&x.message||x)}); } return; }
+      if(e.data.search){ try{ postMessage({k:'found',v:await search(e.data.search,p=>postMessage({k:'say',p}))}); }catch(x){ postMessage({k:'err',m:String(x&&x.message||x)}); } return; }
       if(e.data.hash!==undefined){ try{ postMessage({k:'sha',v:await Hash.file(e.data.hash,p=>postMessage({k:'say',p}))}); }catch(x){ postMessage({k:'err',m:String(x&&x.message||x)}); } return; }
       if(e.data.table){ const t=Engine.readTable(e.data.table); postMessage({k:'table',t},t?[t.s.buffer,t.e.buffer,t.w.buffer]:[]); return; }
       if(e.data.ack){ free++; if(go){ const g=go; go=null; g(); } return; }
@@ -44,6 +45,9 @@ const Job=(()=>{
   // the files that crossed (files.js): the list, or the content of the ones in want
   const files=(q,say)=>q.want?Engine.takeFiles(q.src,q.opt,q.want,q.zip,say):Engine.filesOf(q.src,q.opt,say);
   const start2=(q,say)=>ask({files:q},'files',say,p=>files(q,p));
+  // a text in the content (search.js). It says how far it is, {p}, and what it found since the last time, {L, n}
+  const search=(q,say)=>Engine.searchIn(q.src,q.opt,q.q,p=>say({p}),(L,n)=>say({L,n}));
+  const start3=(q,say)=>ask({search:q},'found',say,p=>search(q,p));
   // one question to a worker. here: the same work in the page, when the browser refuses one
   function ask(q,k,say,inPage){
     let w=null, over=false, end=null; const quit=()=>{ over=true; if(w){ w.terminate(); w=null; } };
@@ -70,5 +74,5 @@ const Job=(()=>{
   }
   // a table of address ranges can have a million lines: it is read in a worker, and here only if the browser refuses one
   const table=u8=>new Promise(ok=>{ let w=null, up=false; const here=()=>{ if(w) w.terminate(); w=null; ok(Engine.readTable(u8)); }; try{ w=new Worker(code()); w.onerror=e=>{ e.preventDefault(); if(up){ w.terminate(); ok(null); } else here(); }; w.onmessage=e=>{ if(e.data.k==='up'){ up=true; w.postMessage({table:u8}); } else { w.terminate(); ok(e.data.k==='table'?e.data.t:null); } }; }catch{ here(); } });
-  return {pack,unpacker,run,serve,start,hash,files:start2,table};
+  return {pack,unpacker,run,serve,start,hash,files:start2,search:start3,table};
 })();
