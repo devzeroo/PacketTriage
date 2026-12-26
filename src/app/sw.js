@@ -1,7 +1,7 @@
 /* Keeps the page for use without internet, when PacketTriage is hosted. It only fetches the page itself, from its own address,
    and never sees a capture: there is no message channel between the page and this file. */
-const CACHE = 'packettriage-/*BUILD*/',
-  KEEP = [/*KEEP*/];
+const CACHE = 'packettriage-/*BUILD*/';
+const KEEP = [/*KEEP*/];
 addEventListener('install', (e) =>
   e.waitUntil(
     caches
@@ -26,8 +26,9 @@ addEventListener('fetch', (e) => {
     e.request.method !== 'GET' ||
     u.origin !== location.origin ||
     ['vt/', 'ai/'].some((p) => u.pathname.startsWith(new URL(p, location.href).pathname))
-  )
+  ) {
     return;
+  }
   u.search = '';
   u.hash = '';
   const page = e.request.mode === 'navigate';
@@ -35,10 +36,11 @@ addEventListener('fetch', (e) => {
   // the network first, so that a new version is used as soon as it is out; the copy when there is no answer
   e.respondWith(
     (async () => {
-      const c = await caches.open(CACHE),
-        stop = new AbortController(),
-        t = setTimeout(() => stop.abort(), 6000),
-        kept = () => c.match(u.href).then((r) => r || (page ? c.match(new URL('./', location.href).href) : undefined));
+      const c = await caches.open(CACHE);
+      const stop = new AbortController();
+      const t = setTimeout(() => stop.abort(), 6000);
+      const kept = () =>
+        c.match(u.href).then((r) => r || (page ? c.match(new URL('./', location.href).href) : undefined));
       try {
         const r = await fetch(e.request.url, { signal: stop.signal, credentials: 'same-origin' });
         if (r.ok && r.type === 'basic') {

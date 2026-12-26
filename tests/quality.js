@@ -380,17 +380,20 @@ const WEB = [
             d.k === 'origin' ||
             d.s === 'not_measured',
         )
-      )
+      ) {
         e += ' states';
+      }
       if (r.sigs.some((s) => s.part && (s.state === 'na' || s.step === 7 || !s.part.length))) e += ' part';
-      for (const x of [r.quality, r.sigs.map((s) => s.part || 0)])
+      for (const x of [r.quality, r.sigs.map((s) => s.part || 0)]) {
         if (JSON.stringify(structuredClone(x)) !== JSON.stringify(x)) e += ' clone';
+      }
       for (const l of ['en', 'pt', 'es']) {
         I18N.lang = l;
         for (const p of Report.points7(r)) {
           seen.add(p.k + ' ' + p.s);
-          if ([p.name, p.state, p.say, ...p.why, ...p.more].some((t) => !t || BAD.test(t)))
+          if ([p.name, p.state, p.say, ...p.why, ...p.more].some((t) => !t || BAD.test(t))) {
             e += ' text ' + l + ' ' + p.k;
+          }
         }
         if (BAD.test(Report.quality(r).replace(/<[^>]+>/g, '\n'))) e += ' report ' + l;
       }

@@ -130,11 +130,12 @@ const I18N = (() => {
   };
   const load = (lg, txt) => {
     const m = (S[lg] = {});
-    for (const l of txt.split('\n'))
+    for (const l of txt.split('\n')) {
       if (l.trim()) {
         const [id, n, look, t, w, c, x] = split(l);
         m[id] = { n, look, t, w, c: (c || '').split(';;'), x: (x || '').split(';;') };
       }
+    }
   };
   const sig = (id) => (S[lang] && S[lang][id]) || (S.en && S.en[id]) || { n: id, look: '', t: id, w: '', c: [], x: [] };
   return {

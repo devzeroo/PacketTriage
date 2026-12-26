@@ -14,20 +14,24 @@ const par = (t) => [...new Set([...t.matchAll(/\{(\w+)/g)].map((m) => m[1]))].so
 const BAD = /undefined|NaN|\[object|\{\w+[}:#?]/;
 (async () => {
   // 1. the three catalogs describe the same signatures with the same parameters
-  for (const l of ['en', 'pt', 'es'])
+  for (const l of ['en', 'pt', 'es']) {
     for (const id of ids) {
       const a = I18N.S.en[id];
       const b = I18N.S[l][id];
       ok(a && b, l + ' missing ' + id);
-      if (a && b)
-        for (const k of ['t', 'w', 'c', 'x'])
+      if (a && b) {
+        for (const k of ['t', 'w', 'c', 'x']) {
           ok(
             par([].concat(a[k]).join(' ')) === par([].concat(b[k]).join(' ')),
             `${l} ${id}.${k}: different parameters`,
           );
+        }
+      }
     }
-  for (const [k, v] of Object.entries(I18N.D))
+  }
+  for (const [k, v] of Object.entries(I18N.D)) {
     ok(v.length === 3 && v.every((x) => typeof x === 'string'), 'text ' + k + ' needs three languages');
+  }
   ok(!I18N.twice.length, 'the same key names two texts: ' + I18N.twice);
   // the type of finding: one of the seven for each signature, with a name and an explanation, and in agreement with the stage
   for (const s of Engine.SIGS) {

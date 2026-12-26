@@ -153,8 +153,9 @@ const MORE = [];
   for (const [e, f] of [
     ['gzip', zlib.gzipSync],
     ['deflate', zlib.deflateSync],
-  ])
+  ]) {
     await same(talk(80, [get('/x.exe'), ans(f(EXE), `Content-Encoding: ${e}\r\n`)]), EXE, 'compressed with ' + e);
+  }
   {
     const a = talk(80, [
       get('/1.exe'),
@@ -804,8 +805,9 @@ const MORE = [];
       const r = [P(c, ['10.0.0.9', 69], op(up ? 2 : 1, `${nm}\0octet\0${bs !== 512 ? `blksize\0${bs}\0` : ''}`))];
       const [from, to] = up ? [c, s] : [s, c];
       if (bs !== 512) r.push(P(s, c, op(6, `blksize\0${bs}\0`)));
-      for (let i = 0, k = 1; i <= d.length; i += bs, k++)
+      for (let i = 0, k = 1; i <= d.length; i += bs, k++) {
         r.push(P(from, to, op(3, no(k), d.subarray(i, i + bs))), P(to, from, op(4, no(k))));
+      }
       return r;
     };
     await same(tf('boot/setup.exe', EXE, 512), EXE, 'TFTP', {
@@ -826,12 +828,13 @@ const MORE = [];
     [a[5], a[7]] = [a[7], a[5]];
     a.splice(9, 0, a[7], a[3]);
     await same(a, EXE, 'TFTP, late and repeated');
-    for (const x of [a.filter((p, i) => i !== 13), a.slice(0, -6)])
+    for (const x of [a.filter((p, i) => i !== 13), a.slice(0, -6)]) {
       eq(
         (await list(x)).map((f) => [f.name, f.st, f.sha]),
         [['setup.exe', 'cut', '']],
         'TFTP, a lost block is said',
       );
+    }
   }
   // e-mail that is read: POP3 and IMAP
   {
@@ -961,8 +964,9 @@ const MORE = [];
       };
       for (const k in w) {
         const big = w[k].map((p, i) => (p.d.length > 700 ? i : -1)).filter((i) => i >= 0);
-        for (const i of [big[8], big[big.length - 1]])
+        for (const i of [big[8], big[big.length - 1]]) {
           eq(say(await list(w[k].filter((p, j) => j !== i))), want, k + ', a lost packet only touches its attachment');
+        }
         eq(say(await list(w[k].slice(0, big[9]))), want, k + ', the capture ends first');
       }
     }

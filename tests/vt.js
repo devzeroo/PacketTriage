@@ -51,7 +51,7 @@ const listen = (s) => new Promise((r) => s.listen(0, '127.0.0.1', () => r(s.addr
       r.end(JSON.stringify(o));
     };
     if (q.headers['x-apikey'] !== KEY) return say(401, { error: { code: 'WrongCredentialsError' } });
-    if (/overall_quotas$/.test(q.url))
+    if (/overall_quotas$/.test(q.url)) {
       return say(200, {
         data: {
           api_requests_hourly: { user: { allowed: hour, used: 0 } },
@@ -59,6 +59,7 @@ const listen = (s) => new Promise((r) => s.listen(0, '127.0.0.1', () => r(s.addr
           api_requests_monthly: { user: { allowed: 15500, used: 0 } },
         },
       });
+    }
     if (fail) {
       fail--;
       return say(429, { error: { code: 'QuotaExceededError' } });
@@ -92,8 +93,9 @@ const listen = (s) => new Promise((r) => s.listen(0, '127.0.0.1', () => r(s.addr
       ['users/x', undefined, 'POST', 400],
       ['domains/%E0%A4%A', undefined, 'POST', 400],
       ['ip_addresses/8.8.8.8', { 'x-apikey': KEY, 'sec-fetch-site': 'cross-site' }, 'POST', 403],
-    ])
+    ]) {
       eq((await get(p, h, m))[0], c, 'refused: ' + p + ' ' + (m || ''));
+    }
     eq((await get('quotas', undefined, undefined, 'ip_addresses/8.8.8.8'))[0], 404, 'no question in the address');
     eq(seen.length, k, 'and nothing of that goes on');
     eq((await get('ip_addresses/2001%3A4860%3A4860%3A%3A8888'))[0], 200, 'version 6');

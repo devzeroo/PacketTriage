@@ -29,7 +29,7 @@ function pane(cv, o) {
       return custom;
     },
     draw() {
-      if (!raf)
+      if (!raf) {
         raf = requestAnimationFrame(() => {
           raf = 0;
           if (!w || !cv.isConnected) return;
@@ -37,6 +37,7 @@ function pane(cv, o) {
           g.clearRect(0, 0, w, h);
           o.draw(g, w, h, v, dpr);
         });
+      }
     },
     size() {
       const r = box.getBoundingClientRect();
@@ -269,4 +270,8 @@ const packAt = (f, c) => {
   return -1;
 };
 const whenOf = (t) => utc(t) || sec(t);
-const tally3 = (l) => l.reduce((m, k) => ((m[k] = (m[k] || 0) + 1), m), {});
+const tally3 = (l) => {
+  const n = {};
+  for (const k of l) n[k] = (n[k] || 0) + 1;
+  return n;
+};

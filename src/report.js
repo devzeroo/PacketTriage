@@ -186,14 +186,12 @@ ${v.notes.length ? v.notes.map((n) => `<p class="mut">${esc(tr(n[0], n[1]))}</p>
     return {
       basis: BASIS[d.basis],
       basis_text: tr(d.basis === 'deduced' && e.k === 'nothing' ? 'bs.nothing.d' : 'bs.' + d.basis + '.d'),
-      services: [...sv.values()]
-        .slice(0, 50)
-        .map((c) => ({
-          address: c.b,
-          ...(c.port ? { port: c.port } : {}),
-          protocol: c.proto.toLowerCase(),
-          ...(c.nm || R.names.get(c.b) ? { name: c.nm || R.names.get(c.b) } : {}),
-        })),
+      services: [...sv.values()].slice(0, 50).map((c) => ({
+        address: c.b,
+        ...(c.port ? { port: c.port } : {}),
+        protocol: c.proto.toLowerCase(),
+        ...(c.nm || R.names.get(c.b) ? { name: c.nm || R.names.get(c.b) } : {}),
+      })),
       services_total: sv.size,
       clients: cl.slice(0, 50),
       clients_total: cl.length,
@@ -383,11 +381,12 @@ ${v.notes.length ? v.notes.map((n) => `<p class="mut">${esc(tr(n[0], n[1]))}</p>
     }));
   const quality = (R, all) => {
     const g = new Map();
-    for (const s of R.sigs)
+    for (const s of R.sigs) {
       for (const w of s.part || []) {
         const t = end(reason(w));
         g.set(t, (g.get(t) || []).concat(I18N.sig(s.id).n));
       }
+    }
     return (
       `<p class="mut">${esc(tr('q.d'))}</p>` +
       points7(R)
@@ -577,13 +576,11 @@ ${v.notes.length ? v.notes.map((n) => `<p class="mut">${esc(tr(n[0], n[1]))}</p>
   const sightJson = (R, max = 200) => ({
     points: ['both_directions', 'start_of_connections', 'names', 'local_network', 'content', 'time'],
     machines_total: R.hosts.list.length + R.hosts.more,
-    machines: R.hosts.list
-      .slice(0, max)
-      .map((h) => ({
-        address: h.ip,
-        ...(h.nm ? { name: h.nm } : {}),
-        verified: h.sight.map(([, s, w, p]) => ({ state: s, text: tr(w, p) })),
-      })),
+    machines: R.hosts.list.slice(0, max).map((h) => ({
+      address: h.ip,
+      ...(h.nm ? { name: h.nm } : {}),
+      verified: h.sight.map(([, s, w, p]) => ({ state: s, text: tr(w, p) })),
+    })),
   });
   // a finding that comes from a tool that the person declared
   const knownJson = (d) =>
@@ -598,14 +595,12 @@ ${v.notes.length ? v.notes.map((n) => `<p class="mut">${esc(tr(n[0], n[1]))}</p>
         }
       : {};
   const startJson = (R) =>
-    R.priority.starts
-      .slice(0, 3)
-      .map((s) => ({
-        kind: { incident: 'incident', cause: 'first-cause', case: 'finding' }[s.k],
-        title: startTitle(R, s),
-        finding: s.d,
-        ...(s.k === 'incident' ? { incident: s.i } : {}),
-      }));
+    R.priority.starts.slice(0, 3).map((s) => ({
+      kind: { incident: 'incident', cause: 'first-cause', case: 'finding' }[s.k],
+      title: startTitle(R, s),
+      finding: s.d,
+      ...(s.k === 'incident' ? { incident: s.i } : {}),
+    }));
   // findings of one capture, for the command line
   function capture(R, o) {
     return `<h1>${esc(tr('rp.t', { x: o.name }))}</h1><p class="mut">${esc(tr('x.meta', { n: R.stats.n, c: R.C.length, b: R.stats.bytes, d: R.stats.dur }) + (R.cap.t0 > 1e8 ? tr('x.from', { t: I18N.time(R.cap.t0) }) : '.'))}</p>${R.notes.map((n) => `<p>${esc(tr(n[0], n[1]))}</p>`).join('')}

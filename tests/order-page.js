@@ -28,7 +28,7 @@ function mute(count) {
   const { h, a } = packets(fs.readFileSync(path.join(__dirname, 'captures', 'tcp-timeout.pcap')));
   const syn = a.find((p) => p.d[23] === 6 && p.d[47] === 2);
   const L = [];
-  for (let i = 0; i < count; i++)
+  for (let i = 0; i < count; i++) {
     for (let k = 0; k < 3; k++) {
       const d = Buffer.from(syn.d);
       const c = Math.floor(i / 3);
@@ -36,6 +36,7 @@ function mute(count) {
       d.writeUInt16BE(20000 + i, 34);
       L.push({ ...syn, d, t: syn.t + i * 0.01 + k });
     }
+  }
   return write(
     h,
     L.sort((a, b) => a.t - b.t),

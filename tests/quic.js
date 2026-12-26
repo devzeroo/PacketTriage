@@ -222,7 +222,7 @@ const FULL = { open: 40, nokey: 2 };
     const L = tls(x);
     const by = (s) => L.find((c) => c.sni === s + '.example.com');
     eq([L.filter((c) => c.tk.s !== 'open').map((c) => c.sni), badR(x)], [[], 0], 'all of them open');
-    for (const v of ['v1', 'v2'])
+    for (const v of ['v1', 'v2']) {
       for (const [s, name] of [
         ['aes128', 'AES-128-GCM'],
         ['aes256', 'AES-256-GCM'],
@@ -231,6 +231,7 @@ const FULL = { open: 40, nokey: 2 };
         const c = by(s + '.' + v);
         eq([c.tk.q, E.suiteName(c.tk.cs)], [v, name], 'version and cipher');
       }
+    }
     for (const c of L.filter((c) => /aes|chacha|port|agreed|retry/.test(c.sni))) {
       const M = await say(x, [c], k);
       eq(
@@ -315,11 +316,12 @@ const FULL = { open: 40, nokey: 2 };
     }
     const { h: H2, a: A } = C.packets(Buffer.from(b));
     const late = [...A];
-    for (let i = 1; i + 2 < late.length; i += 3)
+    for (let i = 1; i + 2 < late.length; i += 3) {
       [late[i], late[i + 1]] = [
         { ...late[i + 1], t: late[i].t },
         { ...late[i], t: late[i + 1].t },
       ];
+    }
     eq(
       (
         await look(

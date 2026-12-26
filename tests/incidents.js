@@ -302,8 +302,8 @@ const W = '10.20.0.80';
       'what was deduced from the duration has no packet that proves it',
     );
   }
-  for (const r of all)
-    for (const e of of(r))
+  for (const r of all) {
+    for (const e of of(r)) {
       for (const x of e.refs) {
         const p = r.P.at(x.i);
         ok(
@@ -315,6 +315,8 @@ const W = '10.20.0.80';
           'nothing before the start of the sign: ' + r.D[x.d].sig,
         );
       }
+    }
+  }
   {
     const j = Report.incidentsJson(ssh).list[0].packets;
     ok(
@@ -400,7 +402,7 @@ const W = '10.20.0.80';
     const g = of(log).find((e) => e.sc === 'login');
     const b = of(web)[0];
     const x = of(exr)[0];
-    for (const r of all)
+    for (const r of all) {
       for (const e of of(r)) {
         const s = e.story;
         const ids = new Set([...e.obs.map((o) => o.d), ...e.rest]);
@@ -426,6 +428,7 @@ const W = '10.20.0.80';
           'proven only when one ended before the other began',
         );
       }
+    }
     ok(
       N(w).access === 'met' && N(w).bulk === 'met' && N(w).sent !== 'met',
       'access and files, nothing sent: ' + JSON.stringify(N(w)),

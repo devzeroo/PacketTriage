@@ -140,17 +140,19 @@ function options(argv) {
     else o[k].push(v);
     used.push([a, k]);
   }
-  for (const k of ['from', 'to', 'max'])
+  for (const k of ['from', 'to', 'max']) {
     if (o[k] !== undefined) {
       const n = Number(o[k]);
       if (o[k] === '' || !Number.isFinite(n) || n < 0) throw new Stop(`--${k} needs a number`);
       o[k] = n;
     }
+  }
   if (o.lang && !['en', 'pt', 'es'].includes(o.lang)) throw new Stop('--lang is en, pt or es');
   if (o.failOn !== undefined) {
     o.failOn = o.failOn.split(',').map((x) => x.trim());
-    if (!o.failOn.every((x) => ['broken', 'attention', 'attack'].includes(x)))
+    if (!o.failOn.every((x) => ['broken', 'attention', 'attack'].includes(x))) {
       throw new Stop('--fail-on takes broken, attention and attack, separated by commas');
+    }
   }
   if (o.max !== undefined && !(o.max >= 1)) throw new Stop('--max needs at least 1');
   if (o.from !== undefined && o.to !== undefined && o.to <= o.from) throw new Stop('--to must be after --from');
@@ -212,8 +214,9 @@ async function analysis(files, o) {
   if (o.known) {
     c.cap.known = read(o.known).toString('utf8');
     const bad = Engine.readKnown(c.cap.known).bad;
-    if (bad.length)
+    if (bad.length) {
       throw new Stop(bad.map((b) => `${o.known}: ${tr('kn.bad', { n: String(b.line), x: b.text })}`).join('\n'));
+    }
   }
   if (!c.cap.pkts.length) throw new Stop(`${c.name}: ${tr('err.empty')}`);
   c.R = await Engine.analyze(c.cap, (p) => show(o, 'analyzing ' + c.name, p));
@@ -396,9 +399,11 @@ const RUN = {
       )
       .join('');
     const files = [];
-    if (format(o) === 'json')
-      for (const f of c.L)
+    if (format(o) === 'json') {
+      for (const f of c.L) {
         files.push({ file: f.name, bytes: f.src.size ?? f.src.length, sha256: await Hash.file(f.src) });
+      }
+    }
     report(
       o,
       Report.capture(R, { name: c.name, sign: SIGN }) + more,
@@ -442,8 +447,9 @@ const RUN = {
         if (e instanceof Stop) throw e;
         throw new Stop(`${o.criteria}: ${e.message}`);
       }
-      if (!crit || typeof crit !== 'object' || Array.isArray(crit))
+      if (!crit || typeof crit !== 'object' || Array.isArray(crit)) {
         throw new Stop(`${o.criteria}: not a criteria file`);
+      }
     }
     if (o.map.some((m) => !Engine.mapOf([m]).size)) throw new Stop('--map is "OLD -> NEW", with two addresses');
     crit = {
@@ -510,11 +516,14 @@ const RUN = {
       const F = new Set();
       if (o.finding.length) {
         const all = new Set(R.D.map((d) => d.sig));
-        for (const f of o.finding)
-          if (!all.has(f) && !all.has('user:' + f))
+        for (const f of o.finding) {
+          if (!all.has(f) && !all.has('user:' + f)) {
             throw new Stop(`${f} was not found in this capture. Found: ${[...all].join(', ') || 'nothing'}`);
-        for (const d of R.D)
+          }
+        }
+        for (const d of R.D) {
           if (o.finding.some((f) => d.sig === f || d.sig === 'user:' + f)) for (const i of d.convs) F.add(i);
+        }
       }
       const H = new Set(o.host.map((h) => h.toLowerCase()));
       const P = new Set(o.port.map(Number));
@@ -527,11 +536,12 @@ const RUN = {
         ).map((x) => x.id),
       );
       want = Uint32Array.from(R.P.filter((p) => ok.has(p.c)).map((p) => p.i)).sort();
-    } else
+    } else {
       want =
         o.from !== undefined || o.to !== undefined || o.max !== undefined
           ? Uint32Array.from(cap.pkts, (p) => p.i).sort()
           : Uint32Array.from({ length: cap.no }, (_, i) => i + 1);
+    }
     return out(o, c, want, o.anonymize);
   },
   async anonymize(o) {
@@ -576,8 +586,9 @@ const RUN = {
   },
 };
 const need = (o, a, b) => {
-  if (o.files.length < a || o.files.length > b)
+  if (o.files.length < a || o.files.length > b) {
     throw new Stop(a === b ? `this command takes ${a} file${a === 1 ? '' : 's'}` : 'give at least one file');
+  }
   if (o.files.filter((f) => f === '-').length > 1) throw new Stop('the standard input can be read only once');
 };
 // writing over the capture that is being read would destroy it
@@ -589,8 +600,9 @@ const same = (o) => {
       return path.resolve(f);
     }
   };
-  for (const x of [o.out, o.names].filter(Boolean))
+  for (const x of [o.out, o.names].filter(Boolean)) {
     if (o.files.some((f) => f !== '-' && id(f) === id(x))) throw new Stop(`${x} is one of the files being read`);
+  }
   if (o.names && id(o.names) === id(o.out)) throw new Stop('--names and --out are the same file');
 };
 async function out(o, c, want, anon) {
@@ -604,7 +616,7 @@ async function out(o, c, want, anon) {
   } catch (e) {
     throw new Stop(`${o.out}: ${e.message}`);
   }
-  if (anon && o.names)
+  if (anon && o.names) {
     fs.writeFileSync(
       o.names,
       'original,replacement\n' +
@@ -623,8 +635,10 @@ async function out(o, c, want, anon) {
         '\n',
       { mode: 0o600 },
     );
-  if (!o.quiet)
+  }
+  if (!o.quiet) {
     process.stderr.write(`${o.out}: ${want.length} packets, ${b.size} bytes\n` + (anon ? '' : tr('xp.warn') + '\n'));
+  }
   return 0;
 }
 

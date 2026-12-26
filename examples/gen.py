@@ -1,6 +1,6 @@
 """Packet building helpers. Only private and documentation addresses (RFC 5737)."""
 
-import random, struct, gzip, sys
+import random, struct
 from scapy.all import *
 
 OUT = []

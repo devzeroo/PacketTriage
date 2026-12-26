@@ -97,11 +97,12 @@ const SHAPES = {
     }
   },
   'DNS questions that nobody answers': (n, out) => {
-    for (let i = 0; i < n; i++)
+    for (let i = 0; i < n; i++) {
       out(
         i * 0.001,
         udp('10.0.0.5', nth('10', (i % 2000) + 500), 2000 + (i % 60000), 53, dns(i & 65535, 'n' + i + '.example.com')),
       );
+    }
   },
   'DNS servers that refuse the extension': (n, out) => {
     for (let i = 0; i < n; i++) {
@@ -128,8 +129,8 @@ const SHAPES = {
     }
   },
   'servers that do not answer': (n, out) => {
-    for (let i = 0; i < n; i++)
-      for (let k = 0; k < 3; k++)
+    for (let i = 0; i < n; i++) {
+      for (let k = 0; k < 3; k++) {
         out(
           i * 0.9 + (k * (k + 1)) / 2,
           tcp(
@@ -142,6 +143,8 @@ const SHAPES = {
             SYN,
           ),
         );
+      }
+    }
   },
   'servers that refuse': (n, out) => {
     for (let i = 0; i < n; i++) {
@@ -170,7 +173,7 @@ const SHAPES = {
     }
   },
   'pages with errors': (n, out) => {
-    for (let i = 0; i < n; i++)
+    for (let i = 0; i < n; i++) {
       talk(
         out,
         i * 0.05,
@@ -181,6 +184,7 @@ const SHAPES = {
         `GET /p${i} HTTP/1.1\r\nHost: s${i % 400}.example.com\r\n\r\n`,
         page(i % 3 ? '500 Internal Server Error' : '403 Forbidden', 'Server: cloudflare\r\ncf-ray: 1\r\n'),
       );
+    }
   },
   'programs and odd files from many sites': (n, out) => {
     for (let i = 0; i < n; i++) {
@@ -219,8 +223,9 @@ const SHAPES = {
     for (let i = 0; i < n; i++) {
       if (i % 5 === 2) continue;
       out(0.01 + k++ * 0.0004, tcp('10.0.0.80', '10.0.0.5', 8443, 5000, 901 + i * 60, 101, PSH, d));
-      if (i % 11 === 0)
+      if (i % 11 === 0) {
         out(0.01 + k++ * 0.0004, tcp('10.0.0.80', '10.0.0.5', 8443, 5000, 901 + Math.max(0, i - 9) * 60, 101, PSH, d));
+      }
       out(0.01 + k++ * 0.0004, tcp('10.0.0.5', '10.0.0.80', 5000, 8443, 101, 901 + i * 60, ACK));
     }
   },
@@ -231,8 +236,9 @@ const SHAPES = {
     }
   },
   'many addresses claimed by two machines': (n, out) => {
-    for (let i = 0; i < n; i++)
+    for (let i = 0; i < n; i++) {
       for (let k = 0; k < 2; k++) out(i * 0.01 + k * 0.001, arp(2, 20 + k, nth('10', i + 300), '10.0.0.5', 5));
+    }
   },
   'IPv6 that fails for thousands of names': (n, out) => {
     const six = (i) => [0x20, 1, 0xd, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, ...u32(i)];

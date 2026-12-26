@@ -42,11 +42,12 @@ function aiDemo(kind, q, { R, Engine, find }) {
     if (own && pt) return AIDEMO_PT[kind];
     return `## ${L.s}\n\n${L.c(R.C.length, R.D.length)}\n\n## ${L.b}\n\n${list('crit', 8) || '–'}\n\n## ${L.a}\n\n${list('warn', 8) || '–'}\n\n## ${L.l}\n\n${L.lt}`;
   }
-  if (/bolo|cake|receita|recipe|poema|poem|piada|joke|futebol|football|capital|código python|python code/i.test(q))
+  if (/bolo|cake|receita|recipe|poema|poem|piada|joke|futebol|football|capital|código python|python code/i.test(q)) {
     return L.off;
+  }
   if (own && pt) for (const [r, a] of AIDEMO_QA) if (r.test(q)) return a;
   const c = find;
-  if (c.length)
+  if (c.length) {
     return (
       L.conv(c.length) +
       '\n\n' +
@@ -55,6 +56,7 @@ function aiDemo(kind, q, { R, Engine, find }) {
         .map((x) => `- [${x[0]}] \`${x[1]}\` → \`${x[2]}\` ${x[5]} (${x[11]}${x[12] ? ': ' + x[12] : ''})`)
         .join('\n')
     );
+  }
   if (/fix|first|corrig|primero|host|intrus/i.test(q)) return list('crit', 3) || list('warn', 3) || L.no;
   return L.no;
 }
@@ -264,7 +266,8 @@ Se o SYN aparecer, o problema está no caminho de volta. Se não aparecer, está
   ],
 ];
 
-if (!location.hash)
+if (!location.hash) {
   try {
     history.replaceState(null, '', '#ai');
-  } catch {} // the demonstration opens on its own tab
+  } catch {}
+} // the demonstration opens on its own tab

@@ -26,11 +26,13 @@ const charset = (u, cs) => {
     [cs, false],
     ['utf-8', true],
     ['windows-1252', false],
-  ])
-    if (c)
+  ]) {
+    if (c) {
       try {
         return new TextDecoder(c, { fatal: f || /^utf-?8$/i.test(c) }).decode(u);
       } catch {}
+    }
+  }
   return latin(u, 0, u.length);
 };
 // the user of a signed answer of NTLM (type 3). The password does not cross, only a proof that the person has it
@@ -80,9 +82,10 @@ const query = (s) =>
       return i < 0 ? [d(x), ''] : [d(x.slice(0, i)), d(x.slice(i + 1))];
     });
 const flatJ = (v, L = [], d = 0, k = '') => {
-  if (L.length < 400 && d < 8)
+  if (L.length < 400 && d < 8) {
     if (v && typeof v === 'object') for (const [a, b] of Object.entries(v).slice(0, 200)) flatJ(b, L, d + 1, a);
     else if (typeof v === 'string' || typeof v === 'number') L.push([k, String(v)]);
+  }
   return L;
 };
 
@@ -309,9 +312,10 @@ function ear() {
     return L;
   }
   const told = (L, ok) => {
-    if (L)
+    if (L) {
       if (ok) L.yes++;
       else L.no++;
+    }
   };
   const of = (st, pk, up) =>
     up
@@ -467,8 +471,9 @@ function ear() {
         return start(C, w, ir, 'imap', st, pk);
       }
       const A = [];
-      for (const y of m[3].matchAll(/"((?:[^"\\]|\\.)*)"|\x01(\d+)\x02|(\S+)/g))
+      for (const y of m[3].matchAll(/"((?:[^"\\]|\\.)*)"|\x01(\d+)\x02|(\S+)/g)) {
         A.push(y[1] !== undefined ? y[1].replace(/\\(.)/g, '$1') : y[2] !== undefined ? lit[+y[2]] || '' : y[3]);
+      }
       C.wait = login('imap', 'login', A[0] || '', A[1] || '', of(st, pk, 1), pk);
     },
   };
@@ -699,16 +704,18 @@ function ear() {
       ['subj', 'subject'],
       ['rto', 'reply-to'],
       ['id', 'message-id'],
-    ])
+    ]) {
       if (v(b)) M[a] = one(v(b));
+    }
     const d = Date.parse(v('date').replace(/\([^)]*\)/g, ''));
     if (d === d) M.date = d / 1000;
     const A = v('authentication-results');
-    if (A)
+    if (A) {
       for (const k of ['spf', 'dkim', 'dmarc']) {
         const m = new RegExp('\\b' + k + '\\s*=\\s*(\\w+)', 'i').exec(A);
         if (m) M.auth[k] = m[1].toLowerCase();
       }
+    }
   }
   const blank = (f) => ({
     key: f.key,
@@ -863,9 +870,10 @@ function ear() {
     code(r, c) {
       if (!r) return;
       r.code = c;
-      for (const [L, form] of r.lg || [])
+      for (const [L, form] of r.lg || []) {
         if (c === 401 || c === 407 || (form && c === 403)) told(L, 0);
         else if (!form && c >= 200 && c < 400) told(L, 1);
+      }
       r.lg = null;
     },
     // a form, or the text that a page sent
@@ -941,11 +949,12 @@ function ear() {
         const a = mbox(M.from);
         const r = mbox(M.rto);
         M.rdiff = !!(a && r && a.split('@')[1] !== r.split('@')[1]);
-        if (!M.links.length && M.text)
+        if (!M.links.length && M.text) {
           for (const m of M.text.matchAll(/https?:\/\/[^\s<>"')\]]{4,500}/gi)) {
             if (M.links.length >= 300) break;
             if (!M.links.some((l) => l.to === m[0])) M.links.push(linkOf([m[0], m[0]]));
           }
+        }
       }
       return {
         logins: [...LG.values()].map(ts).sort((a, b) => a.ts - b.ts || a.i - b.i),

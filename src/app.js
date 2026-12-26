@@ -37,8 +37,9 @@ const PC = {};
 const SC = {};
 const pal = () => {
   Object.assign(PC, { TCP: col('tcp'), UDP: col('udp'), ICMP: col('icmp'), ARP: col('out'), Other: col('out') });
-  for (const k of ['fail', 'warn', 'ok', 'slow', 'ink', 'mut', 'line', 'l2', 'l3', 'stage', 'row', 'dim'])
+  for (const k of ['fail', 'warn', 'ok', 'slow', 'ink', 'mut', 'line', 'l2', 'l3', 'stage', 'row', 'dim']) {
     SC[k] = col(k);
+  }
   SC.na = SC.dim;
 };
 pal();
@@ -93,7 +94,7 @@ function token(tk) {
   let f;
   let m;
   if ((m = /^([\d.]+)\/(\d+)$/.exec(s)) && ipn(m[1]) !== null && m[2] <= 32) {
-    const k = m[2] == '0' ? 0 : (~0 << (32 - m[2])) >>> 0;
+    const k = m[2] === '0' ? 0 : (~0 << (32 - m[2])) >>> 0;
     const n = (ipn(m[1]) & k) >>> 0;
     const t = (x) => {
       const v = ipn(x);
@@ -102,10 +103,10 @@ function token(tk) {
     f = (c) => t(c.a) || t(c.b);
   } else if ((m = /^([\d.]+|\[?[0-9a-f:]+\]?)[:|](\d+)$/.exec(s)) && (ipn(m[1]) !== null || s.includes('['))) {
     const ip = m[1].replace(/[[\]]/g, '');
-    f = (c) => (c.b === ip && c.port == m[2]) || (c.a === ip && c.cp == m[2]);
-  } else if (/^\d+$/.test(s)) f = (c) => c.port == s || c.cp == s;
+    f = (c) => (c.b === ip && c.port === +m[2]) || (c.a === ip && c.cp === +m[2]);
+  } else if (/^\d+$/.test(s)) f = (c) => c.port === +s || c.cp === +s;
   else if (ipn(s) !== null) f = (c) => c.a === s || c.b === s;
-  else
+  else {
     f = (c) =>
       c.a.startsWith(s) ||
       c.b.startsWith(s) ||
@@ -115,6 +116,7 @@ function token(tk) {
       (R.names.get(c.b) || '').toLowerCase().includes(s) ||
       Engine.whyText(c).toLowerCase().includes(s) ||
       Engine.convName(c).toLowerCase().includes(s);
+  }
   return neg ? (c) => !f(c) : f;
 }
 function apply(keepT) {
@@ -314,12 +316,13 @@ const SF = [
 ];
 const slowF = (w) => {
   if (w <= 0.02) return 1;
-  for (let i = 1; i < SF.length; i++)
+  for (let i = 1; i < SF.length; i++) {
     if (w <= SF[i][0]) {
       const [a, x] = SF[i - 1];
       const [b, y] = SF[i];
       return x + ((y - x) * Math.log(w / a)) / Math.log(b / a);
     }
+  }
   return 3.5;
 };
 const slowC = (c) => c.rtt > 0.2;
@@ -348,7 +351,6 @@ function toss(p, now, late) {
     wall: 0,
   };
   if (p.ev === 'drop') {
-    const s = back ? 1 : 0;
     d.x1 = W / 2;
     d.y1 = (a + b) / 2;
     d.dur = 650;
@@ -437,7 +439,7 @@ function drawWall(now) {
   g.textAlign = 'center';
   g.fillStyle = col('mut');
   g.fillText(tr('tr.net'), mx, 21);
-  if (CYB)
+  if (CYB) {
     for (const [w, a] of [
       [70, 0.1],
       [14, 0.22],
@@ -451,6 +453,7 @@ function drawWall(now) {
       g.fillStyle = q;
       g.fillRect(mx - w, 34, w * 2, H - 34);
     }
+  }
   g.globalAlpha = 1; // CP Theme: a wall of light behind the gates
   // the network: a column of gates
   const dt = Math.min(100, Math.max(0, now - gAt));
@@ -494,7 +497,7 @@ function drawWall(now) {
         let ty = d.yb + 4;
         while (tags.some((t) => now - t.t < 800 && Math.abs(t.y - ty) < 13) && ty > 50) ty -= 14;
         tags.push({ x: mx + (W < 200 ? 11 : 16), y: ty, s: d.tag, t: now, c: SC.fail });
-        for (let i = 0; i < 9 && parts.length < 400; i++)
+        for (let i = 0; i < 9 && parts.length < 400; i++) {
           parts.push({
             x: mx - 8,
             y: d.yb,
@@ -504,6 +507,7 @@ function drawWall(now) {
             l: 500 + Math.random() * 600,
             c: Math.random() < 0.6 ? SC.fail : d.c,
           });
+        }
         const o = rowsR[d.R];
         if (o) {
           o.at = now;
@@ -730,7 +734,7 @@ function drawFlow(now) {
     }
   }
   g.globalAlpha = 1;
-  for (const o of pairs)
+  for (const o of pairs) {
     if (o.cut && o.seen) {
       const [x, y] = bz(o, 0.5);
       g.fillStyle = SC.fail;
@@ -746,6 +750,7 @@ function drawFlow(now) {
       g.lineTo(x - 3, y + 3);
       g.stroke();
     }
+  }
   // each packet is a streak of light inside its ribbon
   g.lineCap = 'round';
   const keep = [];
@@ -894,14 +899,14 @@ function drawTrip(now) {
   let fresh = 0;
   while (jp < J.length && J[jp].t <= T) {
     const j = J[jp++];
-    if (playing && tdots.length < 70 && fresh++ < 4)
+    if (playing && tdots.length < 70 && fresh++ < 4) {
       tdots.push({
         j,
         t: now + fresh * 30,
         y: 58 + ((j.c.id * 29) % 34),
         dur: 800 + ((1700 * (j.g + 1)) / 6) * (j.k === 'slow' ? 2.2 : 1),
       });
-    else heap[j.g].push(j.k);
+    } else heap[j.g].push(j.k);
   }
   g.strokeStyle = SC.line;
   g.lineWidth = 1;
@@ -1024,7 +1029,7 @@ function count(p) {
   const l = rowsL[iL(c)];
   const r = rowsR[iR(c)];
   const e = evs(p);
-  for (const o of [l, r])
+  for (const o of [l, r]) {
     if (o) {
       o.n++;
       if (e) {
@@ -1032,6 +1037,7 @@ function count(p) {
         if (e === 'fail' || !o.es) o.es = e;
       }
     }
+  }
   if (view === 'flow') {
     const o = pairOf.get(iL(c) + '|' + iR(c));
     if (o) o.seen++;
@@ -1080,7 +1086,6 @@ function frame(now) {
         seek(0);
       }
     } else {
-      const prev = T;
       T = Math.min(dur, T + (dt / 1000) * speed);
       const s = ptr;
       while (ptr < seq.length && R.P.at(seq[ptr]).t <= T) count(R.P.at(seq[ptr++]));
@@ -1122,8 +1127,9 @@ function frame(now) {
     parts.length ||
     tags.length ||
     gates.some((b) => b.v > 0.04 || b.o > 0.1)
-  )
+  ) {
     draw(now);
+  }
   if (now - hudAt > 110) hud(now);
 }
 const upto = (a, t) => {
@@ -1163,20 +1169,22 @@ function hud(now, force) {
   if (force || now - k4at > 400) {
     k4at = now;
     $('kt').textContent = tr('q.far', { a: on, n: tot });
-    for (const b of document.querySelectorAll('#kq button'))
+    for (const b of document.querySelectorAll('#kq button')) {
       b.setAttribute('aria-pressed', $('sit').value === b.dataset.s);
+    }
     const w = slowT[uptoK(slowT, T) - 1];
     const c = w && R.C[w[2]];
     $('f2').innerHTML = w ? trh('q.wait', { t: w[1], w: c ? ipt(c.b, c.port) : '' }) : '';
     $('f3').innerHTML = agg.seg ? trh('q.re', { p: I18N.fix((agg.re / agg.seg) * 100, 1) + '%' }) : '';
     const m = new Map();
     let b = null;
-    for (const c of R.C)
+    for (const c of R.C) {
       if (vis[c.id] && c.st === 'fail' && c.ft <= T && c.port) {
         const v = (m.get(c.port) || 0) + 1;
         m.set(c.port, v);
         if (!b || v > b[1]) b = [c.port, v];
       }
+    }
     $('f1').innerHTML = b ? trh('q.port', { p: b[0] + (svc(b[0]) ? ' (' + svc(b[0]) + ')' : '') }) : '';
   }
   const upd = (r) => {
@@ -1412,7 +1420,7 @@ function verdict() {
     const [s, ...rest] = R.priority.starts.slice(0, 3).map(startText);
     $('dvs').innerHTML =
       `<h3>${esc(tr('dv.start'))}</h3><p class="big">${esc(s.title)}</p>${s.why ? `<p>${esc(s.why)}</p>` : ''}${s.check ? `<p>${rich(esc(s.check))}</p>` : ''}<button class="pri" ${s.open}>${esc(s.label)}</button>${rest.length ? `<p class="then"><b>${esc(tr('dv.then'))}</b> ${rest.map((x) => `<button class="lk" ${x.open}>${esc(x.title)}</button>`).join(' ')}</p>` : ''}`;
-  } else
+  } else {
     $('dvs').innerHTML = `<p>${esc(
       [
         ...Report.limits(R)
@@ -1421,6 +1429,7 @@ function verdict() {
         tr('v.scope').replace(/\.$/, ''),
       ].join('. '),
     )}.</p>`;
+  }
   redraw($('dsp'), 'data-k', () => {
     $('dsp').innerHTML = [1, 2, 3, 4, 5, 6]
       .map((k) => {
@@ -1609,7 +1618,6 @@ function caseCard() {
     })
     .join('');
   const cl = (d.p.clients || []).filter(Boolean);
-  const cs = [...d.convs].map((i) => R.C[i]);
   const [sure, why] = ((t) => {
     const i = t.indexOf(':');
     return i < 0 ? [t, ''] : [t.slice(0, i), t.slice(i + 1).trim()];
@@ -1739,12 +1747,12 @@ $('dc').onclick = (e) => {
   if (!b) return;
   const d = R.D[sel];
   if (b.id === 'dbk') $('dlb').scrollIntoView();
-  else if (b.dataset.t2)
+  else if (b.dataset.t2) {
     redraw($('dc'), 'data-t2', () => {
       dT = b.dataset.t2;
       caseCard();
     });
-  else if (b.dataset.go !== undefined) {
+  } else if (b.dataset.go !== undefined) {
     const up = b === b.parentNode.firstChild;
     openCase(b.dataset.go, false);
     const B = $('dc').querySelectorAll('.pn button');
@@ -1753,9 +1761,9 @@ $('dc').onclick = (e) => {
   } else if (b.dataset.cmd !== undefined) copy(b.dataset.cmd, b);
   else if (b.dataset.ws !== undefined) copy(d.ws, b);
   else if (b.dataset.pk) packetCard(+b.dataset.pk);
-  else if (b.dataset.pf !== undefined)
+  else if (b.dataset.pf !== undefined) {
     copy('frame.number in {' + d.proof.i.map((i) => Engine.refOf(R.cap, R.P, i).no).join(', ') + '}', b);
-  else if (b.dataset.xp !== undefined) exportBox({ t: () => Engine.txt(d).t, convs: d.convs });
+  } else if (b.dataset.xp !== undefined) exportBox({ t: () => Engine.txt(d).t, convs: d.convs });
   else if (b.dataset.kn !== undefined) knownAdd(b.dataset.kn, b.dataset.sig);
   else if (b.dataset.lad) ladder(R.C[b.dataset.lad]);
   else if (b.dataset.d) openCase(b.dataset.d);
@@ -2302,12 +2310,13 @@ function go(t, push = true) {
   if (t === 'search') searchTab();
   if (t === 'ai') aiTabV();
   if (t === 'boss') bmTab();
-  if (push && location.hash.slice(1) !== t)
+  if (push && location.hash.slice(1) !== t) {
     try {
       history.replaceState(null, '', '#' + t);
     } catch {
       location.hash = t;
     }
+  }
   if (t === 'graph') Inv.refresh();
   if (t === 'global') Atlas.refresh();
   if (t === 'traffic' && R) {
@@ -2816,8 +2825,9 @@ async function demoCmp() {
   valid = null;
   $('cexb').hidden = true;
   try {
-    if ((await put('A', raw('before'), FN.before, true)) && cMode !== 'pt')
+    if ((await put('A', raw('before'), FN.before, true)) && cMode !== 'pt') {
       await put('B', raw('after'), FN.after, true);
+    }
   } finally {
     dc0 = false;
   }

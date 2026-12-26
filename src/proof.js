@@ -71,8 +71,9 @@ for (const [l, f, max] of [
   ['snmp-clear', is('snmp')],
   ['ot-public', (p, c) => p.app && p.app.k === c.ot],
   ['udp-none quic-none ike-none dsr-on', () => true],
-])
+]) {
   for (const s of l.split(' ')) PICK.set(s, [f, max]);
+}
 // these are about the capture as a whole, and belong to no conversation
 const WIDE = {
   'ip-ecn': (p) => p.ce,
@@ -102,7 +103,7 @@ const heavy = (P, c) => {
 function find1(d, D, C, P) {
   if (d.show) return d.show;
   if (d.ev && d.ev.length) return { ev: d.ev, evn: d.evn };
-  if (d.sig === 'host-risk')
+  if (d.sig === 'host-risk') {
     return proofOf(
       d.p.sigs.flatMap((s) =>
         D.filter((e) => e.sig === s && (e.p.cl0 === d.sub || e.p.ip === d.sub)).flatMap((e) =>
@@ -110,6 +111,7 @@ function find1(d, D, C, P) {
         ),
       ),
     );
+  }
   const out = [];
   let left = LOOK;
   let cut = 0;
@@ -144,9 +146,10 @@ function find1(d, D, C, P) {
 const HOLED = new Set(['k.oneway', 'k.lost', 'k.dmg', 'k.clash']);
 function prove(D, C, P) {
   const last = [];
-  for (const d of D)
+  for (const d of D) {
     if (d.sig === 'host-risk') last.push(d);
     else one(d);
+  }
   last.forEach(one);
   function one(d) {
     const e = find1(d, D, C, P);

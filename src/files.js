@@ -66,8 +66,9 @@ const words = (s) =>
 // a parameter of a header, such as filename: plain, in quotes, or in the pieces of RFC 2231
 function param(h, k) {
   const P = {};
-  for (const m of (h || '').matchAll(/;\s*([\w!#$&+.^`|~*-]+)\s*=\s*("(?:[^"\\]|\\.)*"|[^;]*)/g))
+  for (const m of (h || '').matchAll(/;\s*([\w!#$&+.^`|~*-]+)\s*=\s*("(?:[^"\\]|\\.)*"|[^;]*)/g)) {
     P[m[1].toLowerCase()] = m[2][0] === '"' ? m[2].slice(1, -1).replace(/\\(["\\])/g, '$1') : m[2].trim();
+  }
   const ext = (v) => {
     const m = /^([^']*)'[^']*'([\s\S]*)$/.exec(v);
     return m ? pct(m[2], m[1]) : pct(v);
@@ -177,26 +178,29 @@ function sniff(h, name, ct) {
   if (hx.startsWith('cafebabe')) return ['exe', n > 7 && u16(h, 6) >= 45 ? 'class' : 'mach'];
   if (hx.startsWith('504b0304') || hx.startsWith('504b0506')) {
     const s = latin(h, 0, n);
-    if (/word\/|xl\/|ppt\/|\[Content_Types\]\.xml/.test(s) || /^(doc|dot|xls|xlt|xla|ppt|pot|pps)[xmb]$/.test(x))
+    if (/word\/|xl\/|ppt\/|\[Content_Types\]\.xml/.test(s) || /^(doc|dot|xls|xlt|xla|ppt|pot|pps)[xmb]$/.test(x)) {
       return ['office', /vbaProject/.test(s) || /^(doc|dot|xls|xlt|ppt|pot|pps|xla)m$/.test(x) ? 'ooxmlm' : 'ooxml'];
+    }
     if (/AndroidManifest\.xml/.test(s) || x === 'apk') return ['exe', 'apk'];
     if ((/META-INF\/|\.class/.test(s) && x !== 'zip') || x === 'jar') return ['exe', 'jar'];
     if (/mimetypeapplication\/vnd\.oasis/.test(s)) return ['office', 'odf'];
     if (/mimetypeapplication\/epub/.test(s)) return ['office', 'epub'];
     return ['arc', 'zip'];
   }
-  if (hx.startsWith('d0cf11e0a1b11ae1'))
+  if (hx.startsWith('d0cf11e0a1b11ae1')) {
     return x === 'msi' || x === 'msp' || /msi/.test(t)
       ? ['exe', 'msi']
       : x === 'msg'
         ? ['office', 'msg']
         : ['office', 'ole'];
+  }
   if (hx.startsWith('52494646') && n > 11) {
     const k = latin(h, 8, 12);
     return k === 'WEBP' ? ['img', 'webp'] : ['av', k === 'WAVE' ? 'wav' : 'avi'];
   }
-  if (n > 11 && latin(h, 4, 8) === 'ftyp')
+  if (n > 11 && latin(h, 4, 8) === 'ftyp') {
     return /avif|heic|mif1/.test(latin(h, 8, 12)) ? ['img', 'webp'] : ['av', 'mp4'];
+  }
   if (h[0] === 66 && h[1] === 77 && n > 14 && !h[6] && !h[7] && !h[8] && !h[9]) return ['img', 'bmp'];
   if (n > 262 && latin(h, 257, 262) === 'ustar') return ['arc', 'tar'];
   for (const [m, a, b] of MAGIC) if (hx.startsWith(m)) return [a, b];
@@ -204,8 +208,9 @@ function sniff(h, name, ct) {
   const z = Math.min(n, 2000);
   const wide = (h[0] === 255 && h[1] === 254) || (h[0] === 254 && h[1] === 255);
   for (let i = 0; i < z; i++) if (h[i] < 9 || (h[i] > 13 && h[i] < 32 && h[i] !== 27) || h[i] === 127) odd++;
-  if (odd > z * 0.02 && !wide)
+  if (odd > z * 0.02 && !wide) {
     return /protobuf|grpc|ocsp|pkix|pkcs|dns-message|x-x509/.test(t) ? ['data', 'bin'] : ['bin', 'bin'];
+  }
   const s = wide
     ? new TextDecoder(h[0] === 255 ? 'utf-16le' : 'utf-16be').decode(h.subarray(0, n & ~1))
     : latin(h, 0, n);
@@ -219,8 +224,9 @@ function sniff(h, name, ct) {
       /\b(Invoke-Expression|Invoke-WebRequest|IEX\s*\(|DownloadString|FromBase64String|New-Object\s+[\w.]*Net\.|Set-ExecutionPolicy)/i.test(
         s,
       )
-    )
+    ) {
       return ['script', 'ps'];
+    }
     if (/\b(CreateObject\s*\(|WScript\.|On Error Resume Next)/i.test(s)) return ['script', 'vbs'];
   }
   if (/^-----BEGIN /.test(s)) return ['data', 'pem'];
@@ -418,8 +424,9 @@ function collector(want, EAR = null, HUNT = null) {
     if (!f.h) return;
     const u = b.subarray(o, e);
     if (EAR && f.pic !== 0) EAR.pic(f, f.head, u);
-    if (!f.head || f.head.length < SNIFF)
+    if (!f.head || f.head.length < SNIFF) {
       f.head = grown(f.head, u, 0, Math.min(u.length, SNIFF - (f.head ? f.head.length : 0)));
+    }
     f.h.add(u);
     if (f.out) {
       f.out.put(u);
@@ -551,10 +558,11 @@ function collector(want, EAR = null, HUNT = null) {
     const ct = g('content-type') || '';
     const cd = g('content-disposition') || '';
     const f = open(st, pk, p, up, { ct, cd, enc: ENC(g('content-encoding')), ref, code });
-    if ((up && /^application\/x-www-form-urlencoded/i.test(ct)) || /^application\/grpc/i.test(ct))
+    if ((up && /^application\/x-www-form-urlencoded/i.test(ct)) || /^application\/grpc/i.test(ct)) {
       return HUNT || (EAR && up && !/grpc/i.test(ct))
         ? { ...f, h: null, enc: HUNT ? f.enc : '', zip: f.enc, note: [] }
         : null;
+    }
     if (up && /^multipart\/form-data/i.test(ct)) {
       f.form = [];
       f.enc = '';
@@ -567,13 +575,14 @@ function collector(want, EAR = null, HUNT = null) {
       if (U) for (const x of link(f)) U.f.net.add(x);
       return U ? { fin: U, form: [], wire: 0 } : null;
     }
-    if (up && /^STREAMING-/i.test(g('x-amz-content-sha256') || ''))
+    if (up && /^STREAMING-/i.test(g('x-amz-content-sha256') || '')) {
       f.aws = {
         l: '',
         left: 0,
         s: 0,
         n: /^\d+$/.test(g('x-amz-decoded-content-length') || '') ? +g('x-amz-decoded-content-length') : -1,
       };
+    }
     if (up && n && q.me === 'PUT') {
       f.enc = '';
       f.ref = { me: 'PUT', url: q.url.split('?')[0], host: q.host, s3: 2 };
@@ -844,8 +853,9 @@ function collector(want, EAR = null, HUNT = null) {
     if (!f) return;
     if (f.hx && !f.enc) HUNT.end(f);
     if (f.note && !f.enc) {
-      if (EAR && whole && !f.cut && !f.zip && f.wire <= HEAD1)
+      if (EAR && whole && !f.cut && !f.zip && f.wire <= HEAD1) {
         EAR.form(f, query(latin(cat(...f.note), 0, f.wire)), 'form');
+      }
       return;
     }
     if (f.aws && (f.aws.s !== 3 || (f.aws.n >= 0 && f.aws.n !== (f.U ? f.at : f.size || 0) && !f.enc))) whole = 0;
@@ -1252,10 +1262,12 @@ function collector(want, EAR = null, HUNT = null) {
     if (S.fl === undefined) return;
     const w = S.fw;
     S.fw = null;
-    if (w)
-      for (const [x, q] of w)
+    if (w) {
+      for (const [x, q] of w) {
         if (x) add(S.fl, x, 0, x.length, q);
         else h3cut(S.fl);
+      }
+    }
     if (S.fe !== undefined) h3end(S, S.fe);
   }
   function h3body(S, x, pk) {
@@ -1300,14 +1312,14 @@ function collector(want, EAR = null, HUNT = null) {
     };
     let m;
     if (srv) {
-      if ((m = /^227 .*?(\d+),(\d+),(\d+),(\d+),(\d+),(\d+)/.exec(line)))
+      if ((m = /^227 .*?(\d+),(\d+),(\d+),(\d+),(\d+),(\d+)/.exec(line))) {
         door(m.slice(1, 5).join('.'), +m[5] * 256 + +m[6], pk.dst);
-      else if ((m = /^229 .*\(\|\|\|(\d+)\|\)/.exec(line))) door(pk.src, +m[1], pk.dst);
+      } else if ((m = /^229 .*\(\|\|\|(\d+)\|\)/.exec(line))) door(pk.src, +m[1], pk.dst);
       return;
     }
-    if ((m = /^PORT (\d+),(\d+),(\d+),(\d+),(\d+),(\d+)/i.exec(line)))
+    if ((m = /^PORT (\d+),(\d+),(\d+),(\d+),(\d+),(\d+)/i.exec(line))) {
       door(m.slice(1, 5).join('.'), +m[5] * 256 + +m[6], pk.src);
-    else if ((m = /^EPRT \|\d\|([^|]+)\|(\d+)\|/i.exec(line))) door(m[1], +m[2], pk.src);
+    } else if ((m = /^EPRT \|\d\|([^|]+)\|(\d+)\|/i.exec(line))) door(m[1], +m[2], pk.src);
     else if (C.d && (m = /^(RETR|STOR|STOU|APPE)(?: (.*))?$/i.exec(line))) {
       C.d.nm = m[2] || '';
       C.d.up = /^RETR/i.test(m[1]) ? 0 : 1;
@@ -1601,8 +1613,9 @@ function collector(want, EAR = null, HUNT = null) {
       if (/^\* \d+ FETCH /i.test(t)) fetched(st, C.im, t, lit, pk);
     } else if (/^\S+ COMPRESS /i.test(t)) C.z = 1;
     else if (/^\S+ (SELECT|EXAMINE) /i.test(t)) C.im.box = t.replace(/^\S+ \S+ /, '').slice(0, 200) + ' ';
-    else if (/^\S+ APPEND /i.test(t) && lit.length && lit[lit.length - 1])
+    else if (/^\S+ APPEND /i.test(t) && lit.length && lit[lit.length - 1]) {
       letter(st, pk, 'imap', 1, lit[lit.length - 1], '', lit[lit.length - 1].lost);
+    }
   }
   // the answer as lists inside lists. A literal is the bytes themselves
   function lists(s, lit) {
@@ -1695,9 +1708,9 @@ function collector(want, EAR = null, HUNT = null) {
       I.at.set(id, (A = { M: new Map(), n: -1 }));
     }
     for (const [k, v] of kv) {
-      if ((k === 'BODYSTRUCTURE' || k === 'BODY') && Array.isArray(v) && (k === 'BODYSTRUCTURE' || !A.M.size))
+      if ((k === 'BODYSTRUCTURE' || k === 'BODY') && Array.isArray(v) && (k === 'BODYSTRUCTURE' || !A.M.size)) {
         parts(v, '', A.M);
-      else if (k === 'RFC822.SIZE') A.n = +str(v);
+      } else if (k === 'RFC822.SIZE') A.n = +str(v);
       else if (EAR && /^(BODY\[HEADER|RFC822\.HEADER)/.test(k) && v) {
         const g = pairs(str(v));
         if (A.g) for (const [a, b] of A.g) if (!g.has(a)) g.set(a, b);
@@ -2218,9 +2231,9 @@ function collector(want, EAR = null, HUNT = null) {
         K.q.delete(mid);
         const id = who(r);
         if (ok === 0) {
-          if (c === 3 && q + 16 <= z)
+          if (c === 3 && q + 16 <= z) {
             TREE.set(tk, { path: r.path, pipe: b[q + 2] === 2 || /ipc\$$/i.test(r.path), net: K.net });
-          else if (c === 5 && q + 88 <= z) {
+          } else if (c === 5 && q + 88 <= z) {
             r.fid = hexs(b, q + 64, 16);
             const made = le32(b, q + 4) !== 1;
             if (!r.tree) r.tree = TREE.get(tk);
@@ -2302,14 +2315,14 @@ function collector(want, EAR = null, HUNT = null) {
         K.q.delete(key);
         if (r && !ok) {
           if (c === 0x75) TREE.set(tk, { path: r.path, pipe: /ipc\$$/i.test(r.path), net: K.net });
-          else if (c === 0xa2 && wc >= 68)
+          else if (c === 0xa2 && wc >= 68) {
             handle(K, id(le16(b, w + 5)), r, {
               eof: le32(b, w + 7) !== 1 ? 0 : le64(b, w + 55),
               mt: hexs(b, w + 27, 8),
             });
-          else if (c === 0x2d && wc >= 16)
+          } else if (c === 0x2d && wc >= 16) {
             handle(K, id(le16(b, w + 4)), r, { eof: le32(b, w + 12), mt: hexs(b, w + 8, 4) });
-          else if (c === 0x2e && wc >= 24 && r.fid !== undefined) {
+          } else if (c === 0x2e && wc >= 24 && r.fid !== undefined) {
             const o = le16(b, w + 12);
             const n = le16(b, w + 10) + le16(b, w + 14) * 65536;
             const S = fileS(K, id(r.fid), 0);
@@ -2353,12 +2366,13 @@ function collector(want, EAR = null, HUNT = null) {
     const p2 = st.peer && st.peer.fx;
     const two = { k: 'h2', hk: { t: [], z: 0, m: 65536, bad: 0 }, at: new Map(), h: null, fr: null, pre: 0 };
     if (e - o >= 14 && b[o] === 80 && latin(b, o, o + 14) === 'PRI * HTTP/2.0') return { ...two, pre: 24 };
-    if (h2(st) || (p2 && p2.k === 'h2'))
+    if (h2(st) || (p2 && p2.k === 'h2')) {
       return b[o] === 80 && b[o + 1] === 82
         ? { ...two, pre: 24 }
         : isHttp(b, o, e)
           ? { k: 'h1', s: H1, h: null, f: null, l: '', ch: 0 }
           : two;
+    }
     return isHttp(b, o, e) ? { k: 'h1', s: H1, h: null, f: null, l: '', ch: 0 } : null;
   }
   return {
@@ -2386,7 +2400,7 @@ function collector(want, EAR = null, HUNT = null) {
       else if (x.k === 'smb') smb(st, x, b, o, e, pk);
       else if (x.k === 'pop') pop(st, x, b, o, e, pk);
       else if (x.k === 'imap') imap(st, x, b, o, e, pk);
-      else
+      else {
         for (; o < e; o++) {
           if (b[o] !== 10) {
             if (x.l.length < 2000) x.l += String.fromCharCode(b[o]);
@@ -2395,6 +2409,7 @@ function collector(want, EAR = null, HUNT = null) {
           ftp(st, x, pct(x.l.replace(/\r$/, '').replace(/%/g, '%25')), pk);
           x.l = '';
         }
+      }
     },
     gap(st, n) {
       if (EAR) EAR.gap(st);
@@ -2463,8 +2478,9 @@ function collector(want, EAR = null, HUNT = null) {
       const got = new Map();
       for (const f of L) {
         if (f.p === 'ftp' && f.ref.list) continue;
-        if (EAR && f.up && !f.cut && f.sha && f.size <= SNIFF && /json/i.test(f.ct) && /^(http|h2|h3)$/.test(f.p))
+        if (EAR && f.up && !f.cut && f.sha && f.size <= SNIFF && /json/i.test(f.ct) && /^(http|h2|h3)$/.test(f.p)) {
           EAR.json(f);
+        }
         const r = f.ref;
         const q = !r
           ? {}
@@ -2509,8 +2525,9 @@ function collector(want, EAR = null, HUNT = null) {
           f.cd !== 'attachment' &&
           q.me !== 'PUT' &&
           /^(data|web|text)$/.test(k[0])
-        )
-          continue; // what a page sends to an API is not a file
+        ) {
+          continue;
+        } // what a page sends to an API is not a file
         const st = f.cut ? 'cut' : f.big ? 'big' : f.shutz ? 'enc' : f.part ? 'part' : 'ok';
         const fake = pretends(k, own ? nm : '', f.ct);
         const x = {

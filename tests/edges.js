@@ -94,17 +94,21 @@ const read = () =>
 // what has to be asked again to know that a line is still true: [way, n, does it speak?]
 const asks = (o) => {
   const q = [];
-  for (const k of ['talks', 'proof', 'cut'])
+  for (const k of ['talks', 'proof', 'cut']) {
     if (o[k]) {
       const [n, all, says] = o[k];
       const [first, last] = says.split(' to ');
       q.push([k, n, first], [k, n - 1, '']);
       if (k === 'cut' && all !== n) q.push([k, all, last || first]);
     }
-  if (o.pace)
-    for (let i = 0; i < o.pace.length; i++)
-      if ((o.pace[i] !== o.pace[i - 1] && i) || (o.pace[i] !== o.pace[i + 1] && i < o.pace.length - 1))
+  }
+  if (o.pace) {
+    for (let i = 0; i < o.pace.length; i++) {
+      if ((o.pace[i] !== o.pace[i - 1] && i) || (o.pace[i] !== o.pace[i + 1] && i < o.pace.length - 1)) {
         q.push(['pace', i, o.pace[i] === '#' ? '#' : '']);
+      }
+    }
+  }
   return q;
 };
 const same = (got, want) => (want === '#' ? !!got : got === want);
@@ -160,11 +164,12 @@ if (require.main === module) {
     let n = 0;
     const lines = read();
     const have = new Set(lines.map((o) => o.f));
-    for (const f of files())
+    for (const f of files()) {
       if (!have.has(f)) {
         bad++;
         console.error('FAIL', f + ' is not in tests/edges.txt. Run node tests/edges.js --write');
       }
+    }
     for (const o of lines) {
       if (!fs.existsSync(path.join(D, o.f))) {
         bad++;

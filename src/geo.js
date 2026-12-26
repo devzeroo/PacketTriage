@@ -125,11 +125,15 @@ function landAt(L, x, y) {
   for (const l of L) {
     if (x < l.box[0] || x > l.box[2] || y < l.box[1] || y > l.box[3]) continue;
     let on = false;
-    for (const p of l.polys)
-      for (const a of p)
-        for (let i = 0, j = a.length - 2; i < a.length; j = i, i += 2)
-          if (a[i + 1] > y !== a[j + 1] > y && x < ((a[j] - a[i]) * (y - a[i + 1])) / (a[j + 1] - a[i + 1]) + a[i])
+    for (const p of l.polys) {
+      for (const a of p) {
+        for (let i = 0, j = a.length - 2; i < a.length; j = i, i += 2) {
+          if (a[i + 1] > y !== a[j + 1] > y && x < ((a[j] - a[i]) * (y - a[i + 1])) / (a[j + 1] - a[i + 1]) + a[i]) {
             on = !on;
+          }
+        }
+      }
+    }
     if (on) return l;
   }
   return null;
@@ -155,18 +159,21 @@ function geoBase(r) {
   const sc = new Map();
   const kind = (ip) => {
     let k = sc.get(ip);
-    if (k === undefined)
+    if (k === undefined) {
       sc.set(ip, (k = !isHost(ip) || isPriv(ip) || (ip.includes(':') && isPriv(normIp(ip))) ? '' : scope(ip)));
+    }
     return k;
   };
-  for (const c of r.C)
+  for (const c of r.C) {
     if (c.proto !== 'ARP') side[c.id] = isHost(c.a) && isHost(c.b) ? (kind(c.b) ? 1 : 0) | (kind(c.a) ? 2 : 0) : 0;
-  for (const d of r.D)
+  }
+  for (const d of r.D) {
     for (const i of d.convs) {
       const a = D.get(i);
       if (a) a.push(d);
       else D.set(i, [d]);
     }
+  }
   return { side, D, scope: sc };
 }
 const goodCc = (g) => (g && /^[A-Z]{2}$/.test(g.cc) && !/^(EU|AP|XX|ZZ|XD)$/.test(g.cc) ? g.cc : ''); // those five are not countries: a region, or not known

@@ -87,13 +87,14 @@ async function questions() {
       if (b.length > 24) all.push({ f: `${o.f} ${way} ${n}`, b, want, ids: [s.id] });
     }
   }
-  for (const f of fs.readdirSync(path.join(T, 'near')).sort())
+  for (const f of fs.readdirSync(path.join(T, 'near')).sort()) {
     all.push({
       f,
       b: fs.readFileSync(path.join(T, 'near', f)),
       want: '',
       ids: f.replace(/(--.*)?\.pcap(ng)?$/, '').split('+'),
     });
+  }
   return all;
 }
 async function work(k, N) {
@@ -191,14 +192,13 @@ if (require.main === module) {
     );
     const L = limits();
     const left = [];
-    let near = 0;
     L.forEach((x, i) => {
-      for (const side of ['down', 'up'])
+      for (const side of ['down', 'up']) {
         if (!parts.some((p) => p[i][side].by)) {
           const n = parts.reduce((s, p) => s + p[i][side].near, 0);
-          if (n) near++;
           left.push({ key: `${x.f} | ${side} | ${x.what}`, line: x.line, n });
         }
+      }
     });
     const sum = `${L.length} limits, ${2 * L.length} sides, ${2 * L.length - left.length} with a test that notices, ${left.length} without`;
     if (process.argv[2] === '--write') {

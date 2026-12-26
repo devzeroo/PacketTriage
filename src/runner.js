@@ -32,7 +32,7 @@ const Run = (() => {
   ];
   const leg = (p) => {
     p = ((p % 1) + 1) % 1;
-    for (let i = 1; i < LEG.length; i++)
+    for (let i = 1; i < LEG.length; i++) {
       if (p <= LEG[i][0]) {
         const a = LEG[i - 1];
         const b = LEG[i];
@@ -40,6 +40,7 @@ const Run = (() => {
         const s = k * k * (3 - 2 * k);
         return [lerp(a[1], b[1], s), lerp(a[2], b[2], s)];
       }
+    }
     return LEG[0].slice(1);
   };
   const arm = (p) => {
@@ -267,14 +268,16 @@ const Run = (() => {
       if (Math.random() < 0.4) g.fillRect(x + b / 2 - 1, y - rnd(12, 46), 2, 50);
       g.fillStyle = far ? '#2a2352' : '#241d49';
       g.fillRect(x, y, b, 1);
-      for (let i = y + 10; i < H - 8; i += far ? 11 : 15)
-        for (let j = x + 6; j < x + b - 8; j += far ? 9 : 12)
+      for (let i = y + 10; i < H - 8; i += far ? 11 : 15) {
+        for (let j = x + 6; j < x + b - 8; j += far ? 9 : 12) {
           if (Math.random() < 0.2) {
             g.fillStyle = [CYA, MAG, YEL, '#8f7bff'][(Math.random() * 4) | 0];
             g.globalAlpha = rnd(0.1, far ? 0.35 : 0.5);
             g.fillRect(j, i, far ? 3 : 5, far ? 4 : 6);
             g.globalAlpha = 1;
           }
+        }
+      }
       if (!far && Math.random() < 0.45 && b > 54) {
         const n = [CYA, MAG, YEL][(Math.random() * 3) | 0];
         g.strokeStyle = n;
@@ -335,17 +338,20 @@ const Run = (() => {
       const y = r.top - o.top;
       const a = Math.max(0, r.left - o.left);
       const b = Math.min(o.width, r.right - o.left);
-      if (b - a < 110 || r.height < 20 || y < Math.max(tall * 1.05, H * 0.16) || y > H * 0.88 || e.closest('#rail'))
+      if (b - a < 110 || r.height < 20 || y < Math.max(tall * 1.05, H * 0.16) || y > H * 0.88 || e.closest('#rail')) {
         continue;
+      }
       const c = getComputedStyle(e);
       if (
         parseFloat(c.borderTopWidth) < 0.5 &&
         /, 0\)$|transparent/.test(c.backgroundColor) &&
         !e.classList.contains('cvw')
-      )
+      ) {
         continue;
-      if (!out.some((p) => Math.abs(p.y - y) < 5 && p.a <= x0 + a + 3 && p.b >= x0 + b - 3))
+      }
+      if (!out.some((p) => Math.abs(p.y - y) < 5 && p.a <= x0 + a + 3 && p.b >= x0 + b - 3)) {
         out.push({ a: x0 + a + 2, b: x0 + b - 2, y, e, h: r.height });
+      }
     }
     return out;
   }
@@ -453,8 +459,9 @@ const Run = (() => {
         py += Math.sin(b) * s;
         l += s;
         p.push([px, py]);
-        if (!sub && l > tall * 0.4 && Math.random() < 0.22)
+        if (!sub && l > tall * 0.4 && Math.random() < 0.22) {
           grow(px, py, a + (Math.random() < 0.5 ? -1 : 1) * rnd(0.35, 0.7), rnd(0.3, 0.9) * tall, 1);
+        }
       }
       cracks.push(p);
       return p;
@@ -463,21 +470,23 @@ const Run = (() => {
       const a = (i / n) * Math.PI * 2 + rnd(-0.15, 0.15);
       main.push(grow(x, y, a, tall * rnd(1.1, 2.7) * (Math.sin(a) < -0.3 ? 0.7 : 1.15), 0));
     }
-    for (const k of [0.5, 0.8, 1.25, 1.8])
+    for (const k of [0.5, 0.8, 1.25, 1.8]) {
       for (let i = 0; i < main.length; i++) {
         const on = (p) => p.find((q) => Math.hypot(q[0] - x, q[1] - y) > k * tall);
         const a = on(main[i]);
         const b = on(main[(i + 1) % main.length]);
         if (a && b && Math.hypot(a[0] - b[0], a[1] - b[1]) < k * tall * 0.9 && Math.random() < 0.8) cracks.push([a, b]);
       }
+    }
     const hole = [];
     for (let i = 0; i <= 22; i++) {
       const a = (i / 22) * Math.PI;
       const w = tall * (0.66 + rnd(-0.09, 0.09));
       hole.push([x - Math.cos(a) * w, y + drop * 0.4 + Math.sin(a) * (drop * 0.6 + tall * 0.2) * rnd(0.8, 1.15)]);
     }
-    for (let i = 9; i > 0; i--)
+    for (let i = 9; i > 0; i--) {
       hole.push([x + ((i / 10) * 2 - 1) * tall * 0.6, y + drop * 0.4 * (1 - Math.abs(i / 5 - 1)) + rnd(-7, 5)]);
+    }
     const shards = Array.from({ length: W <= 850 ? 22 : 36 }, () => {
       const z = rnd(5, tall * 0.15);
       const n = 3 + ((Math.random() * 3) | 0);
@@ -639,7 +648,7 @@ const Run = (() => {
         g.stroke(pit);
         // loose wires
         g.globalCompositeOperation = 'lighter';
-        if (Math.random() < 0.75)
+        if (Math.random() < 0.75) {
           for (let i = 0; i < 3; i++) {
             let a = x + rnd(-0.65, 0.65) * tall;
             let b = y + drop * 0.5;
@@ -651,8 +660,9 @@ const Run = (() => {
             for (let j = 0; j < 5; j++) g.lineTo((a += rnd(-17, 17)), (b -= rnd(-3, 15)));
             g.stroke();
           }
+        }
         g.globalCompositeOperation = 'source-over';
-        if (q < 2600)
+        if (q < 2600) {
           for (const s of shards) {
             const px = s.x + s.vx * q;
             const py = s.y + s.vy * q + 0.0011 * q * q;
@@ -670,6 +680,7 @@ const Run = (() => {
             g.lineWidth = 1.3;
             g.stroke();
           }
+        }
         for (const s of smoke) {
           const k = q / s.l;
           if (k >= 1) continue;
@@ -966,7 +977,7 @@ const Run = (() => {
       let dead = 0;
       let landed = 0;
       const spark = (x, y, n, c, f = 1) => {
-        for (let i = 0; i < n && dust.length < 260; i++)
+        for (let i = 0; i < n && dust.length < 260; i++) {
           dust.push({
             x,
             y,
@@ -977,6 +988,7 @@ const Run = (() => {
             c: Array.isArray(c) ? c[i % c.length] : c,
             s: rnd(1.6, 4),
           });
+        }
       };
       const draw = (now) => {
         if (over) return;
@@ -1064,7 +1076,7 @@ const Run = (() => {
           }
         }
         // panels light up under the feet, and platforms of light where there is no panel
-        for (const p of spans)
+        for (const p of spans) {
           if (p.seg && t > p.t0 && t < p.t1 + 1100) {
             const a = t < p.t1 ? 1 : 1 - (t - p.t1) / 1100;
             const xa = sx(X(p.t0));
@@ -1086,6 +1098,7 @@ const Run = (() => {
               g.stroke();
             }
           }
+        }
         g.globalCompositeOperation = 'source-over';
         for (const h of holo) {
           const a =
@@ -1254,8 +1267,6 @@ const Run = (() => {
             }
           }
           // scarf of light
-          const nx = hx + Math.sin(spin) * 0 + Bd.neck[0] * u * sc;
-          const ny = hy + (Bd.neck[1] + 2) * u * sc;
           if (!scarf) scarf = Array.from({ length: 11 }, (_, i) => [rx - i * 2, hipY]);
           const wx = rx + Bd.neck[0] * u;
           const wy = hipY + (Bd.neck[1] + 2) * u;
@@ -1271,7 +1282,7 @@ const Run = (() => {
             p[0] = q[0] + (dx / d) * m;
             p[1] = q[1] + (dy / d) * m;
           }
-          if (!gone)
+          if (!gone) {
             for (const [c, z, o] of [
               [MAG, 12, 0.25],
               [MAG, 5.5, 0.9],
@@ -1288,6 +1299,7 @@ const Run = (() => {
                 g.stroke();
               }
             }
+          }
           g.globalCompositeOperation = 'source-over';
           if (!gone) {
             g.globalAlpha = grow;

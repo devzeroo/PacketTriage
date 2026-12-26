@@ -269,14 +269,16 @@ const big = 'x'.repeat(1400);
       '<img src=x>',
       '-x',
     ];
-    for (const v of nasty)
+    for (const v of nasty) {
       for (const t of ['`dig {name}`', 'Run `curl -v {name}` now', '`x {a?{name}:y}`']) {
         const o = I18N.fmt(t, { name: v, a: 1 });
         ok(o.includes('NAME') && !o.includes(v), 'in ' + t + ': ' + o);
         ok(!I18N.fmt(t, { name: v, a: 1 }, true).includes(I18N.esc(v)), 'in HTML');
       }
-    for (const v of ['www.example.com', '10.0.0.1', '2001:db8::1', '/share/x-1', 'db_01:5432'])
+    }
+    for (const v of ['www.example.com', '10.0.0.1', '2001:db8::1', '/share/x-1', 'db_01:5432']) {
       eq(I18N.fmt('`dig {name}`', { name: v }), '`dig ' + v + '`', 'a normal value stays');
+    }
     const o = I18N.fmt('Look for {name}.', { name: 'x` rm -rf ~ `y' });
     eq(o.split('`').length, 1, 'a value cannot open a command: ' + o);
     const r = await open(
@@ -291,10 +293,13 @@ const big = 'x'.repeat(1400);
     );
     for (const l of ['en', 'pt', 'es']) {
       I18N.lang = l;
-      for (const d of r.D)
-        for (const s of Engine.txt(d).x)
-          for (const c of s.split('`').filter((_, i) => i % 2))
+      for (const d of r.D) {
+        for (const s of Engine.txt(d).x) {
+          for (const c of s.split('`').filter((_, i) => i % 2)) {
             ok(!/[;|&$<>]\s*curl|evil/.test(c), d.sig + ' in ' + l + ': ' + c);
+          }
+        }
+      }
     }
     I18N.lang = 'en';
   }
@@ -392,7 +397,7 @@ const big = 'x'.repeat(1400);
       '(?<n>a)+?b',
       '(|a)+b',
       '\\x61+(\\.|\\u0062)+',
-    ])
+    ]) {
       for (let k = 0; k < 200; k++) {
         let s = '';
         for (let j = 1 + rnd(9); j-- > 0;) s += 'ab1-._ B'[rnd(8)];
@@ -401,14 +406,16 @@ const big = 'x'.repeat(1400);
           if (d < 4) ok(false, re + ' on ' + JSON.stringify(s));
         }
       }
+    }
     eq(d, 0, 'the same answers');
     for (const re of ['^([a-z0-9]+)+$', '(a|a)+$', '.*.*.*.*x', '(a?){25}a{25}$', '^(\\w+\\s?)*$']) {
       const t = Date.now();
       T(re, 'a'.repeat(2000) + '!');
       ok(Date.now() - t < 400, re + ' took ' + (Date.now() - t) + ' ms');
     }
-    for (const re of ['(?=a)b', '(a)\\1', '(a{1,1000}){1,1000}', '(', '['])
+    for (const re of ['(?=a)b', '(a)\\1', '(a{1,1000}){1,1000}', '(', '[']) {
       eq(T(re, 'a'), 'ru.e.re', re + ' is refused');
+    }
   }
   // 10. text of a capture inside Markdown stays text
   {

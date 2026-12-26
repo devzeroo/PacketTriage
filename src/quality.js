@@ -62,8 +62,9 @@ function qualityOf(x) {
       !c.q &&
       !c.httpq &&
       (c.proto === 'TCP' ? TLSP.has(c.port) && c.synT === undefined : c.port === 443)
-    )
+    ) {
       unsure++;
+    }
   }
   const esp = C.filter((c) => c.proto === 'Other' && c.nm === 'ipsec').length;
   const closed = shut.length + esp;

@@ -328,10 +328,11 @@ async function bmShow(v) {
 const bmHide = (s, n) => (bmSee ? s : Engine.masked(s, n));
 const bmNice = (m) => {
   const t = m.x.t;
-  if (t.length < 60000 && /^\s*[[{]/.test(t))
+  if (t.length < 60000 && /^\s*[[{]/.test(t)) {
     try {
       return JSON.stringify(JSON.parse(t), null, 2);
     } catch {}
+  }
   return t;
 };
 function bmPaint(n) {

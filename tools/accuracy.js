@@ -74,8 +74,9 @@ async function measure() {
     seen('real', k + ': ' + f, yes, uc((await open(path.join(T, 'real', sha.slice(0, 16)))).D.map((d) => d.sig)), '');
   }
   // a capture where the fault is not, and that says so: each one is a chance of a false alarm
-  for (const x of Object.values(S))
+  for (const x of Object.values(S)) {
     x.quiet = [labelled - x.outside[1] - x.real[1] - x.false.length, labelled - x.outside[1] - x.real[1]];
+  }
   return { total: { ...total, labelled }, S };
 }
 function page({ total: t, S }) {

@@ -173,26 +173,6 @@ I18N.add({
     'Números até o instante da reprodução',
     'Números hasta el instante actual',
   ],
-  'k.fail': [
-    'conversations failing, of {n}{p?. Most on port {p}:}',
-    'conversas com falha, de {n}{p?. A maioria na porta {p}:}',
-    'conversaciones con fallo, de {n}{p?. La mayoría en el puerto {p}:}',
-  ],
-  'k.ok': [
-    'conversations without problems, of {n}',
-    'conversas sem problema, de {n}',
-    'conversaciones sin problemas, de {n}',
-  ],
-  'k.re': [
-    'of TCP data had to be resent{n?: {n} of {s} segments:}',
-    'dos dados TCP precisaram de reenvio{n?: {n} de {s} segmentos:}',
-    'de los datos TCP necesitó reenvío{n?: {n} de {s} segmentos:}',
-  ],
-  'k.slow': [
-    'longest wait for a reply{w?, at {w}:}',
-    'maior espera por uma resposta{w?, em {w}:}',
-    'mayor espera por una respuesta{w?, en {w}:}',
-  ],
   vw: ['View', 'Visão', 'Vista'],
   'vw.wall': ['Packets', 'Pacotes', 'Paquetes'],
   'vw.flow': ['Flow', 'Fluxo', 'Flujo'],
@@ -807,7 +787,6 @@ I18N.add({
   'l0.net': ['network {x:ms}', 'rede {x:ms}', 'red {x:ms}'],
   'l0.srv': ['server {x:ms}', 'servidor {x:ms}', 'servidor {x:ms}'],
   'l0.loss': ['{x}% resent', '{x}% de reenvio', '{x}% de reenvío'],
-  'l0.err': ['error', 'erro', 'error'],
   'm.from': ['from {cl}', 'a partir de {cl}', 'desde {cl}'],
   'm.dx': ['Diagnosis', 'Diagnóstico', 'Diagnóstico'],
   'm.same': [

@@ -45,7 +45,7 @@ const HOSTS = 12;
 
 // sc, self: the story and its host. use: its signs, in order. l: every sign of the host in the window. lim: what weakens it
 function storyOf(sc, self, use, l, lim, x) {
-  const { D, sigs, hosts } = x;
+  const { sigs, hosts } = x;
   const S = x.sigOf || (x.sigOf = new Map((sigs || []).map((s) => [s.id, s])));
   const names = x.nameOf || (x.nameOf = new Map(hosts.list.map((h) => [h.ip, h.nm])));
   const bad = lim.includes('time') || lim.includes('jump');

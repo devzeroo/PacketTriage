@@ -60,7 +60,7 @@ let aiSpent = 0;
 let aiTx = {};
 let aiM = null;
 let aiDraw = 0;
-for (const s of ['localStorage', 'sessionStorage'])
+for (const s of ['localStorage', 'sessionStorage']) {
   try {
     const c = JSON.parse(window[s].getItem('pt.ai') || 'null');
     if (c && AIP[c.p] && c.k) {
@@ -69,18 +69,21 @@ for (const s of ['localStorage', 'sessionStorage'])
       break;
     }
   } catch {}
+}
 const aiProv = () => AIP[aiCfg.p];
 const aiKey = () => (AIDEMO ? 'demo' : String(aiCfg.k[aiCfg.p] || ''));
 const aiModel = () => aiProv().m.find((m) => m[0] === aiCfg.m[aiCfg.p]) || aiProv().m[0];
 function aiStore() {
-  for (const s of ['localStorage', 'sessionStorage'])
+  for (const s of ['localStorage', 'sessionStorage']) {
     try {
       window[s].removeItem('pt.ai');
     } catch {}
-  if (!AIDEMO && Object.keys(aiCfg.k).length)
+  }
+  if (!AIDEMO && Object.keys(aiCfg.k).length) {
     try {
       window[aiKept ? 'localStorage' : 'sessionStorage'].setItem('pt.ai', JSON.stringify(aiCfg));
     } catch {}
+  }
 } // when the browser saves nothing, the key lives in memory
 const aiUrl = () => {
   const m = document.querySelector('link[rel=manifest]');
@@ -174,24 +177,23 @@ function aiData(o) {
       }),
   };
   // the hosts whose signs add up, with the signs in order. Weak signs matter here, and the list above has its own order
-  X.hosts_to_investigate = R.risk
-    .slice(0, 12)
-    .map((h) => ({
-      host: h.ip,
-      name: hostName(h.ip),
-      level: ['', 'low', 'medium', 'high'][h.lv],
-      attack_steps: h.steps.map((k) => I18N.D['ph.' + k][0]),
-      signs: h.s.slice(0, 12).map((s) => ({ finding: F(s.d), first_s: aiN(s.t) })),
-    }));
+  X.hosts_to_investigate = R.risk.slice(0, 12).map((h) => ({
+    host: h.ip,
+    name: hostName(h.ip),
+    level: ['', 'low', 'medium', 'high'][h.lv],
+    attack_steps: h.steps.map((k) => I18N.D['ph.' + k][0]),
+    signs: h.s.slice(0, 12).map((s) => ({ finding: F(s.d), first_s: aiN(s.t) })),
+  }));
   X.root_causes = R.rca.trees
     .slice(0, 20)
     .map((t) => ({ first: F(t.root), then: t.ids.filter((i) => i !== t.root).map(F), clients: t.cl, services: t.sv }));
   X.signatures = { checked_and_absent: S('clear'), not_evaluated_for_lack_of_traffic: S('na') };
-  if (ioH.length)
+  if (ioH.length) {
     X.indicators_matched = ioH
       .slice(0, 50)
       .map((h) => ({ value: h.v, kind: h.k, hosts: h.hosts.slice(0, 5), first_s: aiN(h.t) }));
-  if (o.h)
+  }
+  if (o.h) {
     X.hosts = aiTab(
       [...R.hosts.list].sort((a, b) => b.f.length - a.f.length || b.tx + b.rx - a.tx - a.rx),
       60,
@@ -223,6 +225,7 @@ function aiData(o) {
         h.f.map(F).join(' '),
       ],
     );
+  }
   if (o.x) {
     const g = (x) => {
       const g = geoOf(x.ip);
@@ -299,10 +302,11 @@ function aiData(o) {
       ['domain', 'why', 'queries', 'different_names', 'not_found', 'example'],
       (x) => [x.base, x.why.map((w) => tr('dn.w.' + w)).join(', '), x.n, x.u, x.nx, x.ex],
     );
-    if (VT.size)
+    if (VT.size) {
       X.virustotal = [...VT.values()]
         .slice(0, 60)
         .map((v) => ({ value: v.v, known: !v.none, engines_flagging: vtBad(v), engines: v.all }));
+    }
   }
   if (o.c) {
     const S = new Set();
@@ -310,13 +314,15 @@ function aiData(o) {
       const l = [...d.convs].sort((a, b) => R.C[a].t0 - R.C[b].t0);
       return [l[0], l[l.length >> 1], l[l.length - 1]].filter((i) => i !== undefined);
     };
-    for (const h of R.risk.filter((h) => h.lv > 1).slice(0, 5))
+    for (const h of R.risk.filter((h) => h.lv > 1).slice(0, 5)) {
       for (const s of h.s) for (const i of ends(R.D[s.d])) if (S.size < 30) S.add(i);
+    }
     for (const d of R.D) for (const i of [...d.convs].slice(0, 2)) if (S.size < 60) S.add(i);
     for (const i of R.C.map((c) => c.id)
       .sort((a, b) => R.C[b].bytes - R.C[a].bytes)
-      .slice(0, 10))
+      .slice(0, 10)) {
       S.add(i);
+    }
     X.conversations = { shown: S.size, total: R.C.length, columns: CONVC, rows: [...S].map((i) => aiConv(R.C[i])) };
   }
   return X;
@@ -363,8 +369,9 @@ function aiMasker() {
   };
   const inner = (ip) => /^(private|cgnat|link)$/.test(Engine.scope(ip));
   const one = new Set();
-  for (const s of [...R.names.values(), ...R.hosts.list.map((h) => h.nm), ...R.C.map((c) => c.nm)])
-    if (s && s.length > 3 && /^[\w-]+$/.test(s) && /[\d_-]/.test(s) && /[a-z]/i.test(s)) one.add(s.toLowerCase()); // names without a dot, such as ws-57
+  for (const s of [...R.names.values(), ...R.hosts.list.map((h) => h.nm), ...R.C.map((c) => c.nm)]) {
+    if (s && s.length > 3 && /^[\w-]+$/.test(s) && /[\d_-]/.test(s) && /[a-z]/i.test(s)) one.add(s.toLowerCase());
+  } // names without a dot, such as ws-57
   const L = [...one].sort((a, b) => b.length - a.length).slice(0, 3000);
   const RX1 = L.length
     ? new RegExp('(?<![\\w.-])(?:' + L.map((s) => s.replace(/-/g, '\\-')).join('|') + ')(?![\\w-]|\\.\\w)', 'gi')
@@ -440,7 +447,7 @@ function aiDataText() {
 function aiTurns(extra) {
   const T = [...aiH.filter((t) => !t.bad), ...(extra || [])];
   const out = [];
-  for (const t of T)
+  for (const t of T) {
     out.push(
       t.r === 'a'
         ? { role: 'assistant', content: aiText(t.t) }
@@ -453,6 +460,7 @@ function aiTurns(extra) {
                 : ''),
           },
     );
+  }
   return out;
 }
 const aiTok = (s) => Math.ceil(s.length / 2.8);
@@ -661,11 +669,12 @@ function aiPaint() {
   if (low) log.scrollTop = log.scrollHeight;
 }
 const aiLater = () => {
-  if (!aiDraw)
+  if (!aiDraw) {
     aiDraw = requestAnimationFrame(() => {
       aiDraw = 0;
       aiPaint();
     });
+  }
 };
 
 /* the request */
@@ -775,8 +784,9 @@ addEventListener('message', (e) => {
     e.source !== aiF.contentWindow ||
     (aiDisk() ? !/^(null|file:\/\/)$/.test(e.origin) : e.origin !== aiAt.origin) ||
     !d
-  )
+  ) {
     return;
+  }
   if (d.k === 'ready') {
     clearTimeout(j.dead);
     aiF.contentWindow.postMessage(j.ask, aiDisk() ? '*' : aiAt.origin);

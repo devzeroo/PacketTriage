@@ -245,7 +245,7 @@ const one = [[A, S]];
     ['tcp-loss', 1, [0], { rtw: 4 }],
     ['app-slow', 2, [0], { max: 6 }],
   ];
-  for (const [o, k, m] of [
+  for (const [o, k] of [
     [{ lost: 9 }, 'hy.lost'],
     [{ caps: [{ sig: 'cap-clock-jump', p: {} }] }, 'hy.clock'],
     [{ cap: { cut: 1 } }, 'hy.cut'],
@@ -290,8 +290,9 @@ const one = [[A, S]];
     ['l2-storm', 'cn.seg'],
     ['exe-http', 'cn.attack'],
     ['tcp-refused', 'cn.rst'],
-  ])
+  ]) {
     ok(at(s, o)[0] === k, s + ': ' + at(s, o)[0]);
+  }
   ok(
     at('tcp-loss', { point: 'server' })[1].x === A && at('exe-http')[1].x === A && at('app-slow')[1].x === S,
     'with the right machine',
@@ -363,8 +364,9 @@ const one = [[A, S]];
       const H = X.hypotheses;
       const L = H.list.filter((h) => h.a !== null);
       let e = '';
-      if (L.length !== X.links.length || !X.links.every((l) => L.some((h) => h.b === l.b && h.a === l.a)))
+      if (L.length !== X.links.length || !X.links.every((l) => L.some((h) => h.b === l.b && h.a === l.a))) {
         e += ' links';
+      }
       if (H.roots.map((r) => r.root).join() !== X.trees.map((t) => t.root).join()) e += ' roots';
       if (
         !L.every(
@@ -373,8 +375,9 @@ const one = [[A, S]];
             h.alt.every((a) => a.a !== h.a) &&
             (h.st !== 'supported' || (!h.dn.length && !h.miss.length)),
         )
-      )
+      ) {
         e += ' state';
+      }
       if (!H.list.every((h) => h.a !== null || h.alt.every((a) => a.st === 'contradicted'))) e += ' ruled';
       if (JSON.stringify(structuredClone(H)) !== JSON.stringify(H)) e += ' clone';
       for (const l of ['en', 'pt', 'es']) {
@@ -383,8 +386,9 @@ const one = [[A, S]];
           BAD.test(h.replace(/<[^>]+>/g, ' ')) ||
           BAD.test(j.replace(/"(code|schema)":"[^"]+"/g, '')) ||
           (X.links.length && !h)
-        )
+        ) {
           e += ' text ' + l;
+        }
       }
       for (const h of L) seen.add(h.st);
       if (e) ok(false, d + '/' + f + e);

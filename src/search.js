@@ -101,17 +101,18 @@ function looker(q, see) {
   for (let i = 0; i < 256; i++) F[i] = N.fold && i > 64 && i < 91 ? i + 32 : i;
   let max = 0;
   let min = 1e9;
-  if (!re)
+  if (!re) {
     for (const p of N.P) {
       if (N.fold) p.b = p.b.map((x) => F[x]);
       max = Math.max(max, p.b.length);
       min = Math.min(min, p.b.length);
     }
+  }
   // all the ways to write it are looked for at once, two bytes at a time, jumping over what can not be the start of any (Wu and Manber)
   const SK = re ? null : new Uint8Array(65536).fill(Math.min(255, min - 1));
   const AT = new Map();
-  if (!re)
-    for (const p of N.P)
+  if (!re) {
+    for (const p of N.P) {
       for (let i = 1; i < min; i++) {
         const k = (p.b[i - 1] << 8) | p.b[i];
         const d = min - 1 - i;
@@ -121,6 +122,8 @@ function looker(q, see) {
           AT.get(k).push(p);
         }
       }
+    }
+  }
   const CARRY = re ? RLONG : Math.max(BEF, max - 1);
   let W = new Uint8Array(1 << 17);
   let hits = [];
@@ -173,8 +176,9 @@ function looker(q, see) {
     if (z > W.length) W = new Uint8Array(z * 2);
     if (old) W.set(c.b);
     if (e > o) W.set(b.subarray(o, e), old);
-    if (e > o && pk && (!c.pk.length || c.pk[c.pk.length - 1][1].i !== pk.i))
+    if (e > o && pk && (!c.pk.length || c.pk[c.pk.length - 1][1].i !== pk.i)) {
       c.pk.push([c.at + old, { i: pk.i, t: pk.t }]);
+    }
     if (re) {
       c.wait = (c.wait || 0) + e - o;
       if (!last && c.wait < 6144) {
@@ -196,7 +200,7 @@ function looker(q, see) {
         hit(c, m.index, y, 're', z);
         c.done = c.at + y;
       }
-    } else
+    } else {
       for (let i = min - 1; i < z;) {
         const k = (F[W[i - 1]] << 8) | F[W[i]];
         const d = SK[k];
@@ -219,6 +223,7 @@ function looker(q, see) {
         }
         i++;
       }
+    }
     if (last) return;
     const keep = Math.min(CARRY, z);
     c.b = W.slice(z - keep, z);
@@ -393,8 +398,9 @@ function looker(q, see) {
         .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2028\u2029\u2060-\u2069\ufeff]/g, '·')
         .replace(/\ufffd+/g, '·');
     const o = { ...h, pre: clean(w ? dec(h.pre, -1) : say(h.pre)), m: clean(say(h.m)), post: clean(say(h.post)) };
-    if (h.how === 'hex')
+    if (h.how === 'hex') {
       o.hx = [h.pre.slice(-8), h.m.subarray(0, 64), h.post.subarray(0, 8)].map((u) => [...u].map(hex2).join(' '));
+    }
     return o;
   }
   // UTF-8 that was cut at the ends is still UTF-8

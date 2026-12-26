@@ -49,11 +49,12 @@ const toPack = (i) => {
 const convsOf = (L) => {
   const W = new Set(L);
   const S = new Set();
-  for (let k = 0; k < R.P.length && W.size; k++)
+  for (let k = 0; k < R.P.length && W.size; k++) {
     if (W.delete(R.P.i[k])) {
       const c = R.P.at(k).c;
       if (c !== undefined) S.add(c);
     }
+  }
   return S;
 };
 const ctClosed = () =>
@@ -154,7 +155,7 @@ function crRows(x) {
   for (const l of x.logins) {
     const k = [l.p, l.a, l.b, l.port, l.host, l.tls, l.how, l.user].join('\x01');
     let g = M.get(k);
-    if (!g)
+    if (!g) {
       M.set(
         k,
         (g = {
@@ -175,6 +176,7 @@ function crRows(x) {
           no: 0,
         }),
       );
+    }
     g.L.push(l);
     g.n += l.n;
     g.yes += l.yes;
@@ -259,8 +261,9 @@ function loginTab() {
         crN,
       ) + more(S.length, crN)
     : `<p class="vtout">${esc(tr(A.length ? 'cr.no' : 'cr.none'))}</p>`;
-  if (x.lover)
+  if (x.lover) {
     $('crtb').insertAdjacentHTML('beforeend', `<p class="vtout mut">${esc(tr('cr.over', { n: x.logins.length }))}</p>`);
+  }
   $('crtl').innerHTML = ctTls();
 }
 REDO.cr = () => loginTab();
@@ -472,8 +475,9 @@ function mailTab() {
         )
         .join('') + more(S.length, mlN)
     : `<p class="vtout">${esc(tr('ml.no'))}</p>`;
-  if (x.mover)
+  if (x.mover) {
     $('mll').insertAdjacentHTML('beforeend', `<p class="vtout mut">${esc(tr('ml.over', { n: A.length }))}</p>`);
+  }
   mailRead();
 }
 function mailRead() {
@@ -667,11 +671,12 @@ async function srRun() {
     if (m.p !== undefined) j.p = m.p;
     if (m.n !== undefined) res.n = m.n;
     if (m.L) res.L.push(...m.L);
-    if (!t)
+    if (!t) {
       t = setTimeout(() => {
         t = 0;
         if (srJob === j && tab === 'search') searchTab();
       }, 300);
+    }
   }));
   searchTab();
   let x = null;
@@ -809,7 +814,7 @@ $('srcsv').onclick = (e) =>
 $('srsee').onclick = () => {
   const x = srRes;
   const S = x && convsOf(x.L.map((h) => h.i));
-  if (S && S.size)
+  if (S && S.size) {
     setFocus(
       () => tr('sr.foc'),
       S,
@@ -818,6 +823,7 @@ $('srsee').onclick = () => {
         x.L.reduce((m, h) => Math.min(m, h.t), Infinity),
       ),
     );
+  }
 };
 $('srtb').onclick = (e) => {
   const b = e.target.closest('button');
@@ -832,7 +838,7 @@ $('srtb').onclick = (e) => {
   if (b.dataset.pk !== undefined) toPack(h.i);
   else if (b.dataset.cv !== undefined) toConv(h.i);
 };
-for (const k of ['p-logins', 'p-mail', 'p-search'])
+for (const k of ['p-logins', 'p-mail', 'p-search']) {
   $(k).addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -840,3 +846,4 @@ for (const k of ['p-logins', 'p-mail', 'p-search'])
     else if (b.dataset.go !== undefined) flScan();
     else if (b.dataset.stop !== undefined && flJob) flJob.stop();
   });
+}

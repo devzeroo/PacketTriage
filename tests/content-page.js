@@ -147,8 +147,9 @@ fs.writeFileSync(EX, C.cap(C.exercise()));
     await tab(p, 'reports');
     {
       const L = {};
-      for (const k of ['html', 'json', 'md', 'time', 'hosts'])
+      for (const k of ['html', 'json', 'md', 'time', 'hosts']) {
         L[k] = (await down(p, `#rx [data-f=${k}]`))[1].toString();
+      }
       for (const k in L) clean(L[k], 'the report ' + k);
       ok(
         /Credentials/.test(L.html) && /\*{6}|covered/i.test(L.html) && /svc-erp/.test(L.html),
@@ -187,8 +188,9 @@ fs.writeFileSync(EX, C.cap(C.exercise()));
         'It is a program, but it came as .pdf',
         '1 picture from the internet was not loaded',
         'Prezado cliente',
-      ])
+      ]) {
         ok(t.includes(s), 'the trap, ' + s);
+      }
     }
     eq(
       await p.locator('#mlr a, #mlr iframe, #mlr script, #mlr img').count(),
@@ -326,7 +328,7 @@ fs.writeFileSync(EX, C.cap(C.exercise()));
     eq([await rows.count(), await p.locator('#crtl [data-bm]').count()], [0, 1], 'closed');
     await tab(p, 'search');
     ok(!(await p.innerText('#srtb')), 'no old results');
-    const was = await find(p, 'erp.example.local/');
+    await find(p, 'erp.example.local/');
     await p.setInputFiles('#filei', [BOSS + '.pcap', BOSS + '.keys']);
     await p.waitForFunction(() => document.querySelectorAll('#bmq b').length > 1);
     await tab(p, 'search');

@@ -235,8 +235,9 @@ const Pdf = (() => {
             }
             const k = Math.min(room, max - i0);
             const hh = k * z * 1.35 + 7;
-            if (h)
+            if (h) {
               c += `${col([240, 244, 249])} rg ${L} ${(y - hh).toFixed(2)} ${T.toFixed(2)} ${hh.toFixed(2)} re f\n`;
+            }
             let x = L + 4;
             C.forEach((ls, i) => {
               ls.slice(i0, i0 + k).forEach((l, j) =>

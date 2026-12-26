@@ -79,7 +79,7 @@ const un = async (b) => new Uint8Array(await b.arrayBuffer());
       const B = A.map((p, i) => ({ ...p, t: p.t + 0.01 })).filter((p, i) => i !== lose);
       return [A, B];
     };
-    for (const v6 of [0, 1])
+    for (const v6 of [0, 1]) {
       for (const [name, flip] of [
         ['the second point missed one', 0],
         ['the first point missed one', 1],
@@ -93,6 +93,7 @@ const un = async (b) => new Uint8Array(await b.arrayBuffer());
         );
         eq(r.ab.lost + r.ba.lost + r.ab.odd + r.ba.odd, 1, `IPv${v6 ? 6 : 4}, ${name}: one packet`);
       }
+    }
   }
 
   // 3. what the capture lost: each stretch that the other side confirmed counts by its size. What only arrived out of order, or was lost by the network and sent again, does not
@@ -179,8 +180,9 @@ const un = async (b) => new Uint8Array(await b.arrayBuffer());
     const raw = Buffer.from(an).toString('latin1');
     const sigs = (r) => r.D.map((d) => d.sig + ' ' + d.p.port).sort();
     eq(sigs(z), sigs(r), f + ': same problems in the anonymized copy');
-    for (const ip of ['192.168.10.21', '10.20.0.80', '172.16.0.1'])
+    for (const ip of ['192.168.10.21', '10.20.0.80', '172.16.0.1']) {
       ok(!raw.includes(String.fromCharCode(...ip.split('.').map(Number))), f + ': ' + ip + ' is still there');
+    }
     ok(!raw.includes('app.example'), f + ': a name is still there');
     const x = await Engine.packet(u, r.cap, r.P.at(0).i);
     const L = Engine.dissect(x.b, x.lt, x.ol).map((l) => l.n);
@@ -232,17 +234,17 @@ const un = async (b) => new Uint8Array(await b.arrayBuffer());
       e && e.also && e.also.some((a) => a.sc === 'login'),
       'files destroyed after a guessed password: ' + JSON.stringify(r.incidents.list.map((e) => [e.sc, e.also])),
     );
-    if (e && e.also)
+    if (e && e.also) {
       for (const l of ['en', 'pt', 'es']) {
         I18N.lang = l;
         const h = Report.incidents(r, I18N.ms);
-        const t = I18N.tr ? I18N.tr('is.also') : '';
         ok(
           h.includes(I18N.D['is.also'][['en', 'pt', 'es'].indexOf(l)]) &&
             h.includes(I18N.D['ic.s.login'][['en', 'pt', 'es'].indexOf(l)]),
           l + ': the report names the other story',
         );
       }
+    }
     I18N.lang = 'en';
     const j = Report.incidentsJson(r).list.find((x) => x.scenario === 'possible-destruction-of-files');
     ok(

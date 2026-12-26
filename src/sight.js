@@ -41,11 +41,12 @@ function sightOf(x) {
         if (shutKind(c)) h.shut++;
       }
       if (ip === c.a) {
-        if (c.tx)
+        if (c.tx) {
           for (const q of c.tx) {
             h.asked++;
             if (q.r) h.answered++;
           }
+        }
         if (c.port === 853 || doh.has(c.id)) h.hidden++;
       }
     }

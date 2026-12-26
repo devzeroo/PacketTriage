@@ -29,7 +29,7 @@ async function get({ k, f, sha: h }) {
     const b = fs.readFileSync(p);
     if (sha(b) === h) return b;
   }
-  for (let i = 0; ; i++)
+  for (let i = 0; ; i++) {
     try {
       const r = await fetch(repo[k] + f);
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -42,6 +42,7 @@ async function get({ k, f, sha: h }) {
       if (i === 3) throw new Error(k + ' ' + f + ': ' + e.message);
       await new Promise((r) => setTimeout(r, 2000 * 2 ** i));
     }
+  }
 }
 (async () => {
   let quiet = 0;

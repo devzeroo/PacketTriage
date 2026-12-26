@@ -184,12 +184,14 @@ function rules(all) {
   }
   const ids = live.map((d) => d.id);
   for (const i of ids) if (ids.indexOf(i) !== ids.lastIndexOf(i)) bad.push(i + ' has two codes');
-  for (const s of Engine.SIGS)
+  for (const s of Engine.SIGS) {
     if (!ids.includes(s.id)) bad.push(s.id + ' has no code: add it to library/detections.txt');
+  }
   for (const [, c] of TYPES) {
     const n = all.filter((d) => d.code.slice(3, 6) === c).map((d) => +d.code.slice(7));
-    if (n.length !== Math.max(0, ...n))
+    if (n.length !== Math.max(0, ...n)) {
       bad.push('type ' + c + ': a number is missing. A detection that leaves stays in the file as retired');
+    }
   }
   return bad;
 }
@@ -420,10 +422,11 @@ function entry(d) {
   if (e.level !== d.level) n.push(`What this sample shows changes the severity from ${d.level} to **${e.level}**.`);
   if (e.also) n.push('**It can also be:** ' + md(e.also));
   for (const q of e.quiet) n.push(md(q));
-  if (e.basis)
+  if (e.basis) {
     n.push(
       `It rests on something **${e.basis.toLowerCase()}**${e.shows.length ? `: packet${e.shows.length > 1 ? 's' : ''} ${e.shows.join(', ')}${e.shows.length === 6 ? ' and others' : ''} of the sample` : ''}.`,
     );
+  }
   if (d.measured) {
     const m = d.measured;
     const of = (x) => x[0] + ' of ' + x[1];
@@ -571,13 +574,14 @@ async function main(a) {
   }
   // the table of the main page says the same numbers
   const readme = rd('docs/what-it-finds.md');
-  for (const t of J.types)
+  for (const t of J.types) {
     if (!readme.includes(`| **[${t.name}](../library/${t.code}.md)** | ${t.count} |`)) {
       console.error(
         `docs/what-it-finds.md: the line of ${t.name} should start with | **[${t.name}](../library/${t.code}.md)** | ${t.count} |`,
       );
       old++;
     }
+  }
   console.log(
     `library: ${J.detections.length} detections, ${J.types.length} types${a === '--check' ? (old ? '' : ', all up to date') : ', written'}`,
   );

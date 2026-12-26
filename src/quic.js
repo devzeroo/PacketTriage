@@ -193,8 +193,9 @@ function quic(cap, pk, b, o, end) {
     for (const [q, z] of qtake(Q)) qpacket(cap, Q, q, q.src + ':' + q.sp, z, 0, z.length);
   } // what came before its key
   if (!Q.cx && Q.n === QWAIT) qtake(Q); // the start is not in the capture
-  if (BOSS.qb > (lean() ? POOL * 4 : POOL))
+  if (BOSS.qb > (lean() ? POOL * 4 : POOL)) {
     for (const q of M.values()) if (q.cx) for (const E of q.cx.e) for (const S of E.st.values()) qsettle(q, q.cx, S);
+  }
 }
 // One packet of the datagram, from s. Answers where the next one starts
 function qpacket(cap, Q, pk, x, b, s, end) {
@@ -207,7 +208,6 @@ function qpacket(cap, Q, pk, x, b, s, end) {
       return end;
     }
     const d = x === Q.a ? 0 : 1;
-    const E = N.e[d];
     const l = N.e[1 - d].cl;
     if (l) {
       const to = BOSS.cid.get(hexs(b, s + 1, l));
@@ -351,13 +351,14 @@ function qdata(Q, N, d, pk, b, s, p, e) {
   const same = ((h.f >> 2) & 1) === A.ph;
   const go = (K, g) => {
     if (!K) return false;
-    for (const no of g > 1 || E.miss > 20 ? [h.no] : [h.no, h.no + h.w, h.no + 2 * h.w])
+    for (const no of g > 1 || E.miss > 20 ? [h.no] : [h.no, h.no + h.w, h.no + 2 * h.w]) {
       if ((t = qopen(K, b, e, h, no))) {
         h.no = no;
         k = K;
         n = g;
         return true;
       }
+    }
     return false;
   };
   if (same) {
@@ -498,9 +499,9 @@ function qframes(cap, Q, N, d, sp, b, pk) {
         take(n());
         if (N.shut) continue;
         N.shut = 1; // why it ended. A refusal of TLS comes here, and not as an alert
-        if (t === 0x1c && x >> 8 === 1)
+        if (t === 0x1c && x >> 8 === 1) {
           give(pk, { k: 'tls', m: 'alert', lvl: x & 255 ? 2 : 1, a: ALERT[x & 255] || 'code ' + (x & 255) }, 1);
-        else {
+        } else {
           const m =
             t === 0x1c
               ? QERR[x] || (x ? '0x' + x.toString(16) : '')
@@ -894,8 +895,9 @@ function quicEnd() {
   if (!BOSS || !BOSS.qm) return;
   for (const Q of BOSS.qm.values()) {
     qdrop(Q);
-    if (!Q.cx && (Q.no || Q.n > 2))
+    if (!Q.cx && (Q.no || Q.n > 2)) {
       BOSS.at.set(Q.i, { s: Q.no ? 'qver' : 'mid', v: 0, cs: 0, up: 0, dn: 0, ok: 0, bad: 0, q: '?' });
+    }
   }
   BOSS.qm = BOSS.cid = null;
 }

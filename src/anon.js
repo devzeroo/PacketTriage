@@ -196,11 +196,12 @@ function Mask() {
         else if (/^xn--/.test(l)) {
           x = 'xn--';
           for (let i = 4; i < l.length; i++) x += CON[rnd(13)];
-        } else
+        } else {
           for (let i = 0; i < l.length; i++) {
             x += odd ? (CON + VOW + '0123456789')[rnd(28)] : v ? VOW[rnd(5)] : CON[rnd(13)];
             v = !v;
           }
+        }
         if (!used.has(x) && !KEEP.has(x) && x !== l) break;
       }
       used.add(x);
@@ -365,7 +366,7 @@ function blank(b, lt, M, st) {
         if (n === 44) cp(p, 8);
         else {
           cp(p, 2);
-          if (n !== 43)
+          if (n !== 43) {
             for (let x = p + 2; x < Math.min(e, p + q);) {
               const r = Math.min(e, p + q) - x;
               if (r < 2) break;
@@ -374,6 +375,7 @@ function blank(b, lt, M, st) {
               z[x + 1] = c;
               x += 2 + c;
             }
+          }
         }
         if (n === 44 && u16(b, p + 2) >> 3) return;
         const nn = b[p];
@@ -679,11 +681,12 @@ function blank(b, lt, M, st) {
         const q = dname(r, e, o, S);
         const w = q > 0 ? dname(q, e, o, S) : -1;
         if (w > 0) cp(w, 20);
-      } else if (t === 16)
+      } else if (t === 16) {
         for (let q = r; q < r + l; q += 1 + b[q]) {
           z[q] = b[q];
           z.fill(120, q + 1, Math.min(r + l, q + 1 + b[q]));
         }
+      }
       p = r + l;
     }
   }
@@ -707,7 +710,7 @@ function blank(b, lt, M, st) {
       if (q + l > e) break;
       if ([1, 2, 51, 53, 55, 57, 58, 59].includes(t)) cp(q, l);
       else if ([3, 6, 42, 44, 50, 54, 28].includes(t) && l % 4 === 0) for (let i = 0; i < l; i += 4) m4(q + i);
-      else if (t === 12 || t === 15)
+      else if (t === 12 || t === 15) {
         put(
           z,
           q,
@@ -715,7 +718,7 @@ function blank(b, lt, M, st) {
             .slice(0, l)
             .padEnd(l, 'x'),
         );
-      else if (t === 60) {
+      } else if (t === 60) {
         const s = latin(b, q, q + l);
         put(
           z,
@@ -737,8 +740,9 @@ function blank(b, lt, M, st) {
     if (o + 46 <= e && b[o + 12] === 32) {
       z[o + 12] = 32;
       let s = '';
-      for (let i = 0; i < 16; i++)
+      for (let i = 0; i < 16; i++) {
         s += String.fromCharCode((((b[o + 13 + i * 2] - 65) & 15) << 4) | ((b[o + 14 + i * 2] - 65) & 15));
+      }
       const n = s.slice(0, 15).trimEnd();
       const x = (/^[\w-]+$/.test(n) ? M.label(n, 0).toUpperCase() : '').padEnd(15, ' ') + s[15];
       for (let i = 0; i < 16; i++) {
@@ -908,7 +912,7 @@ function blank(b, lt, M, st) {
   }
   // certificate: only its dates
   function dates(o, e) {
-    for (let i = o; i + 32 <= e; i++)
+    for (let i = o; i + 32 <= e; i++) {
       if (
         b[i] === 0x30 &&
         b[i + 1] === 0x1e &&
@@ -918,8 +922,10 @@ function blank(b, lt, M, st) {
         b[i + 18] === 0x0d &&
         /^\d{12}Z$/.test(latin(b, i + 4, i + 17)) &&
         /^\d{12}Z$/.test(latin(b, i + 19, i + 32))
-      )
+      ) {
         return cp(i, 32);
+      }
+    }
   }
   if (lt === 1) ether(0);
   else if ([101, 12, 14, 228, 229].includes(lt)) ip(0);

@@ -8,11 +8,6 @@ I18N.add({
     'Para ativar, salve a sua chave em + Flima AI, no fim do menu',
     'Para activarlo, guarde su clave en + Flima AI, al final del menú',
   ],
-  'ai.d': [
-    'An AI model reads the summary of this capture, writes the report and answers questions about it. It runs on your own key.',
-    'Um modelo de IA lê o resumo desta captura, escreve o relatório e responde perguntas sobre ela. Ele usa a sua própria chave.',
-    'Un modelo de IA lee el resumen de esta captura, escribe el informe y responde preguntas sobre ella. Usa su propia clave.',
-  ],
   'ai.kt': ['Use your AI key', 'Usar a sua chave de IA', 'Usar su clave de IA'],
   'ai.prov': ['Provider', 'Provedor', 'Proveedor'],
   'ai.key': ['API key of {x}', 'Chave de API: {x}', 'Clave de API: {x}'],

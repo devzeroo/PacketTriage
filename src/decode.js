@@ -467,9 +467,11 @@ function parseTLS(b, o, end, cut, quic) {
     else if (et === 11) pf = list(q + 1, e, 1);
     else if (et === 13) sg = list(q + 2, e);
     else if (et === 43) sv = list(q + 1, e);
-    else if (et === 16)
-      for (let i = q + 2; i < e && al.length < 20; i += 1 + b[i])
+    else if (et === 16) {
+      for (let i = q + 2; i < e && al.length < 20; i += 1 + b[i]) {
         al.push(ascii(b, i + 1, Math.min(e, i + 1 + b[i]), 20));
+      }
+    }
     p += 4 + el;
   }
   if (!cut && end >= last) {
@@ -522,14 +524,16 @@ function parseHTTP(b, o, end) {
       if (v) r.sv = keep1(v[1]);
     }
     httpMore(r, b, o, end);
-    if (r.st === 200)
-      for (let i = o; i + 5 < end && i < o + 900; i++)
+    if (r.st === 200) {
+      for (let i = o; i + 5 < end && i < o + 900; i++) {
         if (b[i] === 13 && b[i + 1] === 10 && b[i + 2] === 13 && b[i + 3] === 10) {
           const p = i + 4;
           if (b[p] === 77 && b[p + 1] === 90) r.exe = 1;
           else if (!/\r\nTransfer-Encoding:/i.test(latin(b, o, p))) r.hd = latin(b, p, Math.min(end, p + 16));
           break;
         }
+      }
+    }
     return r;
   }
   m = /^(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH|CONNECT) (\S+)/.exec(s);
@@ -566,8 +570,9 @@ function parseDHCP(b, o, end) {
       p++;
       continue;
     }
-    if (b[p] === 53)
+    if (b[p] === 53) {
       r.m = ['', 'Discover', 'Offer', 'Request', 'Decline', 'ACK', 'NAK', 'Release', 'Inform'][b[p + 2]] || '?';
+    }
     if (b[p] === 54 && p + 6 <= end) r.sv = ip4(b, p + 2);
     const e = Math.min(end, p + 2 + b[p + 1]);
     if (b[p] === 12) r.hn = ascii(b, p + 2, e, 60);
@@ -673,23 +678,26 @@ const find = (b, o, end, s, max = 1400) => {
 };
 const utf16 = (b, o, end, n) => {
   let s = '';
-  for (let i = o; i + 1 < end && s.length < n; i += 2)
+  for (let i = o; i + 1 < end && s.length < n; i += 2) {
     s += b[i + 1] === 0 && b[i] > 31 && b[i] < 127 ? String.fromCharCode(b[i]) : '?';
+  }
   return s;
 };
 function parseMisc(pk, b, d, end) {
   const n = end - d;
   const sp = pk.sp;
   const dp = pk.dp;
-  if (b[d] === 83 && b[d + 1] === 83 && b[d + 2] === 72 && b[d + 3] === 45)
+  if (b[d] === 83 && b[d + 1] === 83 && b[d + 2] === 72 && b[d + 3] === 45) {
     return { k: 'ssh', ban: ascii(b, d, end, 50) };
+  }
   if (
     b[d] === 123 &&
     (find(b, d, end, '"mining.subscribe"', 200) >= 0 ||
       find(b, d, end, '"mining.authorize"', 300) >= 0 ||
       find(b, d, end, '"mining.notify"', 200) >= 0)
-  )
+  ) {
     return { k: 'mine' };
+  }
   if (
     (sp === 445 || sp === 139 || dp === 445 || dp === 139) &&
     n >= 20 &&
@@ -812,8 +820,9 @@ function parseMisc(pk, b, d, end) {
     if (
       dp === 6379 &&
       /\b(AUTH|HELLO)\b/i.test(ascii(b, d + 8, end, 20).replace(/\./g, ' ') + latin(b, d, Math.min(end, d + 24)))
-    )
+    ) {
       return { k: 'db', au: 1 };
+    }
     return dp === 6379 &&
       /^\*\d+\r\n\$\d+\r\n(CONFIG|MODULE|SLAVEOF|REPLICAOF|DEBUG|FLUSHALL|SHUTDOWN)\r/i.test(
         latin(b, d, Math.min(end, d + 24)),
@@ -848,8 +857,9 @@ function parseMisc(pk, b, d, end) {
   if (
     (dp === 110 && /^PASS ./i.test(ascii(b, d, end, 8))) ||
     (dp === 143 && /^\S{1,20} (LOGIN .|AUTHENTICATE (PLAIN|LOGIN))/i.test(ascii(b, d, end, 50)))
-  )
+  ) {
     return { k: 'mbox', pw: 1 };
+  }
   if (sp === 25 || sp === 587 || dp === 25 || dp === 587) {
     const m = sp === 25 || sp === 587 ? /^([45]\d\d)[ -](.*)/.exec(ascii(b, d, end, 120)) : null;
     return m ? { k: 'mail', cl: m[1][0] === '4' ? 'temp' : 'rej', code: m[1], err: m[2] } : { k: 'mail' };
@@ -907,17 +917,20 @@ function parseMisc(pk, b, d, end) {
     }
     return { k: 'amqp' };
   }
-  if (sp === 1883 || dp === 1883)
+  if (sp === 1883 || dp === 1883) {
     return sp === 1883 && b[d] === 0x20 && b[d + 3]
       ? { k: 'mqtt', code: b[d + 3], err: 'code ' + b[d + 3] }
       : { k: 'mqtt' };
+  }
   if (sp === 1812 || dp === 1812) return { k: 'radius', rej: sp === 1812 && b[d] === 3 };
-  if (sp === 3389 || dp === 3389)
+  if (sp === 3389 || dp === 3389) {
     return b[d] === 3 && b[d + 5] === 0xd0 && n >= 19 && b[d + 11] === 3 ? { k: 'rdp', code: b[d + 15] } : { k: 'rdp' };
-  if (sp === 3260 || dp === 3260)
+  }
+  if (sp === 3260 || dp === 3260) {
     return (b[d] & 63) === 0x23 && n >= 48 && b[d + 36]
       ? { k: 'iscsi', code: b[d + 36] + '.' + b[d + 37] }
       : { k: 'iscsi' };
+  }
   if (pk.proto === 'UDP' && NFP.has(dp)) {
     const x = netflow(pk, b, d, end);
     if (x) return x;
@@ -928,8 +941,9 @@ function parseMisc(pk, b, d, end) {
   if (x) return x;
   if (pk.proto === 'UDP' && sp >= 1024 && dp >= 1024 && (b[d] & 0xc0) === 0x80 && n >= 12) {
     const pt = b[d + 1] & 127;
-    if ([0, 3, 8, 9, 18].includes(pt) || pt >= 96)
+    if ([0, 3, 8, 9, 18].includes(pt) || pt >= 96) {
       return { k: 'rtp', pt, sq: u16(b, d + 2), ts: u32(b, d + 4), ss: u32(b, d + 8) };
+    }
   }
   return null;
 }
@@ -949,7 +963,7 @@ function certDates(b, o, end) {
     const m = /^(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)Z$/.exec(s);
     return m ? Date.UTC((+m[1] < 50 ? 2000 : 1900) + +m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6]) / 1000 : 0;
   };
-  for (let i = o; i + 32 <= end; i++)
+  for (let i = o; i + 32 <= end; i++) {
     if (
       b[i] === 0x30 &&
       b[i + 1] === 0x1e &&
@@ -968,16 +982,18 @@ function certDates(b, o, end) {
           const L = 2 + b[q + 1];
           if (i - L >= o && q + L <= end) {
             self = 1;
-            for (let k = 0; k < L; k++)
+            for (let k = 0; k < L; k++) {
               if (b[i - L + k] !== b[q + k]) {
                 self = 0;
                 break;
               }
+            }
           }
         }
         return [x, y, self, nn];
       }
     }
+  }
   return null;
 }
 
@@ -1066,7 +1082,7 @@ function l4(pk, b, o, end, proto, iplen) {
     TSV = -1;
     if (h >= 32 && o + h <= end) {
       if (b[o + 20] === 1 && b[o + 21] === 1 && b[o + 22] === 8) TSV = u32(b, o + 24);
-      else
+      else {
         for (let q = o + 20; q + 10 <= o + h;) {
           const t = b[q];
           if (t === 1) {
@@ -1080,6 +1096,7 @@ function l4(pk, b, o, end, proto, iplen) {
           if (!t || b[q + 1] < 2) break;
           q += b[q + 1];
         }
+      }
     }
     const d = o + h;
     LD = Math.min(d, end);
@@ -1120,10 +1137,10 @@ function l4(pk, b, o, end, proto, iplen) {
     }
     LD = Math.min(d, end);
     LE = end;
-    if (pk.sp === 53 || pk.dp === 53 || pk.sp === 5353 || pk.sp === 5355 || pk.dp === 5355)
+    if (pk.sp === 53 || pk.dp === 53 || pk.sp === 5353 || pk.sp === 5355 || pk.dp === 5355) {
       pk.app = parseDNS(b, d, end, pk.sp === 5353 || pk.sp === 5355);
-    else if (pk.dp === 67 || pk.dp === 68) pk.app = parseDHCP(b, d, end);
-    else if ((pk.sp === 123 || pk.dp === 123) && d + 48 <= end)
+    } else if (pk.dp === 67 || pk.dp === 68) pk.app = parseDHCP(b, d, end);
+    else if ((pk.sp === 123 || pk.dp === 123) && d + 48 <= end) {
       pk.app = {
         k: 'ntp',
         li: b[d] >> 6,
@@ -1132,7 +1149,7 @@ function l4(pk, b, o, end, proto, iplen) {
         ref: ascii(b, d + 12, d + 16, 4),
         tx: u32(b, d + 40) ? u32(b, d + 40) - 2208988800 + u32(b, d + 44) / 4294967296 : 0,
       };
-    else if (pk.dp === 1985) pk.app = parseHSRP(b, d, end);
+    } else if (pk.dp === 1985) pk.app = parseHSRP(b, d, end);
     else if (pk.dp === 8116 && d + 4 <= end && u16(b, d) === 0x1a90) pk.app = HAC;
     else if ((pk.dp === 5246 || pk.sp === 5246) && d + 8 <= end) pk.app = parseCAPWAP(b, d, end);
     else if (pk.sp === 137 || pk.dp === 137) pk.app = parseNBNS(b, d, end);
@@ -1170,11 +1187,12 @@ function l4(pk, b, o, end, proto, iplen) {
       const e = o + 8;
       if (e + 20 <= end) {
         if (v6) {
-          if (e + 44 <= end)
+          if (e + 44 <= end) {
             ic.or = { src: ip6(b, e + 8), dst: ip6(b, e + 24), pn: b[e + 6], sp: u16(b, e + 40), dp: u16(b, e + 42) };
+          }
         } else {
           const h = (b[e] & 15) * 4;
-          if (e + h + 4 <= end)
+          if (e + h + 4 <= end) {
             ic.or = {
               src: ip4(b, e + 12),
               dst: ip4(b, e + 16),
@@ -1183,6 +1201,7 @@ function l4(pk, b, o, end, proto, iplen) {
               dp: u16(b, e + h + 2),
               ei: e + h + 8 <= end ? u16(b, e + h + 4) + '/' + u16(b, e + h + 6) : '',
             };
+          }
         }
       }
     } else if (!v6 && t === 5 && o + 8 <= end) {
@@ -1416,7 +1435,7 @@ async function reader(src) {
     return r;
   }
   let s = (blob || new Blob([src])).stream();
-  if (gz)
+  if (gz) {
     s = s
       .pipeThrough(
         new TransformStream({
@@ -1427,6 +1446,7 @@ async function reader(src) {
         }),
       )
       .pipeThrough(new DecompressionStream('gzip'));
+  }
   it = s.getReader();
   r.stop = () => it && it.cancel().catch(() => {});
   await r.fill(0, 24);
@@ -1498,10 +1518,10 @@ async function load(cap, f, prog, opt) {
   return text(new TextDecoder().decode(r.u8));
 }
 // files: one entry for each file read, with the place of every packet, so that its bytes can be read again later
-const newCap = (fmt) => (
-  ASK.clear(),
-  OPENF.clear(),
-  {
+function newCap(fmt) {
+  ASK.clear();
+  OPENF.clear();
+  return {
     fmt,
     pkts: new Packets(),
     t0: null,
@@ -1517,8 +1537,8 @@ const newCap = (fmt) => (
     no: 0,
     max: MAXPK,
     mem: HEAP,
-  }
-);
+  };
+}
 const grow = (a, n) => {
   if (n < a.length) return a;
   const b = new a.constructor(Math.max(n + 1, a.length * 2));
@@ -1581,8 +1601,9 @@ function add(cap, u8, o, cl, ol, ts, lt, pos, ifx) {
   if (
     cap.pkts.length >= cap.max ||
     (cap.to !== undefined && ((cap.z0 ??= ts), ts - cap.z0 < cap.from || ts - cap.z0 >= cap.to))
-  )
+  ) {
     return cap.peek ? false : cap.lean ? cap.no < (cap.until || Infinity) : rest(cap, no, u8, o, cl, ol, ts, lt);
+  }
   if (cap.t0 === null) cap.t0 = ts;
   if (!(cap.t1 > ts)) cap.t1 = ts;
   if (cl < ol) cap.snap++;
@@ -1599,21 +1620,23 @@ function add(cap, u8, o, cl, ol, ts, lt, pos, ifx) {
   cap.lts.add(lt);
   if (cap.lean) {
     cap.lean.at = no;
-    if (cap.lean.raw && !(pk && pk.src && (pk.proto === 'TCP' || pk.proto === 'UDP')))
+    if (cap.lean.raw && !(pk && pk.src && (pk.proto === 'TCP' || pk.proto === 'UDP'))) {
       cap.lean.raw(pk || at, u8, o, o + cl);
+    }
     if (
       pk &&
       pk.src &&
       LE &&
       (pk.proto === 'TCP' || pk.proto === 'UDP') &&
       (!cap.only || cap.only.has(pk.src + ':' + pk.sp + '>' + pk.dst + ':' + pk.dp))
-    )
+    ) {
       try {
         if (pk.proto === 'TCP') stream(cap, pk, u8, LD, LE);
         else if (!cap.lean.udp(pk, u8, LD, LE) && BOSS) quic(cap, pk, u8, LD, LE);
       } catch (e) {
         if (STRICT) throw e;
       }
+    }
     return no < (cap.until || Infinity);
   } // only the files are wanted: nothing of the packets is kept
   if (!pk || !pk.src) {
@@ -1626,18 +1649,20 @@ function add(cap, u8, o, cl, ol, ts, lt, pos, ifx) {
     m[k] = (m[k] || 0) + 1;
   } // where the packets saved in part are
   pk = cap.pkts.push(pk);
-  if (pk.proto === 'TCP' && LE)
+  if (pk.proto === 'TCP' && LE) {
     try {
       stream(cap, pk, u8, LD, LE);
     } catch (e) {
       if (STRICT) throw e;
     }
-  if (BOSS && pk.proto === 'UDP' && LE)
+  }
+  if (BOSS && pk.proto === 'UDP' && LE) {
     try {
       quic(cap, pk, u8, LD, LE);
     } catch (e) {
       if (STRICT) throw e;
     }
+  }
   weigh(cap, pk);
   {
     const f = cap.files[cap.files.length - 1];
@@ -1661,8 +1686,9 @@ const MCONV = 200000;
 function slot(m, ts, len, bad) {
   let k = Math.max(0, Math.floor((ts - m.t0) / m.step));
   while (k >= BINS) {
-    for (const f of ['bn', 'bb', 'bf'])
+    for (const f of ['bn', 'bb', 'bf']) {
       for (let i = 0; i < BINS; i++) m[f][i] = i * 2 < BINS ? m[f][i * 2] + m[f][i * 2 + 1] : 0;
+    }
     m.step *= 2;
     k = Math.floor((ts - m.t0) / m.step);
   }
@@ -1995,8 +2021,9 @@ async function pcapng(cap, r, prog) {
     if (isS) F.heads.push({ k: 0, o: r.base + o, l: bl, le });
     if (isS && !le && dv.getUint32(o + 8, false) !== 0x1a2b3c4d) rule(cap, 'magic', r.base + o);
     else if (dv.getUint32(e, le) !== bl) rule(cap, 'tail', r.base + o);
-    else if ((ty === 1 && bl < 20) || ((ty === 6 || ty === 2) && bl < 32) || (ty === 3 && bl < 16))
+    else if ((ty === 1 && bl < 20) || ((ty === 6 || ty === 2) && bl < 32) || (ty === 3 && bl < 16)) {
       rule(cap, 'short', r.base + o);
+    }
     if (ty === 1 && bl >= 20) {
       const f = { lt: dv.getUint16(o + 8, le), snap: dv.getUint32(o + 12, le), res: 1e6, off: 0, name: '' };
       let p = o + 16;
@@ -2116,11 +2143,11 @@ function text(s) {
     } else continue;
     if (cap.t0 === null) cap.t0 = ts;
     const pk = { i: (cap.no = (cap.no || 0) + 1), t: ts - cap.t0, len: 0 };
-    if ((m = /ARP, Request who-has (\S+)(?: \([^)]*\))? tell ([^\s,]+)/.exec(rest)))
+    if ((m = /ARP, Request who-has (\S+)(?: \([^)]*\))? tell ([^\s,]+)/.exec(rest))) {
       Object.assign(pk, { proto: 'ARP', src: m[2], dst: m[1], len: 42, app: { k: 'arp', op: 1, mac: '' } });
-    else if ((m = /ARP, Reply (\S+) is-at ([0-9a-f:]+)/i.exec(rest)))
+    } else if ((m = /ARP, Reply (\S+) is-at ([0-9a-f:]+)/i.exec(rest))) {
       Object.assign(pk, { proto: 'ARP', src: m[1], dst: '?', len: 42, app: { k: 'arp', op: 2, mac: m[2] } });
-    else if ((m = /\bIP6? (?:\([^)]*\) )?(\S+) > (\S+): (.*)$/.exec(rest))) {
+    } else if ((m = /\bIP6? (?:\([^)]*\) )?(\S+) > (\S+): (.*)$/.exec(rest))) {
       const a = split(m[1]);
       const b = split(m[2]);
       const r = m[3];
@@ -2145,8 +2172,6 @@ function text(s) {
         pk.seq = q ? +q[1] : 0;
         pk.ack = k ? +k[1] : 0;
         pk.win = w ? +w[1] : -1;
-        const key = m[1] + m[2];
-        const rk = m[2].replace(/:$/, '') + m[1] + ':';
         if (pk.fl & 2) isn[m[1] + '>' + m[2].replace(/:$/, '')] = pk;
         else if (q) {
           const y = isn[m[1] + '>' + m[2].replace(/:$/, '')];
@@ -2160,9 +2185,9 @@ function text(s) {
         pk.pn = 1;
         const ic = { k: 'icmp', m: 'other' };
         let e;
-        if ((e = /echo (request|reply), id (\d+), seq (\d+)/.exec(r)))
+        if ((e = /echo (request|reply), id (\d+), seq (\d+)/.exec(r))) {
           Object.assign(ic, { m: 'echo', rep: e[1] === 'reply', id: +e[2], sq: +e[3] });
-        else if ((e = /ICMP (\S+) (tcp|udp) port (\S+) unreachable/.exec(r)))
+        } else if ((e = /ICMP (\S+) (tcp|udp) port (\S+) unreachable/.exec(r))) {
           Object.assign(ic, {
             m: 'unreach',
             txt: 'i.port',
@@ -2174,15 +2199,15 @@ function text(s) {
               dp: +e[3].replace(',', '') || portOf(e[3].replace(',', '')),
             },
           });
-        else if (/unreachable - need to frag/.test(r))
+        } else if (/unreachable - need to frag/.test(r)) {
           Object.assign(ic, { m: 'big', txt: 'i.frag', mtu: +(/mtu (\d+)/.exec(r) || [])[1] || 0 });
-        else if (/unreachable/.test(r))
+        } else if (/unreachable/.test(r)) {
           Object.assign(ic, {
             m: 'unreach',
             txt: /prohibited/.test(r) ? 'i.filter' : /host/.test(r) ? 'i.host' : 'i.other',
             adm: /prohibited/.test(r),
           });
-        else if (/time exceeded/.test(r)) Object.assign(ic, { m: 'ttl', txt: 'i.ttl' });
+        } else if (/time exceeded/.test(r)) Object.assign(ic, { m: 'ttl', txt: 'i.ttl' });
         pk.app = ic;
       } else {
         pk.proto = 'UDP';

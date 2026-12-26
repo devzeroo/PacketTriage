@@ -131,7 +131,6 @@ const Inv = (() => {
   const starred = (n) => !!(K && mark(keyOf(n)).star);
   const other = (e, id) => (e.a === id ? e.b : e.a);
   const dot = (n) => `<i class="nk k-${n.k}" aria-hidden="true">${MARK[n.k]}</i>`;
-  const talkText = (e) => I18N.trh('gr.ev.talk', { n: e.n, b: e.by[0] + e.by[1] }).replace(/<\/?b>/g, '');
   const top = (m, n = 3) =>
     [...m]
       .sort((a, b) => b[1] - a[1])
@@ -222,8 +221,14 @@ const Inv = (() => {
             : NONE()
           : Engine.graphZones(M, { what, open: S.open, ids: only }));
     if (S.grp && !V.Z.units.has(S.grp)) S.grp = '';
-    if (S.flow && !V.Z.links.has(S.flow) && !V.Z.trunks.has(S.flow) && !(V.Z.lines || []).some((l) => l.id === S.flow))
+    if (
+      S.flow &&
+      !V.Z.links.has(S.flow) &&
+      !V.Z.trunks.has(S.flow) &&
+      !(V.Z.lines || []).some((l) => l.id === S.flow)
+    ) {
       S.flow = '';
+    }
     V.ids = [...V.Z.of.keys()];
     V.on = new Set(V.ids);
     V.links = [...V.Z.links.values()].flatMap((l) => l.es);
@@ -250,8 +255,9 @@ const Inv = (() => {
       mark: (n) => n.st !== 'same',
     });
     Z.trunks = new Map();
-    for (const l of Z.links.values())
+    for (const l of Z.links.values()) {
       l.st = l.es.map((i) => M.E[i].st).reduce((a, b) => (Engine.FATE.indexOf(b) < Engine.FATE.indexOf(a) ? b : a));
+    }
     Z.hot = [...Z.links.values()]
       .filter((l) => l.st !== 'same')
       .sort((a, b) => Engine.FATE.indexOf(a.st) - Engine.FATE.indexOf(b.st) || b.n - a.n || (a.id < b.id ? -1 : 1))
@@ -293,8 +299,8 @@ const Inv = (() => {
     let bd = r * r;
     const cx = Math.floor(wx / 60);
     const cy = Math.floor(wy / 60);
-    for (let i = -n; i <= n; i++)
-      for (let j = -n; j <= n; j++)
+    for (let i = -n; i <= n; i++) {
+      for (let j = -n; j <= n; j++) {
         for (const id of cells.get(cx + i + ',' + (cy + j)) || []) {
           const p = xy.get(id);
           const d = ((p[0] - wx) ** 2 + (p[1] - wy) ** 2) * z * z;
@@ -303,6 +309,8 @@ const Inv = (() => {
             best = { id };
           }
         }
+      }
+    }
     if (best) return best;
     let be = null;
     let ed = 36;
@@ -365,8 +373,9 @@ const Inv = (() => {
       const dy = y2 - y1;
       const d = Math.hypot(dx, dy);
       if (d < r * 2) continue;
-      if (Math.max(x1, x2) < -20 || Math.min(x1, x2) > w + 20 || Math.max(y1, y2) < -20 || Math.min(y1, y2) > h + 20)
+      if (Math.max(x1, x2) < -20 || Math.min(x1, x2) > w + 20 || Math.max(y1, y2) < -20 || Math.min(y1, y2) > h + 20) {
         continue;
+      }
       const ux = dx / d;
       const uy = dy / d;
       const o = e.k === 'talk' && both.has(e.b + '>' + e.a) ? 4 : 0;
@@ -551,7 +560,6 @@ const Inv = (() => {
   });
 
   /* ---------- by zones: networks as areas, blocks by what they do, and lines that run between them ---------- */
-  const uOf = (id) => V.Z.units.get(V.Z.of.get(id));
   const one = (u) => u.ids.length === 1 && u.t === undefined && !u.net;
   const isZ = (id) => L && L.box.has(id);
   const nodeOf = (u) => M.N.get(u.ids[0]);
@@ -626,7 +634,7 @@ const Inv = (() => {
   const hopT = (l) =>
     l.lo == null ? '' : l.lo === l.hi ? tr('u.hop', { n: l.lo }) : tr('gz.hops', { a: l.lo, b: l.hi });
   const subZ = (u) => {
-    if (S.view === 'path')
+    if (S.view === 'path') {
       return [
         u.net
           ? u.net === 'out' && u.ids.length === 1
@@ -643,7 +651,8 @@ const Inv = (() => {
                 : tr('t.samelink'),
         colr.mut,
       ];
-    if (M.diff)
+    }
+    if (M.diff) {
       return one(u)
         ? nodeOf(u).st === 'same'
           ? [jobT(u), colr.mut]
@@ -651,6 +660,7 @@ const Inv = (() => {
         : u.hit
           ? [tr('gz.chg', { n: u.hit }), bad(u.sev) || colr.udp]
           : [tr('gz.nochg'), colr.mut];
+    }
     const F = u.finds.filter((f) => f.sev === 'crit' || f.sev === 'warn');
     return one(u)
       ? F.length === 1
@@ -699,11 +709,12 @@ const Inv = (() => {
     if (!S.sel) return null;
     const n = M.N.get(S.sel);
     const hs = hostsZ(S.sel);
-    if (n.k === 'host' || n.k === 'ext')
+    if (n.k === 'host' || n.k === 'ext') {
       return ends(
         talk((e) => e.a === S.sel || e.b === S.sel),
         hs,
       );
+    }
     const s = new Set(hs);
     return ends(n.k === 'find' ? talk((e) => e.ds && e.ds.has(n.d)) : talk((e) => s.has(e.a) && s.has(e.b)), hs);
   }
@@ -730,7 +741,7 @@ const Inv = (() => {
     const m = new Map();
     const P0 = V.Z.lines;
     if (P0) for (const l of sel ? sel.ls : P0) m.set(l.id, { ...l, by: 0, sev: '', plain: 1, lab: hopT(l) });
-    else if (sel)
+    else if (sel) {
       for (const i of sel.es) {
         const e = M.E[i];
         const a = V.Z.of.get(e.a);
@@ -746,23 +757,28 @@ const Inv = (() => {
         for (const [t, k] of svOf(e)) w.sv.set(t, (w.sv.get(t) || 0) + k);
         if (!w.sev || SO[e.sev] < SO[w.sev]) w.sev = e.sev;
       }
-    else
-      for (const l of V.Z.hot)
+    } else {
+      for (const l of V.Z.hot) {
         if (!V.lit || l.es.some((i) => V.lit.has(M.E[i].a) && V.lit.has(M.E[i].b))) {
           const w = { id: l.id, a: l.a, b: l.b, by: l.by, sev: l.sev, st: l.st };
           if (M.diff) {
             w.sv = new Map();
-            for (const i of l.es)
+            for (const i of l.es) {
               if (M.E[i].st === l.st) for (const [t, k] of svOf(M.E[i], l.st)) w.sv.set(t, (w.sv.get(t) || 0) + k);
+            }
           }
           m.set(l.id, w);
         }
-    for (const w of m.values())
-      if (w.sv)
+      }
+    }
+    for (const w of m.values()) {
+      if (w.sv) {
         w.lab =
           top(w.sv, 1)[0] +
             (w.sv.size > 1 ? ' +' + (w.sv.size - 1) : '') +
             (!M.diff && w.fail && w.fail === w.n ? ' ✕' : '') || '';
+      }
+    }
     const deg = {};
     for (const w of m.values()) for (const k of [w.a, w.b]) deg[k] = (deg[k] || 0) + 1;
     const root = S.grp || (S.sel && V.Z.of.get(S.sel));
@@ -1032,8 +1048,8 @@ const Inv = (() => {
     // what runs on each line, next to the end that is not shared with the others
     g.globalAlpha = 1;
     const at2 = new Map();
-    if (sel || M.diff || V.Z.lines)
-      for (const l of ways)
+    if (sel || M.diff || V.Z.lines) {
+      for (const l of ways) {
         if (l.lab) {
           const k = l.r === l.a ? l.b : l.a;
           const t = at2.get(k) || { all: new Set(), r: 99 };
@@ -1042,6 +1058,8 @@ const Inv = (() => {
           if (r < t.r) Object.assign(t, { t: l.lab, c: lineC(l, sel), r });
           at2.set(k, t);
         }
+      }
+    }
     for (const [k, t] of at2) {
       const p = L.at.get(k);
       let x =
@@ -1057,7 +1075,7 @@ const Inv = (() => {
       const m = Iso.along(p, n / 2);
       const t1 = size(t.by);
       g.globalAlpha = sel && S.flow !== t.id ? 0.45 : 1;
-      if (!L.slim || p.length < 3)
+      if (!L.slim || p.length < 3) {
         pill(
           g,
           t1,
@@ -1065,6 +1083,7 @@ const Inv = (() => {
           p.length > 2 ? Math.max(...[t.a, t.b].map((k) => L.box.get(k).y)) - 26 : m[1],
           S.flow === t.id ? colr.acc : Iso.mix(colr.tcp, colr.stage, 0.3),
         );
+      }
     }
     g.restore();
     g.globalAlpha = 1;
@@ -1130,8 +1149,9 @@ const Inv = (() => {
   function hitZ(sx, sy) {
     if (!L || L.of !== V.Z) return null;
     const [x, y] = P.world(sx, sy);
-    for (const c of chips)
+    for (const c of chips) {
       if (x >= c[0] && x <= c[0] + c[2] && y >= c[1] - 4 && y <= c[1] + c[3] + 4) return { close: c[4] };
+    }
     for (const u of V.Z.units.values()) {
       const p = L.at.get(u.key);
       if (Math.abs(x - p.x) < Math.min(p.w / 2 - 6, 44) && y > p.y - 42 && y < p.y + 56) return { unit: u.key };
@@ -1197,7 +1217,7 @@ const Inv = (() => {
     } else if (t && t.flow) {
       const l = lineOf(t.flow);
       if (l && V.Z.lines) r = [endZ(l.a) + ' – ' + endZ(l.b), hopT(l)].filter(Boolean);
-      else if (l)
+      else if (l) {
         r = [
           endZ(l.a) + (isZ(l.a) ? ' ↔ ' : ' → ') + endZ(l.b),
           M.diff ? tr('r.' + l.st) : flowT(l),
@@ -1217,6 +1237,7 @@ const Inv = (() => {
             .slice(0, 3)
             .map((d) => I18N.sig(d.sig).n),
         ];
+      }
     } else if (t && t.close) r = [tr('gz.close')];
     tipAt($('grt'), P, r, x, y);
   }
@@ -1641,11 +1662,12 @@ ${
   }
   const convsOf = (n) => {
     if (n.k === 'host' || n.k === 'ext') return (c) => c.a === n.v || c.b === n.v;
-    if (n.k === 'name')
+    if (n.k === 'name') {
       return (c) => {
         const w = (s) => (s || '').toLowerCase().replace(/\.$/, '') === n.v;
         return w(c.nm) || w(c.sni) || (!!c.tx && c.tx.some((q) => w(q.q)));
       };
+    }
     if (n.k === 'cert') return (c) => !!c.cert && 'c:' + Engine.certKey({ cert: c.cert, src: c.b }) === n.id;
     return null;
   };
@@ -1879,8 +1901,9 @@ ${
   const modeB = () => {
     for (const b of $('grm').children) {
       b.setAttribute('aria-pressed', (b.dataset.v === 'sel') === S.around);
-      if (b.dataset.v === 'sel')
+      if (b.dataset.v === 'sel') {
         b.disabled = (!S.sel && !S.around) || !!(V && V.Z && !S.around && S.sel && !hostsZ(S.sel).length);
+      }
     }
   };
   function show(keepView) {

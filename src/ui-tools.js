@@ -198,7 +198,6 @@ I18N.add({
     'No hay nada que exportar en esta vista.',
   ],
   'xp.case': ['Export this case', 'Exportar este caso', 'Exportar este caso'],
-  'xp.all': ['Anonymize the whole capture', 'Anonimizar a captura inteira', 'Anonimizar la captura completa'],
   'xp.scope': ['From: {x}', 'De: {x}', 'De: {x}'],
   'xp.view': ['current filter', 'filtro atual', 'filtro actual'],
   'xp.whole': ['the whole capture', 'a captura inteira', 'la captura completa'],
@@ -787,7 +786,6 @@ I18N.add({
   ],
   'fw.exp': ['Exporter', 'Exportador', 'Exportador'],
   // countries
-  'geo.t': ['Countries and networks', 'Países e redes', 'Países y redes'],
   'geo.own': ['Use the built-in database', 'Usar a base embutida', 'Usar la base incluida'],
   'geo.d': [
     'Open a GeoIP or ASN database that you have to see the country and the operator of the external addresses. MMDB files, such as GeoLite2 and DB-IP, or CSV tables of IPv4 ranges. The file stays in this browser.',

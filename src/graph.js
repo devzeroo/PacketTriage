@@ -17,8 +17,9 @@ function whoOf(d, C) {
     B.add(C[i].b);
   }
   for (const s of [A, B]) if (s.size <= 50) for (const ip of s) if (isHost(ip)) H.add(ip);
-  for (const ip of [d.p.ip, d.sub, d.p.cl0])
+  for (const ip of [d.p.ip, d.sub, d.p.cl0]) {
     if (typeof ip === 'string' && (ipNum(ip) >= 0 || ipBytes(ip)) && isHost(ip)) H.add(ip);
+  }
   return H;
 }
 function graph(r) {
@@ -52,11 +53,12 @@ function graph(r) {
   }
   // too many addresses: the ones with findings stay first, then the ones that moved more data
   if (H.size > GMAX.hosts) {
-    for (const d of D)
+    for (const d of D) {
       for (const ip of whoOf(d, C)) {
         const h = H.get(ip);
         if (h) h.w = Math.max(h.w, { crit: 3, warn: 2, info: 1 }[d.sev]);
       }
+    }
     const L = [...H.values()].sort((x, y) => y.w - x.w || y.tx + y.rx - x.tx - x.rx || (x.ip < y.ip ? -1 : 1));
     cut.hosts = L.length - GMAX.hosts;
     for (const h of L.slice(GMAX.hosts)) H.delete(h.ip);
@@ -65,7 +67,7 @@ function graph(r) {
   const E = new Map();
   const names = new Map();
   const certs = new Map();
-  for (const h of H.values())
+  for (const h of H.values()) {
     N.push({
       id: 'h:' + h.ip,
       k: isPriv(normIp(h.ip)) ? 'host' : 'ext',
@@ -77,6 +79,7 @@ function graph(r) {
       t0: h.t0,
       t1: h.t1,
     });
+  }
   const link = (k, a, b, t) => {
     const id = k + ' ' + a + ' > ' + b;
     let e = E.get(id);
@@ -134,7 +137,6 @@ function graph(r) {
   const used = [];
   for (const p of P) {
     if (p.c === undefined || (!p.app && !p.cert) || p.ev === 'cdup') continue;
-    const c = C[p.c];
     if (p.app) {
       for (let m = -1; m < (p.more ? p.more.length : 0); m++) {
         const a = m < 0 ? p.app : p.more[m];
@@ -152,8 +154,8 @@ function graph(r) {
             }
           } else {
             if (a.rc === 3) n.nx++;
-            if (a.ans)
-              for (const ip of a.ans)
+            if (a.ans) {
+              for (const ip of a.ans) {
                 if (H.has(ip) || isHost(ip)) {
                   if (!H.has(ip)) {
                     if (H.size >= GMAX.hosts) {
@@ -177,6 +179,8 @@ function graph(r) {
                   const e = link('dns', n.id, 'h:' + ip, p.t);
                   if (e) proof(e, p);
                 }
+              }
+            }
           }
         } else if ((a.k === 'tls' && a.m === 'ch' && a.sni) || (a.k === 'http' && a.me && a.host)) {
           const v = a.k === 'tls' ? 'tls' : 'http';
@@ -256,7 +260,7 @@ function graphMore(G, r, ioc = []) {
   };
   const bare = (ip, t) => {
     const id = 'h:' + ip;
-    if (!N.has(id))
+    if (!N.has(id)) {
       N.set(id, {
         id,
         k: isPriv(normIp(ip)) ? 'host' : 'ext',
@@ -270,6 +274,7 @@ function graphMore(G, r, ioc = []) {
         sev: '',
         only: 'find',
       });
+    }
     return id;
   };
   for (const d of r.D) {
@@ -306,8 +311,8 @@ function graphMore(G, r, ioc = []) {
         if (e) (e.ds = e.ds || new Set()).add(d.id);
       }
     }
-    if (/^tls-(exp|soon|self|name|cert)$/.test(d.sig))
-      for (const a of cs)
+    if (/^tls-(exp|soon|self|name|cert)$/.test(d.sig)) {
+      for (const a of cs) {
         if (N.has(a) && cs.size <= 20) {
           up(N.get(a), d.sev);
           put({
@@ -324,6 +329,8 @@ function graphMore(G, r, ioc = []) {
             sev: d.sev,
           });
         }
+      }
+    }
   }
   for (const h of ioc) {
     const id = 'i:' + h.v;
@@ -340,8 +347,8 @@ function graphMore(G, r, ioc = []) {
       t0: h.t,
       t1: h.t,
     });
-    for (const [a, x] of h.on || [])
-      if (N.has(a))
+    for (const [a, x] of h.on || []) {
+      if (N.has(a)) {
         put({
           id: 'ioc ' + a + ' > ' + id,
           k: 'ioc',
@@ -355,6 +362,8 @@ function graphMore(G, r, ioc = []) {
           via: new Set([x.w]),
           sev: 'crit',
         });
+      }
+    }
   }
   E.forEach((e, i) => {
     for (const x of [e.a, e.b]) {
@@ -403,8 +412,9 @@ function graphPick(M, f = {}) {
   let ids = [...role.keys()];
   const all = ids.length;
   let L = [];
-  for (let i = 0; i < E.length; i++)
+  for (let i = 0; i < E.length; i++) {
     if (role.has(E[i].a) && role.has(E[i].b) && (role.get(E[i].a) || role.get(E[i].b))) L.push(i);
+  }
   const allE = L.length;
   const scope = new Set(ids);
   const scopeE = L;
@@ -434,11 +444,12 @@ function graphPick(M, f = {}) {
     ids = [...keep];
     L = L.filter((i) => keep.has(E[i].a) && keep.has(E[i].b));
   }
-  if (L.length > ml)
+  if (L.length > ml) {
     L = L.map((i) => [i, gRank[E[i].sev] + (E[i].k === 'talk' ? 0 : 4e5) + E[i].n])
       .sort((a, b) => b[1] - a[1] || a[0] - b[0])
       .slice(0, ml)
       .map((x) => x[0]);
+  }
   return { ids: ids.sort(), links: L.sort((a, b) => a - b), role, scope, scopeE, all, allE };
 }
 /** Positions. The same entities always end in the same places: no random numbers. Repulsion looks only at the cells around, so the time grows
@@ -525,7 +536,7 @@ function graphPlace(M, ids, links, by = 'link') {
       if (c) c.push(i);
       else cell.set(q, [i]);
     }
-    for (const [q, c] of cell)
+    for (const [q, c] of cell) {
       for (const dq of [0, 1, 65535, 65536, 65537]) {
         const o = dq ? cell.get(q + dq) : c;
         if (!o) continue;
@@ -550,6 +561,7 @@ function graphPlace(M, ids, links, by = 'link') {
           }
         }
       }
+    }
     for (const [a, b] of L) {
       const dx = X[b] - X[a];
       const dy = Y[b] - Y[a];
@@ -582,11 +594,11 @@ function graphPlace(M, ids, links, by = 'link') {
       if (c) c.push(i);
       else cell.set(q, [i]);
     }
-    for (const [q, c] of cell)
+    for (const [q, c] of cell) {
       for (const dq of [0, 1, 65535, 65536, 65537]) {
         const o = dq ? cell.get(q + dq) : c;
         if (!o) continue;
-        for (let ii = 0; ii < c.length; ii++)
+        for (let ii = 0; ii < c.length; ii++) {
           for (let jj = dq ? 0 : ii + 1; jj < o.length; jj++) {
             const i = c[ii];
             const j = o[jj];
@@ -606,7 +618,9 @@ function graphPlace(M, ids, links, by = 'link') {
               Y[j] -= s;
             }
           }
+        }
       }
+    }
     if (!moved) break;
   }
   return pos();
@@ -751,9 +765,9 @@ function graphZones(
     }
     for (const [j, ns] of [...G].sort((a, b) => JOBS.indexOf(a[0]) - JOBS.indexOf(b[0]))) {
       const key = 'g:' + z.id + '|' + j;
-      if (ns.length === 1 || (ns.length === 2 && z.id !== 'out' && (j === 'gw' || j === 'dc' || j === 'dns')))
+      if (ns.length === 1 || (ns.length === 2 && z.id !== 'out' && (j === 'gw' || j === 'dc' || j === 'dns'))) {
         for (const n of ns) add(n.id, j, [n]);
-      else if (open.has(key)) {
+      } else if (open.has(key)) {
         z.open.push({ key, job: j, n: ns.length });
         for (const n of ns.slice(0, 60)) add(n.id, jobOf(n, what(n.v)), [n]);
         if (ns.length > 60) add(key + '+', j, ns.slice(60));
@@ -939,12 +953,13 @@ function zonePlace(G, w) {
   corr.push({ y: y - COR / 2, L: [] });
   bands.forEach((band, bi) => {
     const low = corr[bi + 1];
-    for (const z of band)
+    for (const z of band) {
       for (const k of z.e1) {
         const i = node(nodes[k].x, low.y);
         low.L.push(i);
         join(k, i);
       }
+    }
   });
   for (const [xw, V, bi] of walls) {
     const i = node(xw, corr[bi + 1].y);
@@ -1017,11 +1032,12 @@ function zonePlace(G, w) {
     const { D, B, s } = from(a);
     const t = at.get(b).n;
     let q = D[t * 2] <= D[t * 2 + 1] ? t * 2 : t * 2 + 1;
-    if (D[q] === Infinity)
+    if (D[q] === Infinity) {
       return [
         [at.get(a).x, at.get(a).y],
         [at.get(b).x, at.get(b).y],
       ];
+    }
     const L = [];
     while (q >= 0) {
       const i = q >> 1;
@@ -1056,11 +1072,12 @@ function zonePlace(G, w) {
     if (d.band - u.band === 1) {
       const x0 = Math.max(u.x, d.x);
       const x1 = Math.min(u.x + u.w, d.x + d.w);
-      if (x1 - x0 > 60)
+      if (x1 - x0 > 60) {
         return [
           [(x0 + x1) / 2, u.y + u.h],
           [(x0 + x1) / 2, d.y],
         ];
+      }
     }
     const m = w - SIDE / 2 + 1;
     const r = (z) => z.x + z.w;
@@ -1080,11 +1097,12 @@ function zonePlace(G, w) {
 function graphPath(r, M, o = {}) {
   const H = [...M.N.values()].filter((n) => (n.k === 'host' || n.k === 'ext') && n.n);
   const first = new Map();
-  for (const c of r.C)
+  for (const c of r.C) {
     if (c.proto !== 'ARP' && !r.hostHops.has(c.a) && !first.has(c.a)) {
       const p = r.P.at(c.pk[0]);
       if (p && p.src === c.a && p.ttl != null) first.set(c.a, hop(p.ttl));
     }
+  }
   const hops = (ip) => (r.hostHops.has(ip) ? hop(r.hostHops.get(ip)) : first.has(ip) ? first.get(ip) : null);
   const past = (ip) => {
     const h = hops(ip);
@@ -1105,9 +1123,9 @@ function graphPath(r, M, o = {}) {
     if (
       (L.length > 1 && (new Set(L.map(netN)).size > 1 || L.some((n) => hops(n.v) > 0))) ||
       (L.length === 1 && hops(L[0].v) > 0)
-    )
+    ) {
       R.push({ m, ip: own.get(m) || '', L: L.filter((n) => n.v !== own.get(m)) });
-    else for (const n of L) local.add(n.id);
+    } else for (const n of L) local.add(n.id);
   }
   R.sort((a, b) => b.L.length - a.L.length || (a.m < b.m ? -1 : 1));
   const G = graphZones(M, { what: o.what, open: o.open, ids: local, area: () => 'link', weigh: () => 0 });
@@ -1211,7 +1229,7 @@ function graphDiff(c) {
   const host = (ip) => {
     const id = 'h:' + ip;
     let n = N.get(id);
-    if (!n)
+    if (!n) {
       N.set(
         id,
         (n = {
@@ -1228,6 +1246,7 @@ function graphDiff(c) {
           st: '',
         }),
       );
+    }
     return n;
   };
   for (const x of c.rows) {
@@ -1250,7 +1269,7 @@ function graphDiff(c) {
       }
       if (x.a && x.a.from) b.old = x.a.from;
       let e = pair.get(id);
-      if (!e)
+      if (!e) {
         pair.set(
           id,
           (e = {
@@ -1270,6 +1289,7 @@ function graphDiff(c) {
             rows: [],
           }),
         );
+      }
       e.rows.push(x);
       e.n += g.n;
       e.by[0] += by;

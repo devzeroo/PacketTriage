@@ -96,8 +96,9 @@ function llc(pk, b, q, end, whole) {
       }
     }
   } // PVST+: one tree for each VLAN, whose number goes at the end
-  else if (q + 11 <= end && b[q] === 0xfe && b[q + 1] === 0xfe && b[q + 3] === 0x83)
+  else if (q + 11 <= end && b[q] === 0xfe && b[q + 1] === 0xfe && b[q + 3] === 0x83) {
     pk.app = parseISIS(b, q + 3, end, u16);
+  }
   return pk;
 }
 function stpOf(b, p, end) {
@@ -199,7 +200,7 @@ function routing(pk, b, o, end, proto, len) {
     pk.app = a;
   } else if (proto === 88 && o + 20 <= end && b[o] === 2) {
     const a = { k: 'eigrp', op: b[o + 1], as: u16(b, o + 18), ack: u32(b, o + 12) };
-    if (a.op === 5 && !a.ack)
+    if (a.op === 5 && !a.ack) {
       for (let p = o + 20; p + 4 <= end;) {
         const t = u16(b, p);
         const l = u16(b, p + 2);
@@ -212,6 +213,7 @@ function routing(pk, b, o, end, proto, len) {
         if (t === 2) a.au = u16(b, p + 4);
         p += l;
       }
+    }
     pk.app = a;
   }
   return pk;

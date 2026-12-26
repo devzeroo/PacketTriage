@@ -36,8 +36,9 @@ for (const [k, l] of Object.entries({
   back: 'app-slow app-empty http-cut greet-slow http-gw http-500 http-503 http-timeout grpc-down grpc-err db-slow db-lock dns-slow dns-fail kafka-err tcp-backlog h2-goaway',
   rst: 'tcp-refused tcp-reset tls-reset rst-why',
   host: 'tcp-zero tcp-nows tcp-dack',
-}))
+})) {
   for (const s of l.split(' ')) WHERE[s] = k;
+}
 const placeOf = (s) => WHERE[s] || { 1: 'seg', 2: 'none', 3: 'path', 4: 'server', 5: 'none', 6: 'host' }[SIG[s].step];
 
 // x: what rca() knows. E: every pair that has something in common, the strongest first. up: the one that was chosen for each problem. no: what was ruled out
@@ -66,7 +67,7 @@ function explain(x) {
     if (W.includes(e.a)) return ['ry.before', { d: w.a }];
     if (A.includes(w.b)) return ['ry.loop', {}];
     if (A.includes(w.a) || (A.length && A.at(-1) === W.at(-1))) return ['ry.same', { d: W.at(-1) }];
-    if (e.sc < w.sc)
+    if (e.sc < w.sc) {
       return gone(e) && !gone(w)
         ? ['ry.after', {}]
         : timeOnly(e) && !timeOnly(w)
@@ -78,6 +79,7 @@ function explain(x) {
               : D[w.b].on - D[e.a].te > 60
                 ? ['ry.old', { a: D[w.b].on - D[e.a].te }]
                 : ['ry.less', {}];
+    }
     if (e.k !== w.k) return ['ry.seq', {}];
     const t = D[e.a].on - D[w.a].on;
     return [t > 0 ? 'ry.tie' : 'ry.tie0', { a: t }, 1];

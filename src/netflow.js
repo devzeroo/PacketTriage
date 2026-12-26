@@ -19,7 +19,7 @@ function netflow(pk, b, o, end) {
     const up = u32(b, o + 4);
     const s = u32(b, o + 8) + u32(b, o + 12) / 1e9;
     if (n > 30 || o + 24 + n * 48 > end) return null;
-    for (let i = 0, p = o + 24; i < n; i++, p += 48)
+    for (let i = 0, p = o + 24; i < n; i++, p += 48) {
       push({
         src: ip4(b, p),
         dst: ip4(b, p + 4),
@@ -34,6 +34,7 @@ function netflow(pk, b, o, end) {
         i: u16(b, p + 12),
         o: u16(b, p + 14),
       });
+    }
     return out;
   }
   const ix = v === 10;
@@ -48,7 +49,7 @@ function netflow(pk, b, o, end) {
     const e = p + l;
     if (l < 4 || e > end) break;
     let q = p + 4;
-    if (id === (ix ? 2 : 0))
+    if (id === (ix ? 2 : 0)) {
       while (q + 4 <= e) {
         const t = u16(b, q);
         const n = u16(b, q + 2);
@@ -67,7 +68,7 @@ function netflow(pk, b, o, end) {
         }
         if (F.length === n && n && NF.tpl.size < 5000) NF.tpl.set(pk.src + '|' + dom + '|' + t, F);
       }
-    else if (id >= 256) {
+    } else if (id >= 256) {
       const F = NF.tpl.get(pk.src + '|' + dom + '|' + id);
       if (!F) {
         NF.wait++;

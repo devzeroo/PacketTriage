@@ -252,8 +252,9 @@ function parseSunRPC(x, b, p, end) {
     }
     const key = 'r' + x.sp + '/' + xid;
     if (prog === 100000 && proc === 3 && q + 4 <= end) putAsk(key, ['map', ver, u32(b, q)]);
-    else if (prog === 100005 && proc === 1 && q + 4 <= end)
+    else if (prog === 100005 && proc === 1 && q + 4 <= end) {
       putAsk(key, ['mnt', ver, ascii(b, q + 4, Math.min(end, q + 4 + u32(b, q)), 120)]);
+    }
     return { k: 'rpc' };
   }
   if (t !== 1) return null;
@@ -265,8 +266,9 @@ function parseSunRPC(x, b, p, end) {
   const q = p + 20 + ((u32(b, p + 16) + 3) & ~3);
   if (q + 8 > end || u32(b, q)) return { k: 'rpc' };
   const v = u32(b, q + 4);
-  if (a[0] === 'map')
+  if (a[0] === 'map') {
     return v ? { k: 'rpc' } : { k: 'rpc', cl: 'port', code: a[2], err: RPCN[a[2]] || 'program ' + a[2] };
+  }
   return v ? { k: 'rpc', cl: 'mount', code: v, err: MNTE[v] || 'code ' + v, path: a[2] } : { k: 'rpc' };
 }
 
@@ -437,11 +439,12 @@ function parseSyslog(b, d, end) {
   if (!m || +m[1] > 191) return null;
   const sv = +m[1] & 7;
   const s = ascii(b, d + m[0].length, end, 1400);
-  for (const [x, f] of FWL)
+  for (const [x, f] of FWL) {
     if (x.test(s)) {
       const r = f(s);
       return r && r[1] ? { k: 'syslog', sv, fw: r } : SLOG;
     }
+  }
   if (sv > 3) return SLOG;
   const t = s
     .slice(0, 260)
@@ -454,15 +457,17 @@ function parseTFTP(x, b, d, end) {
   const op = u16(b, d);
   if (x.dp === 69 && (op === 1 || op === 2)) {
     let s = '';
-    for (let i = d + 2; i < end && b[i] && s.length < 100; i++)
+    for (let i = d + 2; i < end && b[i] && s.length < 100; i++) {
       s += b[i] > 31 && b[i] < 127 ? String.fromCharCode(b[i]) : '.';
+    }
     putAsk('t' + x.src + ':' + x.sp, s);
     return { k: 'tftp', file: s };
   }
   const f = ASK.get('t' + x.dst + ':' + x.dp);
   if (f === undefined) return null;
-  if (op === 5 && end - d < 600)
+  if (op === 5 && end - d < 600) {
     return { k: 'tftp', cl: 'err', code: u16(b, d + 2), err: ascii(b, d + 4, end, 80).replace(/\.+$/, ''), file: f };
+  }
   return op > 2 && op < 7 ? { k: 'tftp', g: 1 } : null;
 }
 
@@ -728,19 +733,21 @@ function httpMore(r, b, o, end) {
     if (!m) return;
     at += m[0].length;
   }
-  if (at < end)
+  if (at < end) {
     bodyMore(r, b, at, end, (/\r\nContent-Type: *([\w.+\/-]+)/i.exec(hd) || [])[1], /\r\nContent-Encoding:/i.test(hd));
+  }
 }
 function lbCookie(r, v) {
   const ck = /^(BIGipServer[^=;\s]{0,60})=(\d{6,10})\.(\d{1,5})\.0000/i.exec(v);
   if (ck) {
     const n = +ck[2];
-    if (n < 4294967296)
+    if (n < 4294967296) {
       r.lb = [
         (n & 255) + '.' + ((n >>> 8) & 255) + '.' + ((n >>> 16) & 255) + '.' + ((n >>> 24) & 255),
         ((+ck[3] & 255) << 8) | (+ck[3] >> 8),
         ck[1],
       ];
+    }
   }
 }
 // the first bytes of what the server sent, in any version of HTTP. ct: content type, ce: compressed
@@ -749,39 +756,44 @@ function bodyMore(r, b, at, end, ct, ce) {
   const body = latin(b, at, Math.min(end, at + 2000));
   {
     const m = CMDO.exec(body);
-    if (m)
+    if (m) {
       r.out = [
         m[0].trim().replace(/\s+/g, ' ').slice(0, 60),
         /^(\s|<pre>|<html>|<body>)*$/i.test(body.slice(0, m.index)) ? 1 : 0,
       ];
+    }
   }
   if ([200, 403, 406, 501, 503].includes(r.st)) {
-    for (const [x, n, y] of WAFS)
+    for (const [x, n, y] of WAFS) {
       if (x.test(body)) {
         r.waf = n;
         const m = y && y.exec(body);
         if (m) r.wid = m[1].replace(/&#46;/g, '.');
         break;
       }
+    }
     if (!r.waf && r.st !== 200 && /\b(blocked|denied|violat)/i.test(body)) {
       const m = BRAND.exec(body);
       if (m) r.waf = m[1];
     }
   }
   if (r.st !== 200) return;
-  if (!(ct && /html|javascript/i.test(ct)))
-    for (const [x, n] of LEAKS)
+  if (!(ct && /html|javascript/i.test(ct))) {
+    for (const [x, n] of LEAKS) {
       if (x.test(body.slice(0, 1400))) {
         r.leak = n;
         break;
       }
+    }
+  }
   if (
     ct &&
     end - at >= 16 &&
     (KIND2.test(ct) || /octet-stream|x-msdownload|text\/plain/i.test(ct)) &&
     !known(b, at, end)
-  )
+  ) {
     r.odd = ct.toLowerCase();
+  }
 }
 // HTTP/2 and HTTP/3: h holds the headers of the answer, and the content comes later, in another piece
 const hct = (h) => (/^[\w.+\/-]+/.exec(h['content-type'] || '') || [])[0];
@@ -805,8 +817,9 @@ function issuerOf(b, z, end) {
     const k = a && der(b, a.s, end);
     const w = k && der(b, k.n, end);
     if (!w) break;
-    if (k.e - k.s === 3 && b[k.s] === 0x55 && b[k.s + 1] === 4 && [3, 10, 11].includes(b[k.s + 2]))
+    if (k.e - k.s === 3 && b[k.s] === 0x55 && b[k.s + 1] === 4 && [3, 10, 11].includes(b[k.s + 2])) {
       o.push(ascii(b, w.s, w.e, 80));
+    }
     p = s.n;
   }
   return o.join(', ');
@@ -837,8 +850,9 @@ function serv(x, b, d, end) {
       n >= 28 &&
       b[d] & 128 &&
       (on(111) || (u32(b, d + 8) === 0 && u32(b, d + 12) === 2) || ASK.has('r' + dp + '/' + u32(b, d + 4)))
-    )
+    ) {
       return parseSunRPC(x, b, d + 4, end);
+    }
     return shell(x, b, d, end);
   }
   if (on(514)) return parseSyslog(b, d, end);
@@ -850,7 +864,8 @@ function serv(x, b, d, end) {
     n >= 24 &&
     ((u32(b, d + 4) === 0 && u32(b, d + 8) === 2) || (u32(b, d + 4) === 1 && ASK.has('r' + dp + '/' + u32(b, d)))) &&
     !on(2049)
-  )
+  ) {
     return parseSunRPC(x, b, d, end);
+  }
   return null;
 }

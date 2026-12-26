@@ -357,12 +357,13 @@ class Packets {
         if (this[k]) b.set(this[k]);
         this[k] = b;
       }
-      for (const k in LAZY)
+      for (const k in LAZY) {
         if (this[k]) {
           const b = new LAZY[k](n);
           b.set(this[k]);
           this[k] = b;
         }
+      }
     } catch (e) {
       if (e instanceof RangeError) return false;
       throw e;
@@ -505,7 +506,7 @@ class Packets {
   }
   // keeps the packets of this list of places, in this order
   pick(L) {
-    for (const K of [COL, LAZY])
+    for (const K of [COL, LAZY]) {
       for (const k in K) {
         const a = this[k];
         if (!a) continue;
@@ -513,6 +514,7 @@ class Packets {
         for (let n = 0; n < L.length; n++) b[n] = a[L[n]];
         this[k] = b;
       }
+    }
     if (this.rare.size) {
       const m = new Map();
       for (let n = 0; n < L.length; n++) {
@@ -542,13 +544,15 @@ const PSTEP = 20000;
 function* sendPackets(P) {
   const cols = {};
   const tr = [];
-  for (const K of [COL, LAZY])
-    for (const k in K)
+  for (const K of [COL, LAZY]) {
+    for (const k in K) {
       if (P[k]) {
         cols[k] = P[k];
         tr.push(P[k].buffer);
         P[k] = null;
       }
+    }
+  }
   yield {
     k: 'P',
     cols,
@@ -563,12 +567,13 @@ function* sendPackets(P) {
   };
   P.length = P.room = 0;
   P.ids = null;
-  for (const f of ['str', 'apps'])
+  for (const f of ['str', 'apps']) {
     for (let o = 0; o < P[f].length; o += PSTEP) {
       const a = P[f].slice(o, o + PSTEP);
       P[f].fill(undefined, o, o + a.length);
       yield { k: 'P', of: f, a };
     }
+  }
   if (P.rare.size) {
     let a = [];
     for (const x of P.rare) {

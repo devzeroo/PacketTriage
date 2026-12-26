@@ -42,11 +42,12 @@ const near = (a, b, e) => Math.abs(a - b) <= e;
   for (const [m, r] of [
     ['office', o],
     ['intrusion', t],
-  ])
+  ]) {
     for (const k of ['rtt', 'est', 'ttfb', 'dns']) {
       const d = r.perf[k];
       ok(d && d.n > 0 && d.p50 <= d.p95 && d.p95 <= d.p99 && d.p99 <= d.max, `${m} ${k}: ${JSON.stringify(d)}`);
     }
+  }
   ok(near(o.perf.ttfb.max, 6.3, 0.1), 'the slow report took 6.3 s: ' + o.perf.ttfb.max);
   ok(o.perf.re > 0 && o.perf.zw > 1, 'data sent again and a full receiver were planted');
   ok(t.perf.re === 0, 'nothing was sent again in the exercise');
@@ -57,12 +58,13 @@ const near = (a, b, e) => Math.abs(a - b) <= e;
   ok(tree(t).join() === 'exe-http', 'the exercise starts at the download: ' + tree(t));
   ok(link(t, 'beacon', 'lateral') && link(t, 'scan-host', 'brute'), 'the steps are linked');
   ok(link(o, 'tls-exp', 'tls-cert'), 'expired certificate explains the refusal');
-  for (const r of [o, t])
+  for (const r of [o, t]) {
     for (const l of r.rca.links) {
       ok(l.a !== l.b && l.ev.length > 0, 'every link shows why');
       ok(r.D[l.a].on <= r.D[l.b].on + 1, `cause after effect: ${r.D[l.a].sig} > ${r.D[l.b].sig}`);
     }
-  for (const r of [o, t])
+  }
+  for (const r of [o, t]) {
     for (const x of r.rca.trees) {
       const s = new Set();
       const up = new Map(r.rca.links.map((l) => [l.b, l.a]));
@@ -72,6 +74,7 @@ const near = (a, b, e) => Math.abs(a - b) <= e;
         s.add(i);
       }
     }
+  }
   ok(!(await ex('before-change')).rca.trees.length, 'a healthy capture has no root cause');
 
   // 4. hunting
@@ -87,12 +90,13 @@ const near = (a, b, e) => Math.abs(a - b) <= e;
     t.hunt.ext.every((x) => !Engine.isPriv(x.ip) && x.t0 <= x.t1),
     'only outside addresses, first before last',
   );
-  for (const s of ['exe-http', 'beacon', 'dns-dga', 'dns-tun', 'scan-host', 'brute', 'lateral', 'smb-admin', 'exfil'])
+  for (const s of ['exe-http', 'beacon', 'dns-dga', 'dns-tun', 'scan-host', 'brute', 'lateral', 'smb-admin', 'exfil']) {
     ok(
       Engine.attack(s).length &&
         Engine.attack(s).every((x) => /^T\d{4}(\.\d{3})?$/.test(x.id) && x.name && x.tactics.length),
       s + ' has no technique',
     );
+  }
 
   // 5. indicators: kinds, defanged text, CSV, JSON, STIX, and what a capture cannot show
   for (const [v, k] of [
@@ -105,10 +109,12 @@ const near = (a, b, e) => Math.abs(a - b) <= e;
     ['hxxps://evil[.]example/a', 'url'],
     ['349640b9e304f8ea23a8e0f71dde2248', 'md5'],
     ['t13d1516h2_8daaf6152771_b186095e22b6', 'ja4'],
-  ])
+  ]) {
     ok((Engine.readIoc(v).list[0] || {}).k === k, v + ' should be ' + k + ': ' + JSON.stringify(Engine.readIoc(v)));
-  for (const v of ['', 'hello world', '1.2.3', '{"a":', '{}', '[]', '999.1.1.1'])
+  }
+  for (const v of ['', 'hello world', '1.2.3', '{"a":', '{}', '[]', '999.1.1.1']) {
     ok(!Engine.readIoc(v).list.length, 'not an indicator: ' + v);
+  }
   const F = (x) => Engine.findIoc(t, Engine.readIoc(x).list);
   const V = (x) =>
     F(x)

@@ -94,12 +94,13 @@ const others = (t) =>
             'authorization,x-api-key,content-type,anthropic-version,anthropic-beta,anthropic-dangerous-direct-browser-access',
         };
         const u = new URL(q.url());
-        if (where === 'alone' && q.url() === SITE + 'index.html')
+        if (where === 'alone' && q.url() === SITE + 'index.html') {
           return r.fulfill({
             status: 200,
             headers: { 'content-type': 'text/html' },
             body: fs.readFileSync(path.join(ROOT, 'ai', 'index.html')),
           });
+        }
         if (!/^api\.(anthropic|openai|deepseek)\.com$/.test(u.hostname)) {
           out.push(q.url());
           return r.abort();

@@ -92,11 +92,12 @@ document.addEventListener('pointerdown', (e) => {
 });
 const PL = document.documentElement.dataset.lang || 'en';
 I18N.lang = PL;
-if (PL === 'en')
+if (PL === 'en') {
   try {
     const l = localStorage.getItem('pt.lang');
     if (l) I18N.lang = l;
   } catch {}
+}
 for (const e of document.querySelectorAll('[data-repo]')) e.href = REPO + e.dataset.repo;
 $('ver').textContent = VERSION;
 texts();

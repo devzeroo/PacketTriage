@@ -159,7 +159,6 @@ I18N.add({
   'fl.up': ['sent', 'enviado', 'enviado'],
   'fl.dn': ['downloaded', 'baixado', 'descargado'],
   'fl.mail': ['e-mail attachment', 'anexo de e-mail', 'adjunto de correo'],
-  'fl.open': ['opened with your keys', 'aberto com as suas chaves', 'abierto con sus claves'],
   'fl.one': ['Download', 'Baixar', 'Descargar'],
   'fl.conv': ['Packets', 'Pacotes', 'Paquetes'],
   'fl.gui': ['VirusTotal', 'VirusTotal', 'VirusTotal'],
@@ -212,7 +211,6 @@ I18N.add({
     'Até 2 GB por vez. Marque menos arquivos.',
     'Hasta 2 GB por vez. Marque menos archivos.',
   ],
-  'fl.sum': ['{n#file#files} to look at', '{n#arquivo#arquivos} para olhar', '{n#archivo#archivos} para revisar'],
   'vt.unkf': [
     'VirusTotal never saw this file',
     'O VirusTotal nunca viu este arquivo',

@@ -178,8 +178,9 @@ function fileTab() {
         flN,
       ) + more(S.length, flN)
     : `<p class="vtout">${esc(!has ? tr('fl.none') : flF === 'top' && !$('flq').value ? tr('fl.no1', { n: L.length }) : tr('fl.no'))}</p>`;
-  if (x.over)
+  if (x.over) {
     $('fltb').insertAdjacentHTML('beforeend', `<p class="vtout mut">${esc(tr('fl.over', { n: L.length }))}</p>`);
+  }
 }
 REDO.fl = () => fileTab();
 const flCsv = (L) =>

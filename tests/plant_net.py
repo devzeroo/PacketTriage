@@ -6,7 +6,7 @@ import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'examples'))
 from gen import *
 import gen
-from scapy.contrib import eigrp as EG, isis as II, lacp as LA, cdp as CD, dtp as DT, igmp as IG
+from scapy.contrib import eigrp as EG, isis as II, lacp as LA, cdp as CD, dtp as DT, igmp as IG  # noqa: F401 (the import teaches Scapy to read them)
 
 random.seed(11)
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -130,7 +130,6 @@ def full(n, late):
         f.open()
         s = f.q[0]
         f.send(0, b'ping')
-        a = f.q[0]
         if late:
             [f.raw(0, 'PA', b'ping', seq=s, t=f.t + d) for d in (0.3, 0.9, 2.1)]
             [f.raw(1, 'SA', seq=s1, ack=s, t=f.t + d) for d in (1, 3)]
@@ -322,7 +321,6 @@ def many(paths, st, ok=0, **k):
     m = []
     [m.extend(rr(p, st, **k)) for p in paths]
     [m.extend(rr('/index%d.html' % i, 200)) for i in range(ok)]
-    f = None
     for i in range(0, len(m), 20):
         conv(1 + i * 0.05, 80, m[i : i + 20])
 

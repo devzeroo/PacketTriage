@@ -47,8 +47,9 @@ function shown(e, D, C, P) {
   const all = [...e.cs].map((i) => C[i]).filter((c) => c.pk.length);
   const from = all.filter((c) => c.t0 >= e.on - 1e-6);
   const cs = from.length ? from : all;
-  if (e.ev.length)
+  if (e.ev.length) {
     return { k: OPENS.has(d.sig) ? 'many' : 'fact', l: three(e.ev), n: e.ev.length + (d.evn - d.ev.length) };
+  }
   if (OPENS.has(d.sig)) return { k: 'many', l: three(cs).map((c) => c.pk[0]), n: cs.length };
   if (BULK.has(d.sig)) {
     const l = three(cs)
@@ -345,13 +346,15 @@ function groups(l) {
     return s.size > 0 && n >= s.size / 2;
   };
   const kin = (e) => KIN.get(e.sig);
-  for (let i = 0; i < l.length; i++)
+  for (let i = 0; i < l.length; i++) {
     for (let j = 0; j < i; j++) {
       const a = l[j];
       const b = l[i];
       if (a.g === b.g) continue;
       const near = SAME.has(kin(a) + ' ' + kin(b)) || SAME.has(kin(b) + ' ' + kin(a));
-      if (kin(a) === kin(b) || (near && (half(a.cs, b.cs) || (/contact|upload/.test(kin(a)) && half(a.to, b.to)))))
+      if (kin(a) === kin(b) || (near && (half(a.cs, b.cs) || (/contact|upload/.test(kin(a)) && half(a.to, b.to))))) {
         join(a, b);
+      }
     }
+  }
 }

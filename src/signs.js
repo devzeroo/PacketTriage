@@ -51,7 +51,7 @@ function signs(x) {
   // the same small conversation, again and again, with a destination that nobody else on the network uses. The interval may vary
   const talkers = new Set(out.map((c) => c.a)).size;
   const who = new Map();
-  for (const c of out)
+  for (const c of out) {
     for (const k of [dest(c), c.b]) {
       const s = who.get(k);
       if (s) {
@@ -60,6 +60,7 @@ function signs(x) {
         who.set(k, new Set([c.a]));
       }
     }
+  }
   const clock = new Set(D.filter((d) => d.sig === 'beacon').flatMap((d) => [...d.convs]));
   if (talkers >= 5) {
     for (const a of group(out, (c) => c.a + '|' + dest(c) + '|' + c.port).values()) {
@@ -70,8 +71,9 @@ function signs(x) {
       const g = t.slice(1).map((v, i) => v - t[i]);
       const m = med(g);
       if (m < 60 || t[t.length - 1] - t[0] < 3600) continue;
-      if (g.filter((v) => v >= m / 3 && v <= m * 3).length < g.length * 0.75 || med(a.map((y) => y.bytes)) > 1e5)
-        continue; // a person reads several pages at once and then stops
+      if (g.filter((v) => v >= m / 3 && v <= m * 3).length < g.length * 0.75 || med(a.map((y) => y.bytes)) > 1e5) {
+        continue;
+      } // a person reads several pages at once and then stops
       F_('far-calls', a, {
         sub: c.a + '|' + dest(c) + '|' + c.port,
         to: dest(c),
@@ -91,8 +93,9 @@ function signs(x) {
       a.length < 12 ||
       seen.has(c.id) ||
       (talkers > 1 && (who.get(dest(c)).size > 1 || a.some((y) => who.get(y.b).size > 1)))
-    )
+    ) {
       continue;
+    }
     const v = [];
     for (const y of [...a].sort((p, q) => p.t0 - q.t0)) if (!v.length || y.t0 - v[v.length - 1].t0 > 2) v.push(y);
     if (v.length < 12 || v[v.length - 1].t0 - v[0].t0 < 1200) continue;
@@ -111,8 +114,9 @@ function signs(x) {
       }) ||
       g.filter((z) => z >= m * 0.4 && z <= m * 2).length < g.length * 0.9 ||
       v.filter((y) => Math.abs(y.s[0].bytes - b) <= b * 0.2).length < v.length * 0.7
-    )
+    ) {
       continue;
+    }
     F_('beacon', a, {
       sub: c.a + '|' + (ipsOf(a).length > 1 ? dest(c) + '|' + c.port : c.b + '|' + c.port),
       ...(ipsOf(a).length > 1 ? { svc: dest(c) + ':' + c.port } : {}),
@@ -184,8 +188,9 @@ function signs(x) {
         h.length >= 5 ||
         t - seen.get(ip) < 1800 ||
         a.some((c) => c.port === 3389 && by.get(c.b).size > 3)
-      )
+      ) {
         continue;
+      }
       F_('admin-new', a, {
         sub: ip,
         srv: h.slice(0, 4),

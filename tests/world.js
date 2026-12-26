@@ -74,7 +74,7 @@ function capture(t0 = 1786406400) {
       me.seg(t, a, ap, b, bp, c++, 0, 2, [], mss)
         .seg((t += 0.02), b, bp, a, ap, s++, c, 18, [], mss)
         .seg((t += 0.001), a, ap, b, bp, c, s, 16);
-      for (const [w, d] of parts)
+      for (const [w, d] of parts) {
         for (let o = 0; o < d.length; o += 1400) {
           const x = d.slice(o, o + 1400);
           t += 0.004;
@@ -88,10 +88,12 @@ function capture(t0 = 1786406400) {
             me.seg(t + 0.001, b, bp, a, ap, s, c, 16);
           }
         }
-      if (fin)
+      }
+      if (fin) {
         me.seg((t += 0.01), a, ap, b, bp, c++, s, 17)
           .seg((t += 0.02), b, bp, a, ap, s++, c, 17)
           .seg((t += 0.001), a, ap, b, bp, c, s, 16);
+      }
       return me;
     },
     refused: (t, a, ap, b, bp) =>
@@ -457,6 +459,7 @@ if (require.main === module && process.argv[2]) {
     ['evil.pcap', evilCapture()],
     ['test-city.mmdb', cityDb()],
     ['test-asn.csv', asnCsv()],
-  ])
+  ]) {
     fs.writeFileSync(path.join(d, n), b);
+  }
 }

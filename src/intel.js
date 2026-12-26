@@ -225,22 +225,23 @@ function guessOS(h) {
     else if (t === 255) add('net', 'ttl', 1, 'TTL ' + h.ttl);
     else {
       const u = ['linux', 'apple', 'android', 'bsd', 'embed'].filter((f) => v[f]);
-      if (u.length)
+      if (u.length) {
         for (const f of u) {
           v[f].n += 1;
           v[f].k.add('ttl');
         }
-      else add('unix', 'ttl', 1, 'TTL ' + h.ttl);
+      } else add('unix', 'ttl', 1, 'TTL ' + h.ttl);
       why.push(['ttl', 'TTL ' + h.ttl, 'unix']);
     }
   }
   // Android and small devices are Linux underneath, so a Linux sign does not contradict them
-  for (const f of ['android', 'embed'])
+  for (const f of ['android', 'embed']) {
     if (v[f] && v.linux) {
       v[f].n += v.linux.n;
       for (const k of v.linux.k) v[f].k.add(k);
       delete v.linux;
     }
+  }
   const a = Object.entries(v).sort((x, y) => y[1].n - x[1].n);
   if (!a.length) return null;
   const [f, o] = a[0];
@@ -372,13 +373,16 @@ function hosts(x) {
             break;
           }
           case 'dns':
-            if (a.own)
+            if (a.own) {
               for (const [n, ip] of a.own) {
-                if (isHost(ip) && H.has(ip))
+                if (isHost(ip) && H.has(ip)) {
                   name(at(ip), p.sp === 5355 || p.dp === 5355 ? 'llmnr' : p.sp === 5353 ? 'mdns' : 'dns', n);
+                }
               }
-            if (a.qr && a.ans && p.sp !== 5353)
+            }
+            if (a.qr && a.ans && p.sp !== 5353) {
               for (const ip of a.ans) if (H.has(ip) || isPriv(ip)) name(at(ip), p.sp === 5355 ? 'llmnr' : 'dns', a.q);
+            }
             break;
           case 'nbns':
             if (a.own && !a.qr) name(s, 'nbns', a.q);
@@ -423,11 +427,12 @@ function hosts(x) {
     }
     if (far && owner.has(m) && H.has(owner.get(m))) H.get(owner.get(m)).gw = 1;
   }
-  for (const h of H.values())
+  for (const h of H.values()) {
     if (h.mac) {
       const n = neigh.get(h.mac);
       if (n) name(h, 'lldp', n.nm);
     }
+  }
   // services answered, and who talked to whom
   for (const c of C) {
     const a = H.get(c.a);
@@ -488,9 +493,11 @@ function hosts(x) {
       if (h.gw) role.push('gw');
       if (ports.has(88) && (ports.has(389) || ports.has(445))) role.push('dc');
       if (h.dh) role.push('dhcp');
-      for (const [r, l] of ROLES)
-        if (l.some((p) => ports.has(p)) && !(role.includes('dc') && /^(file|dns|ident|time|web|remote)$/.test(r)))
+      for (const [r, l] of ROLES) {
+        if (l.some((p) => ports.has(p)) && !(role.includes('dc') && /^(file|dns|ident|time|web|remote)$/.test(r))) {
           role.push(r);
+        }
+      }
       if (!role.length && !h.sv.size) role.push('client');
       if (!role.length) role.push('srv');
       if (scan.has(h.ip)) role.unshift('scan');
@@ -641,7 +648,7 @@ function perf(x) {
     if ((c.proto !== 'TCP' && c.proto !== 'UDP') || (c.proto === 'UDP' && !svc(c.port))) continue;
     const k = c.port === 443 && c.proto === 'UDP' ? 'quic' : svc(c.port) || c.proto.toLowerCase() + ' ' + c.port;
     let g = G.get(k);
-    if (!g)
+    if (!g) {
       G.set(
         k,
         (g = {
@@ -660,23 +667,27 @@ function perf(x) {
           ttfb: [],
         }),
       );
+    }
     g.n++;
     g.bytes += c.bytes;
     if (c.st === 'fail') g.fail++;
     if (g.cl.size < 5000) g.cl.add(c.a);
-    if (c.tx)
-      for (const q of c.tx)
+    if (c.tx) {
+      for (const q of c.tx) {
         if (q.r) {
           g.ttfb.push(q.rt);
           g.wait += q.rt;
         }
+      }
+    }
     if (!c.s) {
-      if (c.proto === 'UDP' && c.think)
+      if (c.proto === 'UDP' && c.think) {
         for (const w of c.think) {
           ttfb.push(w);
           g.ttfb.push(w);
           g.wait += w;
         }
+      }
       continue;
     }
     g.data += c.s[0].data + c.s[1].data;
@@ -898,13 +909,16 @@ const RULE = new Map();
 for (const [k, l] of [
   ['c', LINKS],
   ['s', STEPS],
-])
+]) {
   for (const r of l) {
     const [a, b, w] = r.split(/ > | : /);
-    for (const x of a.split(' '))
-      for (const y of b.split(' '))
+    for (const x of a.split(' ')) {
+      for (const y of b.split(' ')) {
         if (x !== y && !RULE.has(x + '>' + y)) RULE.set(x + '>' + y, [k, new Set(w.split(' '))]);
+      }
+    }
   }
+}
 
 // the numbers have to agree as well: a long path only explains a slow answer if it takes a good part of the wait
 const FITS = {
@@ -938,22 +952,24 @@ function rca(x) {
   const shares = (p, q) => {
     const [s, l] = p.size < q.size ? [p, q] : [q, p];
     const r = [];
-    for (const v of s)
+    for (const v of s) {
       if (l.has(v)) {
         r.push(v);
         if (r.length >= 50) break;
       }
+    }
     return r;
   };
   // only the pairs that have a rule are looked at, in the same order as always
   const at = new Map();
   V.forEach((d, i) => (at.get(d.sig) || at.set(d.sig, []).get(d.sig)).push(i));
   const goes = new Map();
-  for (const s of at.keys())
+  for (const s of at.keys()) {
     goes.set(
       s,
       [...at.keys()].filter((t) => RULE.has(s + '>' + t)),
     );
+  }
   const nNo = new Map();
   // a cause that the numbers or the order rule out. It is kept, a few for each problem, because it answers a question that somebody would ask
   const out = (a, b, w, why) => {
@@ -975,11 +991,12 @@ function rca(x) {
   const spans = new Map();
   const served = () => {
     const m = new Map();
-    for (const c of C)
+    for (const c of C) {
       if (c.port && c.st === 'ok') {
         const k = c.b + '|' + c.port;
         (m.get(k) || m.set(k, []).get(k)).push(c);
       }
+    }
     return m;
   };
   let good;
@@ -1244,8 +1261,9 @@ function odds({ C, P }) {
     if (o) {
       o.n++;
       o.bytes += c.bytes;
-    } else if (M.size < 5000)
+    } else if (M.size < 5000) {
       M.set(k, { a: c.a, b: c.b, port: c.port, want, got, n: 1, bytes: c.bytes, t0: c.t0, i: P.at(at).i, id: c.id });
+    }
   }
   return [...M.values()].sort((p, q) => p.t0 - q.t0);
 }
@@ -1294,7 +1312,7 @@ function hunt(x) {
       if (l) l.push(c);
       else if (B.size < 2e5) B.set(k, [c]);
     }
-    if (c.tx)
+    if (c.tx) {
       for (const q of c.tx) {
         if (!q.q) continue;
         const [base, sub] = splitName(q.q.toLowerCase());
@@ -1328,6 +1346,7 @@ function hunt(x) {
         }
         if (N.size < 1e5) N.set(base, o);
       }
+    }
     if (c.ja4) {
       const k = c.ja4;
       const o = J.get(k) || { ja4: c.ja4, ja3: c.ja3, n: 0, h: new Set(), sni: new Set(), al: c.al || '', t0: c.t0 };
@@ -1527,10 +1546,11 @@ function readIoc(text, now = Date.now()) {
   };
   const t = text.replace(/^\ufeff/, '').trim();
   let j = null;
-  if (/^[[{]/.test(t))
+  if (/^[[{]/.test(t)) {
     try {
       j = JSON.parse(t);
     } catch {}
+  }
   if (j) {
     const objs = j.objects || (Array.isArray(j) ? j : [j]);
     const stix =
@@ -1574,9 +1594,9 @@ function readIoc(text, now = Date.now()) {
                 m[1] === 'windows-registry-key' ||
                 m[1] === 'email-message' ||
                 m[1] === 'mutex'
-              )
+              ) {
                 out.other++;
-              else if (!any(v, { nm, old })) out.other++;
+              } else if (!any(v, { nm, old })) out.other++;
             }
           }
           if (!got) out.other++;
@@ -1589,8 +1609,9 @@ function readIoc(text, now = Date.now()) {
         if (typeof o === 'string') {
           if (o.length < 2048) any(o);
         } else if (Array.isArray(o)) for (const v of o) walk(v, d + 1);
-        else if (o && typeof o === 'object')
+        else if (o && typeof o === 'object') {
           for (const k in o) if (!/date|time|uuid|^id$|version/i.test(k)) walk(o[k], d + 1);
+        }
       };
       walk(j, 0);
     }
@@ -1739,9 +1760,11 @@ function findIoc(r, list) {
             for (const s of u === q ? [u] : [u, q]) if (url.has(s)) mark(url.get(s), 'url', p, peer, 'd:' + h);
           }
         }
-        if (p.cert && m < 0)
-          for (const n of p.cert[3] || [])
+        if (p.cert && m < 0) {
+          for (const n of p.cert[3] || []) {
             for (const i of byName(n.replace(/^\*\./, ''))) mark(i, 'cert', p, peer, 'c:' + certKey(p));
+          }
+        }
       }
     }
   }

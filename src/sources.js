@@ -10,29 +10,6 @@ const nx = (v) => {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
 };
-const ZKEEP = new Set([
-  'conn',
-  'dns',
-  'http',
-  'ssl',
-  'notice',
-  'weird',
-  'files',
-  'ssh',
-  'smtp',
-  'ftp',
-  'rdp',
-  'smb_files',
-  'smb_mapping',
-  'kerberos',
-  'ntlm',
-  'dhcp',
-  'intel',
-  'x509',
-  'software',
-  'signatures',
-  'tunnel',
-]);
 function zeek(o, path) {
   const g = (k) => (o[k] === undefined || o[k] === '-' || o[k] === '(empty)' ? '' : o[k]);
   const ts = typeof o.ts === 'string' && /T/.test(o.ts) ? Date.parse(o.ts) / 1000 : nx(g('ts'));
@@ -178,7 +155,7 @@ function readLog(text, name = '') {
       return null;
     }
     if (!Array.isArray(j)) return null;
-    for (const o of j)
+    for (const o of j) {
       if (o && typeof o === 'object') {
         if (o.event_type && o.timestamp) {
           fmt = 'Suricata EVE';
@@ -188,6 +165,7 @@ function readLog(text, name = '') {
           add(zeek(o, sx(o._path, 20) || path));
         }
       }
+    }
     return fmt ? { fmt, list: L, bad, more } : null;
   }
   while (i < text.length) {
@@ -197,13 +175,13 @@ function readLog(text, name = '') {
     i = e + 1;
     if (!l) continue;
     if (l[0] === '#') {
-      if (l.startsWith('#separator'))
+      if (l.startsWith('#separator')) {
         sep =
           l
             .slice(11)
             .trim()
             .replace(/\\x([0-9a-f]{2})/gi, (_, x) => String.fromCharCode(parseInt(x, 16))) || '\t';
-      else if (l.startsWith('#path')) path = l.split(sep)[1] || path;
+      } else if (l.startsWith('#path')) path = l.split(sep)[1] || path;
       else if (l.startsWith('#fields')) {
         F = l.split(sep).slice(1);
         fmt = 'Zeek';
@@ -412,8 +390,9 @@ function mmdb(b) {
       if ((n4 < 0 && !b6) || (b6 && !six)) return null;
       let n = n4 >= 0 ? z : 0;
       const l = n4 >= 0 ? 32 : 128;
-      for (let i = 0; i < l && n < nc; i++)
+      for (let i = 0; i < l && n < nc; i++) {
         n = node(n, n4 >= 0 ? Math.floor(n4 / 2 ** (31 - i)) & 1 : (b6[i >> 3] >> (7 - (i & 7))) & 1);
+      }
       if (n <= nc) return null;
       const r = rd(ds - 16 + n - nc, ds)[0];
       return r && typeof r === 'object' ? place(r) : null;
@@ -544,7 +523,7 @@ function ranges(text) {
     if (S[ord[j]] <= m) over++;
     if (E[ord[j]] > m) m = E[ord[j]];
   }
-  if (!over)
+  if (!over) {
     return {
       type: 'CSV',
       built: 0,
@@ -555,6 +534,7 @@ function ranges(text) {
       w: Uint32Array.from(ord, (x) => W[x]),
       vals,
     };
+  }
   // ranges inside other ranges: cut into pieces, and in each piece the range that starts last, the most specific one, answers
   const s = [];
   const en = [];

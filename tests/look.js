@@ -95,7 +95,7 @@ const eq = (a, b, m) => {
     );
     await p.click('#cyb');
     eq(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'fits at ' + w);
-    if (w <= 850)
+    if (w <= 850) {
       eq(
         await p.evaluate(
           () => document.querySelector('#cyb').offsetWidth === document.querySelector('#file').offsetWidth,
@@ -103,6 +103,7 @@ const eq = (a, b, m) => {
         true,
         'from side to side at ' + w,
       );
+    }
   }
   // the run through the screens: it plays when the look is turned on, a key ends it, and the screen is the one it was
   await p.setViewportSize({ width: 1440, height: 900 });

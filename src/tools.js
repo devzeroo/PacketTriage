@@ -110,7 +110,6 @@ function packets() {
       const p = R.P.at(i);
       const c = R.C[p.c];
       const e = Engine.EV[p.ev];
-      const back = p.dir === 1;
       const sp = p.sp || 0;
       const dp = p.dp || 0;
       return `<tr data-pk="${i}"><td class="num mono"><button>${p.i}</button><td class="num mono">${I18N.fix(p.t, 6)}<td class="mono">${esc(ipt(p.src, sp))}<td class="mono">${esc(ipt(p.dst, dp))}<td>${p.proto === 'Other' ? esc(tr('f.other')) : p.proto}${svc(c.port) ? ` <span class="mut">${esc(svc(c.port))}</span>` : ''}<td class="num">${nf(p.len)}<td>${e && e !== 'mute' ? `<b class="${e}" style="color:var(--c)">${esc(evC(p.ev))}</b> · ` : ''}${esc(Engine.info(p))}</tr>`;
@@ -165,7 +164,7 @@ async function packetCard(i) {
   $('pkn').disabled = k < 0 || k >= L.length - 1;
   let x = null;
   let err = 'px.nofile';
-  if (r.cap.files.length)
+  if (r.cap.files.length) {
     try {
       x = await Engine.packet(SRCS.get(r), r.cap, p.i);
       if (!x) err = 'px.fail';
@@ -173,6 +172,7 @@ async function packetCard(i) {
       console.warn(e);
       err = 'px.fail';
     }
+  }
   if (pkAt !== i || r !== R) return;
   pkX = x && { ...x, b: x.b.slice(), L: Engine.dissect(x.b, x.lt, x.ol) };
   drawPk(err);
@@ -303,13 +303,14 @@ function drawXp() {
       b += R.P.at(i).len;
     }
     c = s.size;
-  } else
+  } else {
     for (const i of XP.convs) {
       const x = R.C[i];
       c++;
       b += x.bytes;
       k += x.pk.length;
     }
+  }
   XP.n = k;
   const opt = (g, v, t, d, on) =>
     `<label class="op"><input type="radio" name="${g}" value="${v}" ${on ? 'checked' : ''} ${XP.busy ? 'disabled' : ''}><span><b>${esc(tr(t))}</b><small>${esc(tr(d))}</small></span></label>`;
@@ -334,13 +335,14 @@ $('xpc').onclick = async (e) => {
   const r = R;
   if (a === 'x') return $('xpd').close();
   if (a === 'save') return save(X.out.f, X.out.blob, b, 'xp.save');
-  if (a === 'map')
+  if (a === 'map') {
     return save(
       X.out.f.replace(/\.\w+$/, '') + '-map.csv',
       new Blob([csv([['original', 'replacement'], ...X.out.map])], { type: 'text/csv' }),
       b,
       'xp.map',
     );
+  }
   X.busy = 1;
   drawXp();
   const say = (p) => {
@@ -542,11 +544,13 @@ const slotKeep = () => {
   for (const [c, l] of [
     [cA, 'aL'],
     [cB, 'bL'],
-  ])
+  ]) {
     $(l).hidden = cMode === 'pt' || !c || !!c.R.base;
-  if (cA && cA.R.base)
+  }
+  if (cA && cA.R.base) {
     $('aM').textContent =
       tr('bl.is', { t: (cA.R.base.first || cA.R.base.at).slice(0, 16).replace('T', ' ') }) + '. ' + $('aM').textContent;
+  }
 };
 $('aL').onclick = (e) => keepBase(cA, e.target);
 $('bL').onclick = (e) => keepBase(cB, e.target);
@@ -876,7 +880,7 @@ $('ptr').onclick = (e) => {
 };
 
 /* ---------- rules ---------- */
-var RULES = [];
+let RULES = [];
 let ruText = '';
 const RUX = `{ "rules": [
   { "name": "Database reached from a workstation",
@@ -961,8 +965,8 @@ function logEvents() {
   const o = [];
   for (const l of LOGS) {
     matched(l);
-    for (const e of l.list)
-      if (e.sv && o.length < 500 && e.r > -86400 && e.r < R.stats.dur + 86400)
+    for (const e of l.list) {
+      if (e.sv && o.length < 500 && e.r > -86400 && e.r < R.stats.dur + 86400) {
         o.push({
           k: 'l:' + l.fmt + '|' + e.t + '|' + e.ti + '|' + e.src + '|' + e.dst,
           t: e.r,
@@ -976,6 +980,8 @@ function logEvents() {
           log: e,
           att: '',
         });
+      }
+    }
   }
   return o;
 }
@@ -1052,10 +1058,11 @@ $('lof').onchange = async (e) => {
       continue;
     }
     let b = f;
-    if (/\.gz$/i.test(f.name))
+    if (/\.gz$/i.test(f.name)) {
       try {
         b = await new Response(f.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
       } catch {}
+    }
     const l = Engine.readLog(await b.text(), f.name.replace(/\.gz$/i, ''));
     if (!l || !l.list.length) {
       loMsg.push(['lo.no', { f: f.name }]);
@@ -1161,19 +1168,21 @@ async function geoOwn() {
   if (!noOwn()) return;
   const me = geoNo;
   const L = [];
-  for (const s of GEODB)
+  for (const s of GEODB) {
     try {
       const z = Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
       const g = Engine.unpackGeo(await gunzip(z));
       g.nm = g.type;
-      if (globalThis.crypto && crypto.subtle)
+      if (globalThis.crypto && crypto.subtle) {
         g.sha = [...new Uint8Array(await crypto.subtle.digest('SHA-256', z))]
           .map((x) => x.toString(16).padStart(2, '0'))
           .join('');
+      }
       L.push(g);
     } catch (e) {
       console.warn(e);
     }
+  }
   if (me === geoNo && noOwn()) geoSet([...GEO, ...L]);
 }
 async function geoAdd(F) {
@@ -1182,20 +1191,22 @@ async function geoAdd(F) {
   for (const f of F) {
     Atlas.reading(f.name);
     let g = null;
-    if (f.size < 1.5e9)
+    if (f.size < 1.5e9) {
       try {
         const u = new Uint8Array(await f.arrayBuffer());
         g = Engine.readMmdb(u) || Engine.geoTable(await Job.table(u));
-        if (g && globalThis.crypto && crypto.subtle)
+        if (g && globalThis.crypto && crypto.subtle) {
           crypto.subtle.digest('SHA-256', u).then(
             (h) => {
               g.sha = [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join('');
             },
             () => {},
           );
+        }
       } catch (e) {
         console.warn(e);
       }
+    }
     if (me !== geoNo) return; // removed while it was being read
     if (g) {
       g.nm = f.name;
@@ -1307,8 +1318,9 @@ function knownAdd(ip, sig) {
   $('kndt').open = true;
   const x = $('knx');
   if (!x.value) x.value = KNOWN;
-  if (ip && !Engine.readKnown(x.value).tools.some((t) => t.v === ip))
+  if (ip && !Engine.readKnown(x.value).tools.some((t) => t.v === ip)) {
     x.value = (x.value.trim() ? x.value.trimEnd() + '\n' : '') + ROLE_OF_SIG(sig) + ' ' + ip + ' ';
+  }
   $('kn').scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' });
   x.focus({ preventScroll: true });
   x.selectionStart = x.selectionEnd = x.value.length;
@@ -1334,10 +1346,11 @@ function boot() {
   const m = document.querySelector('link[rel=manifest]');
   let ask = null;
   if (m && /^https?:$/.test(location.protocol)) {
-    if ('serviceWorker' in navigator)
+    if ('serviceWorker' in navigator) {
       navigator.serviceWorker
         .register(new URL('sw.js', m.href))
         .catch((e) => console.info('offline use is not available:', e.message));
+    }
     addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       ask = e;
@@ -1354,9 +1367,10 @@ function boot() {
       ask = null;
       $('ins').hidden = true;
     };
-    if ('launchQueue' in window)
+    if ('launchQueue' in window) {
       launchQueue.setConsumer(async (p) => {
         if (p.files && p.files.length) fromFile(await Promise.all(p.files.map((f) => f.getFile())));
       });
+    }
   }
 } // a capture opened from the file manager

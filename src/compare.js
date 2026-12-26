@@ -26,7 +26,7 @@ function profile(r, level) {
     if (!['TCP', 'UDP', 'ICMP'].includes(c.proto) || eph(c) || isMulti(c.b) || c.ie || noise.has(c.id)) continue;
     const k = (level === 'svc' ? '' : c.a + '>') + c.b + ':' + c.port + '/' + c.proto;
     let g = I.get(k);
-    if (!g)
+    if (!g) {
       I.set(
         k,
         (g = {
@@ -56,6 +56,7 @@ function profile(r, level) {
           ids: new Set(),
         }),
       );
+    }
     const tx = c.tx && c.tx.length ? c.tx : null;
     g.ids.add(c.id);
     g.cl.add(c.a);
@@ -105,9 +106,11 @@ function profile(r, level) {
     if (c.cert) g.cert = c.cert[1];
     if (c.opt && c.opt[1] && c.opt[1].mss) g.mss = c.opt[1].mss;
   }
-  for (const p of P)
-    if (p.app && p.app.k === 'dns' && p.app.qr && p.app.q && !p.app.rc)
+  for (const p of P) {
+    if (p.app && p.app.k === 'dns' && p.app.qr && p.app.q && !p.app.rc) {
       for (const ip of p.app.ans) (N.get(p.app.q) || N.set(p.app.q, new Set()).get(p.app.q)).add(ip);
+    }
+  }
   for (const c of C) if (c.proto === 'TCP' && c.nm && /[a-z]/i.test(c.nm) && !N.has(c.nm)) N.set(c.nm, new Set([c.b]));
   return {
     I,
@@ -191,8 +194,9 @@ function judge(A, B) {
   if (
     (A.mr != null && B.mr != null && A.mr > B.mr * 1.5 && A.mr - B.mr > 0.005) ||
     (A.mt != null && B.mt != null && A.think.length > 1 && A.mt > B.mt * 2 && A.mt - B.mt > 0.1)
-  )
+  ) {
     return ['better', ['fast']];
+  }
   return ['same', []];
 }
 function compare(ra, rb, level, map = new Map()) {
@@ -213,7 +217,7 @@ function compare(ra, rb, level, map = new Map()) {
     }
   }
   // addresses that the person says are the same server or client
-  if (map.size)
+  if (map.size) {
     for (const P of [A]) {
       const t = (x) => map.get(x) || x;
       const I = new Map();
@@ -221,12 +225,13 @@ function compare(ra, rb, level, map = new Map()) {
         const b = t(g.b);
         const a = t(g.a);
         const k = (lv === 'svc' ? '' : a + '>') + b + ':' + g.port + '/' + g.proto;
-        if (b !== g.b || a !== g.a)
+        if (b !== g.b || a !== g.a) {
           I.set(k, { ...g, k, a, b, cl: new Set([...g.cl].map(t)), from: b !== g.b ? g.b : '' });
-        else if (!I.has(k)) I.set(k, { ...g, cl: new Set([...g.cl].map(t)) });
+        } else if (!I.has(k)) I.set(k, { ...g, cl: new Set([...g.cl].map(t)) });
       }
       P.I = I;
     }
+  }
   // name now pointing to another IP: old and new servers count as the same integration
   const mig = new Map();
   for (const [n, s] of A.N) {
@@ -234,10 +239,11 @@ function compare(ra, rb, level, map = new Map()) {
     if (!t || s.size !== 1 || t.size !== 1) continue;
     const o = [...s][0];
     const w = [...t][0];
-    if (o !== w && ![...B.I.values()].some((g) => g.b === o) && ![...A.I.values()].some((g) => g.b === w))
+    if (o !== w && ![...B.I.values()].some((g) => g.b === o) && ![...A.I.values()].some((g) => g.b === w)) {
       mig.set(o, [w, n]);
+    }
   }
-  for (const [k, g] of [...A.I])
+  for (const [k, g] of [...A.I]) {
     if (mig.has(g.b)) {
       const nk = (lv === 'svc' ? '' : g.a + '>') + mig.get(g.b)[0] + ':' + g.port + '/' + g.proto;
       if (B.I.has(nk) && !A.I.has(nk)) {
@@ -246,6 +252,7 @@ function compare(ra, rb, level, map = new Map()) {
         A.I.set(nk, g);
       }
     }
+  }
   const rows = [];
   for (const k of new Set([...A.I.keys(), ...B.I.keys()])) {
     const a = A.I.get(k);
@@ -256,14 +263,17 @@ function compare(ra, rb, level, map = new Map()) {
   }
   {
     const sk = (r) => r.g.b + ':' + r.g.port + '/' + r.g.proto;
-    for (const v of grpBy(rows, sk).values())
-      if (v.some((r) => r.a) && v.some((r) => r.b))
-        for (const r of v)
+    for (const v of grpBy(rows, sk).values()) {
+      if (v.some((r) => r.a) && v.some((r) => r.b)) {
+        for (const r of v) {
           if (r.st === 'new' || (r.st === 'gone' && v.some((x) => x.b && x.st !== 'gone'))) {
             const o = v.find((x) => !['new', 'gone'].includes(x.st));
             r.st = o ? o.st : 'same';
             r.w = o ? o.w : [];
           }
+        }
+      }
+    }
   }
   const O = { broke: 0, newfail: 1, worse: 2, gone: 3, new: 4, better: 5, same: 6 };
   const cards = [
@@ -307,8 +317,9 @@ function compare(ra, rb, level, map = new Map()) {
     if (!t) continue;
     const gone = [...s].filter((x) => !t.has(x));
     const neu = [...t].filter((x) => !s.has(x));
-    if (gone.length && neu.length && gone.length === s.size)
+    if (gone.length && neu.length && gone.length === s.size) {
       u('addr', neu[0], gone.join(', '), neu.join(', '), { name: n });
+    }
   }
   for (const [k, v] of grpBy(
     [...B.hops].filter(([ip, h]) => seen.has(ip) && A.hops.has(ip) && A.hops.get(ip) !== h),
@@ -321,19 +332,22 @@ function compare(ra, rb, level, map = new Map()) {
     const o = A.mac.get(ip);
     if (o && !m.some((x) => o.includes(x))) u('mac', ip, o.join(', '), m.join(', '));
   }
-  for (const c of cards)
+  for (const c of cards) {
     if (c.A && c.B) {
       const v = (t) =>
         [...t]
           .map((x) => TLSN[x] || x)
           .sort()
           .join(', ');
-      if (c.A.mss && c.B.mss && Math.abs(c.A.mss - c.B.mss) >= 8 && !U.some((x) => x.k === 'mss' && x.ip === c.ip))
+      if (c.A.mss && c.B.mss && Math.abs(c.A.mss - c.B.mss) >= 8 && !U.some((x) => x.k === 'mss' && x.ip === c.ip)) {
         u('mss', c.ip, c.A.mss, c.B.mss);
-      if (c.A.tls.size && c.B.tls.size && v(c.A.tls) !== v(c.B.tls) && !U.some((x) => x.k === 'tls' && x.ip === c.ip))
+      }
+      if (c.A.tls.size && c.B.tls.size && v(c.A.tls) !== v(c.B.tls) && !U.some((x) => x.k === 'tls' && x.ip === c.ip)) {
         u('tls', c.ip, v(c.A.tls), v(c.B.tls));
+      }
       if (c.A.cert && c.B.cert && c.A.cert !== c.B.cert) u('cert', c.ip, c.A.cert, c.B.cert);
     }
+  }
   const common = rows.filter((x) => x.a && x.b).length;
   const good = cards.filter((c) => c.B && ['same', 'better', 'worse'].includes(c.st) && c.B.bad < 0.1);
   // explanation of each integration and link to the diagnosis of the "after" capture
@@ -374,7 +388,7 @@ function compare(ra, rb, level, map = new Map()) {
                 : ['h.same'];
   }
   // consequence: the failing server also lost one of its own dependencies
-  for (const c of cards)
+  for (const c of cards) {
     if (['broke', 'newfail', 'gone'].includes(c.st)) {
       const d = cards.find(
         (o) =>
@@ -384,6 +398,7 @@ function compare(ra, rb, level, map = new Map()) {
       );
       if (d) c.due = { ip: d.ip, port: d.port };
     }
+  }
   // what the broken ones share and the good ones do not
   let shared = null;
   const br = cards.filter((c) => c.st === 'broke' || c.st === 'newfail');
@@ -394,7 +409,7 @@ function compare(ra, rb, level, map = new Map()) {
       ['net', (c) => net(c.ip)],
       ['cl', (c) => (c.cl.length === 1 ? c.cl[0] : '')],
       ['port', (c) => c.port],
-    ])
+    ]) {
       for (const [v, a] of grpBy(br, f)) {
         if (!v || a.length < 2) continue;
         const ok = good.filter((c) => f(c) === v).length;
@@ -406,6 +421,7 @@ function compare(ra, rb, level, map = new Map()) {
           shared = { k: 's.' + n, v: String(v), n: a.length, of: br.length, ok };
         }
       }
+    }
   }
   const key = (d) => d.sig + '|' + d.sub;
   const ka = new Set(A.D.map(key));

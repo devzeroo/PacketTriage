@@ -34,13 +34,14 @@ function der(b, p, end) {
 }
 const ders = (b, x, end) => {
   const r = {};
-  if (x)
+  if (x) {
     for (let p = x.s; p < x.e;) {
       const y = der(b, p, end);
       if (!y) break;
       if (r[y.t] === undefined) r[y.t] = y;
       p = y.n;
     }
+  }
   return r;
 };
 const derInt = (b, x) => {
@@ -56,13 +57,14 @@ const kname = (b, x, end) => {
   const q = inside(b, x, end);
   const l = q && inside(b, ders(b, q, end)[0xa1], end);
   const a = [];
-  if (l)
+  if (l) {
     for (let p = l.s; p < l.e;) {
       const y = der(b, p, end);
       if (!y) break;
       a.push(ascii(b, y.s, y.e, 80));
       p = y.n;
     }
+  }
   return a.join('/');
 };
 const ketype = (b, x, end) => {
@@ -98,7 +100,7 @@ function parseKRB(b, p, end) {
   }
   if (m === 'asq' || m === 'tgq') {
     const pa = inside(b, f[0xa3], end);
-    if (pa)
+    if (pa) {
       for (let o = pa.s; o < pa.e;) {
         const y = der(b, o, end);
         if (!y) break;
@@ -106,6 +108,7 @@ function parseKRB(b, p, end) {
         if (t === 2 || t === 16 || t === 17 || t === 136 || t === 138) r.pa = 1;
         o = y.n;
       }
+    }
     const y = inside(b, f[0xa4], end);
     const g = y && ders(b, y, end);
     if (g) {
@@ -208,11 +211,12 @@ function kafkaErr(b, o, end, key, ver) {
     if (l > 0) p += l;
   };
   const tag = () => {
-    if (fx)
+    if (fx) {
       for (let n = vi(); n > 0; n--) {
         vi();
         p += vi();
       }
+    }
   };
   const see = (c) => {
     if (c > 0 && !bad) bad = c;
@@ -259,7 +263,7 @@ function kafkaErr(b, o, end, key, ver) {
         see(i16());
         i32();
       }
-      if (!bad && ver <= 11)
+      if (!bad && ver <= 11) {
         for (let n = len(); n > 0 && !bad; n--) {
           str();
           if (len() > 0) {
@@ -268,6 +272,7 @@ function kafkaErr(b, o, end, key, ver) {
           }
           break;
         }
+      }
     } else if (key === 0) {
       for (let n = len(); n > 0; n--) {
         if (ver < 13) str();
@@ -355,7 +360,7 @@ function unhuff(b, o, end) {
   let s = '';
   let c = 0;
   let l = 0;
-  for (let i = o; i < end; i++)
+  for (let i = o; i < end; i++) {
     for (let k = 7; k >= 0; k--) {
       c = c * 2 + ((b[i] >> k) & 1);
       l++;
@@ -365,6 +370,7 @@ function unhuff(b, o, end) {
         c = l = 0;
       } else if (l > 30) return s;
     }
+  }
   return s;
 }
 function hpack(h, b, o, end) {
@@ -631,12 +637,13 @@ function parseNFS(b, p, end) {
   }
   if (t !== 1) return null;
   const r = { k: 'nfs', x, rep: 1 };
-  if (u32(b, p + 8) === 1)
+  if (u32(b, p + 8) === 1) {
     return { ...r, cl: 'err', code: 'RPC', err: u32(b, p + 12) === 1 ? 'AUTH_ERROR' : 'RPC_MISMATCH' };
+  }
   const q = p + 20 + ((u32(b, p + 16) + 3) & ~3);
   if (q + 4 > end) return r;
   const a = u32(b, q);
-  if (a)
+  if (a) {
     return a < 6
       ? {
           ...r,
@@ -645,6 +652,7 @@ function parseNFS(b, p, end) {
           err: ['', 'PROG_UNAVAIL', 'PROG_MISMATCH', 'PROC_UNAVAIL', 'GARBAGE_ARGS', 'SYSTEM_ERR'][a],
         }
       : r;
+  }
   if (q + 8 > end) return r;
   const s = u32(b, q + 4);
   const e = NFSE[s];
@@ -796,10 +804,13 @@ function parseBGP(b, d, end) {
   }
   if (r.ty === 1 && d + 29 <= end) {
     r.as = u16(b, d + 20);
-    for (let p = d + 29; p + 2 <= end; p += 2 + b[p + 1])
-      if (b[p] === 2)
-        for (let q = p + 2; q + 2 <= Math.min(end, p + 2 + b[p + 1]); q += 2 + b[q + 1])
+    for (let p = d + 29; p + 2 <= end; p += 2 + b[p + 1]) {
+      if (b[p] === 2) {
+        for (let q = p + 2; q + 2 <= Math.min(end, p + 2 + b[p + 1]); q += 2 + b[q + 1]) {
           if (b[q] === 65 && b[q + 1] === 4 && q + 6 <= end) r.as = u32(b, q + 2);
+        }
+      }
+    }
   }
   if (r.ty === 2) {
     let p = d + 19;
@@ -822,8 +833,9 @@ function parseBGP(b, d, end) {
         const o = [];
         for (let z = q; w && z + 2 <= Math.min(ae, q + l);) {
           const n = b[z + 1];
-          for (let i = 0; i < n && z + 2 + (i + 1) * w <= ae; i++)
+          for (let i = 0; i < n && z + 2 + (i + 1) * w <= ae; i++) {
             if (b[z] === 2 || b[z] === 1) o.push(w === 4 ? u32(b, z + 2 + i * 4) : u16(b, z + 2 + i * 2));
+          }
           z += 2 + n * w;
         }
         if (o.length && (t === 17 || !r.path)) r.path = o;
@@ -865,10 +877,11 @@ const MBW = {
 function parseModbus(b, d, end, srv) {
   if (d + 8 > end || u16(b, d + 2)) return null;
   const f = b[d + 7];
-  if (srv)
+  if (srv) {
     return f & 128 && b[d + 8] !== 5
       ? { k: 'modbus', fc: f & 127, code: b[d + 8], err: MBX[b[d + 8]] || 'code ' + b[d + 8] }
       : { k: 'modbus', fc: f };
+  }
   return MBW[f] ? { k: 'modbus', fc: f, wr: MBW[f] } : { k: 'modbus', fc: f };
 }
 const S7W = { 5: 'Write Var', 0x1a: 'Request Download', 0x1b: 'Download Block', 0x28: 'PLC Control', 0x29: 'PLC Stop' };
@@ -888,12 +901,13 @@ function parseS7(b, d, end) {
     const f = b[p + 10];
     return S7W[f] ? { k: 's7', fc: f, wr: S7W[f] } : { k: 's7', fc: f };
   }
-  if ((t === 2 || t === 3) && b[p + 10])
+  if ((t === 2 || t === 3) && b[p + 10]) {
     return {
       k: 's7',
       code: b[p + 10].toString(16) + '.' + b[p + 11].toString(16),
       err: S7E[b[p + 10]] || 'class 0x' + b[p + 10].toString(16),
     };
+  }
   return { k: 's7' };
 }
 const DNW = {
@@ -978,12 +992,13 @@ function parseBACnet(b, d, end) {
       err: 'Error, class ' + (BNE[cl] || cl) + ', code ' + co + ' (service ' + s + ')',
     };
   }
-  if (t === 6 || t === 7)
+  if (t === 6 || t === 7) {
     return {
       k: 'bacnet',
       code: (t === 6 ? 'reject.' : 'abort.') + b[p + 2],
       err: (t === 6 ? 'Reject' : 'Abort') + ', reason ' + b[p + 2],
     };
+  }
   return { k: 'bacnet' };
 }
 
@@ -1033,8 +1048,8 @@ function parseSNMP(b, d, end) {
     }
     return r;
   }
-  if (n === 3)
-    for (let i = x.s; i + 10 < x.e; i++)
+  if (n === 3) {
+    for (let i = x.s; i + 10 < x.e; i++) {
       if (
         b[i] === 0x2b &&
         b[i + 1] === 6 &&
@@ -1059,6 +1074,8 @@ function parseSNMP(b, d, end) {
         }
         break;
       }
+    }
+  }
   return r;
 }
 
@@ -1101,22 +1118,24 @@ function told(b, o, end) {
 function certNames(b, o, end) {
   const a = [];
   let i = -1;
-  for (let p = o; p + 5 < end; p++)
+  for (let p = o; p + 5 < end; p++) {
     if (b[p] === 6 && b[p + 1] === 3 && b[p + 2] === 0x55 && b[p + 3] === 0x1d && b[p + 4] === 0x11) {
       i = p + 5;
       break;
     }
+  }
   if (i < 0) return a;
   let y = der(b, i, end);
   if (y && y.t === 1) y = der(b, y.n, end);
   const s = y && y.t === 4 ? der(b, y.s, end) : null;
-  if (s && s.n <= end)
+  if (s && s.n <= end) {
     for (let p = s.s; p < s.e && a.length < 5000;) {
       const z = der(b, p, end);
       if (!z) break;
       if (z.t === 0x82) a.push(ascii(b, z.s, z.e, 120).toLowerCase());
       p = z.n;
     }
+  }
   return a;
 }
 
@@ -1131,8 +1150,9 @@ function proto(x, b, d, end) {
     const r = serv(x, b, d, end);
     if (r) return r;
   }
-  if (tcp && (on(9092) || on(9094)))
+  if (tcp && (on(9092) || on(9094))) {
     return x.sync ? parseKafka(x, b, d, end, sp === 9092 || sp === 9094) : { k: 'kafka' };
+  }
   if (on(2049)) return parseNFS(b, tcp ? d + 4 : d, end);
   if (on(502) && tcp) return parseModbus(b, d, end, sp === 502);
   if (on(102) && tcp) return parseS7(b, d, end);

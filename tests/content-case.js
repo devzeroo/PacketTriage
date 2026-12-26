@@ -251,8 +251,9 @@ function exercise() {
     ['intranet.example.com', WEB],
     ['mail.example.com', MAIL],
     ['files.example.com', FILES],
-  ])
+  ]) {
     name(q, a);
+  }
   // FTP: three passwords, the last one is right
   go(
     1,

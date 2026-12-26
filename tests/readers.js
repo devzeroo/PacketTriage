@@ -240,8 +240,9 @@ const T0 = 1700000000;
     ['rules.js', /'(ru\.e\.\w+)'/g],
     ['frames.js', /'(pk\.\w+)'/g],
     ['validate.js', /'(va\.[\w.]+)'/g],
-  ])
+  ]) {
     for (const m of from(f).matchAll(r)) ok(I18N.D[m[1]], 'no text for ' + m[1]);
+  }
 
   // 5. reduced captures: the packets that were asked for, byte by byte, in both formats
   for (const [nm, u] of [
@@ -280,8 +281,9 @@ const T0 = 1700000000;
   ok(ar.P.length === c0.pkts.length, 'every packet is there');
   const hay = Buffer.from(an).toString('latin1');
   for (const s of ['ws-33', 'intranet', 'corp']) ok(!hay.toLowerCase().includes(s), 'left behind: ' + s);
-  for (const h of o.hosts.list.filter((h) => /^(10|192)\./.test(h.ip)))
+  for (const h of o.hosts.list.filter((h) => /^(10|192)\./.test(h.ip))) {
     ok(!hay.includes(Buffer.from(h.ip.split('.').map(Number)).toString('latin1')), 'address left behind: ' + h.ip);
+  }
   const S = (r) => new Set(r.D.map((d) => d.sig));
   for (const s of S(ar)) ok(S(o).has(s), 'the copy invented ' + s);
   ok(Engine.maskMap().length > 0, 'there is a table of replacements');
@@ -638,6 +640,16 @@ const T0 = 1700000000;
       break;
     }
     ok(seen, 'no CNAME to damage');
+  }
+  // two files of the same moment: a packet that is in both counts once, and the page says so
+  {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'examples', 'office-incident.pcap'));
+    const one = Engine.analyze(await Engine.decode(new Uint8Array(src)));
+    const two = Engine.analyze(await Engine.decode(['a', 'b'].map((name) => ({ src: new Uint8Array(src), name }))));
+    const told = two.notes.find((x) => x[0] === 'note.same');
+    ok(two.stats.n === one.stats.n, 'the same packets: ' + two.stats.n + ' and ' + one.stats.n);
+    ok(told && told[1].n === one.stats.n, 'and the note: ' + JSON.stringify(told));
+    ok(!one.notes.some((x) => x[0] === 'note.same'), 'no note with one file');
   }
   console.log(bad ? `${bad} of ${n} failed` : `all good: ${n} checks of readers, exports, validation and two points`);
   process.exit(bad ? 1 : 0);

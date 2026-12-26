@@ -16,7 +16,7 @@ const slug = (h) =>
 const titles = new Map();
 const words = (f) => fs.readFileSync(path.join(root, f), 'utf8').replace(/```[^]*?```/g, '');
 const anchors = (f) => {
-  if (!titles.has(f))
+  if (!titles.has(f)) {
     titles.set(
       f,
       new Set([
@@ -24,6 +24,7 @@ const anchors = (f) => {
         ...[...words(f).matchAll(/ id="([^"]+)"/g)].map((m) => m[1]),
       ]),
     );
+  }
   return titles.get(f);
 };
 let bad = 0;

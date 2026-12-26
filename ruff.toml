@@ -6,7 +6,7 @@ quote-style = "single"
 [lint]
 select = ["F", "E7", "E9", "B", "W6"]
 # short names for the pieces of a packet, and helpers of one line, are the way these scripts are written
-ignore = ["E731", "E741", "B007"]
+ignore = ["E731", "E741", "B007", "B023", "B905"]
 
 [lint.per-file-ignores]
 # the captures are written with the helpers of plant.py and of examples/gen.py, imported whole

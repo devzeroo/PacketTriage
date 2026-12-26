@@ -207,8 +207,9 @@ function lineRe(src) {
                 : p.is === '$'
                   ? at === t.length
                   : (word(t[at - 1]) !== word(t[at])) === (p.is === 'b')
-            )
+            ) {
               W.push(x + 1);
+            }
           } else {
             W.push(p.b, p.a);
           }
@@ -235,8 +236,9 @@ const inNet = (ip, [b, k]) => {
   }
   const x = ipBytes(ip);
   if (!x) return false;
-  for (let i = 0; i < k; i++)
+  for (let i = 0; i < k; i++) {
     if (((x[i >> 3] >> (7 - (i & 7))) & 1) !== ((b[i >> 3] >> (7 - (i & 7))) & 1)) return false;
+  }
   return true;
 };
 // "10.0.0.0/8" -> [bytes, bits]
@@ -429,7 +431,7 @@ function runRules(R, rules) {
     };
     ATTACKS[u.id] = u.tech.map((id) => TECH[id] || { id, name: '', tactics: [] });
     const esc1 = (t) => t.replace(/\|/g, '/');
-    for (const l in I18N.S)
+    for (const l in I18N.S) {
       I18N.S[l][u.id] = {
         n: u.name,
         look: u.about || u.name,
@@ -440,12 +442,14 @@ function runRules(R, rules) {
         c: u.cause ? [u.cause] : [],
         x: u.check,
       };
+    }
     const G = new Map();
-    for (const c of R.C)
+    for (const c of R.C) {
       if (u.test(c, R.P, R.cap.t0)) {
         const k = bySpec[u.by](c);
         (G.get(k) || G.set(k, []).get(k)).push(c);
       }
+    }
     const hits = [];
     for (const [k, a] of G) {
       let L = a.sort((x, y) => x.t0 - y.t0);

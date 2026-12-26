@@ -265,11 +265,12 @@ const SRC = {
 const setOf = (ip) => {
   const s = new Set();
   let t = dur;
-  for (const c of R.C)
+  for (const c of R.C) {
     if (c.a === ip || c.b === ip) {
       s.add(c.id);
       if (c.t0 < t) t = c.t0;
     }
+  }
   return [s, t];
 };
 let hNow = '';
@@ -288,13 +289,13 @@ function hostCard(ip) {
     const o = c.a === ip ? c.b : c.a;
     pe.set(o, (pe.get(o) || 0) + c.bytes);
     if (c.a !== ip) continue;
-    if (c.tx)
+    if (c.tx) {
       for (const q of c.tx) {
         if (q.q) {
           dom.set(q.q, (dom.get(q.q) || 0) + 1);
         }
       }
-    else if (c.sni || (c.nm && c.nm.includes('.'))) dom.set(c.sni || c.nm, (dom.get(c.sni || c.nm) || 0) + 1);
+    } else if (c.sni || (c.nm && c.nm.includes('.'))) dom.set(c.sni || c.nm, (dom.get(c.sni || c.nm) || 0) + 1);
   }
   const top = (m, n) => [...m].sort((a, b) => b[1] - a[1]).slice(0, n);
   const row = (k, v) => (v ? `<dt>${esc(tr(k))}</dt><dd>${v}</dd>` : '');
@@ -653,7 +654,7 @@ function events(all) {
       att: mitre(d.sig),
     })),
   );
-  for (const h of ioH)
+  for (const h of ioH) {
     A.push({
       k: 'i:' + h.v,
       t: h.t,
@@ -665,14 +666,15 @@ function events(all) {
       io: h,
       att: '',
     });
+  }
   const bad = new Set(
     R.D.filter(isSec)
       .filter((d) => d.sev !== 'info')
       .flatMap((d) => (d.p.clients || []).slice(0, 20)),
   );
   let n = 0;
-  for (const x of [...R.hunt.ext].sort((a, b) => a.t0 - b.t0))
-    if (!x.inn && x.h.every((h) => bad.has(h)) && x.dn && n++ < 40)
+  for (const x of [...R.hunt.ext].sort((a, b) => a.t0 - b.t0)) {
+    if (!x.inn && x.h.every((h) => bad.has(h)) && x.dn && n++ < 40) {
       A.push({
         k: 'x:' + x.ip,
         t: x.t0,
@@ -684,6 +686,8 @@ function events(all) {
         ext: x.ip,
         att: '',
       });
+    }
+  }
   return A.sort((a, b) => a.t - b.t || SO[a.sev] - SO[b.sev]);
 }
 // one card for each host: the steps its signs suggest, and the signs in the order they happened
@@ -707,8 +711,9 @@ function incOne(e) {
   const sect = (k, b) => `<section><h4>${esc(tr(k))}</h4>${b}</section>`;
   const head = `<div class="hih"><h3>${esc(tr('ic.s.' + e.sc))} <small>${ipl(e.ip)} ${esc(hostName(e.ip))}</small></h3><b class="hil">${esc(tr(e.high ? 'ic.hi' : 'ic.lo'))}</b>${v && v.st ? `<b class="irv">${esc(tr('is.v.' + v.st))}</b>` : ''}<span class="mut">${esc(Report.incHead(e, sec))}. ${esc(tr(e.conf))}</span></div>
 <p class="hip">${Engine.PHASES.map((k) => `<span${e.steps.includes(k) ? ' class="on"' : ''}>${esc(tr('ph.' + k))}</span>`).join('')}</p>`;
-  if (!on)
+  if (!on) {
     return `<li class="${e.high ? 'fail' : 'warn'}" data-inc="${e.id}">${head}<div class="acts"><button data-iop="${e.id}">${esc(tr('is.open'))}</button></div></li>`;
+  }
   const line = e.obs
     .map((o, i) => {
       const x = R.D[o.d];
@@ -842,8 +847,9 @@ function security() {
   if (sV === 'tl') {
     EVS = events(tAll);
     const T = new Map();
-    for (const e of EVS)
+    for (const e of EVS) {
       if (e.d) for (const t of Engine.attack(e.d.sig)) T.set(t.id, [t, (T.get(t.id) || [t, 0])[1] + 1]);
+    }
     h = `<div class="acts"><div class="seg" role="group"><button data-all="" aria-pressed="${!tAll}">${esc(tr('tl.sec'))}</button><button data-all="1" aria-pressed="${tAll}">${esc(tr('tl.all'))}</button></div>${R.cap.t0 > 1e8 ? `<span class="mut">${esc(tr('tl.start', { t: utc(0) }))}</span>` : `<span class="mut">${esc(tr('note.nots'))}</span>`}</div>
 ${
   T.size
@@ -865,7 +871,7 @@ ${
   } else if (sV === 'hi') h = incV() + riskV();
   else if (sV === 'io') {
     iocV();
-  } else if (sV === 'ex')
+  } else if (sV === 'ex') {
     h =
       tabl(
         'ex',
@@ -896,7 +902,7 @@ ${
         'ex.none',
         sN,
       ) + more(U.ext.length, sN);
-  else if (sV === 'be')
+  } else if (sV === 'be') {
     h = tabl(
       'be',
       [
@@ -914,7 +920,7 @@ ${
       'be.none',
       sN,
     );
-  else if (sV === 'od')
+  } else if (sV === 'od') {
     h =
       tabl(
         'od',
@@ -934,7 +940,7 @@ ${
         'od.none',
         sN,
       ) + more(U.odds.length, sN);
-  else if (sV === 'dn')
+  } else if (sV === 'dn') {
     h =
       tabl(
         'dn',
@@ -961,7 +967,7 @@ ${
         'dn.none',
         sN,
       ) + more(U.names.length, sN);
-  else
+  } else {
     h =
       tabl(
         'fp',
@@ -979,6 +985,7 @@ ${
         'fp.none',
         sN,
       ) + more(U.fp.length, sN);
+  }
   $('scb').innerHTML = h;
 }
 $('scv').onclick = (e) => {
@@ -992,11 +999,12 @@ $('scv').onclick = (e) => {
 const focusOn = (f, t) => {
   const s = new Set();
   let w = dur;
-  for (const c of R.C)
+  for (const c of R.C) {
     if (f(c)) {
       s.add(c.id);
       if (c.t0 < w) w = c.t0;
     }
+  }
   if (s.size) setFocus(() => t, s, w);
 };
 $('scb').onclick = (e) => {
@@ -1045,7 +1053,7 @@ $('scb').onclick = (e) => {
   if (b.dataset.ext) {
     const [x, y, p] = b.dataset.ext.split('|');
     return focusOn(
-      y ? (c) => c.a === x && c.b === y && c.port == p : (c) => c.a === x || c.b === x,
+      y ? (c) => c.a === x && c.b === y && c.port === +p : (c) => c.a === x || c.b === x,
       y ? x + ' → ' + y : x,
     );
   }
@@ -1184,8 +1192,9 @@ function reports() {
     ['rn', 'num'],
     ['rw', 'who'],
     ['rt', 'note'],
-  ])
+  ]) {
     if (document.activeElement !== $(i)) $(i).value = K[k];
+  }
   const V = VERS();
   const row = (k, v) => (v ? `<dt>${esc(tr(k))}</dt><dd>${v}</dd>` : '');
   const t0 = utc(0);
@@ -1248,13 +1257,14 @@ for (const [i, k] of [
   ['rn', 'num'],
   ['rw', 'who'],
   ['rt', 'note'],
-])
+]) {
   $(i).onchange = (e) => {
     if (!K) return;
     K[k] = e.target.value.trim();
     dirty = dirty || !!K[k];
     log('lg.case', { x: tr('rp.' + k) });
   };
+}
 $('rm').onclick = (e) => {
   const b = e.target.closest('[data-un]');
   if (b) {
@@ -1751,8 +1761,8 @@ $('rif').onchange = async (e) => {
   const st = Hash.sealed(m);
   const s = (v) => (typeof v === 'string' ? v.slice(0, 5000) : '');
   const bring = () => {
-    for (const x of m.marks)
-      if (x && s(x.key) && !K.marks.has(x.key))
+    for (const x of m.marks) {
+      if (x && s(x.key) && !K.marks.has(x.key)) {
         K.marks.set(s(x.key), {
           star: x.bookmarked ? 1 : 0,
           note: s(x.note),
@@ -1760,6 +1770,8 @@ $('rif').onchange = async (e) => {
           t: Math.min(Math.max(+x.time_s || 0, 0), R.stats.dur),
           title: s(x.title),
         });
+      }
+    }
     const c = m.case || {};
     K.num = K.num || s(c.number);
     K.who = K.who || s(c.examiner);

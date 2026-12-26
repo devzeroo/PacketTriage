@@ -196,8 +196,8 @@ const f = W.f;
       let hit = 0;
       for (const k of K.slice(1)) {
         const P = L.way(K[0], k);
-        for (let i = 1; i < P.length; i++)
-          for (const o of K)
+        for (let i = 1; i < P.length; i++) {
+          for (const o of K) {
             if (o !== K[0] && o !== k) {
               const p = L.at.get(o);
               const [a, b] = [P[i - 1], P[i]];
@@ -206,9 +206,12 @@ const f = W.f;
                 Math.max(a[0], b[0]) > p.x - 30 &&
                 Math.min(a[1], b[1]) < p.y + 15 &&
                 Math.max(a[1], b[1]) > p.y - 15
-              )
+              ) {
                 hit++;
+              }
             }
+          }
+        }
       }
       eq(hit, 0, 'no line over another block, width ' + w);
     }
@@ -218,11 +221,12 @@ const f = W.f;
     const big = (v, e) => {
       const N = [];
       const L = [];
-      for (let i = 0; i < v; i++)
+      for (let i = 0; i < v; i++) {
         N.push({ id: 'h:' + i, k: ['host', 'ext'][i % 2], v: String(i), tx: i, rx: 0, n: 1, f: 0, t0: 0, t1: 1 });
+      }
       let s = 7;
       const rnd = (k) => (s = (s * 1103515245 + 12345) & 0x7fffffff) % k;
-      for (let i = 0; i < e; i++)
+      for (let i = 0; i < e; i++) {
         L.push({
           id: 'talk ' + i,
           k: 'talk',
@@ -236,6 +240,7 @@ const f = W.f;
           t1: 1,
           fr: [[1, 0]],
         });
+      }
       return Engine.graphMore({ N, E: L, cut: {}, skip: {} }, { D: [], C: [] }, []);
     };
     const m = big(5000, 20000);
@@ -261,8 +266,9 @@ const f = W.f;
     for (const by of ['link', 'kind']) {
       const a = [...Engine.graphPlace(m, p.ids, p.links, by).values()];
       let near = 0;
-      for (let i = 0; i < a.length; i++)
+      for (let i = 0; i < a.length; i++) {
         for (let j = 0; j < i; j++) if (Math.hypot(a[i][0] - a[j][0], a[i][1] - a[j][1]) < 20) near++;
+      }
       ok(near < a.length * 0.02, 'entities do not cover each other (' + by + '): ' + near);
     }
   }
@@ -280,8 +286,9 @@ const f = W.f;
     bench: '198.18.0.0 198.19.255.255 2001:2::1',
     tunnel: '2001::1 2002::1',
     reserved: '0.0.0.0 0.1.2.3 192.0.0.1 240.0.0.1 255.255.255.255 :: 2001:100::1 4000::1 fec0::1 nonsense',
-  }))
+  })) {
     for (const ip of l.split(' ')) eq(Engine.scope(ip), k, 'kind of ' + ip);
+  }
   for (const [a, b] of [
     ['::ffff:1.2.3.4', '1.2.3.4'],
     ['::FFFF:102:304', '1.2.3.4'],
@@ -291,8 +298,9 @@ const f = W.f;
     ['::1', '::1'],
     ['2001:4860::1', '2001:4860::1'],
     ['1.2.3.4', '1.2.3.4'],
-  ])
+  ]) {
     eq(Engine.normIp(a), b, 'the same address as ' + a);
+  }
 
   /* ---------- the database that comes with the page ---------- */
   {
@@ -329,12 +337,13 @@ const f = W.f;
       '::',
       'fe80::1',
       'ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff',
-    ])
+    ]) {
       none(() => {
         const g = cc.find(ip);
         if (g && !/^[A-Z]{2}$/.test(g.cc)) throw new Error(ip);
         return null;
       }, 'the ends of the tables');
+    }
     ok(cc.built === as.built && cc.built > 1.7e9 && cc.n > 3e5 && as.n > 3e5, 'date and number of ranges');
     ok(cc.find('nothing') === null, 'what is not an address');
     const mine = Engine.readGeo(bytes('8.8.8.0,8.8.8.255,FR\n'));
@@ -374,8 +383,9 @@ const f = W.f;
     ['2001:4861::', ''],
     ['::ffff:200.160.2.3', 'BR'],
     ['64:ff9b::c8a0:203', 'BR'],
-  ])
+  ]) {
     eq((G1(ip) || { cc: '' }).cc, cc, 'edge of a range, ' + ip);
+  }
   {
     const g = G1('193.0.6.139');
     eq(
@@ -402,7 +412,7 @@ const f = W.f;
       'operator only',
     );
   }
-  for (const s of [24, 28, 32])
+  for (const s of [24, 28, 32]) {
     eq(
       Engine.mergeGeo([
         Engine.readGeo(
@@ -420,6 +430,7 @@ const f = W.f;
       'DE',
       'records of ' + s + ' bits, most specific range',
     );
+  }
   {
     const t = (s) => Engine.mergeGeo([Engine.readGeo(bytes(s))]);
     const g =
@@ -449,8 +460,9 @@ const f = W.f;
     W.cityDb().slice(0, -40),
     W.cityDb().slice(0, 60),
     new Uint8Array(5000),
-  ])
+  ]) {
     none(() => Engine.readGeo(b), 'a file that is not a database is refused (' + b.length + ' bytes)');
+  }
   {
     let s = 5;
     let stuck = 0;
@@ -472,8 +484,9 @@ const f = W.f;
             (typeof x.cc !== 'string' ||
               typeof x.city !== 'string' ||
               (x.lat !== null && !(Math.abs(x.lat) <= 90 && Math.abs(x.lon) <= 180)))
-          )
+          ) {
             wrong++;
+          }
         }
       } catch (e) {
         wrong++;
@@ -532,13 +545,15 @@ const f = W.f;
     eq(sort(Object.fromEntries([...S.cc].map(([k, e]) => [k, row(e)]))), sort(by), 'by country');
     {
       const o = {};
-      for (const c of m.C)
+      for (const c of m.C) {
         for (const k of new Set(
           [c.a, c.b]
             .filter((ip) => !inside(ip))
             .map((ip) => (Engine.scope(ip) !== 'public' ? '-' : (G2(ip) || {}).asn || '?')),
-        ))
+        )) {
           o[k] = (o[k] || 0) + 1;
+        }
+      }
       eq(sort(Object.fromEntries([...S.net].map(([k, e]) => [k, e.n]))), sort(o), 'by operator');
     }
     eq(S.pairs.length, 1, 'one pair of outside addresses');
@@ -688,8 +703,9 @@ const f = W.f;
     [138, 36.5, 'JP'],
     [-30, 0, null],
     [-140, -20, null],
-  ])
+  ]) {
     eq(at(x, y), c, 'country at ' + x + ',' + y);
+  }
   ok(
     L.every((l) =>
       l.polys.every((p) =>

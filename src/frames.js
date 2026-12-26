@@ -54,11 +54,12 @@ async function record(cap, f, i, at) {
     return { b: raw.subarray(16), lt: f.lt, sec: s, frac: u, res: f.div, ol: Math.max(ol, cl), raw, ix: 0 };
   }
   let le = true;
-  for (const h of f.heads)
+  for (const h of f.heads) {
     if (!h.k) {
       if (h.o > o) break;
       le = h.le;
     }
+  }
   const bl = V(await at(o, 8)).getUint32(4, le);
   const raw = await at(o, bl);
   const v = V(raw);
@@ -494,18 +495,19 @@ function dissect(b, lt, ol = b.length) {
         const l = b[q + 1];
         if (l < 2 || q + l > e) break;
         if (t === 2 && l === 4) f('pk.mss', u16(b, q + 2), 'tcp.options.mss_val', q, l);
-        else if (t === 3 && l === 3)
+        else if (t === 3 && l === 3) {
           f('pk.ws', '× ' + 2 ** b[q + 2], 'tcp.options.wscale.shift', q, l, String(b[q + 2]));
-        else if (t === 4) f('pk.sackp', '✓', 'tcp.options.sack_perm', q, l, '');
-        else if (t === 5)
-          for (let i = 2; i + 8 <= l; i += 8)
+        } else if (t === 4) f('pk.sackp', '✓', 'tcp.options.sack_perm', q, l, '');
+        else if (t === 5) {
+          for (let i = 2; i + 8 <= l; i += 8) {
             f('SACK', u32(b, q + i) + ' – ' + u32(b, q + i + 4), 'tcp.options.sack', q + i, 8, '');
-        else if (t === 8 && l === 10)
+          }
+        } else if (t === 8 && l === 10) {
           f('pk.ts', u32(b, q + 2) + ' / ' + u32(b, q + 6), 'tcp.options.timestamp.tsval', q, l, String(u32(b, q + 2)));
-        else f('pk.opt', t, '', q, l);
+        } else f('pk.opt', t, '', q, l);
         q += l;
       }
-      if (!part)
+      if (!part) {
         f(
           'pk.pl',
           tr('p.bytes', { n: Math.max(0, len - h) }),
@@ -514,6 +516,7 @@ function dissect(b, lt, ol = b.length) {
           Math.max(0, e - o - h),
           String(Math.max(0, len - h)),
         );
+      }
       if (o + h < e && len > h) app(o + h, Math.min(e, o + len), sp, dp, 1);
       return;
     }
@@ -600,7 +603,7 @@ function dissect(b, lt, ol = b.length) {
       if (!v && t === 3 && c === 4 && o + 8 <= e) f('pk.mtu', u16(b, o + 6), 'icmp.mtu', o + 6, 2);
       if (v && t === 2 && o + 8 <= e) f('pk.mtu', u32(b, o + 4), 'icmpv6.mtu', o + 4, 4);
       if (!v && t === 5 && o + 8 <= e) f('pk.gw', ip4(b, o + 4), 'icmp.redir_gw', o + 4, 4);
-      if (v && (t === 135 || t === 136) && o + 24 <= e)
+      if (v && (t === 135 || t === 136) && o + 24 <= e) {
         f(
           'pk.target',
           ip6(b, o + 8),
@@ -608,6 +611,7 @@ function dissect(b, lt, ol = b.length) {
           o + 8,
           16,
         );
+      }
       if ((v ? t > 0 && t < 5 : t === 3 || t === 5 || t === 11 || t === 12) && o + 28 <= e) ip(o + 8, 1);
       return;
     }
@@ -647,7 +651,7 @@ function dissect(b, lt, ol = b.length) {
     lay('DNS', o);
     f('pk.id', hx(u16(b, o)), 'dns.id', o, 2);
     f('pk.type', fl >> 15 ? tr('p.answer') : tr('p.query'), 'dns.flags.response', o + 2, 2, String(fl >> 15));
-    if (fl >> 15)
+    if (fl >> 15) {
       f(
         'pk.rcode',
         (RCODE[fl & 15] || 'NOERROR') + ' (' + (fl & 15) + ')',
@@ -656,6 +660,7 @@ function dissect(b, lt, ol = b.length) {
         1,
         String(fl & 15),
       );
+    }
     if (fl & 0x200) f('pk.trunc', '✓', 'dns.flags.truncated', o + 2, 1, '1');
     let p = o + 12;
     for (let i = 0; i < C[0]; i++) {
@@ -673,7 +678,7 @@ function dissect(b, lt, ol = b.length) {
       p = n.o + 4;
     }
     const sec = ['pk.ans', 'pk.auth', 'pk.add'];
-    for (let s = 0; s < 3; s++)
+    for (let s = 0; s < 3; s++) {
       for (let i = 0; i < C[s + 1] && i < 60; i++) {
         const n = dnsName(b, p, e, o);
         if (!n || n.o + 10 > e) return;
@@ -711,6 +716,7 @@ function dissect(b, lt, ol = b.length) {
         }
         p = r + l;
       }
+    }
   }
   function dhcp(o, e) {
     lay('DHCP', o);
@@ -720,8 +726,9 @@ function dissect(b, lt, ol = b.length) {
       ['pk.yiaddr', 16, 'dhcp.ip.your'],
       ['pk.siaddr', 20, 'dhcp.ip.server'],
       ['pk.giaddr', 24, 'dhcp.ip.relay'],
-    ])
+    ]) {
       if (u32(b, o + q)) f(k, ip4(b, o + q), w, o + q, 4);
+    }
     f('pk.cmac', mac(b, o + 28), 'dhcp.hw.mac_addr', o + 28, 6);
     for (let p = o + 240; p + 2 <= e && b[p] !== 255;) {
       if (!b[p]) {
@@ -800,7 +807,7 @@ function dissect(b, lt, ol = b.length) {
       f('pk.ver', TV[u16(b, p + 1)] || hx(u16(b, p + 1)), 'tls.record.version', p + 1, 2, hx(u16(b, p + 1)));
       f('pk.len', tr('p.bytes', { n: l }), 'tls.record.length', p + 3, 2, String(l));
       const q = p + 5;
-      if (t === 21 && l === 2 && q + 2 <= e)
+      if (t === 21 && l === 2 && q + 2 <= e) {
         f(
           'pk.alert',
           (ALERT[b[q + 1]] || '') + ' (' + b[q + 1] + ')',
@@ -809,11 +816,12 @@ function dissect(b, lt, ol = b.length) {
           2,
           String(b[q + 1]),
         );
-      else if (t === 22 && q + 4 <= e && HSK[b[q]] && u24(b, q + 1) <= 1 << 18) {
+      } else if (t === 22 && q + 4 <= e && HSK[b[q]] && u24(b, q + 1) <= 1 << 18) {
         f('pk.type', HSK[b[q]] + ' (' + b[q] + ')', 'tls.handshake.type', q, 1, String(b[q]));
         const a = b[q] < 3 ? parseTLS(b, p, e, p + 5 + l > e ? 1 : 0) : null;
-        if (a && a.sni)
+        if (a && a.sni) {
           f('SNI', a.sni, 'tls.handshake.extensions_server_name', q, Math.min(l, e - q), '"' + a.sni + '"');
+        }
         if (a && a.ver) f('pk.nver', TV[a.ver] || 'TLS 1.2 / 1.3', '', q, Math.min(l, e - q));
         if (a && a.cs) f('pk.cipher', hx(a.cs), 'tls.handshake.ciphersuite', q, 2, hx(a.cs));
         if (a && a.al) f('ALPN', a.al, 'tls.handshake.extensions_alpn_str', q, 0, '"' + a.al.split(',')[0] + '"');
@@ -849,10 +857,11 @@ function dissect(b, lt, ol = b.length) {
     lay('data', 0);
     f('pk.bad', '', '', 0, end);
   }
-  for (const l of L)
+  for (const l of L) {
     for (const x of l.f) {
       x[3] = Math.max(0, Math.min(x[3], end));
       x[4] = Math.max(0, Math.min(x[4], end - x[3]));
-    } // a damaged size never points outside the packet
+    }
+  } // a damaged size never points outside the packet
   return L;
 }

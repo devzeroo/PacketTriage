@@ -229,7 +229,7 @@ function aesKey(k, dec) {
   }
   if (!dec) return w;
   const d = new Int32Array(w.length);
-  for (let r = 0; r <= R; r++)
+  for (let r = 0; r <= R; r++) {
     for (let i = 0; i < 4; i++) {
       const x = w[(R - r) * 4 + i];
       d[r * 4 + i] =
@@ -240,6 +240,7 @@ function aesKey(k, dec) {
             ror(TD[SB[x & 255]], 24)
           : x;
     }
+  }
   return d;
 }
 // one block: s holds 4 words, in and out
@@ -301,8 +302,9 @@ function ghash(H, parts) {
         (v[3] >>> 1) | (v[2] << 31),
       ].map((x) => x >>> 0);
     }
-    for (let i = 2; i < 16; i <<= 1)
+    for (let i = 2; i < 16; i <<= 1) {
       for (let j = 1; j < i; j++) for (let k = 0; k < 4; k++) m[(i + j) * 4 + k] = m[i * 4 + k] ^ m[j * 4 + k];
+    }
   }
   const m = H.m;
   const y = new Uint8Array(16);
@@ -312,7 +314,7 @@ function ghash(H, parts) {
   let d = 0;
   const mul = () => {
     a = b = c = d = 0;
-    for (let i = 15; i >= 0; i--)
+    for (let i = 15; i >= 0; i--) {
       for (let s = 0; s < 8; s += 4) {
         if (i < 15 || s) {
           const r = d & 15;
@@ -327,6 +329,7 @@ function ghash(H, parts) {
         c ^= m[k + 2];
         d ^= m[k + 3];
       }
+    }
     for (let i = 0; i < 4; i++) {
       y[i] = a >>> (24 - 8 * i);
       y[4 + i] = b >>> (24 - 8 * i);
@@ -334,12 +337,13 @@ function ghash(H, parts) {
       y[12 + i] = d >>> (24 - 8 * i);
     }
   };
-  for (const p of parts)
+  for (const p of parts) {
     for (let o = 0; o < p.length; o += 16) {
       const n = Math.min(16, p.length - o);
       for (let i = 0; i < n; i++) y[i] ^= p[o + i];
       mul();
     }
+  }
   return y;
 }
 function gcm(K, iv, aad, ct, tag) {
@@ -373,8 +377,9 @@ function gcm(K, iv, aad, ct, tag) {
   const out = new Uint8Array(ct.length);
   for (let o = 0, n = 2; o < ct.length; o += 16, n++) {
     z(n);
-    for (let i = 0; i < 16 && o + i < ct.length; i++)
+    for (let i = 0; i < 16 && o + i < ct.length; i++) {
       out[o + i] = ct[o + i] ^ ((s[i >> 2] >>> (24 - 8 * (i & 3))) & 255);
+    }
   }
   return out;
 }
@@ -514,7 +519,7 @@ function readKeys(s, K = { log: new Map(), rsa: [], bad: [] }) {
     const t = m[1];
     if (t.includes('ENCRYPTED') || m[2].includes('ENCRYPTED')) no('locked');
     else if (t === 'EC PRIVATE KEY') no('ec');
-    else if (t.endsWith('PRIVATE KEY'))
+    else if (t.endsWith('PRIVATE KEY')) {
       try {
         const b = Uint8Array.from(atob(m[2].replace(/\s+/g, '')), (c) => c.charCodeAt(0));
         const k = rsaKey(b);
@@ -523,7 +528,7 @@ function readKeys(s, K = { log: new Map(), rsa: [], bad: [] }) {
       } catch {
         no('pem');
       }
-    else no('cert');
+    } else no('cert');
   }
   if (/^Proc-Type:.*ENCRYPTED/m.test(s)) no('locked');
   for (const m of s.matchAll(/^[ \t]*([A-Z_0-9]+)[ \t]+([0-9a-fA-F]{64})[ \t]+([0-9a-fA-F]{64,128})[ \t]*\r?$/gm)) {
@@ -546,8 +551,9 @@ function rsaKey(b) {
     L.push(y);
     p = y.n;
   }
-  if (L.length > 2 && L[1].t === 0x30 && L[2].t === 4)
-    return find(b, L[1].s, L[1].e, '\x2a\x86\x48\x86\xf7\x0d\x01\x01\x01') < 0 ? null : rsaKey(b.slice(L[2].s, L[2].e)); // PKCS#8 holds PKCS#1
+  if (L.length > 2 && L[1].t === 0x30 && L[2].t === 4) {
+    return find(b, L[1].s, L[1].e, '\x2a\x86\x48\x86\xf7\x0d\x01\x01\x01') < 0 ? null : rsaKey(b.slice(L[2].s, L[2].e));
+  } // PKCS#8 holds PKCS#1
   if (L.length < 9 || L.some((y) => y.t !== 2)) return null;
   const N = L.map((y) => BigInt('0x' + (hexs(b, y.s, y.e - y.s) || '0')));
   let m = L[1].s;
@@ -699,14 +705,17 @@ function hear(st, b, q, e, pk) {
     return;
   }
   if (!BOSS.rsa.length || cx.k || !cx.su || cx.v !== 0x303) return;
-  if (t === 11 && !cl)
-    for (const k of BOSS.rsa)
-      for (let i = q, n = k.mod.length; i + n <= e; i++)
+  if (t === 11 && !cl) {
+    for (const k of BOSS.rsa) {
+      for (let i = q, n = k.mod.length; i + n <= e; i++) {
         if (b[i] === k.mod[0] && b[i + 1] === k.mod[1] && alike(k.mod, b.subarray(i, i + n))) {
           cx.rk = k;
           if (cx.su[0] !== 'rsa') cx.o.s = 'pfs';
           break;
         }
+      }
+    }
+  }
   if (t === 4 && !cl && cx.ms && q + 10 < e) BOSS.tick.set(Hash.bytes(b.slice(q + 10, q + 10 + u16(b, q + 8))), cx.ms);
   if (!cx.ms) (cl ? cx.hd : cx.sv).push(b.slice(q, e));
   if (t === 16 && cl && cx.rk && cx.su[0] === 'rsa' && !cx.ms) {
@@ -834,12 +843,13 @@ function unseal(cap, st, b, o, e, pk, n) {
   let x = null;
   let gap = 0;
   const go = (k, far) => {
-    for (let i = 0; i <= far && !x; i++)
+    for (let i = 0; i <= far && !x; i++) {
       if ((x = unlock(k, b, o, e, k.seq + i))) {
         gap = i;
         k.seq += i + 1;
         r = st.rd = k;
       }
+    }
   };
   go(r, st.lost ? AHEAD13 : 0);
   if (!x && r.nx) go(rd13(cx, r.nx), st.lost ? AHEAD13 : 0);

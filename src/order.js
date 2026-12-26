@@ -21,8 +21,9 @@ function startsOf(R) {
     ]),
   ];
   const incidentsOf = (high) => {
-    for (const e of incidents)
+    for (const e of incidents) {
       if (!!e.high === high) add({ k: 'incident', i: e.id, d: first(e.obs.map((o) => o.d)) }, incidentIds(e));
+    }
   };
   const treesOf = (sev) => {
     trees.forEach((t, i) => {

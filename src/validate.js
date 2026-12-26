@@ -127,9 +127,11 @@ function readBaseline(text) {
             : null;
   const g = (x) => {
     const why = {};
-    for (const [k, v] of Object.entries(x.why && typeof x.why === 'object' ? x.why : {}).slice(0, 20))
-      if (v && Array.isArray(v.w) && /^w\.\w+$/.test(v.w[0]))
+    for (const [k, v] of Object.entries(x.why && typeof x.why === 'object' ? x.why : {}).slice(0, 20)) {
+      if (v && Array.isArray(v.w) && /^w\.\w+$/.test(v.w[0])) {
         why[s(k)] = { w: [v.w[0], plain(v.w[1]) || {}], n: n(v.n) };
+      }
+    }
     return {
       k: s(x.k),
       a: s(x.a),
@@ -257,9 +259,10 @@ function validate(ra, rb, crit) {
     const dns = c.port === 53 || c.port === 5353;
     const dimA = half(a);
     const dimB = half(b);
-    for (const x of w)
+    for (const x of w) {
       if (b && b.ok && !dimB) x.hit = true;
       else if (dimB) x.dim = true;
+    }
     const ck = [];
     const add = (k, x, y, st, o = {}) => ck.push({ k, a: x, b: y, st, ...o });
     if (a && b) {
@@ -275,11 +278,12 @@ function validate(ra, rb, crit) {
       const br = S(b.rtt);
       const at = S(a.think);
       const bt = S(b.think);
-      if (!dns)
+      if (!dns) {
         add('rtt', pq(ar, Q), pq(br, Q), perf(worse(K.rtt, pq(ar, Q), pq(br, Q), a.rn, b.rn)), { na: a.rn, nb: b.rn });
+      }
       const t = dns ? 'dns' : 'ttfb';
       add(t, pq(at, Q), pq(bt, Q), perf(worse(K[t], pq(at, Q), pq(bt, Q), a.tn, b.tn)), { na: a.tn, nb: b.tn });
-      if (c.proto === 'TCP')
+      if (c.proto === 'TCP') {
         add(
           'loss',
           a.seg ? a.loss : null,
@@ -295,6 +299,7 @@ function validate(ra, rb, crit) {
                 : 'pass',
           { na: a.seg, nb: b.seg },
         );
+      }
       for (const [T, s] of [
         [all.A, a],
         [all.B, b],

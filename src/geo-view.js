@@ -6,12 +6,13 @@ const Atlas = (() => {
   const HEAT = [0.34, 0.5, 0.66, 0.82, 1];
   const PATH = LAND.map((l) => {
     const p = new Path2D();
-    for (const poly of l.polys)
+    for (const poly of l.polys) {
       for (const a of poly) {
         p.moveTo(a[0], -a[1]);
         for (let i = 2; i < a.length; i += 2) p.lineTo(a[i], -a[i + 1]);
         p.closePath();
       }
+    }
     return p;
   });
   const strip = () => (A && A.view === 'heat' && !home ? 0 : 36); // room below for the local network, which has no place
@@ -55,11 +56,12 @@ const Atlas = (() => {
     B = Engine.geoBase(R);
     nm = new Map(R.hunt.ext.map((e) => [e.ip, e.nm]));
     const m = new Map();
-    for (const c of R.C)
+    for (const c of R.C) {
       if (B.side[c.id]) {
         const p = Engine.protoOf(c);
         m.set(p, (m.get(p) || 0) + 1);
       }
+    }
     protos = [...m]
       .sort((a, b) => b[1] - a[1])
       .slice(0, 60)
@@ -89,7 +91,7 @@ const Atlas = (() => {
   function sum() {
     const f = { proto: A.proto, dir: A.dir, sev: A.sev, cc: A.cc, net: A.net };
     const q = plain(A.q.trim());
-    if (q)
+    if (q) {
       f.hit = (ip, g) =>
         plain(
           [
@@ -98,6 +100,7 @@ const Atlas = (() => {
             g ? [/^[A-Z]{2}$/.test(g.cc) ? both(g.cc) : g.country, g.city, g.asn && 'as' + g.asn, g.org].join(' ') : '',
           ].join(' '),
         ).includes(q);
+    }
     X = Engine.geoSum(R, B, geoOf, f);
     X.eps.sort((a, b) => val(b) - val(a) || (a.ip < b.ip ? -1 : 1));
     if (A.sel && !X.by.has(A.sel)) A.sel = '';
@@ -109,7 +112,7 @@ const Atlas = (() => {
       const ex = e.g.lat !== null;
       const k = ex ? pt.map((v) => v.toFixed(1)).join() : e.cc;
       let s = S.get(k);
-      if (!s)
+      if (!s) {
         S.set(
           k,
           (s = {
@@ -127,6 +130,7 @@ const Atlas = (() => {
             sev: '',
           }),
         );
+      }
       s.ips.push(e.ip);
       for (const f of ['n', 'out', 'in', 'unk']) s[f] += e[f];
       if (!s.sev || (e.sev && SO[e.sev] < SO[s.sev])) s.sev = e.sev;
@@ -134,14 +138,17 @@ const Atlas = (() => {
     }
     spots = [...S.values()].sort((a, b) => val(b) - val(a));
     const L = [];
-    for (const s of spots)
-      if (s.out + s.in > 0 || A.by === 'n')
+    for (const s of spots) {
+      if (s.out + s.in > 0 || A.by === 'n') {
         L.push({ a: null, b: s, v: val(s), out: s.out, in: s.in, sev: s.sev, ips: s.ips });
+      }
+    }
     for (const p of X.pairs) {
       const a = X.by.get(p.a);
       const b = X.by.get(p.b);
-      if (a && b && a.spot && b.spot && a.spot !== b.spot)
+      if (a && b && a.spot && b.spot && a.spot !== b.spot) {
         L.push({ a: a.spot, b: b.spot, v: val(p), out: 0, in: 0, sev: p.sev });
+      }
     }
     arcs = L.sort((a, b) => b.v - a.v);
     steps = heat();
@@ -244,13 +251,15 @@ const Atlas = (() => {
       g.lineWidth = 0.7 / s;
       g.stroke(p);
     }
-    if (A.cc.length === 2)
-      for (let i = 0; i < LAND.length; i++)
+    if (A.cc.length === 2) {
+      for (let i = 0; i < LAND.length; i++) {
         if (LAND[i].cc === A.cc) {
           g.strokeStyle = colr.ink;
           g.lineWidth = 1.6 / s;
           g.stroke(PATH[i]);
         }
+      }
+    }
     g.restore();
     const H = hub();
     const src = H ? at(H, v) : [w / 2, h - strip()];
@@ -378,8 +387,9 @@ const Atlas = (() => {
     };
     if (H) word(tr('gm.homed', { x: tr('gm.local') }), ...src, colr.ok, true);
     if (sel) word(sel.city || cName(sel.cc), ...at(sel, v), colr.ink, true, size1(sel) + 4);
-    for (const p of spots.slice(0, v.z > (w / 360) * 2.2 ? 60 : 9))
+    for (const p of spots.slice(0, v.z > (w / 360) * 2.2 ? 60 : 9)) {
       if (p !== sel) word(p.city || cName(p.cc), ...at(p, v), colr.ink, false, size1(p));
+    }
     g.restore();
     if (!H && A.view === 'flow') {
       const t = tr('gm.local') + ' (' + tr('gm.localn') + ')';
@@ -495,8 +505,9 @@ const Atlas = (() => {
     side();
     marks();
     P.draw();
-    if (scroll && innerWidth <= 1100)
+    if (scroll && innerWidth <= 1100) {
       $('gmi').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'nearest' });
+    }
   }
   const marks = () => {
     for (const r of $('gmx').querySelectorAll('[data-ip]')) r.classList.toggle('on2', r.dataset.ip === A.sel);
@@ -507,7 +518,6 @@ const Atlas = (() => {
     const e = A.sel && X.by.get(A.sel);
     if (e) {
       const g = e.g;
-      const st = Engine.geoState(e.sc, g);
       const fr = (i) => (i === undefined || !GEO[i] ? '' : GEO[i].nm);
       const ds = [...e.D].map((i) => R.D[i]).sort((a, b) => SO[a.sev] - SO[b.sev]);
       el.innerHTML = `<div class="ih"><div class="chips"><span>${esc(tr('gr.n.ext'))}</span>${e.sev ? sevB(e.sev) : ''}</div><h2 class="mono">${esc(e.ip)}</h2>${nameOf(e.ip) ? `<p class="mut">${esc(nameOf(e.ip))}</p>` : ''}</div>
@@ -665,9 +675,9 @@ ${row('gm.h.out', size(e.out))}${row('gm.h.in', size(e.in))}${e.unk ? row('gm.un
     let h = '';
     if (!anyB) h = `<p>${esc(tr('gm.empty'))}</p>`;
     else if (!pub) h = `<p>${esc(tr('gm.na', { n: ext }))}</p>`;
-    else if (!GEO.length)
+    else if (!GEO.length) {
       h = `<h3>${esc(tr('gm.g.t'))}</h3><p>${esc(tr('gm.g.d'))}</p><p>${esc(tr('gm.g.w'))} ${link('https://db-ip.com/db/lite.php', 'DB-IP Lite')}, ${link('https://dev.maxmind.com/geoip/geolite2-free-geolocation-data/', 'MaxMind GeoLite2')}, ${link('https://ipinfo.io/lite', 'IPinfo Lite')}. ${esc(tr('gm.g.f'))}</p><div class="acts"><button class="pri" data-open>${esc(tr('gm.g.open'))}</button>${noOwn() ? `<button data-own>${esc(tr('geo.own'))}</button>` : ''}</div>`;
-    else if (!X.eps.length) h = `<p>${esc(tr('gm.none'))}</p>`;
+    } else if (!X.eps.length) h = `<p>${esc(tr('gm.none'))}</p>`;
     else if (!spots.length) h = `<p>${esc(tr('gm.unf'))}</p>`;
     g.hidden = !h;
     g.innerHTML = h;
@@ -787,12 +797,13 @@ ${row('gm.h.out', size(e.out))}${row('gm.h.in', size(e.in))}${e.unk ? row('gm.un
     ['gmd', 'dir'],
     ['gmv', 'sev'],
     ['gmb', 'by'],
-  ])
+  ]) {
     $(id).onchange = () => {
       A[k] = $(id).value;
       rowsN = 60;
       show();
     };
+  }
   $('gmo').onchange = () => {
     home = $('gmo').value;
     $('gmo').classList.toggle('ask', !home);

@@ -36,10 +36,12 @@ if (require.main === module) {
     for (const x of L) {
       const got = await hits(x);
       const say = [...x.fault, ...x.also].filter((i) => !x.missed.includes(i));
-      for (const i of [...x.fault, ...x.also, ...x.missed, ...x.wrong])
+      for (const i of [...x.fault, ...x.also, ...x.missed, ...x.wrong]) {
         ok(Engine.SIG[i], x.f + ': unknown signature ' + i);
-      for (const i of x.missed)
+      }
+      for (const i of x.missed) {
         ok(x.fault.includes(i), x.f + ': ' + i + ' is missed, but it is not in the list of faults');
+      }
       for (const i of say) ok(got.includes(i), `${x.f}: expected ${i}, got ${got}`);
       for (const i of x.missed) ok(!got.includes(i), `${x.f}: ${i} is found now. Take it out of the misses`);
       for (const i of x.wrong) ok(got.includes(i), `${x.f}: the false alarm of ${i} is gone. Take it out`);

@@ -3,7 +3,7 @@ both ends in memory and the clock of the capture), the people, names and address
 http3-exercise.keys go together. Needs scapy, cryptography and aioquic.
   python3 examples/http3.py [folder]"""
 
-import io, json, pathlib, socket, ssl, sys
+import io, json, pathlib, ssl, sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from lib import *
@@ -12,7 +12,6 @@ from aioquic.quic.connection import QuicConnection
 from aioquic.quic.packet import QuicProtocolVersion as V, encode_quic_retry
 from aioquic.h3.connection import H3Connection
 from aioquic.tls import CipherSuite as S
-from cryptography.hazmat.primitives import serialization
 
 J = lambda o: json.dumps(o).encode()
 KEYS = io.StringIO()

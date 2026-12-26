@@ -72,8 +72,9 @@ const Iso = (() => {
         [q(x0, y1, z), q(x0, y1, t), q(x0, y0, t), q(x1, y0, t), q(x1, y0, z)],
         [q(x0, y1, t), q(x1, y1, t), q(x1, y0, t)],
         [q(x1, y1, t), q(x1, y1, z)],
-      ])
+      ]) {
         L.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p)));
+      }
       g.stroke();
     }
   } // CP Theme: dark walls, edges of light
@@ -102,7 +103,6 @@ const Iso = (() => {
     const x0 = a - w / 2;
     const x1 = a + w / 2;
     const y0 = b - d / 2;
-    const y1 = b + d / 2;
     box(g, q, a, b, w, d, 5, 2.2, f);
     poly(
       g,
@@ -206,8 +206,9 @@ const Iso = (() => {
         [9, -9],
         [-9, 9],
         [9, 9],
-      ])
+      ]) {
         rack(g, q, a, b, 14, 26, f, 4);
+      }
     } else if (kind === 'rack') rack(g, q, 0, 0, 20, 33, f, 5);
     else if (kind === 'laptop') laptop(g, q, 1, 3, 1.12, f);
     else if (kind === 'laptops') {

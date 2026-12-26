@@ -3,7 +3,7 @@ people, names and addresses are not. Each run makes new keys: the capture and bo
   python3 examples/boss.py [folder]     writes there, with the private key of the old payroll server, which opens only its sessions"""
 
 from lib import *
-import os, pathlib, ssl, sys, tempfile, json
+import pathlib, ssl, sys, tempfile, json
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.serialization import Encoding, PrivateFormat, NoEncryption
 

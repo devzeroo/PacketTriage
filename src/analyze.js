@@ -14,7 +14,7 @@ const isMulti = (ip) =>
   /\.255$/.test(ip);
 const v6 = (ip) => ip.includes(':');
 const wip = (ip, k = 'addr') => (v6(ip) ? 'ipv6.' : 'ip.') + k + ' == ' + ip;
-const { ms, num, fix, list } = I18N;
+const { ms } = I18N;
 
 // signatures that rest on something not being there: they need a capture that would have shown it
 const ABSENT = new Set(
@@ -251,7 +251,6 @@ function analyze(cap, prog) {
   const dhcp = new Map();
   const icmpErr = [];
   const alerts = [];
-  const http5 = [];
 
   // who signed in from where. Accounts of computers end with $
   const acct = (u, c, i) => {
@@ -332,18 +331,19 @@ function analyze(cap, prog) {
               }
             }
           }
-          if (a.wd)
+          if (a.wd) {
             for (const x of a.wd) {
               const m = B.origin.get(x);
               if (m) for (const v of m.values()) if (v.from === p.src) v.on = 0;
             }
+          }
         }
-        if (a.ty === 2)
+        if (a.ty === 2) {
           for (const [l, w] of [
             [a.wd, 1],
             [a.up, 0],
-          ])
-            if (l)
+          ]) {
+            if (l) {
               for (const x of l) {
                 const r = routes.get(x) || { wd: 0, up: 0, c, i, t: p.t };
                 if (w) {
@@ -357,6 +357,9 @@ function analyze(cap, prog) {
                 r.last = w;
                 if (routes.size < 2e5) routes.set(x, r);
               }
+            }
+          }
+        }
         break;
       case 'ike': {
         const k = c.a < c.b ? c.a + '|' + c.b : c.b + '|' + c.a;
@@ -440,8 +443,9 @@ function analyze(cap, prog) {
       const q = ap.q || c.req || {};
       if (ap.to !== undefined && d) c.due = { to: ap.to, cl: ap.cl, url: q.url ? q.me + ' ' + q.url : '', i };
       hev.push(Object.assign([c, i, ap.st, q], { rq: c.reqI }));
-      if (ap.exe || (c.exeq !== undefined && ap.st === 200 && !notProgram(ap.hd || '', q.url || '')))
+      if (ap.exe || (c.exeq !== undefined && ap.st === 200 && !notProgram(ap.hd || '', q.url || ''))) {
         (c.exe = c.exe || []).push(c.exeq ?? i);
+      }
       c.exeq = undefined;
       if (ap.st >= 300 && ap.st < 400 && ap.st !== 304) {
         c.rd = (c.rd || 0) + 1;
@@ -696,8 +700,9 @@ function analyze(cap, prog) {
         !p.pl &&
         p.ack !== (c.synSeq + 1) >>> 0 &&
         !c.cliAck
-      )
+      ) {
         c.chal = 1;
+      }
       // how full the window of the other side is at each data packet: what was sent and not confirmed, against what it accepts. Far above it, the confirmations are missing from the capture
       if (
         O.w > 0 &&
@@ -730,13 +735,14 @@ function analyze(cap, prog) {
         c.opt[1] &&
         (S.lastAck === null || !lt32(p.ack, S.lastAck))
       ) {
-        if (S.sc === -2)
+        if (S.sc === -2) {
           S.sc =
             c.opt[0].known && c.opt[1].known
               ? c.opt[0].ws !== undefined && c.opt[1].ws !== undefined
                 ? Math.min(14, c.opt[d].ws)
                 : 0
               : -1;
+        }
         if (S.sc >= 0) {
           const e = (p.ack + p.win * 2 ** S.sc) >>> 0;
           const slack = Math.max(c.opt[d].mss || 1460, 2 << S.sc);
@@ -1005,8 +1011,9 @@ function analyze(cap, prog) {
       c.pb[d] += p.pl || 0;
       feat.add('udp');
       if (p.dp === 5355) llm++;
-      if ((p.sp === 5355 || p.sp === 137) && p.app && p.app.qr && p.app.ans && near.length < 1e5)
+      if ((p.sp === 5355 || p.sp === 137) && p.app && p.app.qr && p.app.ans && near.length < 1e5) {
         near.push([p.app, c, i]);
+      }
       if (p.app) {
         const q = p.app;
         if (q.k === 'rtp') {
@@ -1172,12 +1179,14 @@ function analyze(cap, prog) {
         let o = null;
         if (a.or) {
           o = cur.get(key(a.or.pn === 6 ? 'T' : 'U', a.or.src, a.or.sp, a.or.dst, a.or.dp));
-          if (!o && !a.or.sp)
-            for (let j = C.length - 1; j >= 0 && j > C.length - 300; j--)
+          if (!o && !a.or.sp) {
+            for (let j = C.length - 1; j >= 0 && j > C.length - 300; j--) {
               if (C[j].b === a.or.dst && C[j].port === a.or.dp) {
                 o = C[j];
                 break;
               }
+            }
+          }
           if (!o && (a.or.pn === 1 || a.or.pn === 58)) {
             o = cur.get('E' + a.or.src + '>' + a.or.dst);
             const e = echo.get('E' + a.or.src + '>' + a.or.dst + a.or.ei);
@@ -1257,7 +1266,7 @@ function analyze(cap, prog) {
         c.nm = 'ipsec';
       }
     }
-    if (p.app)
+    if (p.app) {
       for (let m = -1; m < (p.more ? p.more.length : 0); m++) {
         const a = m < 0 ? p.app : p.more[m];
         const f = KEEP[a.k];
@@ -1266,6 +1275,7 @@ function analyze(cap, prog) {
           if (f(a) && B[a.k].length < 2e5) B[a.k].push([a, c, i]);
         }
       }
+    }
     if (p.vni !== undefined && p.dir !== undefined) {
       const v = (c.vd = c.vd || []);
       if (v[p.dir] === undefined) v[p.dir] = p.vni;
@@ -1312,8 +1322,8 @@ function analyze(cap, prog) {
   // One-way capture: a missing reply proves nothing
   const rich = tcp.filter((c) => c.pk.length >= 3 && c.s[0].data + c.s[1].data + (c.cliAck || 0) > 0);
   const oneway = rich.length >= 3 && rich.filter((c) => !c.nrep || c.nrep === c.pk.length).length / rich.length > 0.6;
-  for (const c of tcp)
-    for (const S of c.s)
+  for (const c of tcp) {
+    for (const S of c.s) {
       if (S.away) {
         for (const g of S.away) missed(S, g);
         capLost += Math.max(
@@ -1321,13 +1331,15 @@ function analyze(cap, prog) {
           Math.ceil((S.lost || 0) / Math.max(S.big || 0, Math.min(1460, biggest) || 1460)),
         );
       }
+    }
+  }
   const T = {};
   for (const k of 'empty cut greet timeout refused reset loss zero slow rtt tls stuck idle half kad nores rstttl ooo synre tlsr'.split(
     ' ',
-  ))
+  )) {
     T[k] = [];
+  }
   const ONEW = new Set([514, 601, 6514, 2055, 9092, 5044, 9100, 4317, 20]);
-  const AUTHP = new Set([88, 389]);
   const GREET = new Set([21, 22, 25, 110, 143, 587, 3306, 5900]);
   for (const c of tcp) {
     const total = c.s[0].data + c.s[1].data;
@@ -1520,14 +1532,15 @@ function analyze(cap, prog) {
       T.tls.push(c);
     }
   }
-  for (const c of C)
+  for (const c of C) {
     if (c.proto === 'UDP' && c.maxTh > 1) {
       warn(c, 'w.slow', { t: c.maxTh });
       T.slow.push(c);
     }
-  for (const [c, i, a] of alerts) warn(c, 'w.tlsalert', { x: a.a });
-  for (const [q, c] of app)
-    if (q.k !== 'snmp' && (q.err || q.k !== 'smb'))
+  }
+  for (const [c, , a] of alerts) warn(c, 'w.tlsalert', { x: a.a });
+  for (const [q, c] of app) {
+    if (q.k !== 'snmp' && (q.err || q.k !== 'smb')) {
       warn(c, 'w.app', {
         x: (q.k === 'bgp'
           ? 'BGP NOTIFICATION'
@@ -1544,7 +1557,9 @@ function analyze(cap, prog) {
                     : q.err || ''
         ).slice(0, 60),
       });
-  for (const [c, i, st] of hev) if (st >= 400 && st !== 404) warn(c, 'w.http', { s: st });
+    }
+  }
+  for (const [c, , st] of hev) if (st >= 400 && st !== 404) warn(c, 'w.http', { s: st });
   const dnsNo = [];
   const dnsBad = [];
   const dnsSlow = [];
@@ -1570,8 +1585,9 @@ function analyze(cap, prog) {
   }
   const udpNo = [];
   const tftp = new Set();
-  for (const c of C)
-    if (c.proto === 'UDP' && c.port !== 69) tftp.add(c.b + '|' + c.a + '|' + c.cp).add(c.a + '|' + c.b + '|' + c.port); // the file comes from another port of the server
+  for (const c of C) {
+    if (c.proto === 'UDP' && c.port !== 69) tftp.add(c.b + '|' + c.a + '|' + c.cp).add(c.a + '|' + c.b + '|' + c.port);
+  } // the file comes from another port of the server
   for (const c of C) {
     if (c.proto === 'UDP' && c.port !== 53 && c.st !== 'fail') {
       if (c.ic && c.ic.some((i) => P.at(i).app.m === 'unreach')) {
@@ -1612,7 +1628,7 @@ function analyze(cap, prog) {
   );
   for (const c of quicNo) fail(c, 'w.quic');
   const pings = [];
-  for (const c of C)
+  for (const c of C) {
     if (c.ec) {
       const l = c.ec.filter((e) => !e.r && dur - e.t > 2);
       if (l.length && !oneway) {
@@ -1622,13 +1638,15 @@ function analyze(cap, prog) {
         pings.push(c);
       }
     }
+  }
   const arpNo = [];
-  for (const r of arpReq.values())
+  for (const r of arpReq.values()) {
     if (!r.r && r.n >= 3 && !isMulti(r.c.b) && r.c.a !== r.c.b && r.c.a !== '0.0.0.0') {
       arpNo.push(r);
       fail(r.c, 'w.arpno');
       for (const i of r.i) P.at(i).ev = 'drop';
     }
+  }
 
   /* ---- findings: data only; the text comes from the catalog in the current language ---- */
   const D = [];
@@ -1691,8 +1709,9 @@ function analyze(cap, prog) {
   };
   const alive = new Set();
   for (const c of tcp) if (c.saT !== undefined || c.nrep > 0) alive.add(c.b);
-  for (const c of C)
+  for (const c of C) {
     if (c.proto !== 'TCP' && c.pk.some((i) => P.at(i).dir === 1 && P.at(i).src === c.b)) alive.add(c.b);
+  }
   const priv = isPriv; // one rule for the whole app
 
   // scans first: they explain many failures at once
@@ -1753,10 +1772,13 @@ function analyze(cap, prog) {
   };
   for (const [ip, m] of hostMac) if (!v6(ip)) v4of.set(m, (v4of.get(m) || 0) + 1);
   const named = new Map();
-  if (tmo.some((c) => v6(c.b) && names.has(c.b)))
-    for (const x of tcp)
-      if (!v6(x.b) && x.saT !== undefined)
+  if (tmo.some((c) => v6(c.b) && names.has(c.b))) {
+    for (const x of tcp) {
+      if (!v6(x.b) && x.saT !== undefined) {
         for (const n of new Set([names.get(x.b), x.nm])) if (n) (named.get(n) || named.set(n, []).get(n)).push(x);
+      }
+    }
+  }
   const v6f = tmo.filter((c) => {
     const n = names.get(c.b);
     if (!v6(c.b) || !n) return false;
@@ -1918,8 +1940,9 @@ function analyze(cap, prog) {
   {
     const a = tcp.filter((c) => (c.spur || 0) >= 5 && c.spur > c.retx * 0.3);
     const re = a.reduce((s, c) => s + c.spur, 0);
-    if (a.length)
+    if (a.length) {
       F_('tcp-spur', a, { show: a.flatMap((c) => c.spI || []), n: re, re, ws: 'tcp.analysis.spurious_retransmission' });
+    }
   }
   each(
     T.zero,
@@ -2002,12 +2025,13 @@ function analyze(cap, prog) {
     (c) => c.b,
     (a, c) => F_('mss-low', a, { sub: c.b, mss: c.opt[1].mss, ws: 'tcp.options.mss_val < 1300' }),
   );
-  if (frags >= 20 && frags > P.length * 0.01)
+  if (frags >= 20 && frags > P.length * 0.01) {
     F_('ip-frag', C.filter((c) => c.pk.some((i) => P.at(i).frag || P.at(i).tf)).slice(0, 200), {
       sub: '',
       n: frags,
       ws: 'ip.flags.mf == 1 || ip.frag_offset > 0',
     });
+  }
   each(
     icmpErr.filter((e) => im(e).m === 'unreach' && !scan.has(e[2])),
     (e) =>
@@ -2052,7 +2076,7 @@ function analyze(cap, prog) {
     const v = [...rloops.values()];
     const p = v[0].p;
     const ids = p.v6 ? [] : uc(v.map((x) => x.p.id).filter(Boolean)).slice(0, 20);
-    if (!D.some((d) => d.sig === 'route-loop' && d.sub === p.dst))
+    if (!D.some((d) => d.sig === 'route-loop' && d.sub === p.dst)) {
       F_(
         'route-loop',
         v.map((x) => C[x.p.c]),
@@ -2067,6 +2091,7 @@ function analyze(cap, prog) {
             (ids.length ? ` && ip.id in {${ids.map((i) => '0x' + i.toString(16)).join(', ')}}` : ''),
         },
       );
+    }
   }
   if (redir.length) {
     const [p] = redir[0];
@@ -2320,7 +2345,7 @@ function analyze(cap, prog) {
     (c) => c.a + '|' + c.b,
     (a, c) => {
       const n = a.reduce((s, c) => s + c.rd, 0);
-      if (n >= 5 && !a.some((c) => c.rd2) && !(landed.get(c.a + '|' + c.b) > most(a.map((c) => c.rdT))))
+      if (n >= 5 && !a.some((c) => c.rd2) && !(landed.get(c.a + '|' + c.b) > most(a.map((c) => c.rdT)))) {
         F_('http-loop', a, {
           n,
           ws:
@@ -2328,6 +2353,7 @@ function analyze(cap, prog) {
               ? 'http3.headers.status >= 300 && http3.headers.status < 400 && ' + wip(c.b)
               : 'http.response.code >= 300 && http.response.code < 400 && ' + wip(c.b),
         });
+      }
     },
   );
   each(
@@ -2460,8 +2486,9 @@ function analyze(cap, prog) {
   );
   {
     const a = tcp.filter((c) => c.tlsv && c.tlsv < 0x0303);
-    if (a.length)
+    if (a.length) {
       F_('tls-old', a, { sub: '', names: uc(a.map((c) => c.nm || c.b)), ws: 'tls.handshake.version < 0x0303' });
+    }
   }
   const WK = {
     1: 'NULL-MD5',
@@ -2484,14 +2511,14 @@ function analyze(cap, prog) {
     (c) => c.nm || c.b,
     (a, c) => F_('tls-weak', a, { sub: c.nm || c.b, err: WK[c.cs], ws: 'tls.handshake.ciphersuite && ' + wip(c.b) }),
   );
-  if (!cap.text && cap.t0 > 1e8)
+  if (!cap.text && cap.t0 > 1e8) {
     each(
       certs,
       (x) => x[0].b + '|' + x[0].cert[1],
       (a) => {
         const [c, i] = a[0];
         const left = (c.cert[1] - cap.t0 - P.at(i).t) / 86400;
-        if (left <= 30)
+        if (left <= 30) {
           F_(
             left < 0 ? 'tls-exp' : 'tls-soon',
             a.map((x) => x[0]),
@@ -2505,8 +2532,10 @@ function analyze(cap, prog) {
               ws: 'tls.handshake.certificate && ' + wip(c.b),
             },
           );
+        }
       },
     );
+  }
   each(
     certs.filter((x) => x[0].cert[2]),
     (x) => x[0].nm || x[0].b,
@@ -2583,13 +2612,14 @@ function analyze(cap, prog) {
   );
   {
     const q = new Map();
-    for (const x of dnsTx)
+    for (const x of dnsTx) {
       if (x.r && x.q) {
         const m = q.get(x.q) || { ok: new Map(), nx: new Map() };
         if (x.rc === 3) m.nx.set(x.c.b, x);
         else if (!x.rc && x.an) m.ok.set(x.c.b, x);
         q.set(x.q, m);
       }
+    }
     const e = [...q].filter(([, m]) => m.ok.size && [...m.nx.keys()].some((s) => !m.ok.has(s)));
     if (e.length) {
       const [n, m] = e[0];
@@ -2634,8 +2664,8 @@ function analyze(cap, prog) {
         if (madeUp(base)) (g.get(x.c.a) || g.set(x.c.a, new Map()).get(x.c.a)).set(base, x);
       }
     }
-    for (const [b, u] of m)
-      if (u.size >= 30 && coded([...u.keys()]))
+    for (const [b, u] of m) {
+      if (u.size >= 30 && coded([...u.keys()])) {
         Q('dns-tun', [...u.values()], {
           show: [...u.values()].map((y) => y.i[0]),
           sub: b,
@@ -2643,14 +2673,18 @@ function analyze(cap, prog) {
           name: b,
           ws: 'dns.qry.name contains "' + b.replace(/[^\w.-]/g, '') + '"',
         });
-    for (const [a, u] of g)
-      if (u.size >= 20)
+      }
+    }
+    for (const [a, u] of g) {
+      if (u.size >= 20) {
         Q('dns-dga', [...u.values()], {
           sub: a,
           n: u.size,
           names: [...u.keys()],
           ws: wip(a) + ' && dns.flags.rcode == 3',
         });
+      }
+    }
   }
   // local network
   each(
@@ -2675,8 +2709,9 @@ function analyze(cap, prog) {
     (a) => {
       const no = a.filter((r) => !r.r);
       if (a.length < 20 || no.length < a.length / 2) return;
-      for (let i = D.length - 1; i >= 0; i--)
+      for (let i = D.length - 1; i >= 0; i--) {
         if (D[i].sig === 'arp-none' && a.some((r) => r.c.b === D[i].sub)) D.splice(i, 1);
+      }
       F_(
         'arp-scan',
         a.map((r) => r.c),
@@ -2691,7 +2726,7 @@ function analyze(cap, prog) {
       );
     },
   );
-  for (const [ip, m] of macs)
+  for (const [ip, m] of macs) {
     if (m.set.size > 1 && ip !== '0.0.0.0') {
       const cs = look.arp(ip);
       F_('arp-dup', cs, {
@@ -2709,22 +2744,27 @@ function analyze(cap, prog) {
       for (const c of cs) warn(c, 'w.macdup');
       m.i.slice(1).forEach((i) => (P.at(i).ev = P.at(i).ev || 'arpdup'));
     }
+  }
   {
     const by = new Map();
-    for (const [ip, m] of macs)
+    for (const [ip, m] of macs) {
       if (ip !== '0.0.0.0') for (const x of m.set) (by.get(x) || by.set(x, []).get(x)).push(ip);
-    for (const [m, ips] of by)
-      if (ips.length > 1)
+    }
+    for (const [m, ips] of by) {
+      if (ips.length > 1) {
         F_('arp-multi', look.arpOfAll(ips), { sub: m, n: ips.length, mac0: m, ips, ws: 'arp.src.hw_mac == ' + m });
+      }
+    }
   }
   {
     let m = 0;
     let at = 0;
-    for (const [s, n] of bcast)
+    for (const [s, n] of bcast) {
       if (n > m) {
         m = n;
         at = s;
       }
+    }
     if (m > 500) F_('l2-storm', [], { sub: '', n: m, t: Math.max(0, at), ws: 'eth.dst.ig == 1' });
   }
   if (l2loops.size) {
@@ -2746,7 +2786,7 @@ function analyze(cap, prog) {
     const tc = stp.filter((x) => x[0].tc);
     const rv = [...grp(stp, (x) => x[0].v || 0).values()].map((l) => uc(l.map((x) => x[0].root).filter(Boolean)));
     const ro = rv.find((r) => r.length > 1) || rv[0] || [];
-    if (tc.length)
+    if (tc.length) {
       F_(
         'stp-tc',
         tc.map((x) => C[P.at(x[1]).c]),
@@ -2758,7 +2798,8 @@ function analyze(cap, prog) {
           ws: 'stp.flags.tc == 1 || stp.type == 0x80',
         },
       );
-    if (ro.length > 1)
+    }
+    if (ro.length > 1) {
       F_(
         'stp-root',
         stp.map((x) => C[P.at(x[1]).c]),
@@ -2771,9 +2812,10 @@ function analyze(cap, prog) {
           ws: 'stp.root.hw',
         },
       );
+    }
   }
-  for (const [k, m] of fhrp)
-    if (uc(m.s).length > 1)
+  for (const [k, m] of fhrp) {
+    if (uc(m.s).length > 1) {
       F_(
         'fhrp',
         m.i.map((i) => C[P.at(i).c]),
@@ -2787,13 +2829,15 @@ function analyze(cap, prog) {
           ws: /VRRP/.test(k) ? 'vrrp' : 'hsrp',
         },
       );
+    }
+  }
   if (ras.size > 1) F_('ra-multi', [], { sub: '', n: ras.size, names: [...ras], ws: 'icmpv6.type == 134' });
   each(
     [...ospf],
     (x) => x[1][2],
     (a) => {
       const f = (x) => x[1][0].area + ' ' + x[1][0].hello + '/' + x[1][0].dead;
-      if (uc(a.map(f)).length > 1)
+      if (uc(a.map(f)).length > 1) {
         F_(
           'ospf-mis',
           a.map((x) => C[P.at(x[1][1]).c]),
@@ -2807,9 +2851,10 @@ function analyze(cap, prog) {
             ws: 'ospf.msg == 1',
           },
         );
+      }
     },
   );
-  if (bfd.length)
+  if (bfd.length) {
     each(
       bfd,
       (x) => x[0].b,
@@ -2820,6 +2865,7 @@ function analyze(cap, prog) {
           { show: a.map((x) => x[1]), sub: a[0][0].b, n: a.length, t: P.at(a[0][1]).t, ws: 'bfd.sta == 1' },
         ),
     );
+  }
   // containers, tunnels and the protocols of proto.js
   {
     const asked = new Set(dnsTx.map((x) => x.c.a + '|' + x.q));
@@ -2837,11 +2883,12 @@ function analyze(cap, prog) {
     );
   }
   const roads = new Set();
-  for (const x of C)
+  for (const x of C) {
     if (x.vt) {
       roads.add(x.vt[0] + '|' + x.vt[1]);
       if (x.nrep > 0) roads.add('both|' + x.vt[0] + '|' + x.vt[1]);
     }
+  }
   each(
     tmo.filter((c) => c.vni !== undefined),
     (c) => c.vni + '|' + c.vt[1],
@@ -3043,16 +3090,18 @@ function analyze(cap, prog) {
   );
   {
     const no = [...nds].filter(([, x]) => x.n >= 3 && !x.na);
-    for (const [ip, x] of no) for (const i of x.i) P.at(i).ev = 'drop';
-    if (!oneway)
-      for (const [ip, x] of no)
+    for (const [, x] of no) for (const i of x.i) P.at(i).ev = 'drop';
+    if (!oneway) {
+      for (const [ip, x] of no) {
         F_(
           'nd-none',
           x.i.map((i) => C[P.at(i).c]),
           { show: x.i, sub: ip, ip, n: x.n, clients: [...x.from], t: x.t, ws: 'icmpv6.nd.ns.target_address == ' + ip },
         );
-    for (const [ip, x] of nds)
-      if (x.macs.size > 1 || x.dup !== undefined)
+      }
+    }
+    for (const [ip, x] of nds) {
+      if (x.macs.size > 1 || x.dup !== undefined) {
         F_(
           'nd-dup',
           [...x.macs.values()].map((i) => C[P.at(i).c]),
@@ -3066,10 +3115,12 @@ function analyze(cap, prog) {
             ws: 'icmpv6.nd.na.target_address == ' + ip,
           },
         );
+      }
+    }
   }
   {
     const a = [...f6.values()].filter((x) => (x.end < 0 || x.got < x.end) && dur - x.t > 2);
-    if (a.length >= 3 && !(capLost >= 5 && capLost > P.length * 0.002))
+    if (a.length >= 3 && !(capLost >= 5 && capLost > P.length * 0.002)) {
       F_('v6-frag', uc(a.map((x) => C[P.at(x.i).c])), {
         show: a.map((x) => x.i),
         sub: '',
@@ -3078,13 +3129,15 @@ function analyze(cap, prog) {
         t: a[0].t,
         ws: 'ipv6.fraghdr',
       });
+    }
   }
   each(
     C.filter((c) => c.bo && c.bo[0] && c.bo[1]),
     (c) => [c.a, c.b].sort().join('|'),
     (a) => {
-      if (a.length >= 3)
+      if (a.length >= 3) {
         F_('bgp-flap', a, { sub: a[0].b, dur: a[a.length - 1].t0 - a[0].t0, ws: 'bgp.type == 1 && ' + wip(a[0].b) });
+      }
     },
   );
   {
@@ -3092,7 +3145,7 @@ function analyze(cap, prog) {
     const fl = w.filter(([, r]) => r.wd >= 2 && r.up >= 2);
     const gone = w.filter(([, r]) => r.last === 1);
     const a = [...new Set([...fl, ...gone])];
-    if (a.length)
+    if (a.length) {
       F_('bgp-wd', uc(a.map((x) => x[1].c)), {
         show: a.map((x) => x[1].i),
         sub: a[0][1].c.b,
@@ -3103,13 +3156,15 @@ function analyze(cap, prog) {
         t: a[0][1].t,
         ws: 'bgp.update.withdrawn_routes.length > 0 || bgp.update.path_attribute.mp_unreach_nlri',
       });
+    }
   }
   for (const r of ike.values()) {
     const s = [...r.init.values()].filter((x) => x.r).length;
     const k = [r.c[0].a, r.c[0].b].sort().join('|');
     if (app.some((q) => q[0].k === 'ike' && r.c.includes(q[1])) || r.authR || r.quick || esp.has(k) || oneway) continue;
-    if (s && (r.auth >= 3 || s >= 3))
+    if (s && (r.auth >= 3 || s >= 3)) {
       F_('ike-auth', r.c, { sub: r.c[0].b, n: Math.max(s, r.auth), t: P.at(r.i).t, ws: 'isakmp && ' + wip(r.c[0].b) });
+    }
   }
   for (const r of esp.values()) {
     const k = Object.entries(r.n);
@@ -3163,7 +3218,7 @@ function analyze(cap, prog) {
     }
     const ev = (m, id, o) => {
       const a = dhcpEv.filter((x) => x[0].m === m);
-      if (a.length)
+      if (a.length) {
         F_(
           id,
           a.map((x) => C[x[1].c]),
@@ -3176,11 +3231,12 @@ function analyze(cap, prog) {
             ws: 'dhcp.option.dhcp == ' + o,
           },
         );
+      }
     };
     ev('NAK', 'dhcp-nak', 6);
     ev('Decline', 'dhcp-dec', 4);
     const rg = [...dhcp.values()].filter((x) => x.of && x.of.size > 1);
-    if (rg.length)
+    if (rg.length) {
       F_(
         'dhcp-rogue',
         rg.map((x) => x.c),
@@ -3193,6 +3249,7 @@ function analyze(cap, prog) {
           ws: 'dhcp.option.dhcp == 2',
         },
       );
+    }
   }
   {
     const a = C.filter((c) => /^169\.254\./.test(c.a));
@@ -3200,7 +3257,7 @@ function analyze(cap, prog) {
   }
   {
     const u = ntp.filter((x) => x[0].st === 0 || x[0].st >= 16 || x[0].li === 3);
-    if (u.length)
+    if (u.length) {
       F_(
         'ntp-bad',
         u.map((x) => C[x[1].c]),
@@ -3214,10 +3271,11 @@ function analyze(cap, prog) {
           ws: 'ntp.stratum == 0 || ntp.stratum == 16',
         },
       );
+    }
     const o = ntp.filter(
       (x) => x[0].tx > 1e9 && x[0].st > 0 && x[0].st < 16 && Math.abs(x[0].tx - (cap.t0 + x[1].t)) > 2,
     );
-    if (o.length && !cap.text)
+    if (o.length && !cap.text) {
       F_(
         'ntp-off',
         o.map((x) => C[x[1].c]),
@@ -3231,6 +3289,7 @@ function analyze(cap, prog) {
           ws: 'ntp',
         },
       );
+    }
   }
   // a company or a university may use public addresses inside. What shows it is ARP or neighbor discovery, or the TTL: this machine is next to the capture and the other one is some routers away
   const own = new Set();
@@ -3240,8 +3299,18 @@ function analyze(cap, prog) {
   for (const c of tcp) {
     const a = hop(c.ttl[0]);
     const b = hop(c.ttl[1]);
-    if (a !== null && b !== null && !priv(c.a) && !priv(c.b) && a <= 3 && b >= a + 3 && b >= 4 && net(c.a) !== net(c.b))
+    if (
+      a !== null &&
+      b !== null &&
+      !priv(c.a) &&
+      !priv(c.b) &&
+      a <= 3 &&
+      b >= a + 3 &&
+      b >= 4 &&
+      net(c.a) !== net(c.b)
+    ) {
       own.add(c.a);
+    }
   }
   const inside = (ip) => priv(ip) || own.has(ip);
   const out = (c) => inside(c.a) && !inside(c.b) && !isMulti(c.b) && !(own.has(c.a) && net(c.a) === net(c.b));
@@ -3257,20 +3326,22 @@ function analyze(cap, prog) {
         // ten in half an hour. A task that opens one now and then, all day long, is not somebody guessing
         const on = new Set();
         l.sort((x, y) => x.t0 - y.t0);
-        for (let i = 9; i < l.length; i++)
+        for (let i = 9; i < l.length; i++) {
           if (l[i].t0 - l[i - 9].t0 <= 1800) for (let k = i - 9; k <= i; k++) on.add(l[k]);
+        }
         const a = [...on];
-        if (a.length)
+        if (a.length) {
           F_('brute', a, {
             sub: c.a + '|' + byS(c),
             dur: a[a.length - 1].t1 - a[0].t0,
             ws: wip(c.a) + ' && ' + wip(c.b) + ' && tcp.port == ' + c.port,
           });
+        }
       },
     );
   }
   if (odd.length) {
-    const [c, i] = odd[0];
+    const [, i] = odd[0];
     F_(
       'scan-flag',
       odd.map((x) => x[0]),
@@ -3294,12 +3365,13 @@ function analyze(cap, prog) {
       const m = med(g);
       if (m < 4) return;
       const dev = med(g.map((x) => Math.abs(x - m)));
-      if (dev / m < 0.08 && g.filter((x) => Math.abs(x - m) < m * 0.25).length >= g.length * 0.8)
+      if (dev / m < 0.08 && g.filter((x) => Math.abs(x - m) < m * 0.25).length >= g.length * 0.8) {
         F_('beacon', a, {
           sub: c.a + '|' + byS(c),
           gap: m,
           ws: wip(c.a) + ' && ' + wip(c.b) + ' && tcp.flags.syn == 1',
         });
+      }
     },
   );
   // HTTP/3 goes in QUIC, over UDP, and counts the same. Uploads are added up by name, because one service answers at many addresses. What has no name, or was too little by name, is added up by address
@@ -3414,8 +3486,9 @@ function analyze(cap, prog) {
           }
           const v = [...S.values()];
           const n = v.filter((z) => z >= 1e6).length;
-          if (n >= 5 && all >= 2e7 && Math.max(...v) <= all * 0.7 && (!w || all > w.all))
+          if (n >= 5 && all >= 2e7 && Math.max(...v) <= all * 0.7 && (!w || all > w.all)) {
             w = { all, n, from: a[i].t0, to: x.t0 };
+          }
         }
         if (!w) return;
         const l = a.filter((x) => x.t0 >= w.from && x.t0 <= w.to);
@@ -3445,7 +3518,7 @@ function analyze(cap, prog) {
       (c) => c.a,
       (a, c) => {
         const h = uc(a.map((x) => x.b));
-        if (h.length >= 5)
+        if (h.length >= 5) {
           F_('lateral', a, {
             sub: c.a,
             hosts: h.length,
@@ -3454,6 +3527,7 @@ function analyze(cap, prog) {
             names: h,
             ws: wip(c.a, 'src') + ' && tcp.flags.syn == 1',
           });
+        }
       },
     );
   }
@@ -3537,7 +3611,7 @@ function analyze(cap, prog) {
   );
   {
     const a = tcp.filter((c) => c.basic !== undefined);
-    if (a.length)
+    if (a.length) {
       F_('clear-auth', a, {
         show: a.map((c) => c.basic),
         sub: '',
@@ -3545,6 +3619,7 @@ function analyze(cap, prog) {
         t: P.at(a[0].basic).t,
         ws: 'http.authbasic',
       });
+    }
   }
   // a token goes in every request, so one conversation is enough. The metadata of a cloud machine never leaves it
   {
@@ -3575,7 +3650,7 @@ function analyze(cap, prog) {
   }
   {
     const a = tcp.filter((c) => c.form);
-    if (a.length)
+    if (a.length) {
       F_('clear-form', a, {
         show: a.flatMap((c) => c.form),
         sub: '',
@@ -3584,6 +3659,7 @@ function analyze(cap, prog) {
         t: P.at(a[0].form[0]).t,
         ws: 'http.request.method == "POST"',
       });
+    }
   }
   each(
     simple,
@@ -3601,7 +3677,7 @@ function analyze(cap, prog) {
   }
   {
     const a = app.filter((x) => x[0].k === 'smb' && x[0].v === 1 && (!x[0].neg || P.at(x[2]).dir === 1));
-    if (a.length)
+    if (a.length) {
       F_(
         'smb1',
         a.map((x) => x[1]),
@@ -3614,6 +3690,7 @@ function analyze(cap, prog) {
           ws: 'smb',
         },
       );
+    }
   }
   each(
     ntlm,
@@ -3649,17 +3726,19 @@ function analyze(cap, prog) {
         },
       ),
   );
-  if (llm >= 3)
+  if (llm >= 3) {
     F_(
       'llmnr',
       C.filter((c) => c.port === 5355),
       { sub: '', n: llm, ws: 'llmnr' },
     );
+  }
   {
     const weak = new Set(app.filter((x) => x[0].k === 'snmp').map((x) => x[1].b));
     const a = C.filter((c) => (c.snmp === '1' || c.snmp === '2c') && !weak.has(c.b));
-    if (a.length)
+    if (a.length) {
       F_('snmp-clear', a, { sub: '', names: uc(a.map((c) => c.b)), ver: a[0].snmp, ws: 'snmp.version < 3' });
+    }
   }
   // Active Directory, answers of DNS and industrial networks
   each(
@@ -3667,7 +3746,7 @@ function analyze(cap, prog) {
     (x) => x[1].a,
     (a) => {
       const s = uc(a.map((x) => x[0].sn));
-      if (s.length >= 5)
+      if (s.length >= 5) {
         F_(
           'krb-roast',
           a.map((x) => x[1]),
@@ -3681,6 +3760,7 @@ function analyze(cap, prog) {
             ws: 'kerberos.msg_type == 13 && kerberos.etype == 23 && ' + wip(a[0][1].a),
           },
         );
+      }
     },
   );
   each(
@@ -3705,7 +3785,7 @@ function analyze(cap, prog) {
     (x) => x[1].a,
     (a) => {
       const u = uc(a.map((x) => (x[1].asq && x[1].asq.cn) || '').filter(Boolean));
-      if (u.length >= 8)
+      if (u.length >= 8) {
         F_(
           'krb-spray',
           a.map((x) => x[1]),
@@ -3719,6 +3799,7 @@ function analyze(cap, prog) {
             ws: 'kerberos.error_code in {6, 18, 24} && ' + wip(a[0][1].a),
           },
         );
+      }
     },
   );
   each(
@@ -3726,7 +3807,7 @@ function analyze(cap, prog) {
     (x) => x[1].a,
     (a) => {
       const u = uc(a.flatMap((x) => [...(x[1].nf || [])]).filter(Boolean));
-      if (a.length >= 10 || u.length >= 5)
+      if (a.length >= 10 || u.length >= 5) {
         F_(
           'ntlm-spray',
           a.map((x) => x[1]),
@@ -3740,6 +3821,7 @@ function analyze(cap, prog) {
             ws: 'smb2.nt_status == 0xc000006d && ' + wip(a[0][1].a),
           },
         );
+      }
     },
   );
   each(
@@ -3783,17 +3865,20 @@ function analyze(cap, prog) {
   {
     const m = new Map();
     const none = (ip) => /^(0\.|127\.)|^::1?$/.test(ip);
-    for (const x of dnsTx)
-      if (x.r && !x.rc && x.ans)
-        for (const ip of x.ans)
+    for (const x of dnsTx) {
+      if (x.r && !x.rc && x.ans) {
+        for (const ip of x.ans) {
           if (!none(ip)) {
             const y = m.get(x.q) || { in: new Set(), out: new Set(), x: [] };
             (priv(ip) ? y.in : y.out).add(ip);
             y.x.push(x);
             m.set(x.q, y);
           }
+        }
+      }
+    }
     const a = [...m].filter(([, y]) => y.in.size && y.out.size);
-    if (a.length)
+    if (a.length) {
       Q(
         'dns-mixed',
         a.flatMap(([, y]) => y.x),
@@ -3806,6 +3891,7 @@ function analyze(cap, prog) {
           ws: 'dns.qry.name == "' + a[0][0].replace(/[^\w.-]/g, '') + '"',
         },
       );
+    }
   }
   each(
     otw,
@@ -3848,12 +3934,13 @@ function analyze(cap, prog) {
       const q = P.at(i).app;
       if (q && q.k === 'dns' && !q.qr && /^wpad(\.|$)/i.test(q.q)) a.push(i);
     }
-    if (a.length)
+    if (a.length) {
       F_(
         'wpad',
         a.map((i) => C[P.at(i).c]),
         { show: a, sub: '', n: a.length, t: P.at(a[0]).t, ws: 'dns.qry.name contains "wpad"' },
       );
+    }
   }
   each(
     ssh,
@@ -3926,7 +4013,6 @@ function analyze(cap, prog) {
     macs,
     oneway,
     quiet,
-    warn,
     fail,
     fwd,
     otw,
@@ -3940,8 +4026,8 @@ function analyze(cap, prog) {
   signs({ tcp, accts, F_, priv, wip, uc, med, dur, D });
   explainKnown(D, C, known); // before the signs of each host are added up
   const risk = riskOf(D, C, inside);
-  for (const h of risk)
-    if (h.steps.length >= 3)
+  for (const h of risk) {
+    if (h.steps.length >= 3) {
       F_(
         'host-risk',
         uc(h.s.flatMap((s) => [...s.d.convs].slice(0, 1000)))
@@ -3958,6 +4044,8 @@ function analyze(cap, prog) {
           ws: wip(h.ip),
         },
       );
+    }
+  }
 
   const SV = { crit: 0, warn: 1, info: 2 };
   const hot = new Set(
@@ -3993,8 +4081,13 @@ function analyze(cap, prog) {
     const ip = d.p.ip;
     const sec = SIG[d.sig].step === 6 && d.p.cl0;
     const r = new Set();
-    for (const l of [ip && byIp.get(ip), sec && byCl.get(sec), ...[...d.convs].slice(0, 300).map((x) => byConv.get(x))])
+    for (const l of [
+      ip && byIp.get(ip),
+      sec && byCl.get(sec),
+      ...[...d.convs].slice(0, 300).map((x) => byConv.get(x)),
+    ]) {
       if (l) for (const e of l.slice(0, 9)) r.add(e.id);
+    }
     r.delete(d.id);
     d.rel = [...r].sort((a, b) => a - b).slice(0, 8);
   }
@@ -4022,8 +4115,9 @@ function analyze(cap, prog) {
       d.sig !== 'tcp-conflict' &&
       cs.length &&
       cs.every((c) => clash.has(c))
-    )
+    ) {
       dn.push(['k.clash']);
+    }
     if (s.conf < 3) {
       const t = cs.filter((c) => c.proto === 'TCP');
       if (t.length && t.every((c) => c.synT === undefined)) dn.push(['k.mid']);
@@ -4065,7 +4159,7 @@ function analyze(cap, prog) {
         (z) => Math.max(z[0], x[0]) < Math.min(z[1], x[1]) && Math.abs(z[2] - x[2]) <= Math.max(1, x[2] * 0.1),
       );
       const n = uc(y.map((z) => z[3])).length;
-      if (n >= 2 && (!w || n > w.n))
+      if (n >= 2 && (!w || n > w.n)) {
         w = {
           n,
           g: med(y.map((z) => z[2])),
@@ -4073,6 +4167,7 @@ function analyze(cap, prog) {
           b: least(y.map((z) => z[1])),
           i: String(y[0][4]),
         };
+      }
     }
     return w;
   })((cap.leap || []).slice(0, 500));
@@ -4121,20 +4216,26 @@ function analyze(cap, prog) {
   const still = holes.filter((h) => h.miss < 2 && !h.jump).sort((p, q) => q.g - p.g);
   const caps = [];
   const cn = (sig, p = {}) => caps.push({ sig, p });
-  if (oneway && (!quiet.size || rich.filter((c) => !quiet.has(c.b) && (!c.nrep || c.nrep === c.pk.length)).length >= 3))
+  if (
+    oneway &&
+    (!quiet.size || rich.filter((c) => !quiet.has(c.b) && (!c.nrep || c.nrep === c.pk.length)).length >= 3)
+  ) {
     cn('cap-oneway');
+  }
   if (dupCap > P.length * 0.01) cn('cap-dup', { n: dupCap });
-  if ((capLost >= 5 && capLost > P.length * 0.002) || hole)
+  if ((capLost >= 5 && capLost > P.length * 0.002) || hole) {
     cn('cap-lost', { n: capLost, ...(hole ? { gap: hole.g, at: hole.a, fl: hole.f } : {}) });
+  }
   if (cap.trunc) cn('cap-cut', { n: P.length });
   if (cap.snap > P.length * 0.02) cn('cap-snap', { n: cap.snap });
   if (cap.back && (cap.back.n >= 3 || cap.back.max > 1)) cn('cap-time-back', { ...cap.back, i: String(cap.back.i) });
-  if (cap.ng && cap.ng.n)
+  if (cap.ng && cap.ng.n) {
     cn('cap-ng-meta', {
       n: cap.ng.n,
       how: Object.keys(cap.ng.k).map((k) => ({ k: 'ng.' + k })),
       at: String(cap.ng.at[0]),
     });
+  }
   if (leap) cn('cap-clock-jump', { n: leap.n, gap: leap.g, at: leap.a, i: leap.i });
   if (tso.n >= 3) cn('cap-tcp-offload', tso);
   const notes = [];
@@ -4149,6 +4250,7 @@ function analyze(cap, prog) {
   if (cap.dmg) notes.push(['note.dmg', { n: cap.dmg }]);
   if (cap.text) notes.push(['note.text']);
   if (cap.nots) notes.push(['note.nots']);
+  if (cap.same) notes.push(['note.same', { n: cap.same }]); // several files read as one
   const boxes = C.filter((c) => c.tk);
   const { quality, partOf } = qualityOf({
     cap,
@@ -4185,11 +4287,12 @@ function analyze(cap, prog) {
               : { state: 'clear' }),
     };
   });
-  for (const s of sigs)
+  for (const s of sigs) {
     if (s.state !== 'na') {
       const w = partOf(s);
       if (w.length) s.part = w;
     }
+  }
 
   /* ---- network or application ---- */
   const svcs = [];

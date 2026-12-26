@@ -7,11 +7,12 @@ const Hash = (() => {
     const f = (x) => ((x - Math.floor(x)) * 4294967296) | 0;
     for (let c = 2; n < 64; c++) {
       let p = 1;
-      for (let i = 2; i * i <= c; i++)
+      for (let i = 2; i * i <= c; i++) {
         if (c % i === 0) {
           p = 0;
           break;
         }
+      }
       if (p) {
         if (n < 8) H0[n] = f(Math.sqrt(c));
         K[n++] = f(Math.cbrt(c));

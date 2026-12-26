@@ -86,7 +86,6 @@ function finds(x) {
     macs,
     oneway,
     quiet,
-    warn,
     fail,
     near,
     look,
@@ -157,15 +156,16 @@ function finds(x) {
         ask.length >= 3 &&
         !l.some((e) => /^(req|ok)$/.test(e[0].m)) &&
         ![...M.values()].some((k) => k.some((e) => e[0].m === 'req'))
-      )
+      ) {
         hit('dot1x-none', ask, { sub: at(ask[0][2]).sm, mac: at(ask[0][2]).sm, who: 0, ws: 'eapol.type == 1' });
-      else if (
+      } else if (
         rq.length >= 3 &&
         !rs.length &&
         !ask.length &&
         !B.eapol.some((e) => e[0].m === 'rsp' || e[0].m === 'start')
-      )
+      ) {
         hit('dot1x-none', rq, { sub: at(rq[0][2]).sm, mac: at(rq[0][2]).sm, who: 1, ws: 'eap.code == 1' });
+      }
     }
   }
 
@@ -174,7 +174,7 @@ function finds(x) {
     const z = l.slice(-3);
     const a = last(l)[0];
     if (l.length < 3 || at(last(l)[2]).t - at(l[0][2]).t < 1) continue;
-    if (z.every((e) => (e[0].a.st & 0x38) !== 0x38))
+    if (z.every((e) => (e[0].a.st & 0x38) !== 0x38)) {
       hit('lacp-down', l, {
         sub: a.a.sys + '|' + a.a.port,
         sys: a.a.sys,
@@ -183,6 +183,7 @@ function finds(x) {
         alone: a.a.st & 0x40 || a.p.sys === '00:00:00:00:00:00' ? 1 : 0,
         ws: 'lacp.actor.sysid == ' + a.a.sys,
       });
+    }
   }
   for (const l of group(
     B.lacp.filter((e) => e[0].p.sys !== '00:00:00:00:00:00'),
@@ -190,7 +191,7 @@ function finds(x) {
   ).values()) {
     const s = uc(l.map((e) => e[0].p.sys));
     const pt = s.map((y) => last(l.filter((e) => e[0].p.sys === y))[0].a.port);
-    if (s.length > 1 && uc(pt).length > 1)
+    if (s.length > 1 && uc(pt).length > 1) {
       hit('lacp-split', l, {
         sub: l[0][0].a.sys,
         sys: l[0][0].a.sys,
@@ -198,6 +199,7 @@ function finds(x) {
         ports: uc(pt).map(String),
         ws: 'lacp.actor.sysid == ' + l[0][0].a.sys,
       });
+    }
   }
 
   /* IGMP: somebody has to ask, and only one */
@@ -215,19 +217,21 @@ function finds(x) {
       q.filter((e) => e[0].g === '0.0.0.0' && src(e) !== '0.0.0.0'),
       src,
     );
-    if (!q.length && g.length >= 3 && dur >= 300 && at(last(g)[2]).t - at(g[0][2]).t >= 0)
+    if (!q.length && g.length >= 3 && dur >= 300 && at(last(g)[2]).t - at(g[0][2]).t >= 0) {
       hit('igmp-none', g, { sub: seg(g[0]), names: uc(g.map((e) => e[0].g)), dur, ws: 'igmp' });
+    }
     if (gen.size > 1) {
       const s = [...gen.values()].filter((v) => v.length >= 2);
       const both = s.filter((v) =>
         s.some((w) => w !== v && at(w[0][2]).t < at(last(v)[2]).t - 1 && at(v[0][2]).t < at(last(w)[2]).t),
       );
-      if (both.length > 1)
+      if (both.length > 1) {
         hit('igmp-multi', both.flat(), {
           sub: seg(q[0]),
           names: both.map((v) => src(v[0])),
           ws: 'igmp.type == 0x11 && igmp.maddr == 0.0.0.0',
         });
+      }
     }
   }
 
@@ -247,40 +251,42 @@ function finds(x) {
     const cs = [...cd.values()];
     const cv = uc(cs.map((l) => last(l)[0].nv));
     const say = (l) => last(l)[0].nm + ' ' + last(l)[0].port;
-    if (bad.length >= 2)
+    if (bad.length >= 2) {
       hit('vlan-native', bad, {
         names: uc(bad.map((e) => at(e[2]).sm)),
         v0: String(bad[0][0].v),
         v1: String(tag(bad[0])),
         ws: 'stp.pvst.origvlan',
       });
-    else if (cs.length === 2 && cv.length === 2)
+    } else if (cs.length === 2 && cv.length === 2) {
       hit('vlan-native', cs.flat(), {
         names: cs.map(say),
         v0: String(cv[0]),
         v1: String(cv[1]),
         ws: 'cdp.native_vlan',
       });
-    else if (two.length === 2 && v.length === 2)
+    } else if (two.length === 2 && v.length === 2) {
       hit('vlan-native', two.flat(), {
         names: two.map((l) => at(l[0][2]).sm),
         v0: String(v[0]),
         v1: String(v[1]),
         ws: 'stp.pvst.origvlan',
       });
+    }
     const dx = group(
       B.neigh.filter((e) => e[0].dx !== undefined),
       (e) => seg(e) + '|' + at(e[2]).sm,
     );
     const ds = [...dx.values()];
     const half = ds.filter((l) => last(l)[0].dx === 0);
-    if (half.length)
+    if (half.length) {
       hit('link-duplex', half.flat(), {
         names: half.map(say),
         both: ds.length === 2 && half.length === 1 ? 1 : 0,
         sev: ds.length === 2 && half.length === 1 ? 'crit' : undefined,
         ws: 'cdp.duplex == 0',
       });
+    }
     const dt = B.dtp.filter((e) => (e[0].st & 7) === 3 || (e[0].st & 7) === 4);
     if (dt.length) hit('dtp-on', dt, { names: uc(dt.map((e) => at(e[2]).sm)), ws: 'dtp' });
   }
@@ -297,7 +303,7 @@ function finds(x) {
         if (p.q2) back.add(p.dm);
         else if (p.sm && from.has(p.sm)) other.add(p.sm);
       }
-      for (const [m, l] of from)
+      for (const [m, l] of from) {
         if (other.has(m) && !back.has(m) && any < P.length * 0.05) {
           const p = at(l[0]);
           F_('vlan-hop', uc(l.map((i) => C[at(i).c])), {
@@ -312,12 +318,13 @@ function finds(x) {
             ws: 'vlan && eth.src == ' + m,
           });
         }
+      }
     }
   }
   {
     const seen = new Map();
     const L = [];
-    if (feat.has('arp'))
+    if (feat.has('arp')) {
       for (let i = 0; i < P.length; i++) {
         const p = P.at(i);
         if (p.proto !== 'ARP' || !p.vlan || p.app.op !== 1 || p.dm !== 'ff:ff:ff:ff:ff:ff' || p.src === p.dst) continue;
@@ -326,6 +333,7 @@ function finds(x) {
         if (o && p.t - o[0] < 0.01 && o[1] !== p.vlan) L.push([o[1], p.vlan, i]);
         else seen.set(k, [p.t, p.vlan]);
       }
+    }
     if (uc(L.map((v) => P.at(v[2]).src)).length >= 2 && L.length >= 3) {
       const v = uc(L.flatMap((y) => [y[0], y[1]])).sort((p, q) => p - q);
       F_('vlan-leak', uc(L.map((y) => C[at(y[2]).c])), {
@@ -343,15 +351,18 @@ function finds(x) {
       B.capwap.filter((e) => e[0].m === 'ask'),
       src,
     );
-    if (!B.capwap.some((e) => e[0].m === 'offer'))
-      for (const [ip, l] of ask)
-        if (l.length >= 3 && at(last(l)[2]).t - at(l[0][2]).t >= 2)
+    if (!B.capwap.some((e) => e[0].m === 'offer')) {
+      for (const [ip, l] of ask) {
+        if (l.length >= 3 && at(last(l)[2]).t - at(l[0][2]).t >= 2) {
           hit('capwap-none', l, {
             sub: ip,
             ip,
             names: uc(l.map((e) => at(e[2]).dst)),
             ws: 'capwap.control.header.message_type == 1',
           });
+        }
+      }
+    }
   }
 
   /* gateways in pairs */
@@ -372,13 +383,14 @@ function finds(x) {
             .join('+'),
         ])
         .filter((y) => y[1]);
-      if (uc(v.map((y) => y[0].split('.').slice(0, 3).join('.'))).length === 1 && uc(v.map((y) => y[1])).length > 1)
+      if (uc(v.map((y) => y[0].split('.').slice(0, 3).join('.'))).length === 1 && uc(v.map((y) => y[1])).length > 1) {
         hit('fhrp-mis', l, {
           sub: l[0][0].p + ' ' + l[0][0].g,
           name: l[0][0].p + ' ' + l[0][0].g,
           names: v.map((y) => y[0] + ': ' + y[1]),
           ws: /VRRP/.test(l[0][0].p) ? 'vrrp' : 'hsrp',
         });
+      }
     }
   }
 
@@ -391,13 +403,14 @@ function finds(x) {
     if (by.length < 2) continue;
     const as = by.filter((y) => !by.some((w) => w !== y && w[2].some((v) => y[2].includes(v))));
     const k = uc(by.map((y) => y[1].kv));
-    if (k.length > 1 || as.length)
+    if (k.length > 1 || as.length) {
       hit('eigrp-mis', l, {
         sub: seg(l[0]),
         names: by.map((y) => y[0] + ': AS ' + y[2].join('/') + ', K ' + y[1].kv),
         as: k.length > 1 ? 0 : 1,
         ws: 'eigrp.opcode == 5',
       });
+    }
   }
   {
     const l = B.eigrp.filter((e) => e[0].op === 10);
@@ -430,12 +443,13 @@ function finds(x) {
         src,
       );
       const ms = [...mt].map(([ip, l]) => [ip, last(l)[0].mtu]);
-      if (uc(ms.map((y) => y[1])).length > 1)
+      if (uc(ms.map((y) => y[1])).length > 1) {
         hit('ospf-mtu', [...mt.values()].flat(), {
           sub: sg,
           names: ms.map((y) => y[0] + ': ' + y[1]),
           ws: 'ospf.msg == 2',
         });
+      }
       for (let i = 0; i < R.length; i++) {
         for (let j = i + 1; j < R.length; j++) {
           const p = R[i];
@@ -474,20 +488,19 @@ function finds(x) {
         let gone = 0;
         let had = new Set();
         let t0 = null;
-        let who = '';
         const lost = new Set();
         for (const e of r.l) {
           const nb = new Set(e[0].nb);
-          for (const v of had)
+          for (const v of had) {
             if (!nb.has(v)) {
               gone++;
-              who = v;
               t0 ??= e;
               lost.add(v);
             }
+          }
           had = nb;
         }
-        if (gone >= 2)
+        if (gone >= 2) {
           hit('ospf-flap', r.l, {
             sub: sg + r.ip,
             ip: r.ip,
@@ -496,6 +509,7 @@ function finds(x) {
             t: at(t0[2]).t,
             ws: 'ospf.msg == 1 && ' + wip(r.ip),
           });
+        }
       }
     }
   }
@@ -506,7 +520,7 @@ function finds(x) {
       ...B.isis.filter((e) => e[0].au === 1).map((e) => ['IS-IS', e]),
       ...B.fhrp.filter((e) => e[0].pw).map((e) => [e[0].p, e]),
     ];
-    if (l.length)
+    if (l.length) {
       hit(
         'route-clear',
         l.map((y) => y[1]),
@@ -518,6 +532,7 @@ function finds(x) {
           ws: 'ospf.auth.type == 1 || isis.hello.clv.type == 10 || vrrp.auth_type == 1 || hsrp.auth_data',
         },
       );
+    }
   }
 
   /* IS-IS: hellos of the same segment */
@@ -567,12 +582,13 @@ function finds(x) {
             });
             continue;
           }
-          if (p.a.pad && q.a.pad && Math.abs(p.a.len - q.a.len) > 8)
+          if (p.a.pad && q.a.pad && Math.abs(p.a.len - q.a.len) > 8) {
             hit('isis-mtu', e, {
               ...o,
               names: [p, q].map((r) => (r.a.ip || r.m) + ': ' + (r.a.len + 3)),
               ws: 'isis.hello.pdu_length',
             });
+          }
           const from = Math.max(at(p.l[0][2]).t, at(q.l[0][2]).t);
           const late = (l) => l.filter((v) => at(v[2]).t > from + 0.5).length;
           if (late(p.l) < 3 || late(q.l) < 3) continue;
@@ -591,8 +607,9 @@ function finds(x) {
       B.isis.filter((e) => e[0].over && !e[0].frag && !e[0].pn && e[0].life > 0),
       (e) => e[0].sys,
     );
-    if (ov.size)
+    if (ov.size) {
       hit('isis-over', [...ov.values()].flat(), { names: [...ov.keys()], n: ov.size, ws: 'isis.lsp.overload == 1' });
+    }
   }
 
   /* BGP */
@@ -610,12 +627,14 @@ function finds(x) {
     for (const l of al.values()) {
       const say = new Map();
       const open = l.some((c) => c.saT !== undefined && c.cliAck);
-      for (const c of l)
-        for (const d of [0, 1])
+      for (const c of l) {
+        for (const d of [0, 1]) {
           if (c.opt[d]) {
             const v = md(c, d);
             if (v !== undefined) say.set(d ? c.b : c.a, v);
           }
+        }
+      }
       if (open) continue;
       const v = [...say.values()];
       const one = v.length === 1 && v[0] === 1 && l.reduce((s, c) => s + (c.syns || 0), 0) >= 3;
@@ -631,8 +650,8 @@ function finds(x) {
       }
     }
     const lp = B.loops;
-    if (lp.length)
-      for (const l of group(lp, (e) => e[3] + '|' + e[1].b).values())
+    if (lp.length) {
+      for (const l of group(lp, (e) => e[3] + '|' + e[1].b).values()) {
         hit('bgp-loop', l, {
           sub: l[0][3] + '|' + byS(l[0][1]),
           as: String(l[0][3]),
@@ -644,8 +663,10 @@ function finds(x) {
             ' || bgp.update.path_attribute.as_path_segment.as2 == ' +
             (l[0][3] & 65535),
         });
+      }
+    }
     const mo = [...B.origin].filter(([, m]) => [...m.values()].filter((v) => v.on).length > 1);
-    if (mo.length)
+    if (mo.length) {
       hit(
         'bgp-origin',
         mo.flatMap(([, m]) => [...m.values()].filter((v) => v.on).map((v) => v.e)),
@@ -663,6 +684,7 @@ function finds(x) {
           ws: 'bgp.type == 2',
         },
       );
+    }
   }
 
   /* DNS */
@@ -686,14 +708,17 @@ function finds(x) {
         (q) => q.a && q.a.cn && (q.rc === 3 || !q.rc) && /^A(AAA)?$/.test(q.ty) && !(!q.rc && direct.has(q.q)),
       ),
       (q) => q.q,
-    ))
-      if (l[0].rc === 3 || l.some((q) => q.ty === 'A'))
+    )) {
+      if (l[0].rc === 3 || l.some((q) => q.ty === 'A')) {
         T('dns-cname', l, { sub: l[0].q, to: l[0].a.cn, ws: qn(l[0].q) });
+      }
+    }
     for (const l of of(
       d53.filter((q) => q.a && q.a.t0 && /^A(AAA)?$/.test(q.ty) && !priv(q.c.a) === false),
       (q) => q.c.a + '|' + q.q + q.ty,
-    ))
+    )) {
       if (l.length >= 10) T('dns-ttl', l, { sub: l[0].q, cl0: l[0].c.a, ws: qn(l[0].q) + ' && dns.resp.ttl <= 1' });
+    }
     {
       const bad = dnsTx.filter(
         (q) => q.ed && (q.r ? q.rc === 1 || q.rc === 4 || (q.a && q.a.xr >> 4 === 1) : dur - q.t > 2),
@@ -701,18 +726,20 @@ function finds(x) {
       const key = (q) => q.c.b + '|' + q.q;
       const good = new Map();
       const fine = new Set();
-      for (const q of dnsTx)
+      for (const q of dnsTx) {
         if (q.r && !q.rc) {
           if (q.ed) fine.add(q.c.b);
           else good.set(key(q), Math.max(q.t, good.get(key(q)) ?? q.t));
         }
+      }
       const l = bad.filter((q) => good.get(key(q)) > q.t && !fine.has(q.c.b));
-      for (const y of of(l, (q) => q.c.b))
+      for (const y of of(l, (q) => q.c.b)) {
         T('dns-edns', y, {
           show: y.flatMap((q) => [q.i[0], q.ri]),
           mute: y.some((q) => !q.r) ? 1 : 0,
           ws: 'dns.resp.type == 41 && ' + wip(y[0].c.b),
         });
+      }
     }
     {
       const ok = new Set(d53.filter((q) => q.cd && !q.rc && q.an).map((q) => q.q));
@@ -750,7 +777,7 @@ function finds(x) {
           (c.sni && DOH.test(c.sni) && priv(c.a)) ||
           (c.proto === 'TCP' && c.port === 853 && c.saT !== undefined && !priv(c.b) && priv(c.a)),
       );
-      for (const y of of(l, (c) => c.a))
+      for (const y of of(l, (c) => c.a)) {
         F_('dns-doh', y, {
           show: y.map((c) => c.chI ?? c.pk[0]),
           sub: y[0].a,
@@ -758,10 +785,11 @@ function finds(x) {
           names: uc(y.map((c) => c.sni || c.b)),
           ws: wip(y[0].a) + ' && (tls.handshake.extensions_server_name || tcp.port == 853)',
         });
+      }
     }
     {
       const l = B.dns.filter((e) => e[0].ty === 'AXFR' && e[0].qr && !e[0].rc && e[0].an > 1);
-      for (const y of of(l, (e) => e[1].a + '|' + e[1].b))
+      for (const y of of(l, (e) => e[1].a + '|' + e[1].b)) {
         hit('dns-axfr', y, {
           sub: y[0][1].a + '|' + y[0][0].q,
           name: y[0][0].q,
@@ -769,12 +797,13 @@ function finds(x) {
           n: sum(y, (e) => e[0].an),
           ws: 'dns.qry.type == 252',
         });
+      }
     }
     for (const y of of(
       d53.filter((q) => q.sz && q.sz[0] && q.sz[1] >= q.sz[0] * 10 && /^(ANY|TXT|DNSKEY|RRSIG)$/.test(q.ty)),
       (q) => q.c.a + '|' + q.c.b,
-    ))
-      if (y.length >= 30 && uc(y.map((q) => q.q)).length <= 3)
+    )) {
+      if (y.length >= 30 && uc(y.map((q) => q.q)).length <= 3) {
         T('dns-amp', y, {
           sub: y[0].c.a + '|' + y[0].c.b,
           cl0: y[0].c.a,
@@ -782,19 +811,22 @@ function finds(x) {
           x: Math.round(sum(y, (q) => q.sz[1]) / sum(y, (q) => q.sz[0])),
           ws: wip(y[0].c.a) + ' && dns.flags.response == 1 && udp.length > 512',
         });
+      }
+    }
     {
       const up = d53.filter((q) => q.op === 5);
       const ok = new Set(up.filter((q) => !q.rc).map((q) => q.c.a + '|' + q.q));
       for (const y of of(
         up.filter((q) => q.rc && !ok.has(q.c.a + '|' + q.q)),
         (q) => q.c.b + '|' + q.q,
-      ))
+      )) {
         T('dns-upd', y, {
           sub: y[0].c.b + '|' + y[0].q,
           err:
             RCODE[y[0].rc] || { 6: 'YXDOMAIN', 8: 'NXRRSET', 9: 'NOTAUTH', 10: 'NOTZONE' }[y[0].rc] || String(y[0].rc),
           ws: 'dns.flags.opcode == 5 && dns.flags.rcode != 0',
         });
+      }
     }
     {
       const ask = new Map();
@@ -810,13 +842,14 @@ function finds(x) {
       }
       for (const s of L.values()) {
         const l = [...s];
-        if (l.length >= 6)
+        if (l.length >= 6) {
           T('dns-loop', l, {
             show: l.map((q) => q.i[0]),
             sub: l[0].c.a + l[0].c.b,
             names: [l[0].c.a, l[0].c.b],
             ws: qn(l[0].q),
           });
+        }
       }
     }
     for (const y of of(
@@ -829,7 +862,7 @@ function finds(x) {
         uc(cs.map((c) => c.b)).length >= 3 &&
         uc(cs.map((c) => c.cp)).length === 1 &&
         uc(y.map((q) => q.q)).length >= 10
-      )
+      ) {
         T('dns-port', y, {
           show: y.map((q) => q.i[0]),
           sub: y[0].c.a,
@@ -837,6 +870,7 @@ function finds(x) {
           pt: String(cs[0].cp),
           ws: wip(y[0].c.a, 'src') + ' && udp.srcport == ' + cs[0].cp,
         });
+      }
     }
   }
 
@@ -844,13 +878,14 @@ function finds(x) {
   for (const l of group(
     B.http.filter((e) => e[0].lb),
     (e) => byS(e[1]) + '|' + e[0].lb[2],
-  ).values())
+  ).values()) {
     hit('lb-cookie', l, {
       sub: byS(l[0][1]) + '|' + l[0][0].lb[2],
       names: uc(l.map((e) => e[0].lb[0] + ':' + e[0].lb[1])),
       err: l[0][0].lb[2],
       ws: 'http.set_cookie contains "BIGipServer"',
     });
+  }
   for (const l of group(
     B.http.filter((e) => e[0].waf),
     (e) => byS(e[1]) + '|' + e[0].waf,
@@ -904,7 +939,7 @@ function finds(x) {
           c.sni &&
           !/^[\d.:]+$/.test(c.sni))(INSP.exec(c.cert[5])),
     );
-    for (const y of group(l, (c) => INSP.exec(c.cert[5])[0].toLowerCase()).values())
+    for (const y of group(l, (c) => INSP.exec(c.cert[5])[0].toLowerCase()).values()) {
       F_('tls-inspect', y, {
         sub: INSP.exec(y[0].cert[5])[0],
         by: INSP.exec(y[0].cert[5])[0],
@@ -914,6 +949,7 @@ function finds(x) {
         sev: /mitmproxy|PortSwigger|Charles|DO_NOT_TRUST/i.test(y[0].cert[5]) ? 'warn' : undefined,
         ws: 'tls.handshake.certificate && x509sat.uTF8String || tls.handshake.certificate && ' + wip(y[0].b),
       });
+    }
   }
   {
     const id = new Map();
@@ -926,7 +962,7 @@ function finds(x) {
       const by = group(l, (e) => at(e[2]).sm || src(e));
       const span = at(last(l)[2]).t - at(l[0][2]).t;
       put(l[0][0].by, 'fw.ha', l[0]);
-      if (by.size === 1 && l.length >= 10 && span >= 5)
+      if (by.size === 1 && l.length >= 10 && span >= 5) {
         hit('fw-ha', l, {
           sub: l[0][0].by,
           by: l[0][0].by,
@@ -938,12 +974,14 @@ function finds(x) {
             'Cisco ASA': 'ip.proto == 105',
           }[l[0][0].by],
         });
+      }
     }
-    for (const c of tcp)
+    for (const c of tcp) {
       if (c.cert && c.cert[5] && (!c.sni || /^[\d.:]+$/.test(c.sni))) {
         const m = /Fortinet|FortiGate|Palo Alto|Check Point|SonicWall|WatchGuard|Sophos/i.exec(c.cert[5]);
         if (m) put(m[0], 'fw.tls', [null, c, c.pk.find((i) => at(i).cert) ?? c.pk[0]]);
-      } // it answers for itself, with the certificate from the factory
+      }
+    } // it answers for itself, with the certificate from the factory
     for (const e of B.syslog) if (e[0].fw && e[0].fw[0] !== 'iptables') put(e[0].fw[0], 'fw.log', e);
     for (const e of B.neigh) {
       const m =
@@ -952,11 +990,13 @@ function finds(x) {
         );
       if (m) put(m[0], 'fw.neigh', e);
     }
-    for (const d of D)
-      if (d.sig === 'waf-block' || d.sig === 'tls-inspect')
+    for (const d of D) {
+      if (d.sig === 'waf-block' || d.sig === 'tls-inspect') {
         put(d.p.by, d.sig === 'waf-block' ? 'fw.page' : 'fw.tls', [null, C[[...d.convs][0]], C[[...d.convs][0]].pk[0]]);
-    for (const [k, m] of id)
-      if (!/mitmproxy|PortSwigger|Charles|DO_NOT_TRUST/i.test(k))
+      }
+    }
+    for (const [k, m] of id) {
+      if (!/mitmproxy|PortSwigger|Charles|DO_NOT_TRUST/i.test(k)) {
         hit('fw-id', m.e, {
           sub: k,
           by: k,
@@ -965,6 +1005,8 @@ function finds(x) {
           where: uc(m.e.map((e) => (e[0] ? src(e) : e[1].b))).slice(0, 4),
           ws: 'frame',
         });
+      }
+    }
   }
   // the same small check, at an even pace, that always fails
   {
@@ -985,8 +1027,9 @@ function finds(x) {
         m > 120 ||
         g.filter((v) => Math.abs(v - m) <= m * 0.1).length < g.length * 0.9 ||
         l.some((c) => c.bytes > 20000)
-      )
+      ) {
         continue;
+      }
       const c = l[0];
       const s = st.get(c.id);
       F_('lb-probe', l, {
@@ -1014,23 +1057,28 @@ function finds(x) {
     const w = new Map();
     for (const c of tcp) if (c.synT !== undefined && !c.nrep) w.set(c.a + '|' + c.cp + '|' + c.port, c);
     const L = [];
-    if (w.size)
-      for (const c of tcp)
+    if (w.size) {
+      for (const c of tcp) {
         if (c.synT === undefined && c.sas) {
           const o = w.get(c.a + '|' + c.cp + '|' + c.port);
           if (!o || o.b === c.b) continue;
           const i = c.pk.find((i) => (at(i).fl & 18) === 18);
           if (i !== undefined && at(i).ack === (o.synSeq + 1) >>> 0) L.push([o, c, i]);
         }
+      }
+    }
     const u = new Map();
-    for (const c of C)
+    for (const c of C) {
       if (c.proto === 'UDP' && UDP_REPLY.has(c.port) && !c.n[1]) u.set(c.a + '|' + c.cp + '|' + c.port, c);
-    if (u.size)
-      for (const c of C)
+    }
+    if (u.size) {
+      for (const c of C) {
         if (c.proto === 'UDP' && c.n[1] && !c.n[0]) {
           const o = u.get(c.a + '|' + c.cp + '|' + c.port);
           if (o && o.b !== c.b && !isMulti(o.b) && c.port !== 69) L.push([o, c, c.pk[0]]);
         }
+      }
+    }
     for (const l of group(L, (e) => byS(e[0])).values()) {
       const v = l[0][0];
       const cs = l.flatMap((e) => [e[0], e[1]]);
@@ -1047,12 +1095,13 @@ function finds(x) {
         t: at(l[0][2]).t,
         ws: 'tcp.port == ' + v.port + ' && (' + wip(v.b) + ' || ' + wip(l[0][1].b) + ')',
       });
-      for (const s of ['tcp-timeout', 'tcp-interm', 'tcp-host', 'tcp-half', 'dns-none', 'udp-none'])
+      for (const s of ['tcp-timeout', 'tcp-interm', 'tcp-host', 'tcp-half', 'dns-none', 'udp-none']) {
         drop(s, (d) => [...d.convs].every((i) => was.has(i)));
+      }
     }
   }
   const alone = new Map();
-  for (const e of macs)
+  for (const e of macs) {
     if (e[1].set.size === 1) {
       const [v] = e[1].set;
       const l = alone.get(v);
@@ -1062,6 +1111,7 @@ function finds(x) {
         alone.set(v, [e]);
       }
     }
+  }
   for (const [ip, m] of macs) {
     if (m.set.size > 1) {
       const f = x.fwd.get(ip);
@@ -1102,33 +1152,37 @@ function finds(x) {
     const m = macs.get(ip);
     if (!(f.to.size > 1 || f.same >= f.n * 0.9 || (m && m.set.has(f.via)))) continue;
     const cs = look.toward(ip);
-    if (cs.length)
+    if (cs.length) {
       F_('dsr-on', cs, { sub: ip, ip, n: f.n, lb: f.via, macs: [...f.to], t: at(f.i).t, ws: wip(ip, 'dst') });
+    }
   }
   // the port that was used a moment ago: the server still has the old connection and answers with a plain ACK
   for (const l of group(
     tcp.filter((c) => c.synT !== undefined && c.chal),
     byS,
-  ).values())
+  ).values()) {
     F_('tcp-reuse', l, { n: l.length, ws: wip(l[0].b) + ' && tcp.port == ' + l[0].port + ' && tcp.flags.syn == 1' });
+  }
   // the answer to the opening comes again and again although the client confirmed it: the program does not take the connection
   for (const l of group(
     tcp.filter((c) => c.sas >= 2 && c.cliAck && c.synT !== undefined && !c.s[1].bytes && c.s[0].retx && !c.rst),
     byS,
-  ).values())
+  ).values()) {
     if (l.length >= 3) {
       F_('tcp-backlog', l, { n: l.length, ws: wip(l[0].b) + ' && tcp.flags == 0x012 && tcp.analysis.retransmission' });
     }
+  }
 
   /* Linux and the services around it */
   {
     const K = new Map();
-    for (const e of B.ssh)
+    for (const e of B.ssh) {
       if (e[0].kex) {
         const k = K.get(e[1]) || [];
         k[at(e[2]).dir] = e;
         K.set(e[1], k);
       }
+    }
     const pick = (p, q) => {
       const s = new Set(q.split(','));
       return p.split(',').find((v) => s.has(v) && !/^(ext-info|kex-strict)/.test(v));
@@ -1167,7 +1221,7 @@ function finds(x) {
         },
       );
     }
-    for (const l of group(weak, (e) => byS(e[0])).values())
+    for (const l of group(weak, (e) => byS(e[0])).values()) {
       F_(
         'ssh-weak',
         l.map((e) => e[0]),
@@ -1178,6 +1232,7 @@ function finds(x) {
           ws: 'ssh.message_code == 20 && ' + wip(l[0][0].b),
         },
       );
+    }
     const dr = tcp.filter(
       (c) =>
         c.port === 22 &&
@@ -1188,12 +1243,14 @@ function finds(x) {
         !x.inScan(c) &&
         ((i) => i !== undefined && at(i).dir === 1)(c.pk.find((i) => at(i).fl & 5)),
     );
-    for (const l of group(dr, byS).values())
-      if (l.length >= 2)
+    for (const l of group(dr, byS).values()) {
+      if (l.length >= 2) {
         F_('ssh-drop', l, {
           all: look.opened(byS(l[0])).length,
           ws: wip(l[0].b) + ' && tcp.port == 22 && (tcp.flags.fin == 1 || tcp.flags.reset == 1)',
         });
+      }
+    }
   }
   for (const l of group(
     B.syslog.filter((e) => e[0].txt),
@@ -1214,7 +1271,7 @@ function finds(x) {
   }
   {
     const l = [...B.mail, ...B.mbox].filter((e) => !e[0].dec);
-    for (const y of group(l, (e) => byS(e[1])).values())
+    for (const y of group(l, (e) => byS(e[1])).values()) {
       hit('clear-mail', y, {
         sub: byS(y[0][1]),
         sev: priv(y[0][1].b) ? undefined : 'crit',
@@ -1223,6 +1280,7 @@ function finds(x) {
           '(smtp.req.command == "AUTH" || pop.request.command == "PASS" || imap.request.command == "LOGIN") && ' +
           wip(y[0][1].b),
       });
+    }
   }
   // an application that uses its own Redis inside the network is common. From outside, or changing the settings, it is not
   {
@@ -1241,19 +1299,22 @@ function finds(x) {
     for (const v of group(
       B.db.filter((e) => e[1].port === 6379),
       (e) => e[1],
-    ).values())
+    ).values()) {
       if (!v.some((e) => e[0].au)) {
         const o = v.find((e) => e[0].ok);
-        if (o && o[1].synT !== undefined && (!priv(o[1].a) || !priv(o[1].b) || v.some((e) => e[0].ad)))
+        if (o && o[1].synT !== undefined && (!priv(o[1].a) || !priv(o[1].b) || v.some((e) => e[0].ad))) {
           l.push([o[0], o[1], o[2], 'Redis']);
+        }
       }
-    for (const y of group(l, (e) => byS(e[1])).values())
+    }
+    for (const y of group(l, (e) => byS(e[1])).values()) {
       hit('svc-open', y, {
         sub: byS(y[0][1]),
         what: y[0][3],
         sev: y.some((e) => !priv(e[1].a) || !priv(e[1].b)) ? 'crit' : undefined,
         ws: wip(y[0][1].b) + ' && tcp.port == ' + y[0][1].port,
       });
+    }
   }
   {
     const l = tcp.filter(
@@ -1265,11 +1326,12 @@ function finds(x) {
         (c.s[1].fin || (c.rst && c.rstBy === 1)),
     );
     if (tcp.some((c) => c.port === 49)) feat.add('tacacs');
-    for (const y of group(l, (c) => c.b).values())
+    for (const y of group(l, (c) => c.b).values()) {
       if (y.length >= 2) {
         F_('tacacs-drop', y, { sub: y[0].b, ws: 'tacplus && ' + wip(y[0].b) });
         drop('tcp-reset', (d) => d.sub === byS(y[0]));
       }
+    }
   }
 
   /* Active Directory. A domain controller is who answers Kerberos or LDAP and does not ask it */
@@ -1283,19 +1345,20 @@ function finds(x) {
         R.filter((e) => f(e[0].rp[0], e[0].rp[1], e)),
         k,
       ).values();
-    const dw = (i, o) => 'dcerpc.opnum == ' + o + ' && ' + i;
     const S = (id, l, o = {}) => hit(id, l, { sub: l[0][1].a + '|' + l[0][1].b, cl0: l[0][1].a, ...o });
-    for (const l of by((i, o, e) => i === 'drsuapi' && o === 3 && !dc.has(e[1].a)))
+    for (const l of by((i, o, e) => i === 'drsuapi' && o === 3 && !dc.has(e[1].a))) {
       S('ad-dcsync', l, { ws: 'drsuapi && dcerpc.opnum == 3' });
+    }
     for (const l of by(
       (i, o) => i === 'winreg' && (o === 20 || o === 31),
       (e) => e[1].a,
-    ))
+    )) {
       S('reg-save', l, {
         sub: l[0][1].a,
         names: uc(l.map((e) => nm(e[1].b))),
         ws: 'winreg && dcerpc.opnum in {20, 31}',
       });
+    }
     // a computer that joins the domain also creates an account, and its name ends with $
     for (const l of by(
       (i, o, e) =>
@@ -1313,33 +1376,36 @@ function finds(x) {
     for (const l of by(
       (i, o) => i === 'IWbemServices' && (o === 24 || o === 25),
       (e) => e[1].a,
-    ))
+    )) {
       S('wmi-exec', l, {
         sub: l[0][1].a,
         names: uc(l.map((e) => nm(e[1].b))),
         ws: 'dcerpc.opnum in {24, 25} && ' + wip(l[0][1].a),
       });
+    }
     for (const l of by(
       (i, o) => i === 'svcctl' && [12, 24, 44, 45, 60].includes(o),
       (e) => e[1].a,
-    ))
+    )) {
       S('win-svc', l, {
         sub: l[0][1].a,
         names: uc(l.map((e) => nm(e[1].b))),
         ws: 'svcctl && dcerpc.opnum in {12, 24, 44, 45, 60}',
       });
+    }
     for (const l of by(
       (i, o) => (i === 'ITaskSchedulerService' && o === 1) || (i === 'atsvc' && o === 0),
       (e) => e[1].a,
-    ))
+    )) {
       S('win-task', l, { sub: l[0][1].a, names: uc(l.map((e) => nm(e[1].b))), ws: 'atsvc || taskschedulerservice' });
+    }
     for (const l of by(
       (i, o, e) =>
         i === 'efsrpc' ||
         (i === 'netdfs' && (o === 12 || o === 13)) ||
         (i === 'fsrvp' && (o === 8 || o === 9)) ||
         (i === 'spoolss' && o === 65 && dc.has(e[1].b)),
-    ))
+    )) {
       S('win-coerce', l, {
         err: uc(
           l.map(
@@ -1354,12 +1420,14 @@ function finds(x) {
         ),
         ws: '(efs || netdfs || fsrvp || spoolss) && ' + wip(l[0][1].a),
       });
-    for (const l of by((i, o) => i === 'netlogon' && (o === 26 || o === 15 || o === 5)))
+    }
+    for (const l of by((i, o) => i === 'netlogon' && (o === 26 || o === 15 || o === 5))) {
       if (l.length >= 50) S('zerologon', l, { ws: 'rpc_netlogon && dcerpc.opnum in {4, 15, 26}' });
+    }
   }
   {
     const l = hev.filter((h) => h[3].url && /^\/certsrv\//i.test(h[3].url) && !TLSP.has(h[0].port) && !h[0].ch);
-    for (const y of group(l, (h) => h[0].b).values())
+    for (const y of group(l, (h) => h[0].b).values()) {
       F_(
         'adcs-web',
         y.map((h) => h[0]),
@@ -1372,10 +1440,11 @@ function finds(x) {
           ws: 'http.request.uri contains "certsrv" && ' + wip(y[0][0].b),
         },
       );
+    }
   }
   {
     const l = hev.filter((h) => h[3].me === 'POST' && /^\/wsman\?PSVersion=/i.test(h[3].url || '') && h[2] < 400);
-    for (const y of group(l, (h) => h[0].a).values())
+    for (const y of group(l, (h) => h[0].a).values()) {
       F_(
         'winrm-ps',
         y.map((h) => h[0]),
@@ -1389,6 +1458,7 @@ function finds(x) {
           ws: 'http.request.uri contains "wsman" && ' + wip(y[0][0].a),
         },
       );
+    }
   }
   {
     const COMMON =
@@ -1401,8 +1471,8 @@ function finds(x) {
         const m = /\.([^.\\]{3,20})$/.exec(e[0].ren);
         return m && !COMMON.test(m[1]) ? m[1].toLowerCase() : '';
       });
-      for (const [k, y] of g)
-        if (k && uc(y.map((e) => e[0].ren)).length >= 20)
+      for (const [k, y] of g) {
+        if (k && uc(y.map((e) => e[0].ren)).length >= 20) {
           hit('smb-ransom', y, {
             sub: y[0][1].a,
             cl0: y[0][1].a,
@@ -1411,6 +1481,8 @@ function finds(x) {
             n: y.length,
             ws: 'smb2.filename contains ".' + k.replace(/[^\w]/g, '') + '" || smb2.file_rename_info',
           });
+        }
+      }
     }
     const ransom = () => new Set(D.filter((d) => d.sig === 'smb-ransom').map((d) => d.sub));
     const noted = ransom();
@@ -1423,8 +1495,8 @@ function finds(x) {
         l.filter((e) => e[0].mk),
         (e) => e[0].op.split('\\').pop().toLowerCase(),
       );
-      for (const [k, y] of f)
-        if (uc(y.map((e) => e[0].op.toLowerCase())).length >= 8)
+      for (const [k, y] of f) {
+        if (uc(y.map((e) => e[0].op.toLowerCase())).length >= 8) {
           hit('smb-ransom', y, {
             sub: y[0][1].a,
             cl0: y[0][1].a,
@@ -1433,6 +1505,8 @@ function finds(x) {
             n: y.length,
             ws: 'smb2.cmd == 5 && smb2.filename contains "' + k.replace(/[^\w .-]/g, '') + '"',
           });
+        }
+      }
     }
     // many files that were already there, changed in a short time. Whoever renames them all has its own finding, with the same evidence
     const known = ransom();
@@ -1491,12 +1565,13 @@ function finds(x) {
     const gs = B.smb.filter((e) => e[0].gs);
     for (const y of group(gs, (e) => byS(e[1])).values()) hit('smb-guest', y, { ws: 'smb2.ses_flags.guest == 1' });
     const ns = B.smb.filter((e) => e[0].sg === 0 && (e[1].nu || x.ntlm.has(e[1])));
-    if (ns.length)
+    if (ns.length) {
       hit('smb-nosign', ns, {
         names: uc(ns.map((e) => nm(e[1].b))),
         n: uc(ns.map((e) => e[1].b)).length,
         ws: 'smb2.sec_mode.sign_required == 0 && smb2.flags.response == 1',
       });
+    }
   }
 
   /* ---- servers of Windows and Linux: what an attack leaves behind, and what stops their work ---- */
@@ -1513,13 +1588,15 @@ function finds(x) {
       }
     };
     const RANK = { out: 0, cb: 1, back: 2, fresh: 3 };
-    for (const e of B.http)
+    for (const e of B.http) {
       if (e[0].out) {
         const q = look.reply(e[1], e[2]);
         const r = q ? q[3] : {};
-        if (e[0].out[1] || r.atk)
+        if (e[0].out[1] || r.atk) {
           add(e[1], [], { how: 'out', err: e[0].out[0], url: r.url ? (r.me + ' ' + r.url).slice(0, 80) : '' }, e[2]);
+        }
       }
+    }
     // the calls that each server makes, in order of time, and when it first called each address
     const from = group(
       tcp.filter((c) => c.synT !== undefined).sort((p, q) => p.synT - q.synT),
@@ -1528,12 +1605,13 @@ function finds(x) {
     const asked = group(dnsTx, (x) => x.c.a);
     const first = new Map();
     const out1 = new Map();
-    for (const [a, l] of from)
+    for (const [a, l] of from) {
       for (const o of l) {
         const k = a + '|' + o.b;
         if (!first.has(k)) first.set(k, o.synT);
         if (!out1.has(a) && !priv(o.b)) out1.set(a, o.synT);
       }
+    }
     const after = (l, t, s) => {
       let lo = 0;
       let hi = l.length;
@@ -1647,7 +1725,7 @@ function finds(x) {
           c.bytes >= 3 * md(f.map((c) => c.bytes)) &&
           (c.t1 - c.t0 >= 30 || c.bytes >= 30000),
       );
-      if (w)
+      if (w) {
         F_('login-won', [w, ...f], {
           sub: w.a + '|' + byS(w),
           cl0: w.a,
@@ -1661,6 +1739,7 @@ function finds(x) {
           on: f[0].t0,
           ws: wip(w.a) + ' && ' + wip(w.b) + ' && tcp.port == ' + w.port,
         });
+      }
     }
     const no = group(
       x.app.filter((e) => e[0].k === 'smb' && e[0].cl === 'logon'),
@@ -1669,7 +1748,7 @@ function finds(x) {
     for (const [k, l] of no) {
       if (l.length < 10) continue;
       const ok = B.smb.find((e) => e[0].in && !e[0].gs && e[1].a + '|' + e[1].b === k && e[2] > l[9][2]);
-      if (ok)
+      if (ok) {
         F_('login-won', uc([ok[1], ...l.map((e) => e[1])]), {
           proof: [ok[2], ...l.map((e) => e[2])],
           sub: k,
@@ -1684,6 +1763,7 @@ function finds(x) {
           on: at(l[0][2]).t,
           ws: 'smb2.cmd == 1 && smb2.flags.response == 1 && ' + wip(ok[1].a) + ' && ' + wip(ok[1].b),
         });
+      }
     }
   }
   // the same challenge in two connections: who is in the middle passes the login on
@@ -1868,7 +1948,7 @@ function finds(x) {
   for (const l of group(
     B.desk.filter((e) => e[1].a !== e[1].b && (e[0].open !== 'rsync' || priv(e[1].b))),
     (e) => byS(e[1]),
-  ).values())
+  ).values()) {
     hit('desk-open', l, {
       sub: byS(l[0][1]),
       what: l[0][0].open,
@@ -1876,6 +1956,7 @@ function finds(x) {
       sev: l.some((e) => !priv(e[1].a) || !priv(e[1].b)) ? 'crit' : undefined,
       ws: wip(l[0][1].b) + ' && tcp.port == ' + l[0][1].port,
     });
+  }
   // the way to the domain: the list in the DNS, and then a controller that answers
   if (!oneway) {
     for (const l of group(
@@ -1888,7 +1969,7 @@ function finds(x) {
       const n = l.reduce((s, x) => s + 1 + x.re, 0);
       const base = { sub: a, cl0: a, dom };
       if (!good) {
-        if (n >= 2 && l.every((x) => x.r || dur - x.t > 2))
+        if (n >= 2 && l.every((x) => x.r || dur - x.t > 2)) {
           F_(
             'dc-none',
             l.map((x) => x.c),
@@ -1903,6 +1984,7 @@ function finds(x) {
               ws: 'dns.qry.name contains "_msdcs" && ' + wip(a),
             },
           );
+        }
         continue;
       }
       const g = look
@@ -1915,7 +1997,7 @@ function finds(x) {
         sum(z, (c) => c.pk.length) >= 2 &&
         g.every((c) => dur - c.t1 > 2) &&
         !quiet.has(g[0].b)
-      )
+      ) {
         F_('dc-none', g, {
           show: z.flatMap((c) => c.pk),
           ...base,
@@ -1925,6 +2007,7 @@ function finds(x) {
           t: g[0].t0,
           ws: wip(a) + ' && (udp.port == 389 || tcp.port in {88, 389})',
         });
+      }
     }
   }
   // updates of the system: name, path, certificate or an error page
@@ -1937,12 +2020,13 @@ function finds(x) {
     const al = new Map(x.alerts.map((e) => [e[0], e[1]]));
     const W = [];
     const ok = [];
-    for (const x of dnsTx)
+    for (const x of dnsTx) {
       if (UP.test(x.q) && x.ty !== 'AAAA') {
         if (x.rc || (!x.r && !oneway && dur - x.t > 2)) W.push([x.c, x.t, 'up.dns', x.q, x.ri ?? x.i[0]]);
       }
+    }
     const web = new Map();
-    for (const h of hev)
+    for (const h of hev) {
       if (is(h[0]) || (h[3].url && WS.test(h[3].url))) {
         const l = web.get(h[0]);
         if (l) {
@@ -1951,7 +2035,8 @@ function finds(x) {
           web.set(h[0], [h]);
         }
       }
-    for (const c of tcp)
+    }
+    for (const c of tcp) {
       if (is(c) || web.has(c)) {
         const h = web.get(c);
         const nmx = host(c) || c.b;
@@ -1969,6 +2054,7 @@ function finds(x) {
           }
         } else if (c.s[1].bytes > 3000 && !c.rst) ok.push([c, c.t1]);
       }
+    }
     for (const l of group(W, (e) => e[0].a).values()) {
       const a = l[0][0].a;
       const t0 = Math.min(...l.map((e) => e[1]));
@@ -2000,15 +2086,16 @@ function finds(x) {
   /* plant floor */
   {
     const l = B.opcua;
-    for (const y of group(l, (e) => byS(e[1])).values())
+    for (const y of group(l, (e) => byS(e[1])).values()) {
       hit('opcua-none', y, { sub: byS(y[0][1]), ws: 'opcua.security.spu contains "None" && ' + wip(y[0][1].b) });
+    }
     const nn = group(
       B.pn.filter((e) => e[0].rsp && e[0].sv === 5 && e[0].name),
       (e) => seg(e) + '|' + e[0].name,
     );
     for (const y of nn.values()) {
       const m = uc(y.map((e) => at(e[2]).sm));
-      if (m.length > 1)
+      if (m.length > 1) {
         hit('pn-name', y, {
           sub: y[0][0].name,
           name: y[0][0].name,
@@ -2016,11 +2103,11 @@ function finds(x) {
           n: m.length,
           ws: 'pn_dcp.suboption_device_nameofstation == "' + y[0][0].name.replace(/[^\w.-]/g, '') + '"',
         });
+      }
     }
     const st = B.pn.filter((e) => e[0].st !== undefined && e[0].st & 1);
-    for (const y of group(st, (e) => at(e[2]).sm).values())
+    for (const y of group(st, (e) => at(e[2]).sm).values()) {
       if (y.length >= 3) {
-        const s = last(y)[0].st;
         hit('pn-stop', y, {
           sub: at(y[0][2]).sm,
           mac: at(y[0][2]).sm,
@@ -2029,9 +2116,10 @@ function finds(x) {
           ws: 'pn_rt.ds_operate == 0 || pn_rt.ds_ok == 0',
         });
       }
+    }
     const STOP = { s7: [0x29], dnp3: [13, 14, 18], bacnet: [17, 20], enip: [5, 7], iec104: [105] };
     const sp = x.otw.filter((e) => STOP[e[0].k] && STOP[e[0].k].includes(e[0].fc));
-    for (const y of group(sp, (e) => e[1].a + '|' + byS(e[1])).values())
+    for (const y of group(sp, (e) => e[1].a + '|' + byS(e[1])).values()) {
       hit('ot-stop', y, {
         sub: y[0][1].a + '|' + byS(y[0][1]),
         cl0: y[0][1].a,
@@ -2047,6 +2135,7 @@ function finds(x) {
             iec104: 'iec60870_asdu.typeid == 105',
           }[y[0][0].k],
       });
+    }
   }
 
   /* web, in the clear or opened by Boss Mode */
@@ -2078,7 +2167,7 @@ function finds(x) {
       const u = path(y[0]);
       const ok = l.find((h) => path(h) === u && h[2] < 400 && h[1] > y[0][1] && h[3].me === y[0][3].me);
       const pw = y.filter((h) => h[3].au === 1 || (h[3].me === 'POST' && h[3].au !== 2));
-      if (pw.length >= 10)
+      if (pw.length >= 10) {
         F_('web-brute', uc(pw.map((h) => h[0])), {
           proof: pw.map((h) => h[1]),
           sub: c.a + '|' + byS(c) + u,
@@ -2090,6 +2179,7 @@ function finds(x) {
           t: at(pw[0][1]).t,
           ws: 'http.response.code in {401, 403} && ' + wip(c.a),
         });
+      }
     }
   }
   for (const l of group(
@@ -2116,7 +2206,7 @@ function finds(x) {
     for (const l of group(
       out.filter((c) => c.port === 445 || c.port === 139),
       (c) => c.a,
-    ).values())
+    ).values()) {
       F_('smb-out', l, {
         sub: l[0].a,
         cl0: l[0].a,
@@ -2125,11 +2215,12 @@ function finds(x) {
         vol: sum(l, (c) => c.s[0].bytes),
         ws: wip(l[0].a) + ' && ' + wip(l[0].b) + ' && tcp.port in {139, 445}',
       });
+    }
     const EXT = /\.(png|jpe?g|gif|bmp|rar|zip|7z|pdf|txt|ico|css)(\?|$)/i;
     const od = B.http
       .map((e) => [...e, look.reply(e[1], e[2])])
       .filter((e) => e[0].odd && !priv(e[1].b) && (KIND2.test(e[0].odd) || (e[3] && EXT.test(e[3][3].url || ''))));
-    for (const l of group(od, (e) => byS(e[1])).values())
+    for (const l of group(od, (e) => byS(e[1])).values()) {
       hit('odd-file', l, {
         sub: byS(l[0][1]),
         cl0: l[0][1].a,
@@ -2137,7 +2228,8 @@ function finds(x) {
         ty: l[0][0].odd,
         ws: 'http.response && ' + wip(l[0][1].b),
       });
-    for (const c of out)
+    }
+    for (const c of out) {
       if (
         !PORTS[c.port] &&
         c.port > 1023 &&
@@ -2148,7 +2240,7 @@ function finds(x) {
         c.s[0].bytes >= 1e5 &&
         c.s[0].bytes >= c.s[1].bytes * 5 &&
         c.s[0].bytes < 1e7
-      )
+      ) {
         F_('odd-up', [c], {
           sub: c.a + '|' + byS(c),
           cl0: c.a,
@@ -2156,11 +2248,13 @@ function finds(x) {
           rec: c.s[1].bytes,
           ws: wip(c.b) + ' && tcp.port == ' + c.port,
         });
+      }
+    }
     const refusedBy = new Set(hev.filter((h) => h[2] >= 400).map((h) => h[0]));
     for (const l of group(
       out.filter((c) => ask(c).host === c.b && c.s[1].bytes >= 5e4 && !refusedBy.has(c)),
       (c) => c.a + '|' + c.b,
-    ).values())
+    ).values()) {
       F_('raw-ip', l, {
         proof: l.map((c) => c.pk.find((i) => said(i, 'me'))),
         sub: l[0].a + '|' + l[0].b,
@@ -2169,6 +2263,7 @@ function finds(x) {
         rec: sum(l, (c) => c.s[1].bytes),
         ws: 'http && ' + wip(l[0].b),
       });
+    }
     /* A public server that signs its own certificate, and a machine that goes on all the same. A browser stops there, and so does a program that checks.
          Equipment and VPNs do it too, so two more signs are asked for: called by its address or with a name that is not in the certificate, a port that
          is not one of TLS, a server that only this machine uses, or a machine that keeps coming back. A resumed session shows no certificate, and counts as coming back. */
@@ -2237,7 +2332,7 @@ function finds(x) {
     for (const l of group(
       out.filter((c) => /PowerShell|CertUtil URL Agent|mshta|cscript|wscript/i.test(ask(c).ua || '')),
       (c) => c.a + '|' + c.b,
-    ).values())
+    ).values()) {
       F_('agent-odd', l, {
         proof: l.map((c) => c.pk.find((i) => said(i, 'ua'))),
         sub: l[0].a + '|' + l[0].b,
@@ -2250,13 +2345,14 @@ function finds(x) {
         url: (l[0].url || '').slice(0, 80),
         ws: 'http.user_agent && ' + wip(l[0].b),
       });
+    }
     const relay = new Set(tcp.filter((c) => c.port === 25 && c.saT !== undefined).map((c) => c.b));
     for (const l of group(
       out.filter((c) => c.port === 25 || c.port === 465 || c.port === 587),
       (c) => c.a,
     ).values()) {
       const h = uc(l.map((c) => c.b));
-      if (h.length >= 8 && !relay.has(l[0].a))
+      if (h.length >= 8 && !relay.has(l[0].a)) {
         F_('mail-fan', l, {
           sub: l[0].a,
           cl0: l[0].a,
@@ -2264,6 +2360,7 @@ function finds(x) {
           names: h.map(nm),
           ws: wip(l[0].a, 'src') + ' && tcp.dstport in {25, 465, 587} && tcp.flags.syn == 1',
         });
+      }
     }
   }
 }

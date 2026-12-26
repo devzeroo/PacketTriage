@@ -156,8 +156,16 @@ function measure(st, b, o, end) {
     const r = desk(st, b, o, end, n, c);
     if (r) return r < 0 ? more() : is(r, Math.min(r, n));
   } // it keeps where it is, so each message is measured once
-  if (c === 5 && n < 16 && st.sync && (n < 2 || !b[o + 1]) && (n < 3 || b[o + 2] < 20) && (n < 5 || b[o + 4] === 0x10))
-    return more(); // DCE/RPC, on any port
+  if (
+    c === 5 &&
+    n < 16 &&
+    st.sync &&
+    (n < 2 || !b[o + 1]) &&
+    (n < 3 || b[o + 2] < 20) &&
+    (n < 5 || b[o + 4] === 0x10)
+  ) {
+    return more();
+  } // DCE/RPC, on any port
   if (c === 5 && isDCE(b, o, end)) {
     const l = le16(b, o + 8);
     const t = b[o + 2];

@@ -32,12 +32,13 @@ function hurt(b) {
       const n = 1 + rnd(40);
       b = Buffer.concat([b.subarray(0, at), b.subarray(at + n)]);
       if (b.length < 30) return b;
-    } else
+    } else {
       b = Buffer.concat([
         b.subarray(0, at),
         Buffer.from(Array.from({ length: rnd(30) }, () => rnd(256))),
         b.subarray(at),
       ]);
+    }
   }
   return b;
 }
@@ -48,15 +49,18 @@ async function more(b, r, fail) {
     const x = await Engine.packet(b, r.cap, p.i);
     if (!x) return fail('packet ' + p.i + ' was read and cannot be found again');
     if (x.ol !== p.len) return fail('packet ' + p.i + ' has ' + x.ol + ' bytes, not ' + p.len);
-    for (const l of Engine.dissect(x.b, x.lt, x.ol))
-      for (const f of l.f)
+    for (const l of Engine.dissect(x.b, x.lt, x.ol)) {
+      for (const f of l.f) {
         if (
           (/^[a-z]+\.[a-z0-9]+$/.test(f[0]) && !I18N.D[f[0]]) ||
           /undefined|NaN|\[object/.test(f[1]) ||
           f[3] < 0 ||
           f[3] + f[4] > x.b.length
-        )
+        ) {
           return fail('field ' + l.n + ' ' + f.join(',') + ' of ' + x.b.length);
+        }
+      }
+    }
   }
   if (r.P.length) {
     const w = Uint32Array.from(r.P, (p) => p.i);
@@ -97,18 +101,21 @@ function maps(r, fail) {
       (e) =>
         !M.N.has(e.a) || !M.N.has(e.b) || !Number.isFinite(e.t0 + e.t1) || (e.by && !(e.by[0] >= 0 && e.by[1] >= 0)),
     )
-  )
+  ) {
     return fail('link of the graph');
-  if ([...Engine.graphPlace(M, p.ids, p.links).values()].some((a) => !a.every(Number.isFinite)))
+  }
+  if ([...Engine.graphPlace(M, p.ids, p.links).values()].some((a) => !a.every(Number.isFinite))) {
     return fail('place in the graph');
+  }
   const s = Engine.geoSum(r, Engine.geoBase(r), () => FR, {});
   const all = (o) => o.out + o.in + o.unk;
   if (
     s.eps.some((e) => !(all(e) >= 0) || all(e) > all(s.tot) || e.n > s.tot.n) ||
     s.tot.n > r.C.length ||
     all(s.tot) > r.C.reduce((n, c) => n + c.bytes, 0)
-  )
+  ) {
     fail('sums of the map');
+  }
 }
 // files that come from other tools or other people
 const RULE =
@@ -173,7 +180,6 @@ function side(base, r, fail) {
   let slow = 0;
   for (let i = 0; i < rounds; i++) {
     const [f, src] = pool[rnd(pool.length)];
-    const s0 = seed;
     const b = hurt(rnd(2) && !f.endsWith('ng') ? ng(src) : src);
     const t0 = Date.now();
     const fail = (m, e) => {
@@ -196,11 +202,12 @@ function side(base, r, fail) {
           break;
         }
       }
-      for (const p of r.P.slice(0, 400))
+      for (const p of r.P.slice(0, 400)) {
         if (BAD.test(Engine.info(p))) {
           fail('broken packet text: ' + Engine.info(p));
           break;
         }
+      }
       if (!Number.isFinite(r.stats.dur) || r.stats.dur < 0) fail('duration ' + r.stats.dur);
       {
         const M = Engine.graphMore(Engine.graph(r), r, []);
@@ -208,8 +215,9 @@ function side(base, r, fail) {
           Engine.graphZones(M, {}),
           Engine.graphPath(r, M),
           Engine.graphZones(Engine.graphDiff(Engine.compare(r, r)), {}),
-        ])
+        ]) {
           if (G) Engine.zonePlace(G, 1100);
+        }
       }
       maps(r, fail);
       if (i % 4 === 0) await more(new Uint8Array(b), r, fail);

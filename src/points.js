@@ -60,13 +60,15 @@ function points(ra, rb) {
       }
       return o;
     };
-    for (const l of freeB.values())
+    for (const l of freeB.values()) {
       for (const x of l) for (const s of sig(x)) (by.get(s) || by.set(s, []).get(s)).push(x);
+    }
     const used = new Set();
     for (const x of left) {
       const n = new Map();
-      for (const s of sig(x))
+      for (const s of sig(x)) {
         for (const y of by.get(s) || []) if (!used.has(y) && y.c.proto === x.c.proto) n.set(y, (n.get(y) || 0) + 1);
+      }
       let best = null;
       let m = 0;
       let tie = false;
@@ -83,11 +85,12 @@ function points(ra, rb) {
         pairs.push([x, best, 1]);
       }
     }
-    for (const [k, l] of freeB)
+    for (const [k, l] of freeB) {
       freeB.set(
         k,
         l.filter((y) => !used.has(y)),
       );
+    }
   }
   // 2. packets of each pair, in each direction
   const conv = [];
@@ -112,11 +115,12 @@ function points(ra, rb) {
         const s = new Set(Q.map((p) => p.id).filter(Boolean));
         let h = 0;
         let n = 0;
-        for (const p of P)
+        for (const p of P) {
           if (p.id) {
             n++;
             if (s.has(p.id)) h++;
           }
+        }
         return n > 0 && h >= n * 0.5;
       })();
       const key = (p, z) =>
@@ -133,15 +137,16 @@ function points(ra, rb) {
       const extra = [];
       const z = { hit, miss, extra, ids, rel };
       const one = [];
-      for (const [u, v] of m.values())
-        if (u.length === v.length)
+      for (const [u, v] of m.values()) {
+        if (u.length === v.length) {
           u.forEach((p, i) => {
             hit.push([p, v[i]]);
             if (u.length === 1) one.push(T(rb, v[i]) - T(ra, p));
           });
-        else if (!u.length) extra.push(...v);
+        } else if (!u.length) extra.push(...v);
         else if (!v.length) miss.push(...u);
         else some.push([z, u, v, d]);
+      }
       z.own =
         one.length >= 3
           ? pq(
@@ -207,7 +212,7 @@ function points(ra, rb) {
       });
     }
     const t = (x, y) => x.t - y.t;
-    for (const o of conv)
+    for (const o of conv) {
       o.dir.forEach((z, d) => {
         z.hit.sort((x, y) => x[0].t - y[0].t);
         z.miss.sort(t);
@@ -215,6 +220,7 @@ function points(ra, rb) {
         z.dl = z.hit.map(([p, q]) => T(rb, q) - T(ra, p));
         for (const v of z.dl) D[d].push(v);
       });
+    }
   }
   const hits = conv.reduce((s, o) => s + o.dir[0].hit.length + o.dir[1].hit.length, 0);
   if (!hits) return { ok: false, convs: [0, A.length, B.length] };
@@ -267,8 +273,9 @@ function points(ra, rb) {
   const drift = (() => {
     if (!two) return null;
     const S = [[], []];
-    for (const o of conv)
+    for (const o of conv) {
       for (const d of [0, 1]) for (const [p, q] of o.dir[d].hit) S[o.w[d] > 0 ? 0 : 1].push([p.t, T(rb, q) - T(ra, p)]);
+    }
     const line = (L) => {
       if (L.length < 30) return null;
       L.sort((x, y) => x[0] - y[0]);
@@ -282,13 +289,14 @@ function points(ra, rb) {
       if (m.length < 3) return null;
       const s = [];
       const part = [[], []];
-      for (let i = 0; i < m.length; i++)
+      for (let i = 0; i < m.length; i++) {
         for (let j = i + 1; j < m.length; j++) {
           const v = (m[j][1] - m[i][1]) / (m[j][0] - m[i][0]);
           s.push(v);
           if (j <= m.length >> 1) part[0].push(v);
           if (i >= (m.length - 1) >> 1) part[1].push(v);
         }
+      }
       return { s: md(s), h: part.map((p) => (p.length ? md(p) : NaN)), n: L.length, span };
     };
     const f = line(S[0]);
@@ -300,8 +308,9 @@ function points(ra, rb) {
       Math.abs(v) < 1e-4 ||
       err > Math.abs(v) * 0.3 ||
       [...f.h, ...g.h].some((h) => !(Math.abs(h - v) <= Math.abs(v) * 0.5))
-    )
+    ) {
       return null;
+    }
     return {
       ppm: Math.round(v * 1e6),
       err: Math.max(1, Math.round(err * 1e6)),
@@ -370,14 +379,16 @@ function points(ra, rb) {
         one((p) => p.ttl),
       );
       if (!d && !turned(o.a, o.b)) {
-        if (o.a.a !== o.b.a || (o.a.cp || 0) !== (o.b.cp || 0))
+        if (o.a.a !== o.b.a || (o.a.cp || 0) !== (o.b.cp || 0)) {
           r.ch.push({ k: 'snat', a: o.a.a + (o.a.cp ? ':' + o.a.cp : ''), b: o.b.a + (o.b.cp ? ':' + o.b.cp : '') });
-        if (o.a.b !== o.b.b || o.a.port !== o.b.port)
+        }
+        if (o.a.b !== o.b.b || o.a.port !== o.b.port) {
           r.ch.push({
             k: 'dnat',
             a: o.a.b + (o.a.port ? ':' + o.a.port : ''),
             b: o.b.b + (o.b.port ? ':' + o.b.port : ''),
           });
+        }
       }
       if (syn.length) {
         ch(
@@ -437,7 +448,7 @@ function points(ra, rb) {
   // changes seen in most conversations describe the equipment, so they are shown once
   const CH = new Map();
   const noPort = (v) => String(v).replace(/^(\d+\.\d+\.\d+\.\d+):\d+$/, '$1');
-  for (const r of rows)
+  for (const r of rows) {
     for (const c of r.ch) {
       const nat = c.k === 'snat' || c.k === 'dnat';
       const k =
@@ -457,6 +468,7 @@ function points(ra, rb) {
       }
       CH.set(k, z);
     }
+  }
   for (const z of CH.values()) {
     z.from = [...z.from];
     if (z.from.length > 1) z.a = '';

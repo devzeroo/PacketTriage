@@ -2108,5 +2108,5 @@ habits('admin-new', first)
 habits('stage-out', take, send)
 habits('peer-odd', take)
 habits('host-risk', calls, sign, first, take, send)
-import plant_net  # the second part: local network, routers, balancers, firewalls, Windows, Linux, mail and the plant floor
-import plant_edge  # and pairs around the limits that the others do not come close to
+import plant_net  # noqa: F401 (the second part: local network, routers, balancers, firewalls, Windows, Linux, mail and the plant floor)
+import plant_edge  # noqa: F401 (and pairs around the limits that the others do not come close to)

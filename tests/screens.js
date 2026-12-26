@@ -472,8 +472,9 @@ const csv = (s) => {
     eq(new Set(c.map((l) => l.length)).size, 1, 'and the columns stay');
     JSON.parse((await get(p, '#grj')).s);
   }
-  for (const e of await p.locator('#grx tr[data-e]').elementHandles())
+  for (const e of await p.locator('#grx tr[data-e]').elementHandles()) {
     await e.$eval('button', (x) => x.click()).catch(() => {});
+  }
   await p.click('#t-global');
   for (const e of await p.locator('#gmx [data-ip] button').all()) await e.click();
   {
@@ -755,8 +756,9 @@ const csv = (s) => {
               !e.getClientRects().length ||
               e.disabled ||
               e.tagName === 'OPTION'
-            )
+            ) {
               continue;
+            }
             const st = getComputedStyle(e);
             if (!/^rgb/.test(st.color)) continue;
             const B = [];
