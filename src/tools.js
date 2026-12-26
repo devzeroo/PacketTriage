@@ -57,7 +57,7 @@ function newCap() {
   $('iff').innerHTML =
     `<option value="">${esc(tr('px.anyif'))}</option>` +
     U.map((i) => `<option value="${i}">${esc(ifName(i))}</option>`).join('');
-  $('xpb').disabled = $('rxa').disabled = !c.files.length;
+  $('xpb').disabled = !c.files.length;
   for (const l of LOGS) l.m = null;
   setMore();
 }
@@ -410,7 +410,6 @@ $('dlx').onclick = (e) => {
     exportBox({ t: () => c.a + ' → ' + ipt(c.b, c.port), convs: new Set([c.id]) });
   }
 };
-$('rxa').onclick = () => exportBox({ t: () => tr('xp.whole'), convs: new Set(), whole: true, anon: true });
 
 /* ---------- the rest of a very large capture ---------- */
 let moSel = null;
@@ -532,11 +531,10 @@ const slotNames = () => {
   const p = cMode === 'pt';
   $('aT').textContent = tr(p ? 'pt.a' : 'm.a');
   $('bT').textContent = tr(p ? 'pt.b' : 'm.b');
-  $('aU').textContent = tr(p ? 'pt.as' : 'm.as');
-  $('bU').textContent = tr(p ? 'pt.bs' : 'm.bs');
-  $('cmd').textContent = tr(p ? 'pt.d' : 'm.d');
-  $('cmt').textContent = tr(p ? 'pt.t' : 'm.t');
-  $('cdm').textContent = tr(p ? 'pt.demo' : 'm.demo');
+  $('cmd').textContent =
+    tr(p ? 'pt.d' : 'm.d') + (cA && cB && cA.demo && cB.demo ? ' ' + tr(p ? 'pt.demo' : 'm.demo') : '');
+  pick('A');
+  pick('B');
   $('ctip').hidden = p;
   for (const b of $('cmm').children) b.setAttribute('aria-pressed', b.dataset.m === cMode);
 };
@@ -589,43 +587,135 @@ async function putBase(s, f, nm) {
   const r = Engine.readBaseline(await f.text());
   if (!r) return no('bl.bad');
   cA = { name: nm, R: r };
-  cLv = null;
   compareView();
   return true;
 }
-REDO.va = () => {
-  validView();
-  const d = $('vab').querySelector('details');
-  if (d) d.open = true;
-};
+REDO.va = () => changed();
+let vS = ''; // fail, degr, pass or other: only the services with this result
+let vI = ''; // the open service
+const vKind = (r) => (['fail', 'degr', 'pass'].includes(r.st) ? r.st : 'other');
+const vKey = (r) => r.proto + '|' + r.ip + '|' + r.port;
 function validView() {
-  valid = valid || Engine.validate(cA.R, cB.R, CRIT);
+  if (!valid) {
+    valid = Engine.validate(cA.R, cB.R, CRIT);
+    vS = vI = '';
+  }
   const v = valid;
-  const q = v.crit.q;
   const L = { pass: 'va.pass', degr: 'va.degr', fail: 'va.fail', none: 'va.nov' }[v.st];
-  const cl = { pass: 'ok', degr: 'warn', fail: 'fail', none: 'na', dim: 'na', gone: 'na', new: 'info' };
+  const cl = { pass: 'ok', degr: '', fail: '', none: 'n' }[v.st];
+  const more = [
+    tr(v.why),
+    v.miss.length && tr('va.miss', { x: v.miss.join(', ') }),
+    v.unsure.length && tr('va.unsure', { x: v.unsure.join(', ') }),
+    v.grave.length && tr('va.grave') + ': ' + v.grave.map((d) => Engine.txt(d).t).join('. ') + '.',
+    cmp.shared && tr(cmp.shared.k, cmp.shared),
+    !cmp.common ? tr('z.nocommond') : tr('z.cover') + (cmp.auto ? ' ' + tr('z.auto') : ''),
+    ...v.notes.map((n) => tr(n[0], n[1])),
+  ].filter(Boolean);
+  const demo = cA.demo && cB.demo;
   $('vab').innerHTML =
-    `<div class="vst ${cl[v.st]}"><b>${esc(tr(L))}</b><p>${esc(tr(v.why))} ${esc(tr('va.cnt', { p: v.n.pass, d: v.n.degr, f: v.n.fail, o: v.n.other }))}.</p>${v.miss.length ? `<p class="fail errm">${esc(tr('va.miss', { x: v.miss.join(', ') }))}</p>` : ''}${v.unsure.length ? `<p>${esc(tr('va.unsure', { x: v.unsure.join(', ') }))}</p>` : ''}${v.grave.length ? `<p class="fail errm">${esc(tr('va.grave'))}: ${esc(v.grave.map((d) => Engine.txt(d).t).join('. '))}.</p>` : ''}</div>
-${tbl(
-  ['va.met', '#va.bef', '#va.aft', '#va.var'],
-  v.sum.map(
-    (s) =>
-      `<tr><td>${esc(Report.label(s.k, q))}<td class="num">${Report.show(s.k, s.a)}<td class="num">${Report.show(s.k, s.b)}<td class="num">${Report.vary(s.k, s.a, s.b)}</tr>`,
-  ),
-)}
-<details ${v.st === 'pass' ? '' : 'open'}><summary>${esc(tr('va.serv'))}: ${v.rows.length}</summary>${tabl(
-      'va',
-      [
-        ['va.serv', (r) => r.name || pn(r.port) || r.ip],
-        ['va.res', (r) => tr('va.s.' + r.st)],
-        ['va.why', (r) => Report.bad(r, q).join(' ')],
-      ],
-      v.rows,
-      (r) =>
-        `<tr class="${cl[r.st]}"><td class="wrap"><b>${esc(r.name || pn(r.port) || r.ip)}</b>${r.need ? ` <span class="tagq">${esc(tr('va.req'))}</span>` : ''}<small class="mono">${esc(ipt(r.ip, r.port))}${r.was ? ' (' + esc(tr('va.was', { x: r.was })) + ')' : ''}</small><td><b style="color:var(--c)">${esc(tr('va.s.' + r.st))}</b><td class="wrap">${Report.bad(r, q).map(esc).join('<br>') || '–'}</tr>`,
-      'pf.none',
-      300,
-    )}</details>${v.notes.map((n) => `<p class="hint in2">${esc(tr(n[0], n[1]))}</p>`).join('')}`;
+    `<div class="bnt ${cl}"><p><b>${esc(tr('bd.m.v', { x: tr(L) }))}</b> ${esc(tr('bd.m.n', { f: v.n.fail, d: v.n.degr, p: v.n.pass, o: v.n.other }))}${demo ? ' ' + esc(tr('bd.m.demo')) : ''}</p><details><summary>${esc(tr('bd.m.why'))}</summary>${more.map((t) => `<p>${esc(t)}</p>`).join('')}</details></div>`;
+  changed();
+}
+// what a service did on one side: its share of conversations that worked, and the measures that went out of the limit
+function side(r, k) {
+  const ok = r.ck.find((c) => c.k === 'ok');
+  if (!ok) return `<span class="mut">${esc(tr((r.st === 'new') === (k === 'a') ? 'l0.none' : 'bd.m.was'))}</span>`;
+  const bad = r.ck.filter((c) => c.k !== 'ok' && (c.st === 'fail' || c.st === 'degr'));
+  // why it stopped, in the words of the diagnosis
+  const c = k === 'b' && ok.st === 'fail' && valid.cmp.cards.find((c) => vKey(c) === vKey(r));
+  const why = c && c.B && c.B.top ? `<small>${esc(tr(c.B.top[0], c.B.top[1]))}</small>` : '';
+  const x = bad.map((c) => `<small>${esc(Report.label(c.k, valid.crit.q))}: ${esc(Report.show(c.k, c[k]))}</small>`);
+  return (
+    (ok[k] == null ? '–' : esc(tr('bd.m.ok', { x: Report.show('ok', ok[k]).replace(/[.,]0+%$/, '%') }))) +
+    why +
+    x.join('')
+  );
+}
+// the measures of the whole capture, against the same limits
+function measure(m) {
+  const c = valid.crit[m.k];
+  if (!c || m.a == null || m.b == null) return ['', Report.vary(m.k, m.a, m.b)];
+  const up = m.b - m.a;
+  if (Report.show(m.k, m.a) === Report.show(m.k, m.b)) return ['ok', tr('bd.m.same')];
+  if (c.pp) {
+    const worse = (m.k === 'ok' ? -up : up) * 100;
+    return worse > c.pp ? ['warn', tr('bd.m.degr')] : worse < 0 ? ['ok', tr('r.better')] : ['', tr('bd.m.in')];
+  }
+  if (up < 0) return ['ok', tr('r.better')];
+  return m.b > m.a * (1 + c.pct / 100) && up > c.abs ? ['warn', tr('bd.m.degr')] : ['', tr('bd.m.in')];
+}
+function changed() {
+  const v = valid;
+  const q = $('vaq').value.trim().toLowerCase();
+  const all = v.n;
+  redraw($('vak'), 'data-s', () => {
+    $('vak').innerHTML = [
+      ['fail', 'fail', all.fail],
+      ['degr', 'warn', all.degr],
+      ['pass', 'plain', all.pass],
+      ['other', 'plain', all.other],
+    ]
+      .map(([k, c, n]) => kpi('data-s', k, c, n, tr('bd.m.' + k), tr('bd.m.' + k + 'd'), vS === k))
+      .join('');
+  });
+  const nameOf = (r) => r.name || pn(r.port) || r.proto;
+  const V = v.rows.filter(
+    (r) =>
+      (!vS || vKind(r) === vS) &&
+      (!q || [nameOf(r), ipt(r.ip, r.port), pn(r.port), r.was, r.proto].join(' ').toLowerCase().includes(q)),
+  );
+  const M = vS || q ? [] : v.sum;
+  $('van0').textContent =
+    V.length < v.rows.length ? tr('bd.of', { k: V.length, n: v.rows.length }) : tr('bd.total', { n: v.rows.length });
+  const cls = { fail: 'fail', degr: 'warn', pass: 'ok' };
+  // the part that worked. A service that is new or gone was not measured on both sides
+  const worked = (r, s) => ((r.ck || []).find((c) => c.k === 'ok') || {})[s];
+  const cols = [
+    ['va.serv', nameOf],
+    ['va.bef', (r) => worked(r, 'a')],
+    ['va.aft', (r) => worked(r, 'b')],
+    ['va.res', (r) => tr('va.s.' + r.st)],
+  ];
+  const P = order('va', cols, V);
+  const row = (r) => {
+    const k = vKey(r);
+    const on = k === vI;
+    const cards = on ? cmp.cards.map((c, i) => [c, i]).filter(([c]) => vKey(c) === k) : [];
+    return `<tr class="go${on ? ' on' : ''}"><td><button data-v="${esc(k)}" aria-expanded="${on}">${esc(nameOf(r))}</button>${r.need ? ` ${tag('', tr('va.req'))}` : ''}<small class="mono">${esc(ipt(r.ip, r.port))}${r.was ? ' (' + esc(tr('va.was', { x: r.was })) + ')' : ''}</small></td><td data-l="${esc(tr('va.bef'))}">${side(r, 'a')}</td><td data-l="${esc(tr('va.aft'))}">${side(r, 'b')}</td><td>${tag(cls[r.st] || '', Report.big(tr('va.s.' + r.st)))}</td></tr>${on ? `<tr class="open"><td colspan="4">${cards.map((x) => card(...x)).join('') || `<p class="mut">${esc(tr(...r.x))}</p>`}</td></tr>` : ''}`;
+  };
+  redraw($('val'), 'data-v', () => {
+    $('val').innerHTML =
+      V.length || M.length
+        ? `<table><thead>${thead(cols, 'va')}</thead><tbody>${(P ? Array.from(P, (i) => V[i]) : V)
+            .slice(0, 300)
+            .map(row)
+            .join('')}</tbody>${
+            M.length
+              ? `<tbody class="sum"><tr><th colspan="4">${esc(tr('bd.m.all'))}</th></tr>${M.map((m) => {
+                  const [c, t] = measure(m);
+                  return `<tr><td>${esc(Report.label(m.k, v.crit.q))}</td><td data-l="${esc(tr('va.bef'))}">${esc(Report.show(m.k, m.a))}</td><td data-l="${esc(tr('va.aft'))}">${esc(Report.show(m.k, m.b))}</td><td>${tag(c, t)}</td></tr>`;
+                }).join('')}</tbody>`
+              : ''
+          }</table>`
+        : `<p class="mut none">${esc(tr('bd.m.none'))}</p>`;
+  });
+}
+$('vaq').oninput = () => changed();
+$('vak').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  vS = vS === b.dataset.s ? '' : b.dataset.s;
+  changed();
+};
+for (const [b, box] of [
+  ['vax', 'vae'],
+  ['vacb', 'vac'],
+]) {
+  $(b).onclick = () => {
+    $(box).hidden = !$(box).hidden;
+    $(b).setAttribute('aria-expanded', !$(box).hidden);
+  };
 }
 function critForm() {
   const f = (id, t, v, st = 'any') =>
@@ -734,20 +824,6 @@ async function demoPts() {
 }
 REDO.pt = () => pointView();
 function pointView() {
-  const slot = (c, N, M, S) => {
-    $(N).textContent = c ? c.name : tr('m.none');
-    $(M).textContent = c ? tr('m.q', { n: c.R.stats.n, c: c.R.C.length, d: c.R.stats.dur }) : tr('m.drop');
-    $(S).className = 'slot' + (c ? ' full' : '');
-  };
-  slot(cA, 'aN', 'aM', 'sA');
-  slot(cB, 'bN', 'bM', 'sB');
-  $('aP').className = cA ? '' : 'pri';
-  $('bP').className = cB ? '' : 'pri';
-  slotKeep();
-  const demo = cA && cB && cA.demo && cB.demo;
-  $('csw').disabled = !cA || !cB;
-  $('cdm').hidden = !demo;
-  $('cexb').hidden = !!(cA && cB);
   $('cres').hidden = true;
   $('bC').textContent = '';
   const O = $('ptr');
@@ -1222,45 +1298,6 @@ $('gef').onchange = (e) => {
   e.target.value = '';
   geoAdd(F);
 };
-
-/* ---------- timeline in the diagnosis ---------- */
-function lineCard() {
-  const all = events(false).length < 5;
-  const E = events(all);
-  $('tlc').hidden = E.length < 2;
-  if (E.length < 2) return;
-  $('tlp').textContent = tr('tl.god', { n: E.length, a: sec(E[0].t), b: sec(E[E.length - 1].t) });
-  const L = E.length > 80 ? E.filter((e) => e.sev !== 'info').slice(0, 80) : E;
-  $('tls').innerHTML = L.map(
-    (e, i) =>
-      `<button class="${e.sev === 'crit' ? 'fail' : e.sev}" data-k="${esc(e.k)}" style="left:${Math.max(0, Math.min(100, (e.t / dur) * 100)).toFixed(2)}%" title="${esc(sec(e.t) + ' · ' + e.title)}" aria-label="${esc(sec(e.t) + ' · ' + e.title)}"></button>`,
-  ).join('');
-  lineCard.all = all;
-}
-const toLine = (k) => {
-  sV = 'tl';
-  sN = Math.max(sN, k ? EVS.length + 100 : 100);
-  tAll = lineCard.all;
-  go('security');
-  security();
-  if (k) {
-    const i = EVS.findIndex((e) => e.k === k);
-    const x = $('scb').querySelector(`[data-e="${i}"]`);
-    if (x) {
-      x.scrollIntoView({ block: 'center' });
-      x.classList.add('flash');
-      setTimeout(() => x.classList.remove('flash'), 1800);
-    }
-  }
-};
-$('tlg').onclick = () => toLine();
-$('tls').onclick = (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  const d = R.D.find((d) => dKey(d) === b.dataset.k);
-  if (d) openCase(d.id, innerWidth <= 1000);
-  else toLine(b.dataset.k);
-}; // a case opens here, and the rest is in the timeline
 
 /* ---------- texts of these views ---------- */
 function toolTexts() {

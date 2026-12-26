@@ -26,6 +26,7 @@ const ok = (c, m) => {
 const DIST = path.join(__dirname, '..', 'dist');
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'pt-cp-'));
 const { line, cap } = require('./content-case.js');
+const save = require('./save.js');
 const EX = path.join(__dirname, '..', 'examples', 'after-change.pcap');
 const TIE = path.join(T, 'after-tie.pcap');
 const shots = process.argv[2];
@@ -127,8 +128,9 @@ const shots = process.argv[2];
     // from the other cause to its case, and the same explanation in the case of the effect
     await x.locator('ul .lk').first().click();
     await p.locator('#dc .h').waitFor();
-    ok(/amqp/.test(await p.innerText('#dc .h')), 'the other cause opens its case');
+    ok(/amqp/i.test(await p.innerText('#dc .note')), 'the other cause opens its case');
     await p.locator('#dl [data-d]', { hasText: 'HTTP 500' }).first().click();
+    await p.click('#dc [data-part=more] summary');
     ok(
       /Probable effect of:/.test(await p.innerText('#dc')) && (await p.locator('#dc details.hy').count()) === 1,
       'the case explains itself too',
@@ -139,7 +141,7 @@ const shots = process.argv[2];
       ['md', /## Root cause[\s\S]+Where to capture next/],
       ['json', /"root_cause_hypotheses": \{\s+"schema": "packettriage-causes\/1"/],
     ]) {
-      const [d] = await Promise.all([p.waitForEvent('download'), p.click(`#rx [data-f=${f}]`)]);
+      const d = await save(p, f);
       const F = path.join(T, 'r.' + f);
       await d.saveAs(F);
       ok(re.test(fs.readFileSync(F, 'utf8')), 'in the report: ' + f);

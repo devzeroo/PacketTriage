@@ -72,28 +72,36 @@ function mute(count) {
       await p.setInputFiles('#filei', f);
       await p.waitForFunction((f) => document.querySelector('#fname').textContent === f, path.basename(f));
     };
-    const start = () => p.innerText('#dvs');
     await open(path.join(__dirname, '../examples/intrusion-exercise.pcap'));
     ok((await p.evaluate(() => location.hash)) === '#diagnosis', 'a capture opens in the Diagnosis');
+    const from = p.locator('#dc [data-ins]');
     ok(
-      /Several steps that resemble an attack: 192\.168\.10\.57/.test(await start()),
-      'the incident is the place to start: ' + (await start()),
+      /Several steps that resemble an attack: 192\.168\.10\.57/.test(await from.innerText()),
+      'the first case belongs to the incident: ' + (await from.innerText()),
     );
-    ok(/^Security/.test(await p.innerText('#dl')), 'and its signs are the first cases');
-    await p.click('#dvs .pri');
+    ok(/\bsec\b/.test(await p.locator('.ci').first().getAttribute('class')), 'and its signs are the first cases');
+    await from.click();
     ok(
       (await p.locator('[data-inc].open').count()) === 1 && (await p.evaluate(() => location.hash)) === '#security',
-      'the button opens the incident',
+      'and opens it',
     );
     await open(path.join(__dirname, '../examples/office-incident.pcap'));
     ok((await p.evaluate(() => location.hash)) === '#security', 'who chose another screen stays there');
     await p.click('#t-diagnosis');
-    const first = await p.innerText('#dvs .big');
-    ok(
-      first === (await p.innerText('#dc h2')) && first === (await p.locator('.ci b').first().innerText()),
-      'the card, the list and the open case agree: ' + first,
-    );
-    ok((await p.locator('#dvs .then .lk').count()) === 2, 'and what comes next');
+    const first = await p.locator('.ci b').first().innerText();
+    ok(first === (await p.innerText('#dc h2')), 'the first of the list is the open case: ' + first);
+    // the cards on top cut the list, and their numbers are the cases that it shows
+    for (const k of ['crit', 'warn', 'sec']) {
+      const c = p.locator(`#dvn [data-g=${k}]`);
+      if (await c.isDisabled()) continue;
+      const n = +(await c.locator('b').innerText());
+      await c.click();
+      ok((await p.locator('#dl .ci').count()) === n, `the card ${k} shows its ${n} cases`);
+      await c.click();
+    }
+    await p.fill('#dq', 'zzzz');
+    ok((await p.locator('#dl .ci').count()) === 0, 'a search with no result');
+    await p.fill('#dq', '');
     fs.writeFileSync(path.join(T, 'mute.pcap'), mute(700));
     await open(path.join(T, 'mute.pcap'));
     ok((await p.locator('.ci').count()) === 200, '200 cases at a time');
@@ -106,10 +114,9 @@ function mute(count) {
       'the arrows turn the page',
     );
     await p.click('#t-signatures');
-    ok((await p.locator('#sgl .hr').count()) < 200, 'a signature shows its first findings');
-    await p.locator('#sgl .sgh summary').first().click();
-    await p.locator('#sgl [data-sgn]').first().click();
-    ok((await p.locator('#sgl .hr').count()) > 200, 'and more when asked');
+    ok((await p.locator('#sgd [data-dx]').count()) < 200, 'a signature shows its first findings');
+    await p.click('#sgd [data-sgn]');
+    ok((await p.locator('#sgd [data-dx]').count()) > 200, 'and more when asked');
     // what the person declares about the network
     await open(path.join(__dirname, 'captures', 'scan-host.pcap'));
     await p.click('#t-diagnosis');
@@ -152,10 +159,10 @@ function mute(count) {
     await p.click('#t-diagnosis');
     await p.evaluate(() => scrollTo(0, 0));
     const y = await p.evaluate(() => [
-      document.querySelector('#dvn').getBoundingClientRect().top,
+      document.querySelector('#dvn').getBoundingClientRect().bottom,
       document.documentElement.scrollWidth,
     ]);
-    ok(y[0] < 360 && y[1] <= 390, 'on a phone the answer is near the top: ' + y);
+    ok(y[0] < 844 && y[1] <= 390, 'on a phone the four numbers are on the first screen: ' + y);
     ok(!err.length, 'no errors in the page: ' + err);
   } catch (e) {
     ok(false, e.stack);

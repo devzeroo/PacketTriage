@@ -165,6 +165,7 @@ export default [
         GEODB: 'readonly',
         DEMO: 'readonly',
         OUI: 'readonly',
+        CODES: 'readonly',
         aiDemo: 'readonly',
       },
     },

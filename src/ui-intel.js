@@ -803,12 +803,12 @@ I18N.add({
   'q.s.inconsistent': ['Contradictory', 'Com contradição', 'Con contradicción'],
   'q.s.not_measured': ['Cannot be measured', 'Não dá para medir', 'No se puede medir'],
   'q.s.not_applicable': ['Does not apply', 'Não se aplica', 'No se aplica'],
-  'q.k.file': ['File', 'Arquivo', 'Archivo'],
+  'q.k.file': ['File structure', 'Estrutura do arquivo', 'Estructura del archivo'],
   'q.k.capture': ['Missing packets', 'Pacotes que faltam', 'Paquetes que faltan'],
   'q.k.time': ['Time', 'Horário', 'Hora'],
   'q.k.direction': ['Both sides', 'Os dois lados', 'Ambos lados'],
   'q.k.content': ['Readable content', 'Conteúdo legível', 'Contenido legible'],
-  'q.k.tcp': ['TCP content put together', 'Conteúdo TCP remontado', 'Contenido TCP recompuesto'],
+  'q.k.tcp': ['TCP reassembly', 'Remontagem do TCP', 'Reensamblado TCP'],
   'q.k.origin': ['Origin', 'Origem', 'Origen'],
   'q.file.supported': [
     'The file was read without errors in its structure.',
@@ -1014,23 +1014,6 @@ I18N.add({
   ],
   'q.see': ['See which ones', 'Ver quais', 'Ver cuáles'],
   'q.go': ['See the quality of the evidence', 'Ver a qualidade da evidência', 'Ver la calidad de la evidencia'],
-  'g1.parts': [
-    'Of these, {n#was#were} evaluated only in part.',
-    'Dessas, {n#foi avaliada#foram avaliadas} só em parte.',
-    'De estas, {n#se evaluó#se evaluaron} solo en parte.',
-  ],
-  'g1.part': ['In part', 'Em parte', 'En parte'],
-  'g1.partl': ['Evaluated in part', 'Avaliada em parte', 'Evaluada en parte'],
-  'g1.partn': [
-    '{n} evaluated only in part',
-    '{n#avaliada#avaliadas} só em parte',
-    '{n#evaluada#evaluadas} solo en parte',
-  ],
-  'g1.partd': [
-    'The answer of these signatures stands on a part of the traffic. This is checked in the signatures that depend on a missing answer, on time or on readable content.',
-    'A resposta destas assinaturas vale para uma parte do tráfego. A conferência é feita nas que dependem de falta de resposta, de tempo ou de conteúdo legível.',
-    'La respuesta de estas firmas vale para una parte del tráfico. Se comprueba en las que dependen de una respuesta que falta, del tiempo o de contenido legible.',
-  ],
   'ic.t': ['Correlated incidents', 'Incidentes correlacionados', 'Incidentes correlacionados'],
   'ic.d': [
     'Signs of the same host, close in time, that together resemble a known story. It is a hypothesis to check, not a proof of intrusion.',
@@ -1582,7 +1565,7 @@ I18N.add({
     'Ninguna apertura TLS en esta captura',
   ],
   // reports
-  'rx.t': ['Evidence and reports', 'Evidência e relatórios', 'Evidencia e informes'],
+  'rx.t': ['Evidence & reports', 'Evidência e relatórios', 'Evidencia e informes'],
   'rx.d': [
     'Identify the case, keep your notes and export. The original file is only read, never changed.',
     'Identifique o caso, guarde as suas anotações e exporte. O arquivo original só é lido, nunca alterado.',
@@ -1617,9 +1600,9 @@ I18N.add({
   ],
   'rp.marks': ['Bookmarks and notes', 'Marcações e anotações', 'Marcas y notas'],
   'rp.nomark': [
-    'Nothing marked yet. Use Bookmark and Note in the timeline, in Security.',
-    'Nada marcado ainda. Use Marcar e Anotar na linha do tempo, em Segurança.',
-    'Nada marcado todavía. Use Marcar y Anotar en la línea de tiempo, en Seguridad.',
+    'Nothing marked yet. Use Add to evidence in a case, or Bookmark and Note in the timeline.',
+    'Nada marcado ainda. Use Adicionar à evidência em um caso, ou Marcar e Anotar na linha do tempo.',
+    'Nada marcado todavía. Use Agregar a la evidencia en un caso, o Marcar y Anotar en la línea de tiempo.',
   ],
   'rp.un': ['Remove', 'Remover', 'Quitar'],
   'rp.back': [

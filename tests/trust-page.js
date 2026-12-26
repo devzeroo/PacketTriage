@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const { B, line, talk, dgram, cap } = require('./content-case.js');
+const save = require('./save.js');
 let pw;
 try {
   pw = require('playwright');
@@ -102,7 +103,7 @@ fs.writeFileSync(
     };
     const tab = (t) => p.evaluate((t) => document.querySelector('#t-' + t).click(), t);
     const down = async (k) => {
-      const [d] = await Promise.all([p.waitForEvent('download'), p.click(`#rx [data-f=${k}]`)]);
+      const d = await save(p, k);
       const f = path.join(T, 'r.' + k);
       await d.saveAs(f);
       return fs.readFileSync(f, 'utf8');

@@ -7,6 +7,7 @@ try {
   pw = require('/opt/node22/lib/node_modules/playwright');
 }
 const path = require('path');
+const save = require('./save.js');
 const X = path.join(__dirname, '..', 'examples', 'boss-mode-exercise');
 const PAGE = 'file://' + path.join(__dirname, '..', 'dist', 'index.html');
 let bad = 0;
@@ -71,8 +72,7 @@ const eq = (a, b, m) => {
     'the note on the screen',
   );
   await p.click('#t-reports');
-  const f = p.waitForEvent('download');
-  await p.locator('#p-reports button.pri').first().click();
+  const f = save(p, 'html');
   const html = require('fs').readFileSync(await (await f).path(), 'utf8');
   eq([/Boss Mode/.test(html), /NSA Mode/.test(html)], [true, false], 'the report');
   await p.click('#cyb');

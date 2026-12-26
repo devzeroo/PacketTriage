@@ -420,7 +420,7 @@ function roots() {
         R,
         X.hypotheses.roots.find((r) => r.root === t.root),
       );
-      return `<article class="rt ${d.sev}"><div><h3>${esc(tr(first ? 'rc.first' : 'rc.cause'))}<time>${esc(sec(d.on))}</time></h3><p class="big">${btn(t.root)}</p><p class="mut">${esc(x.w)}</p><p class="mut">${esc(tr(d.conf))}</p>${x.x[0] ? `<div class="do"><h3>${esc(tr('rc.check'))}</h3><p>${rich(esc(x.x[0]))}</p></div>` : ''}<div class="cn"><h3>${esc(tr('cn.t'))}</h3><p>${esc(nx.text)}</p>${nx.cmd ? `<p>${rich('`' + esc(nx.cmd) + '`', 1)}</p>` : ''}</div><p class="mut">${esc(Report.impactOf(R, t, sec))} ${esc(
+      return `<article class="rt ${d.sev}" data-root="${t.root}"><div><h3>${esc(tr(first ? 'rc.first' : 'rc.cause'))}<time>${esc(sec(d.on))}</time></h3><p class="big">${btn(t.root)}</p><p class="mut">${esc(x.w)}</p><p class="mut">${esc(tr(d.conf))}</p>${x.x[0] ? `<div class="do"><h3>${esc(tr('rc.check'))}</h3><p>${rich(esc(x.x[0]))}</p></div>` : ''}<div class="cn"><h3>${esc(tr('cn.t'))}</h3><p>${esc(nx.text)}</p>${nx.cmd ? `<p>${rich('`' + esc(nx.cmd) + '`', 1)}</p>` : ''}</div><p class="mut">${esc(Report.impactOf(R, t, sec))} ${esc(
         t.steps
           .map((s) => tr('ri.' + s))
           .slice(0, 2)
@@ -558,6 +558,7 @@ function settle() {
 }
 const badgeR = () => {
   $('bR').textContent = (K && K.marks.size) || '';
+  starred();
 };
 const VERS = () => ({
   sigs: Engine.SIGS.length,
@@ -1196,13 +1197,18 @@ function reports() {
     if (document.activeElement !== $(i)) $(i).value = K[k];
   }
   const V = VERS();
-  const row = (k, v) => (v ? `<dt>${esc(tr(k))}</dt><dd>${v}</dd>` : '');
+  const row = (k, v) => (v ? kv(k, v) : '');
   const t0 = utc(0);
   const t1 = utc(R.stats.dur);
+  const hash = esc(K.sha || (K.bad ? tr('ev.nohash') : tr('ev.hashing', { p: Math.round(K.p * 100) })));
   $('evl').innerHTML =
     row('ev.file', esc(K.name)) +
-    row('ev.size', K.size ? esc(size(K.size)) + ` <small>(${nf(K.size)} B)</small>` : '') +
-    `<dt>SHA-256</dt><dd class="mono" id="evs">${esc(K.sha || (K.bad ? tr('ev.nohash') : tr('ev.hashing', { p: Math.round(K.p * 100) })))}</dd>` +
+    row('ev.size', K.size ? `${nf(K.size)} B` : '') +
+    row('ev.engine', esc(VERSION + ' · ' + tr('ev.sigs', { n: V.sigs }))) +
+    `<div><dt>SHA-256</dt><dd class="mono">${K.sha ? `${K.sha.slice(0, 16)}… <button class="lk" id="evc">${esc(tr('x.copy'))}</button>` : hash}</dd></div>` +
+    kv('bd.r.frames', esc(nf(R.stats.n)));
+  $('evo').innerHTML =
+    `<div><dt>SHA-256</dt><dd class="mono" id="evs">${hash}</dd></div>` +
     (K.parts
       ? row(
           'ev.parts',
@@ -1214,22 +1220,20 @@ function reports() {
     row('ev.mod', K.mod ? esc(K.mod.replace('T', ' ').replace('Z', ' UTC')) : '') +
     row('ev.first', esc(t0)) +
     row('ev.last', t0 ? esc(t1) : '') +
-    row('ev.count', esc(nf(R.stats.n))) +
-    row('ev.engine', esc('PacketTriage ' + VERSION + ', ' + tr('ev.sigs', { n: V.sigs }))) +
-    `<dt>${esc(tr('ev.rules'))}</dt><dd class="mono">${V.sha}</dd>`;
+    row('ev.rules', `<span class="mono">${V.sha}</span>`);
   {
     const m = R.sigs.filter((s) => s.part).length;
+    const open = new Set([...$('evqb').querySelectorAll('details[open]')].map((x) => x.dataset.k));
+    const cls = { supported: 'ok', limited: 'warn', inconsistent: 'fail' };
     $('evqb').innerHTML =
       Report.points7(R)
         .map(
           (d) =>
-            `<div class="ql ${d.s}"><i></i><h3>${esc(d.name)}<small>${esc(d.state)}</small></h3><div><p>${esc(d.say)}</p>${d.why.length ? `<ul>${d.why.map((w) => `<li>${esc(nick(w))}</li>`).join('')}</ul>` : ''}${d.more.map((w) => `<p class="mut">${esc(nick(w))}</p>`).join('')}</div></div>`,
+            `<details class="ql" data-k="${d.k}" ${open.has(d.k) ? 'open' : ''}><summary><span>${esc(d.name)}</span>${tag(cls[d.s] || '', d.state)}</summary><p>${esc(d.say)}</p>${d.why.length ? `<ul>${d.why.map((w) => `<li>${esc(nick(w))}</li>`).join('')}</ul>` : ''}${d.more.map((w) => `<p class="mut">${esc(nick(w))}</p>`).join('')}</details>`,
         )
-        .join('') +
-      (m
-        ? `<p class="in2">${esc(tr('q.sigs', { n: m }))} <button class="lk" id="evqs">${esc(tr('q.see'))}</button></p>`
-        : '');
+        .join('') + `<div class="ql"><span>${esc(tr('bd.r.part'))}</span>${tag(m ? 'warn' : 'ok', nf(m))}</div>`;
   }
+  exportForm();
   const M = [...K.marks].sort((a, b) => a[1].t - b[1].t);
   $('rm').innerHTML =
     M.map(
@@ -1245,13 +1249,15 @@ function reports() {
     )
     .join('');
 }
-$('evqb').onclick = (e) => {
-  if (e.target.id !== 'evqs') return;
+$('evl').onclick = (e) => {
+  if (e.target.id === 'evc') copy(K.sha, e.target);
+};
+$('evqs').onclick = () => {
+  const some = R.sigs.some((s) => s.part);
   go('signatures');
-  sgC = '';
-  $('sgq').value = '';
-  sgSet('part');
-  $('sg').scrollIntoView();
+  sgC = $('sgq').value = '';
+  sgSet(some ? 'part' : '');
+  $('sgt').scrollIntoView();
 };
 for (const [i, k] of [
   ['rn', 'num'],
@@ -1409,30 +1415,33 @@ const mdReport = () =>
   '\n\n**' +
   Report.mdText(verdictText()) +
   '**\n\n' +
-  Report.md(Report.startHere(R)) +
+  (xOnly ? Report.mdText(scopeText()) + '\n' : Report.md(Report.startHere(R))) +
   '\n' +
-  Report.inOrder(R)
+  picked(Report.inOrder(R))
     .map((d, i) => {
       const x = Engine.txt(d);
       const T = (t) => Report.mdText(t, 1);
       return `## ${i + 1}. [${tr('sv.' + d.sev)}] ${T(x.t)}\n\n- ${tr('rp.n')}: ${nf(d.n)}, ${sec(d.t)}\n- ${tr('rp.e')}: ${T(x.w)}\n- ${tr('ty.t')}: ${tr('ty.' + typeOf(d))}\n- ${tr('rp.k')}: ${T([tr(d.conf), ...x.up, ...x.dn].join('. '))}\n- ${tr('bs.t')}: ${T(Report.basisText(R, d))}\n- ${tr('d.cause')}: ${T(x.c.join('; '))}\n- ${tr('d.next')}: ${T(x.x.join('; '))}\n- ${tr('d.ws')}: ${Report.mdCode(d.ws)}\n`;
     })
     .join('\n') +
-  ((t) => (t ? '\n## ' + tr('rc.t') + '\n\n' + Report.md(t) : ''))(Report.causes(R, sec)) +
-  (R.incidents.list.length ? '\n## ' + tr('ic.t') + '\n\n' + Report.md(Report.incidents(R, sec, incRev)) : '') +
+  ((t) => (t ? '\n## ' + tr('rc.t') + '\n\n' + Report.md(t) : ''))(xOnly ? '' : Report.causes(R, sec)) +
+  (!xOnly && R.incidents.list.length
+    ? '\n## ' + tr('ic.t') + '\n\n' + Report.md(Report.incidents(R, sec, incRev))
+    : '') +
   '\n## ' +
   tr('q.t') +
   '\n\n' +
   Report.md(Report.quality(R)) +
-  crMd() +
+  (xOnly ? '' : crMd()) +
   SIGN();
+const evidenceEvents = () => events(true).filter((e) => !xOnly || K.marks.has(e.k));
 function htmlReport() {
   const T = (h, r) =>
     r.length
       ? `<table><thead><tr>${h.map((x) => `<th>${esc(tr(x))}</th>`).join('')}</tr></thead><tbody>${r.map((x) => `<tr>${x.map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`
       : '';
   const S = (k, b) => (b ? `<section><h2>${esc(tr(k))}</h2>${b}</section>` : '');
-  const E = events(true);
+  const E = evidenceEvents();
   const dl = (a) =>
     '<dl>' +
     a
@@ -1466,12 +1475,10 @@ ${S(
   ]) + ($('notes').hidden ? '' : `<p>${esc($('notes').textContent.replaceAll('NSA Mode', 'Boss Mode'))}</p>`),
 )}
 ${S('q.t', Report.quality(R, true))}
-${S('rc.t', Report.causes(R, sec))}
-${S('ic.t', Report.incidents(R, sec, incRev))}
-${Report.startHere(R)}
+${xOnly ? `<p><b>${esc(scopeText())}</b></p>` : S('rc.t', Report.causes(R, sec)) + S('ic.t', Report.incidents(R, sec, incRev)) + Report.startHere(R)}
 ${S(
   'd.list',
-  Report.inOrder(R)
+  picked(Report.inOrder(R))
     .map((d, i) => {
       const x = Engine.txt(d);
       return `<article><h3><span class="${d.sev}">${esc(tr('sv.' + d.sev))}</span> ${i + 1}. ${esc(x.t)}</h3><p>${esc(x.w)}</p><p class="mut">${esc([tr('ty.t') + ': ' + tr('ty.' + typeOf(d)), tr(d.conf), ...x.up, ...x.dn].join('. '))}</p><p class="mut">${esc(Report.basisText(R, d))}</p><p>${esc(tr('d.next'))}: ${rich(esc(x.x.join('; ')))}</p>${
@@ -1500,7 +1507,7 @@ ${S(
 )}
 ${S(
   'sc.io',
-  IO
+  IO && !xOnly
     ? `<p>${esc(tr('io.read', { n: IO.list.length, f: IO.fmt, x: IO.name }))} <code>SHA-256 ${IO.sha}</code></p>` +
         (T(
           ['io.ind', 'io.where', 'ex.hosts', 'ex.first'],
@@ -1517,7 +1524,7 @@ ${S(
   'as.t',
   T(
     ['as.host', 'as.name', 'as.role', 'as.os', 'as.mac', 'as.sv', 'cv.vol'],
-    R.hosts.list.slice(0, 200).map((h) => [
+    (xOnly ? [] : R.hosts.list).slice(0, 200).map((h) => [
       esc(h.ip),
       esc(h.nm),
       esc(h.role.map((r) => tr('ro.' + r)).join(', ')),
@@ -1537,7 +1544,7 @@ ${S(
   'sc.ex',
   T(
     ['ex.dest', 'as.name', 'ex.first', 'ex.last', 'ex.hosts', 'ex.up', 'ex.dn'],
-    R.hunt.ext
+    (xOnly ? [] : R.hunt.ext)
       .slice(0, 200)
       .map((x) => [
         esc(x.ip) +
@@ -1551,11 +1558,11 @@ ${S(
         size(x.dn),
       ]),
   ) +
-    (R.hunt.ext.length && GEO.length
+    (!xOnly && R.hunt.ext.length && GEO.length
       ? `<p class="mut">${esc(tr('geo.on', { x: GEO.map((g) => g.nm + (g.built ? ' (' + I18N.date(g.built) + ')' : '')).join(', ') }))}. ${geoBy()}</p>`
       : ''),
 )}
-${S('cr.tab', crHtml(T))}
+${S('cr.tab', xOnly ? '' : crHtml(T))}
 ${S(
   'rp.log',
   T(
@@ -1653,7 +1660,7 @@ const FILES = {
           'basis',
           'packets',
         ],
-        ...events(true).map((e) => [
+        ...evidenceEvents().map((e) => [
           e.t.toFixed(6),
           iso(e.t),
           e.sev,
@@ -1719,21 +1726,76 @@ const FILES = {
       ]),
   ],
 };
-$('rx').onclick = (e) => {
-  const b = e.target.closest('[data-f]');
-  if (!b || !R || !K) return;
-  const [fn, ty, mk] = FILES[b.dataset.f];
-  const text = mk();
-  const f =
+// what leaves this page is chosen, looked at and only then saved
+const FORMATS = ['html', 'pdf', 'json', 'md', 'time', 'hosts', 'ext', 'anon'];
+const SCOPED = new Set(['html', 'pdf', 'md', 'time']); // the ones that can carry only the marked evidence
+let xOnly = false;
+let ready = null; // the file under review
+const marked = () => R.D.filter((d) => K.marks.has(dKey(d))).length;
+// what goes in the report: every finding, or only the ones that the person marked
+const picked = (L) => (xOnly ? L.filter((d) => K.marks.has(dKey(d))) : L);
+const scopeText = () => (xOnly ? tr('bd.r.only', { n: marked() }) : tr('bd.r.all'));
+function exportForm() {
+  const f = $('rxf').value || 'json';
+  const s = $('rxs').value;
+  $('rxf').innerHTML = FORMATS.map(
+    (k) =>
+      `<option value="${k}" ${k === 'anon' && !R.cap.files.length ? 'disabled' : ''}>${esc(tr('rx.' + k))}</option>`,
+  ).join('');
+  $('rxf').value = f;
+  const n = marked();
+  const can = SCOPED.has(f) && n;
+  $('rxs').innerHTML =
+    `<option value="all">${esc(tr('bd.r.all'))}</option><option value="only" ${can ? '' : 'disabled'}>${esc(tr('bd.r.only', { n }))}</option>`;
+  $('rxs').value = s === 'only' && can ? 'only' : 'all';
+}
+function closeReview() {
+  ready = null;
+  $('rxv').hidden = true;
+}
+$('rxf').onchange = $('rxs').onchange = () => {
+  closeReview();
+  exportForm();
+};
+$('rxg').onclick = () => {
+  if (!R || !K) return;
+  const k = $('rxf').value;
+  if (k === 'anon') return exportBox({ t: () => tr('xp.whole'), convs: new Set(), whole: true, anon: true });
+  const [fn, type, make] = FILES[k];
+  xOnly = $('rxs').value === 'only';
+  let text;
+  const scope = scopeText();
+  try {
+    text = make();
+  } finally {
+    xOnly = false;
+  }
+  const file =
     name
       .replace(/\.(pcapng|pcap|cap|gz)+$/gi, '')
       .replace(/[^\w.-]+/g, '_')
       .slice(0, 60) +
     '-' +
     fn;
-  save(f, new Blob([text], { type: ty }), b, 'rx.' + b.dataset.f);
-  if (b.dataset.f === 'json') dirty = false;
-  log('lg.exp', { x: f, h: typeof text === 'string' ? Hash.text(text) : Hash.bytes(text) });
+  const blob = new Blob([text], { type });
+  const sha = typeof text === 'string' ? Hash.text(text) : Hash.bytes(text);
+  ready = { k, file, blob, sha };
+  $('rxv').innerHTML =
+    `<h3>${esc(tr('bd.r.review'))}</h3><dl class="bkv">${kv('ev.file', esc(file))}${kv('ev.size', nf(blob.size) + ' B')}${kv('bd.r.scope', esc(scope))}${kv('bd.r.has', esc(tr('bd.r.h.' + k)))}<div><dt>SHA-256</dt><dd class="mono">${sha}</dd></div></dl><div class="acts"><button class="pri" data-save>${esc(tr('bd.r.save'))}</button><button data-no>${esc(tr('bd.r.no'))}</button></div>`;
+  $('rxv').hidden = false;
+  $('rxv').querySelector('[data-save]').focus({ preventScroll: true });
+  $('rxv').scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+};
+$('rxv').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b || !ready) return;
+  if (b.dataset.no !== undefined) {
+    closeReview();
+    return $('rxg').focus();
+  }
+  save(ready.file, ready.blob, b, 'bd.r.save');
+  if (ready.k === 'json') dirty = false;
+  log('lg.exp', { x: ready.file, h: ready.sha });
 };
 // brings back notes and bookmarks from a manifest, only onto the same file
 // The manifest has to be as it was exported. If it was edited, the person decides, and the log says so
@@ -1813,7 +1875,6 @@ function intel(fresh) {
   perfV();
   security();
   reports();
-  lineCard();
   views();
   Inv.refresh();
   Atlas.refresh();

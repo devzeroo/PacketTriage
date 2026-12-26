@@ -290,7 +290,7 @@ I18N.add({
     'As duas capturas não têm nenhum serviço em comum.',
     'Las dos capturas no tienen ningún servicio en común.',
   ],
-  'va.s.pass': ['passed', 'aprovado', 'aprobado'],
+  'va.s.pass': ['approved', 'aprovado', 'aprobado'],
   'va.s.degr': ['degraded', 'piorou', 'empeoró'],
   'va.s.fail': ['failed', 'reprovado', 'reprobado'],
   'va.s.new': ['new', 'novo', 'nuevo'],
@@ -469,8 +469,6 @@ I18N.add({
   ],
   'pt.a': ['Point A', 'Ponto A', 'Punto A'],
   'pt.b': ['Point B', 'Ponto B', 'Punto B'],
-  'pt.as': ['such as next to the client', 'por exemplo, perto do cliente', 'por ejemplo, cerca del cliente'],
-  'pt.bs': ['such as next to the server', 'por exemplo, perto do servidor', 'por ejemplo, cerca del servidor'],
   'pt.d': [
     'The same traffic captured at the same time in two places shows where packets are lost, held or changed.',
     'O mesmo tráfego capturado ao mesmo tempo em dois lugares mostra onde os pacotes se perdem, atrasam ou são alterados.',
@@ -663,7 +661,7 @@ I18N.add({
     'Redes y herramientas declaradas modificadas',
   ],
   'c.user': ['Your rules', 'Suas regras', 'Sus reglas'],
-  'ru.t': ['Your own rules', 'Suas próprias regras', 'Sus propias reglas'],
+  'ru.t': ['Custom rules', 'Suas próprias regras', 'Sus propias reglas'],
   'ru.d': [
     'Turn what matters in your network into signatures, such as "nobody but the servers talks to the database". A rule is a JSON text with conditions. It runs no code. The rules stay in this browser. What is in the captures does not.',
     'Transforme em assinaturas o que importa na sua rede, como "só os servidores falam com o banco". Uma regra é um texto JSON com condições. Ela não executa código. As regras ficam neste navegador. O que está nas capturas, não.',
@@ -803,12 +801,6 @@ I18N.add({
   'geo.col': ['Country and network', 'País e rede', 'País y red'],
   'geo.none': ['not in the database', 'não está na base', 'no está en la base'],
   // timeline shortcut and reports
-  'tl.go': ['See the timeline', 'Ver a linha do tempo', 'Ver la línea de tiempo'],
-  'tl.god': [
-    '{n#event in order#events in order}, from {a} to {b}',
-    '{n#evento em ordem#eventos em ordem}, de {a} a {b}',
-    '{n#evento en orden#eventos en orden}, de {a} a {b}',
-  ],
   'rx.pdf': ['Report in PDF', 'Relatório em PDF', 'Informe en PDF'],
   'rx.anon': ['Anonymized PCAP', 'PCAP anonimizado', 'PCAP anonimizado'],
   'ev.parts': ['Files', 'Arquivos', 'Archivos'],

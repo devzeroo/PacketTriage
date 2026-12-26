@@ -685,7 +685,7 @@ const csv = (s) => {
     await p.keyboard.press('Escape');
     const q = await start({ own: true });
     await q.click('#t-compare');
-    await q.waitForSelector('#vab [data-so]', { state: 'attached' });
+    await q.waitForSelector('#val [data-so]', { state: 'attached' });
     await q.evaluate(() => {
       for (const d of document.querySelectorAll('#p-compare details')) d.open = true;
     });

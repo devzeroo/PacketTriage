@@ -1298,12 +1298,11 @@ bar.onkeydown = (e) => {
 
 /* ---------- diagnosis ---------- */
 let sel = 0;
-let dStep = 0;
 let dGrp = '';
-let dOrd = 'sev';
+let dQ = '';
+let dNotes = false;
 let dV = 'cases';
-let dT = 'act';
-const VC = { fail: '✕', warn: '!', ok: '✓', na: '–' };
+let dOpen = new Set(); // parts of the case that the person opened, kept from one case to the next
 async function copy(txt, b) {
   const o = b.textContent;
   try {
@@ -1323,25 +1322,19 @@ const rich = (t, cp) =>
     )
     .join('');
 const stepOf = (d) => Engine.SIG[d.sig].step;
+const sigName = (d) => I18N.sig(d.sig).n;
+// the address that a case is about: the machine that did it, or the server that failed
+const hostOf = (d) => {
+  const p = d.p;
+  const did = p.cl0 || (p.clients || [])[0];
+  const own = ['behave', 'hypo'].includes(typeOf(d)) && did;
+  const x = [].concat(own || p.srv || p.svc || p.ip || did || p.name || '')[0];
+  return typeof x === 'string' ? x.replace(/ \(.*\)$/, '') : '';
+};
 const typeOf = (d) => Engine.SIG[d.sig].type;
-function stepState(k) {
-  const D = R.D.filter((d) => stepOf(d) === k);
-  const n = D.filter((d) => d.sev !== 'info').length;
-  if (D.some((d) => d.sev === 'crit')) return ['fail', tr('ss.bad', { n })];
-  if (n) return ['warn', tr('ss.bad', { n })];
-  // green says that it was looked at and is well. A capture that shows only a part cannot say that, and the absence of a sign of attack is not safety
-  const part = k === 6 || Report.limits(R).length;
-  if (D.length) return part ? ['na', tr('ss.notes', { n: D.length })] : ['ok', tr('ss.note', { n: D.length })];
-  return !R.sigs.some((s) => s.step === k && s.state === 'clear')
-    ? ['na', tr('ss.na')]
-    : !part
-      ? ['ok', tr('ss.ok')]
-      : ['na', tr(k === 6 ? 'ss.sec' : 'ss.part')];
-}
-// the four groups of the list. They add up to the numbers at the top
+// the groups of the list. They add up to the numbers at the top
 const grpOf = Engine.groupOf;
-const GRP = { crit: ['sv.crit', 'fail'], warn: ['sv.warn', 'warn'], sec: ['st.6', 'sec'], info: ['sv.info', 'info'] };
-const inCut = (d) => (!dStep || stepOf(d) === dStep) && (!dGrp || grpOf(d) === dGrp);
+const GRP = { crit: 'fail', warn: 'warn', sec: 'sec', info: 'info' };
 // draws again and keeps the keyboard where it was
 function redraw(box, at, f) {
   const a = document.activeElement;
@@ -1368,25 +1361,6 @@ const verdictText = () => {
       .replace(/.$/, '$&.') || Report.none(R)
   );
 };
-// one place to start, in words: what it is, why it comes first, the first thing to check and what its button opens
-function startText(s) {
-  if (s.k === 'incident') {
-    const e = R.incidents.list[s.i];
-    return {
-      title: Report.startTitle(R, s),
-      why: Report.incHead(e, sec) + '.',
-      check: Report.firstOf(R, e).map((f) => f.x)[0] || '',
-      open: `data-ins="${s.i}"`,
-      label: tr('is.open'),
-    };
-  }
-  const x = Engine.txt(R.D[s.d]);
-  const base = { title: x.t, why: '', check: x.x[0] || '', open: `data-d="${s.d}"`, label: tr('dv.open') };
-  if (s.k !== 'cause') return base;
-  const t = R.rca.trees[s.i];
-  const after = R.rca.links.some((l) => l.k === 's' && l.a === t.root);
-  return { ...base, why: tr(after ? 'dv.after' : 'dv.cause', { n: t.ids.length - 1 }) };
-}
 // opens an incident in the Security tab
 function openIncident(i) {
   go('security');
@@ -1397,95 +1371,75 @@ function openIncident(i) {
   const x = $('scb').querySelector(`[data-inc="${i}"]`);
   if (x) x.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' });
 }
+// a card at the top: a number, what it counts and how to read it. A click cuts the list below
+const kpi = (at, k, cls, n, t, d, on) =>
+  `<button class="${n ? cls : ''}" ${at}="${k}" aria-pressed="${on}" ${n ? '' : 'disabled'}><span>${esc(t)}</span><b>${nf(n)}</b><small>${esc(d)}</small></button>`;
+const tag = (cls, t) => `<span class="tg ${cls}">${esc(t)}</span>`;
+const kv = (k, v) => `<div><dt>${esc(tr(k))}</dt><dd>${v}</dd></div>`;
+const asks = () => R.D.filter((d) => d.sev !== 'info').length;
 function verdict() {
   const N = byGroup();
-  const any = N.crit + N.warn + N.sec;
-  const say = (k, n) => {
-    const t = tr('v.' + k, { n });
-    const z = nf(n);
-    return t.startsWith(z) ? t.slice(z.length).trim() : t;
-  };
+  const T = R.rca.trees.length;
+  $('dvd').textContent = tr('bd.d', { n: asks() });
   redraw($('dvn'), 'data-g', () => {
-    $('dvn').innerHTML = any
-      ? Object.keys(N)
-          .filter((k) => N[k])
-          .map(
-            (k) =>
-              `<button class="${GRP[k][1]}" data-g="${k}" aria-pressed="${dGrp === k}"><b>${nf(N[k])}</b> <span>${esc(say(k, N[k]))}</span></button>`,
-          )
-          .join('')
-      : `<p class="big">${esc(tr(Report.limits(R).length ? 'v.nonep' : 'v.none'))}.</p>`;
+    $('dvn').innerHTML =
+      ['crit', 'warn', 'sec']
+        .map((k) =>
+          kpi('data-g', k, GRP[k], N[k] || 0, tr('bd.' + k), tr('bd.' + k + 'd'), dV === 'cases' && dGrp === k),
+        )
+        .join('') + kpi('data-g', 'rc', 'plain', T, tr('bd.rc'), tr('bd.rcd'), dV === 'root');
   });
-  if (any) {
-    const [s, ...rest] = R.priority.starts.slice(0, 3).map(startText);
-    $('dvs').innerHTML =
-      `<h3>${esc(tr('dv.start'))}</h3><p class="big">${esc(s.title)}</p>${s.why ? `<p>${esc(s.why)}</p>` : ''}${s.check ? `<p>${rich(esc(s.check))}</p>` : ''}<button class="pri" ${s.open}>${esc(s.label)}</button>${rest.length ? `<p class="then"><b>${esc(tr('dv.then'))}</b> ${rest.map((x) => `<button class="lk" ${x.open}>${esc(x.title)}</button>`).join(' ')}</p>` : ''}`;
-  } else {
-    $('dvs').innerHTML = `<p>${esc(
-      [
-        ...Report.limits(R)
-          .map(Report.reason)
-          .map((t) => t.replace(/\.$/, '')),
-        tr('v.scope').replace(/\.$/, ''),
-      ].join('. '),
+  $('dvs').hidden = !!asks();
+  if (!asks()) {
+    const L = Report.limits(R);
+    $('dvs').innerHTML = `<p class="big">${esc(tr(L.length ? 'v.nonep' : 'v.none'))}.</p><p>${esc(
+      [...L.map(Report.reason), tr('v.scope')].map((t) => t.replace(/\.$/, '')).join('. '),
     )}.</p>`;
   }
-  redraw($('dsp'), 'data-k', () => {
-    $('dsp').innerHTML = [1, 2, 3, 4, 5, 6]
-      .map((k) => {
-        const [c, t] = stepState(k);
-        return `<button class="stp ${c}${k === 5 ? ' l' : k === 6 ? ' s' : ''}" data-k="${k}" aria-pressed="${dStep === k}"><u aria-hidden="true">${VC[c]}</u><span><b>${esc(tr('st.' + k))}</b> <em>${esc(t)}</em><small>${esc(tr('sq.' + k))}</small></span></button>`;
-      })
-      .join('');
-  });
 }
-// the cases in the order they are shown: one order for the whole app (src/order.js), or by type or time when the person asks. A long list has pages
+// the cases in the order they are shown: one order for the whole app (src/order.js). A long list has pages
 const PAGE = 200;
 let dL = [];
 let dPage = -1;
-function caseOrder() {
-  const D = R.priority.order.map((i) => R.D[i]).filter(inCut);
-  if (dOrd === 'time') return D.sort((a, b) => a.t - b.t).map((d) => ({ d }));
-  const [keys, of, head] =
-    dOrd === 'type'
-      ? [Object.keys(Engine.TYPES), typeOf, (k) => ['ty', 'ty.' + k, tr('ty.' + k + '.d')]]
-      : [R.priority.groups, grpOf, (k) => [GRP[k][1], GRP[k][0], '']];
-  return keys.flatMap((k) => {
-    const L = D.filter((d) => of(d) === k);
-    return L.map((d) => ({ d, head: head(k), n: L.length }));
-  });
-}
+const inCut = (d) => {
+  if (dGrp && grpOf(d) !== dGrp) return false;
+  if (!dQ) return dNotes || d.sev !== 'info' || !asks();
+  const x = Engine.txt(d);
+  return [sigName(d), x.t, x.w, tr('ty.' + typeOf(d)), tr('st.' + stepOf(d)), CODES[d.sig], ...(d.p.clients || [])]
+    .join(' ')
+    .toLowerCase()
+    .includes(dQ);
+};
 function caseList() {
-  const L = caseOrder();
-  dL = L.map((x) => x.d.id);
+  const L = R.priority.order.map((i) => R.D[i]).filter(inCut);
+  dL = L.map((d) => d.id);
   const at = dL.indexOf(sel);
   const pages = Math.ceil(L.length / PAGE);
   if (dPage < 0 || dPage >= pages) dPage = at < 0 ? 0 : Math.floor(at / PAGE);
-  for (const b of document.querySelectorAll('#dlh [data-o]')) b.setAttribute('aria-pressed', b.dataset.o === dOrd);
-  const cut = dStep ? tr('st.' + dStep) : dGrp ? tr(GRP[dGrp][0]) : '';
-  $('dfx').hidden = !cut;
-  $('dfx').textContent = cut + ' ✕';
-  $('dfx').title = tr('d.all');
-  $('dfx').setAttribute('aria-label', cut + '. ' + tr('d.all'));
-  $('rep').hidden = !R.D.length;
+  const all = asks() || R.D.length;
+  $('dln').textContent =
+    L.length < all ? tr('bd.of', { k: nf(L.length), n: nf(all) }) : tr('bd.total', { n: nf(L.length) });
+  for (const b of $('dlh').querySelectorAll('[data-f]')) b.setAttribute('aria-pressed', b.dataset.f === dGrp);
+  // a cut that has no button of its own shows one that takes it off
+  $('dfx').hidden = !dGrp || dGrp === 'sec';
+  $('dfx').textContent = dGrp ? tr('bd.' + dGrp) + ' ✕' : '';
   $('dg').hidden = !R.D.length;
   const row = (d) =>
-    `<button class="ci ${d.sev}" data-d="${d.id}" ${d.id === sel ? 'aria-current="true"' : ''}><i title="${esc(tr('sv.' + d.sev))}"></i><span><b>${esc(Engine.txt(d).t)}</b><small>${esc(tr('st.' + stepOf(d)) + (dOrd === 'type' ? '' : ' · ' + tr('ty.' + typeOf(d))))}</small></span><time>${esc(sec(d.t))}</time></button>`;
+    `<button class="ci ${GRP[grpOf(d)]}" data-d="${d.id}" ${d.id === sel ? 'aria-current="true"' : ''}>${tag('', tr('ty.' + typeOf(d)))}<b>${esc(sigName(d))}</b><small>${esc([hostOf(d), sec(d.t)].filter(Boolean).join(' · '))}</small></button>`;
   const from = dPage * PAGE;
   const show = L.slice(from, from + PAGE);
-  const title = (x, i) =>
-    !x.head || (i && show[i - 1].head[1] === x.head[1])
-      ? ''
-      : `<h3 class="${x.head[0]}" ${x.head[2] ? `title="${esc(x.head[2])}"` : ''}>${esc(tr(x.head[1]))}<span>${nf(x.n)}</span></h3>`;
   const turn = (to, k) => `<button data-page="${to}">${esc(tr(k, { n: PAGE }))}</button>`;
   const where =
     pages > 1 ? `<p class="mut">${esc(tr('d.page', { a: from + 1, b: from + show.length, n: L.length }))}</p>` : '';
+  const quiet = R.D.length - asks();
   redraw($('dl'), 'data-d', () => {
     $('dl').innerHTML =
       (dPage ? `<div class="sh">${where}${turn(dPage - 1, 'd.pagep')}</div>` : '') +
-        show.map((x, i) => title(x, i) + row(x.d)).join('') +
-        (dPage < pages - 1 ? `<div class="sh">${where}${turn(dPage + 1, 'd.pagen')}</div>` : '') ||
-      `<p class="sh mut">${esc(tr('ss.ok'))}</p>`;
+      (show.map(row).join('') || `<p class="mut none">${esc(tr('bd.empty'))}</p>`) +
+      (dPage < pages - 1 ? `<div class="sh">${where}${turn(dPage + 1, 'd.pagen')}</div>` : '') +
+      (quiet && asks() && !dNotes && !dGrp && !dQ && dPage >= pages - 1
+        ? `<button class="lk" data-notes>${esc(tr('bd.notes', { n: quiet }))}</button>`
+        : '');
   });
 }
 // the page that has the open case
@@ -1496,22 +1450,14 @@ const pageOfCase = () => {
 const listed = () => dL;
 // what each part of the diagnosis has to show
 function views() {
-  const V = [
-    ['cases', R.D.filter((d) => d.sev !== 'info').length],
-    ['root', R.rca.trees.length],
-    ['perf', ''],
-  ].filter((v) =>
-    v[0] === 'cases' ? R.D.length : v[0] === 'root' ? !$('rc').hidden : !$('sv').hidden || !$('pf').hidden,
+  const V = ['cases', 'root', 'perf'].filter((v) =>
+    v === 'cases' ? R.D.length : v === 'root' ? !$('rc').hidden : !$('sv').hidden || !$('pf').hidden,
   );
-  if (!V.some((v) => v[0] === dV)) dV = V.length ? V[0][0] : 'cases';
-  redraw($('dtb'), 'data-v', () => {
-    $('dtb').innerHTML = V.map(
-      ([k, n]) =>
-        `<button data-v="${k}" aria-pressed="${dV === k}">${esc(tr('dv.' + k))}${n ? ` <b>${nf(n)}</b>` : ''}</button>`,
-    ).join('');
-  });
-  $('dtb').hidden = V.length < 2;
-  $('dbar').className = dV;
+  if (!V.includes(dV)) dV = V[0] || 'cases';
+  const L = { cases: 'bd.cases', root: 'bd.root', perf: 'dv.perf' };
+  $('dtb').innerHTML = V.filter((k) => k !== dV)
+    .map((k) => `<button data-v="${k}">${esc(tr(L[k]))}</button>`)
+    .join('');
   for (const k of ['cases', 'root', 'perf']) $('dv-' + k).hidden = k !== dV;
 }
 const evC = (e) => (e ? tr('e.' + e) : '');
@@ -1580,14 +1526,10 @@ const strip = (a) =>
     .map((x) => `<i style="left:${x}%"></i>`)
     .join('');
 const upLink = (d) => {
-  const known = d.known
-    ? `<p class="upl">${esc(Engine.txt(d).dn.at(-1))}. <button class="lk" data-kn="">${esc(tr('kn.see'))}</button></p>`
-    : '';
   const l = R.rca.links.find((x) => x.b === d.id);
   const a = mitre(d.sig);
   const h = Report.causeOf(R, d.id);
   return (
-    known +
     (l
       ? `<p class="upl">${esc(tr(l.k === 's' ? 'rc.aft' : l.c === 2 && !h.tie ? 'rc.of' : 'rc.may'))} <button class="lk" data-d="${l.a}">${esc(ttl(l.a))}</button></p>`
       : '') +
@@ -1605,7 +1547,6 @@ function caseCard() {
   }
   const s = Engine.SIG[d.sig];
   const x = Engine.txt(d, true);
-  const h = Engine.txt(d).t;
   const L = LEARN[s.grp];
   const ln = I18N.lang === 'en' ? 0 : I18N.lang === 'pt' ? 1 : 2;
   const tt = times([d]);
@@ -1618,25 +1559,35 @@ function caseCard() {
     })
     .join('');
   const cl = (d.p.clients || []).filter(Boolean);
-  const [sure, why] = ((t) => {
-    const i = t.indexOf(':');
-    return i < 0 ? [t, ''] : [t.slice(0, i), t.slice(i + 1).trim()];
-  })(tr(d.conf));
   const a = Engine.least(tt);
   const b = Engine.most(tt);
   const L0 = listed();
   const at = L0.indexOf(sel);
-  const fact = (k, v, sm) => `<div><dt>${esc(tr(k))}</dt><dd>${v}${sm ? `<small>${esc(sm)}</small>` : ''}</dd></div>`;
-  const steps = (k, X, cp) =>
-    `<h3>${esc(tr(k))}</h3><ol>${X.map((t) => `<li>${cp ? rich(esc(t), 1) : rich(t)}</li>`).join('')}</ol>`;
-  $('dc').className = 'pan ' + d.sev;
+  const host = hostOf(d);
+  const tree = R.rca.trees.find((t) => t.ids.includes(d.id));
+  const inc = R.incidents.list.findIndex((e) => e.obs.some((o) => o.d === d.id));
+  const part = Report.limits(R).length || R.sigs.some((z) => z.id === d.sig && z.part);
+  const steps = (k, X) => `<h3>${esc(tr(k))}</h3><ol>${X.map((t) => `<li>${rich(t)}</li>`).join('')}</ol>`;
+  const box = (k, t, h) =>
+    `<details class="bmo" data-part="${k}" ${dOpen.has(k) ? 'open' : ''}><summary>${esc(tr(t))}</summary>${h}</details>`;
+  const proof = [
+    d.proof.k !== 'start' && d.proof.n && tr('bd.pk', { n: d.proof.n }),
+    d.convs.size && tr('bd.cv', { n: d.convs.size }),
+  ].filter(Boolean);
+  $('dc').className = 'pan ' + GRP[grpOf(d)];
   $('dc').innerHTML =
-    `<button id="dbk">${esc(tr('d.back'))}</button><div id="dck"><b>${esc(tr('sv.' + d.sev))}</b><span>${esc(tr('st.' + s.step))}</span>${at >= 0 && L0.length > 1 ? `<span class="pn"><button data-go="${L0[at - 1] ?? ''}" ${at ? '' : 'disabled'} aria-label="${esc(tr('d.prev'))}" title="${esc(tr('d.prev'))}">←</button>${at + 1} / ${L0.length}<button data-go="${L0[at + 1] ?? ''}" ${at < L0.length - 1 ? '' : 'disabled'} aria-label="${esc(tr('d.nextc'))}" title="${esc(tr('d.nextc'))}">→</button></span>` : ''}</div>
-<h2 class="h">${esc(h)}</h2><p class="w">${x.w}</p>${upLink(d)}
-<dl class="facts">${cl.length ? fact('d.who', `<span class="mono">${esc(cl[0])}</span>`, cl.length > 1 ? tr('d.more', { n: cl.length - 1 }) : '') : ''}${fact('d.when', esc(sec(a)), b - a > 1 ? tr('d.until', { t: sec(b) }) : '')}${fact('d.sure', esc(sure), why)}${fact('ty.t', esc(tr('ty.' + s.type)), tr('ty.' + s.type + '.d'))}${fact('bs.t', esc(bs.name), Report.big(bs.why))}</dl>
-<div class="dct"><div class="seg" role="group" data-ct>${['act', 'ev'].map((k) => `<button data-t2="${k}" aria-pressed="${dT === k}">${esc(tr('dc.' + k))}</button>`).join('')}</div>${d.convs.size ? `<button class="pri" data-see>${esc(tr('x.see'))}</button>` : ''}</div>
-<div ${dT === 'act' ? '' : 'hidden'} data-part="act">${x.x.length ? `<section class="nx">${steps('d.next', x.x, 1)}</section>` : ''}
-<section class="two"><section><h3>${esc(tr('d.plain'))}</h3><p>${esc(L.x[ln])}</p></section>${x.c.length ? `<section>${steps('d.cause', x.c)}${x.c.length > 1 && s.step < 6 ? `<p class="hint">${esc(tr('d.caused'))}</p>` : ''}</section>` : ''}</section>
+    `<button id="dbk">${esc(tr('d.back'))}</button><div id="dck"><p class="bcr">${esc(tr('bd.sel'))}</p>${at >= 0 && L0.length > 1 ? `<span class="pn"><button data-go="${L0[at - 1] ?? ''}" ${at ? '' : 'disabled'} aria-label="${esc(tr('d.prev'))}" title="${esc(tr('d.prev'))}">←</button>${at + 1} / ${L0.length}<button data-go="${L0[at + 1] ?? ''}" ${at < L0.length - 1 ? '' : 'disabled'} aria-label="${esc(tr('d.nextc'))}" title="${esc(tr('d.nextc'))}">→</button></span>` : ''}</div>
+<p class="tgs">${tag('c', tr('ty.' + s.type))}${tag(d.basis === 'deduced' ? 'n' : '', tr('bd.b.' + d.basis))}</p>
+<h2 class="h">${esc(sigName(d))}</h2><p class="at">${esc([host, sec(a) + (b - a > 1 ? ' – ' + sec(b) : '')].filter(Boolean).join(' · '))}</p>
+<div class="bnt note"><p><b>${esc(Engine.txt(d).t)}</b></p><p class="w">${x.w}</p><p>${esc(tr('ty.' + s.type + '.d'))}</p></div>
+${d.known ? `<p class="bnt">${esc(x.dn.at(-1))}. <button class="lk" data-kn="">${esc(tr('kn.see'))}</button></p>` : ''}${x.x.length ? `<section class="nx"><h3>${esc(tr('bd.verify'))}</h3>${x.x.map((t) => `<p>${rich(esc(t), 1)}</p>`).join('')}</section>` : ''}
+<dl class="bkv">${proof.length ? kv('bd.ev', `<button class="lk" data-open="ev">${esc(proof.join(' · '))}</button>`) : ''}${cl.length && !cl.includes(host) ? kv('d.who', esc(cl[0]) + (cl.length > 1 ? ` <small>${esc(tr('d.more', { n: cl.length - 1 }))}</small>` : '')) : ''}${inc < 0 ? '' : kv('bd.inc', `<button class="lk" data-ins="${inc}">${esc(Report.startTitle(R, { k: 'incident', i: inc }))}</button>`)}${kv('bd.in', esc(tr(d.conf).split(':')[0] + ', ' + tr('bd.i.' + d.basis)))}${kv('bd.cov', part ? `<button class="lk" data-evq>${esc(tr('bd.lim'))}</button>` : esc(tr('bd.nolim')))}</dl>
+<div class="acts">${bs.refs.length ? `<button class="pri" data-pk="${bs.refs[0].i}">${esc(tr('bd.open'))}</button>` : ''}<button data-star></button>${tree ? `<button data-rc="${tree.root}">${esc(tr('dv.root'))}</button>` : ''}${d.convs.size ? `<button data-see>${esc(tr('x.see'))}</button>` : ''}</div>
+${box(
+  'more',
+  'bd.more',
+  `${upLink(d)}${x.c.length ? `<section>${steps('d.cause', x.c)}${x.c.length > 1 && s.step < 6 ? `<p class="hint">${esc(tr('d.caused'))}</p>` : ''}</section>` : ''}
+<section><h3>${esc(tr('d.plain'))}</h3><p>${esc(L.x[ln])}</p></section>
 ${d.rel.length ? `<section><h3>${esc(tr('d.rel'))}</h3>${d.rel.map((i) => `<p><button class="lk" data-d="${i}">${esc(Engine.txt(R.D[i]).t)}</button></p>`).join('')}</section>` : ''}
 ${
   L.t.length
@@ -1647,8 +1598,12 @@ ${
         })
         .join('')}</dl></section>`
     : ''
-}</div>
-<div ${dT === 'ev' ? '' : 'hidden'} data-part="ev">${sn ? `<section class="vs">${exp && !/oc"/.test(sn) ? `<div><h3>${esc(tr('d.exp'))}</h3><div class="hd"><span>${esc(tr('tr.cl'))}</span><span>${esc(tr('cv.server'))}</span></div>${exp}</div>` : ''}<div ${exp && !/oc"/.test(sn) ? '' : 'style="grid-column:1/-1"'}>${sn}</div></section>` : ''}
+}`,
+)}
+${box(
+  'ev',
+  'dc.ev',
+  `${sn ? `<section class="vs">${exp && !/oc"/.test(sn) ? `<div><h3>${esc(tr('d.exp'))}</h3><div class="hd"><span>${esc(tr('tr.cl'))}</span><span>${esc(tr('cv.server'))}</span></div>${exp}</div>` : ''}<div ${exp && !/oc"/.test(sn) ? '' : 'style="grid-column:1/-1"'}>${sn}</div></section>` : ''}
 ${bs.refs.length ? `<section><h3>${esc(tr('prf.t'))}</h3><p class="icf pf">${esc(bs.kind)} ${bs.refs.map((r) => `<button class="lk" data-pk="${r.i}">${esc(Report.packetNo(R, r))}</button>`).join(' ')} ${esc(bs.more)}</p>${R.cap.files.length > 1 ? '' : `<p><button data-pf>${esc(tr('prf.copy'))}</button></p>`}</section>` : ''}
 <section><h3>${esc(tr('d.when'))}</h3><div class="strip">${strip(tt)}</div><p class="hint">${esc(tr('d.whend', { a: sec(a), b: sec(b) }))}</p></section>
 ${
@@ -1659,9 +1614,22 @@ ${
         .join('')}${cl.length > 10 ? `<span>+${cl.length - 10}</span>` : ''}</div></section>`
     : ''
 }
-${x.up.length || x.dn.length ? `<section><h3>${esc(tr('d.sure'))}</h3><p>${esc(tr(d.conf))}</p><ul class="cf">${x.up.map((t) => `<li class="ok">${esc(t)}</li>`).join('')}${x.dn.map((t) => `<li class="warn">${esc(t)}</li>`).join('')}</ul></section>` : ''}
-<section><h3>${esc(tr('d.ws'))}</h3><div class="wf"><code>${esc(d.ws)}</code><button data-ws>${esc(tr('x.copy'))}</button>${d.convs.size && R.cap.files.length ? `<button data-xp>${esc(tr('xp.case'))}</button>` : ''}</div></section></div>
+<section><h3>${esc(tr('d.sure'))}</h3><p>${esc(tr(d.conf))}</p><p>${esc(bs.name)}. ${esc(Report.big(bs.why))}</p>${x.up.length || x.dn.length ? `<ul class="cf">${x.up.map((t) => `<li class="ok">${esc(t)}</li>`).join('')}${x.dn.map((t) => `<li class="warn">${esc(t)}</li>`).join('')}</ul>` : ''}</section>
+<section><h3>${esc(tr('d.ws'))}</h3><div class="wf"><code>${esc(d.ws)}</code><button data-ws>${esc(tr('x.copy'))}</button>${d.convs.size && R.cap.files.length ? `<button data-xp>${esc(tr('xp.case'))}</button>` : ''}</div></section>`,
+)}
 <footer>${s.type === 'behave' && !d.known && d.p.cl0 ? `<button class="lk" data-kn="${esc(d.p.cl0)}" data-sig="${d.sig}">${esc(tr('kn.mine'))}</button>` : ''}<a class="lk" target="_blank" rel="noopener" href="${REPO}/issues/new?template=wrong-diagnosis.yml&signature=${d.sig}&version=${VERSION}&title=${encodeURIComponent('[' + d.sig + '] ')}">${esc(tr('b.wrong'))}</a><p class="hint">${esc(tr('b.wrongd'))}</p></footer>`;
+  for (const x of $('dc').querySelectorAll('.bmo')) {
+    x.ontoggle = () => dOpen[x.open ? 'add' : 'delete'](x.dataset.part);
+  }
+  starred();
+}
+// whether the open case is among the marked evidence, which also changes in the timeline and in the reports
+function starred() {
+  const b = $('dc').querySelector('[data-star]');
+  if (!b) return;
+  const on = !!K && !!mark(dKey(R.D[sel])).star;
+  b.setAttribute('aria-pressed', on);
+  b.textContent = tr(on ? 'bd.added' : 'bd.add');
 }
 function findings() {
   verdict();
@@ -1671,93 +1639,108 @@ function findings() {
 function openCase(i, scroll = true) {
   sel = +i;
   if (!inCut(R.D[sel])) {
-    dStep = 0;
     dGrp = '';
+    dQ = $('dq').value = '';
+    dNotes = dNotes || R.D[sel].sev === 'info';
   }
   dV = 'cases';
   pageOfCase();
   views();
-  verdict();
-  caseList();
-  caseCard();
+  findings();
   const c = document.querySelector('.ci[aria-current]');
-  const l = $('dlb');
+  const l = $('dl');
   if (c && l.scrollHeight > l.clientHeight) {
     const y = c.getBoundingClientRect();
     const z = l.getBoundingClientRect();
-    const top = z.top + $('dlh').offsetHeight + 34;
-    if (y.top < top) l.scrollTop -= top - y.top;
+    if (y.top < z.top) l.scrollTop -= z.top - y.top + 8;
     else if (y.bottom > z.bottom) l.scrollTop += y.bottom - z.bottom + 8;
   }
   if (scroll) $('dc').scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' });
 }
-// a number or a stage at the top: only its cases, starting from the first one
-function cutTo(k, g) {
-  dStep = k;
+// a number at the top, a button of the list or a search: only its cases, starting from the first one
+function cutTo(g) {
   dGrp = g;
   dV = 'cases';
   views();
   caseList();
   const L = listed();
-  if (L.length && (k || g)) sel = L[0];
+  if (L.length && !L.includes(sel)) sel = L[0];
   pageOfCase();
   findings();
 }
-$('dsp').onclick = (e) => {
-  const b = e.target.closest('.stp');
-  if (b) cutTo(dStep === +b.dataset.k ? 0 : +b.dataset.k, '');
-};
+// the parts of the screen: the cases, the root causes and the performance
+function part(v) {
+  dV = v;
+  views();
+  verdict();
+}
 $('dvn').onclick = (e) => {
   const b = e.target.closest('[data-g]');
-  if (b) cutTo(0, dGrp === b.dataset.g ? '' : b.dataset.g);
+  if (!b) return;
+  if (b.dataset.g === 'rc') part(dV === 'root' ? 'cases' : 'root');
+  else cutTo(dV === 'cases' && dGrp === b.dataset.g ? '' : b.dataset.g);
 };
-$('dfx').onclick = () => cutTo(0, '');
 $('dtb').onclick = (e) => {
   const b = e.target.closest('[data-v]');
-  if (b) {
-    dV = b.dataset.v;
-    views();
-  }
+  if (!b) return;
+  part(b.dataset.v);
+  const x = $('dtb').querySelector('button');
+  if (x) x.focus({ preventScroll: true });
 };
 $('dlh').onclick = (e) => {
-  const b = e.target.closest('[data-o]');
-  if (b) {
-    dOrd = b.dataset.o;
-    pageOfCase();
-    caseList();
-    caseCard();
-  }
+  const b = e.target.closest('button');
+  if (b) cutTo(b.id === 'dfx' ? '' : b.dataset.f);
 };
-$('dl').onclick = $('dvs').onclick = (e) => {
+$('dq').oninput = () => {
+  dQ = $('dq').value.trim().toLowerCase();
+  cutTo(dGrp);
+};
+$('dl').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.page) {
     dPage = +b.dataset.page;
     caseList();
-    const l = $('dlb');
-    if (l.scrollHeight > l.clientHeight) l.scrollTop = 0;
-    else l.scrollIntoView({ block: 'start' });
+    $('dl').scrollTop = 0;
     const x = $('dl').querySelector('.ci');
-    if (x) x.focus({ preventScroll: true });
-  } else if (b.dataset.ins) openIncident(+b.dataset.ins);
-  else if (b.dataset.d) openCase(b.dataset.d, innerWidth <= 1000 || e.currentTarget.id === 'dvs');
+    if (x) x.focus({ preventScroll: innerWidth > 1000 });
+  } else if (b.dataset.notes !== undefined) {
+    dNotes = true;
+    const n = $('dl').querySelectorAll('.ci').length;
+    caseList();
+    const x = $('dl').querySelectorAll('.ci')[n];
+    if (x) x.focus();
+  } else if (b.dataset.d) openCase(b.dataset.d, innerWidth <= 1000);
 };
 $('dc').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   const d = R.D[sel];
   if (b.id === 'dbk') $('dlb').scrollIntoView();
-  else if (b.dataset.t2) {
-    redraw($('dc'), 'data-t2', () => {
-      dT = b.dataset.t2;
-      caseCard();
-    });
+  else if (b.dataset.open) {
+    const x = $('dc').querySelector(`[data-part="${b.dataset.open}"]`);
+    x.open = true;
+    x.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
   } else if (b.dataset.go !== undefined) {
     const up = b === b.parentNode.firstChild;
     openCase(b.dataset.go, false);
     const B = $('dc').querySelectorAll('.pn button');
     const x = B[up ? 0 : 1];
     if (x) (x.disabled ? B[up ? 1 : 0] : x).focus({ preventScroll: true });
+  } else if (b.dataset.star !== undefined) {
+    const on = !mark(dKey(d)).star;
+    const t = Engine.txt(d).t;
+    setMark(dKey(d), { star: on ? 1 : 0 }, d.t, t);
+    log(on ? 'lg.star' : 'lg.unstar', { x: t });
+    security();
+  } else if (b.dataset.ins) openIncident(+b.dataset.ins);
+  else if (b.dataset.rc) {
+    part('root');
+    const x = $('rcl').querySelector(`[data-root="${b.dataset.rc}"]`);
+    if (x) x.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' });
+  } else if (b.dataset.evq !== undefined) {
+    go('reports');
+    $('evq').scrollIntoView();
   } else if (b.dataset.cmd !== undefined) copy(b.dataset.cmd, b);
   else if (b.dataset.ws !== undefined) copy(d.ws, b);
   else if (b.dataset.pk) packetCard(+b.dataset.pk);
@@ -1786,7 +1769,6 @@ $('focx').onclick = () => {
   focus = null;
   apply();
 };
-$('rep').onclick = (e) => copy(mdReport(), e.target);
 
 /* ---------- network or application ---------- */
 function services() {
@@ -2003,14 +1985,13 @@ function setCap(r, nm, key) {
   $('sit').value = '';
   hot = {};
   speed = dur / 50;
-  dStep = 0;
   dGrp = '';
+  dQ = $('dq').value = '';
+  dNotes = false;
+  dOpen = new Set();
   dV = 'cases';
-  dT = 'act';
-  sgC = '';
+  sgC = sgS = sgI = '';
   sgMore = new Map();
-  sgS = r.sigs.some((s) => s.state === 'hit') ? 'hit' : 'all';
-  dOrd = 'sev';
   pageOfCase();
   sel = r.priority.starts.length ? r.priority.starts[0].d : (r.priority.order[0] ?? 0);
   headText();
@@ -2344,171 +2325,88 @@ addEventListener('hashchange', () => {
 });
 
 /* ================= signatures ================= */
-let sgS = 'hit';
-let sgC = '';
+let sgS = ''; // hit, clear, na or part: only these
+let sgC = ''; // only this group
+let sgI = ''; // the open rule
+const SO = { crit: 0, warn: 1, info: 2 };
 const sigSev = (s) => s.hits.map((i) => R.D[i].sev).sort((a, b) => SO[a] - SO[b])[0] || 'info';
 const needs = (s) =>
   s.state !== 'na' ? '' : s.why ? tr(s.why) : tr('n.' + s.need) ? tr('g1.needs', { x: tr('n.' + s.need) }) : '';
 const partWhy = (s) => s.part.map((w) => Report.reason(w).replace(/\.$/, '')).join('. ') + '.';
+// how much of what the rule needs this capture shows. It is apart from the result
+const cover = (s) => (s.state === 'na' ? 'na' : s.part ? 'part' : s.state === 'hit' ? 'review' : 'full');
+const sigTag = (s) =>
+  tag(s.state === 'hit' ? { crit: 'fail', warn: 'warn', info: 'n' }[sigSev(s)] : '', tr('bd.t.' + s.state));
+const covTag = (s) => tag(cover(s) === 'part' ? 'warn' : '', tr('bd.c.' + cover(s)));
 function signatures() {
   if (!R) return;
   const S = R.sigs.map((s) => ({ ...s, x: I18N.sig(s.id) }));
   const q = $('sgq').value.trim().toLowerCase();
-  const all = {};
-  for (const s of S) {
-    all[s.state] = (all[s.state] || 0) + 1;
-    if (s.part) all.part = (all.part || 0) + 1;
-  }
-  if (sgC && !S.some((s) => s.cat === sgC)) sgC = '';
-  // a search looks at every signature. The group and the state only cut what it found
-  const F = q
-    ? S.filter((s) =>
-        (
-          s.x.n +
-          ' ' +
-          s.x.look +
-          ' ' +
-          tr('c.' + s.cat) +
-          ' ' +
-          tr('ty.' + s.type) +
-          ' ' +
-          s.id +
-          ' ' +
-          s.x.c.join(' ') +
-          ' ' +
-          s.hits.map((i) => Engine.txt(R.D[i]).t).join(' ')
-        )
-          .toLowerCase()
-          .includes(q),
-      )
-    : S;
-  const G = sgC ? F.filter((s) => s.cat === sgC) : F;
   const is = (s, k) => (k === 'part' ? !!s.part : s.state === k);
-  const n = (k) => G.filter((s) => is(s, k)).length;
-  if (sgS === 'part' && !all.part) sgS = 'all';
-  $('sgs').textContent =
-    tr('g1.d', { n: S.length, f: name, h: all.hit || 0, c: all.clear || 0, x: all.na || 0 }) +
-    (all.part ? ' ' + tr('g1.parts', { n: all.part }) : '');
-  {
-    const half = S.filter((s) => s.part && s.state === 'clear').length;
-    $('sgm').innerHTML = [
-      ['hit', all.hit],
-      ['clear', (all.clear || 0) - half],
-      ['clear part', half],
-      ['na', all.na],
-    ]
-      .map(([k, n]) => (n ? `<i class="${k}" style="flex:${n}"></i>` : ''))
-      .join('');
-  }
+  const n = (k) => S.filter((s) => is(s, k)).length;
+  if (sgC && !S.some((s) => s.cat === sgC)) sgC = '';
+  if (sgS && !n(sgS)) sgS = '';
+  const text = (s) =>
+    [s.x.n, s.x.look, tr('c.' + s.cat), tr('ty.' + s.type), s.id, CODES[s.id], ...s.x.c]
+      .concat(s.hits.map((i) => Engine.txt(R.D[i]).t))
+      .join(' ')
+      .toLowerCase();
+  $('sgs').textContent = tr('bd.s.d', { n: S.length });
   redraw($('sgb'), 'data-s', () => {
     $('sgb').innerHTML = [
-      ['hit', n('hit')],
-      ['clear', n('clear')],
-      ...(all.part ? [['part', n('part')]] : []),
-      ['na', n('na')],
-      ['all', G.length],
+      ['hit', 'warn', 'g1.hit'],
+      ['clear', 'plain', 'g1.clear'],
+      ['na', 'plain', 'g1.na'],
+      ['part', 'warn', 'bd.s.partt'],
     ]
-      .map(
-        (x) =>
-          `<button class="${x[0]}" data-s="${x[0]}" aria-pressed="${sgS === x[0]}">${esc(tr('g1.' + x[0]))} <b>${x[1]}</b></button>`,
-      )
+      .map(([k, c, t]) => kpi('data-s', k, c, n(k), tr(t), tr('bd.s.' + k), sgS === k))
       .join('');
   });
-  const cats = [...new Set(S.map((s) => s.cat))]
-    .map((c) => [c, S.filter((s) => s.cat === c)])
-    .map(([c, l]) => [c, l, l.filter((s) => s.state === 'hit').length])
-    .sort((a, b) => !!b[2] - !!a[2]);
-  const left = (c) => F.some((s) => s.cat === c);
-  redraw($('sgc'), 'data-c', () => {
-    $('sgc').innerHTML =
-      `<button data-c="" aria-pressed="${!sgC}"><span>${esc(tr('g1.anyc'))}</span><b>${all.hit || 0}</b></button>` +
-      cats
-        .map(
-          ([c, l, h]) =>
-            `<button data-c="${c}" aria-pressed="${sgC === c}" class="${left(c) ? '' : 'none'}" aria-label="${esc(tr('c.' + c) + '. ' + (h ? tr('g1.of', { k: h, n: l.length }) : tr('g1.zero', { n: l.length })))}"><span>${esc(tr('c.' + c))}</span>${h ? `<b>${h}</b>` : ''}<u aria-hidden="true">${[
-              ...l,
-            ]
-              .sort((a, b) => 'hcn'.indexOf(a.state[0]) - 'hcn'.indexOf(b.state[0]))
-              .map((s) => `<i class="${s.state === 'hit' ? sigSev(s) : s.state + (s.part ? ' part' : '')}"></i>`)
-              .join('')}</u></button>`,
-        )
-        .join('');
+  $('sgp').hidden = !n('part');
+  $('sgp').textContent = tr('bd.s.note', { n: n('part') });
+  $('sgo').setAttribute('aria-pressed', sgS === 'part');
+  $('sgo').disabled = !n('part');
+  const rank = (s) => (s.state === 'hit' ? SO[sigSev(s)] : s.state === 'clear' ? 3 : 4);
+  const V = S.filter((s) => (!sgS || is(s, sgS)) && (!sgC || s.cat === sgC) && (!q || text(s).includes(q))).sort(
+    (a, b) => rank(a) - rank(b),
+  );
+  if (!V.some((s) => s.id === sgI)) sgI = V.length ? V[0].id : '';
+  $('sgn').textContent =
+    V.length < S.length ? tr('bd.of', { k: V.length, n: S.length }) : tr('bd.total', { n: S.length });
+  $('sgx').disabled = !q && !sgS && !sgC;
+  redraw($('sgl'), 'data-r', () => {
+    $('sgl').innerHTML = V.length
+      ? `<table><thead><tr><th>${esc(tr('bd.s.det'))}</th><th>${esc(tr('bd.s.st'))}</th><th>${esc(tr('bd.cov'))}</th></tr></thead><tbody>${V.map((s) => `<tr ${s.id === sgI ? 'class="on"' : ''}><td><button data-r="${s.id}" ${s.id === sgI ? 'aria-current="true"' : ''}>${esc(s.x.n)}</button></td><td>${sigTag(s)}</td><td>${covTag(s)}</td></tr>`).join('')}</tbody></table>`
+      : `<p class="mut none">${esc(tr('g1.none'))}</p>`;
   });
-  const V = G.filter((s) => sgS === 'all' || is(s, sgS));
-  const rest = (l) =>
-    `<div class="sgo">${l.map((s) => `<div class="${s.state}${s.part ? ' part' : ''}"><i aria-label="${esc(tr('g1.' + s.state))}" role="img"></i><span><b>${esc(s.x.n)}</b><p>${esc(s.x.look)}${needs(s) ? '. ' + esc(needs(s)) : ''}</p>${s.part && sgS !== 'part' ? `<button class="lk" data-s="part">${esc(tr('g1.partl'))}</button>` : ''}</span></div>`).join('')}</div>`;
-  const other = [
-    ['clear', n('clear')],
-    ['part', n('part')],
-    ['na', n('na')],
-  ].filter((x) => x[1]);
-  $('sgl').innerHTML =
-    (sgS === 'part'
-      ? `<p class="sgp">${esc(tr('g1.partd'))} <button class="lk" data-evq>${esc(tr('q.go'))}</button></p>`
-      : '') +
-    (sgS === 'part' && V.length
-      ? [
-          ...V.reduce((m, s) => {
-            const k = partWhy(s);
-            return m.set(k, (m.get(k) || []).concat(s));
-          }, new Map()),
-        ]
-          .sort((a, b) => b[1].length - a[1].length)
-          .map(
-            ([w, l]) =>
-              `<section><h3>${esc(w)}<span>${l.length}</span></h3>${l
-                .filter((s) => s.state === 'hit')
-                .map((s) => hit(s, 1))
-                .join('')}${rest(l.filter((s) => s.state !== 'hit'))}</section>`,
-          )
-          .join('')
-      : !V.length
-        ? `<div class="sgn"><p>${esc(tr('g1.none'))}</p>${G.length ? `<button data-s="all">${esc(tr('g1.see', { n: G.length }))}</button>` : ''}</div>`
-        : sgS === 'hit'
-          ? ['crit', 'warn', 'info']
-              .map((v) => {
-                const l = V.filter((s) => sigSev(s) === v);
-                return l.length
-                  ? `<h3 class="${v}">${esc(tr('sv.' + v))}<span>${l.length}</span></h3>${l.map((s) => hit(s, 1)).join('')}`
-                  : '';
-              })
-              .join('') +
-            (other.length
-              ? `<p class="sgf2">${other.map((x) => `<button class="lk" data-s="${x[0]}">${esc(tr('g1.' + x[0] + 'n', { n: x[1] }))}</button>`).join('')}</p>`
-              : '')
-          : cats
-              .map(([c, l, k]) => {
-                const v = V.filter((s) => s.cat === c);
-                const h = v.filter((s) => s.state === 'hit');
-                const o = v.filter((s) => s.state !== 'hit');
-                const a = o.filter((s) => s.state === 'clear').length;
-                const b = o.length - a;
-                return v.length
-                  ? `<section><h3>${esc(tr('c.' + c))}<span>${esc(k ? tr('g1.of', { k, n: l.length }) : tr('g1.zero', { n: l.length }))}</span></h3>${h.map((s) => hit(s)).join('')}${!o.length ? '' : sgS !== 'all' ? rest(o) : `<details class="sgd" ${q || sgC ? 'open' : ''}><summary>${esc([a && tr('g1.clearn', { n: a }), b && tr('g1.nan', { n: b })].filter(Boolean).join(' · '))}</summary>${rest(o)}</details>`}</section>`
-                  : '';
-              })
-              .join(''));
+  rule(S.find((s) => s.id === sgI));
 }
-const SO = { crit: 0, warn: 1, info: 2 };
 // how many findings of each signature are drawn. The person asks for more
 let sgMore = new Map();
 const SGN = 50;
-function hit(s, cat) {
+function rule(s) {
+  $('sgd').hidden = !s;
+  if (!s) return;
   const D = s.hits.map((i) => R.D[i]);
-  const n = D.reduce((a, d) => a + d.n, 0);
-  const sev = sigSev(s);
   const max = sgMore.get(s.id) || SGN;
-  return `<details class="sgh ${sev}" ${max > SGN ? 'open' : ''}><summary><i title="${esc(tr('sv.' + sev))}"></i><span><b>${esc(s.x.n)}</b><small>${esc(s.x.look)}</small></span><span class="gc">${cat ? esc(tr('c.' + s.cat)) : ''}</span><span class="strip">${D.length ? strip(times(D)) : ''}</span><span class="q">${n ? nf(n) + '×' : ''}</span></summary>${D.slice(
-    0,
-    max,
-  )
-    .map((d) => {
-      const x = Engine.txt(d);
-      return `<div class="hr"><p>${esc(x.t)}<span>${esc(tr('ty.' + s.type))}. ${esc(x.w)}</span></p>${d.convs.size ? `<button data-see="${d.id}">${esc(tr('x.see'))}</button>` : ''}<button data-dx="${d.id}">${esc(tr('g1.dx'))}</button></div>`;
-    })
-    .join(
-      '',
-    )}${D.length > max ? `<div class="sh"><p class="mut">${esc(tr('d.page', { a: 1, b: max, n: D.length }))}</p><button data-sgn="${s.id}">${esc(tr('x.more'))}</button></div>` : ''}${s.caps.map((c) => `<div class="hr"><p>${esc(I18N.fmt(s.x.t, c.p))}<span>${esc(I18N.fmt(s.x.w, c.p))}</span></p></div>`).join('')}${s.part ? `<div class="hr"><p><span>${esc(tr('g1.partl') + '. ' + partWhy(s))}</span></p></div>` : ''}</details>`;
+  const cs = new Set(D.flatMap((d) => [...d.convs]));
+  const frames = D.reduce((a, d) => a + (d.proof.k === 'start' ? 0 : d.proof.n), 0);
+  const seenIn = [frames && tr('bd.pk', { n: frames }), cs.size && tr('bd.cv', { n: cs.size })].filter(Boolean);
+  const say =
+    s.state === 'na' ? needs(s) || tr('bd.s.na') : s.state === 'clear' ? tr('bd.s.clear') : tr('ty.' + s.type + '.d');
+  $('sgd').innerHTML =
+    `<button id="sgk">${esc(tr('bd.s.back'))}</button><p class="bcr">${esc(tr('bd.s.rule'))}</p><p class="tgs">${tag('', CODES[s.id] || s.id)}</p><h2 class="h">${esc(s.x.n)}</h2><p>${esc(s.x.look)}</p>
+<dl class="bkv">${kv('bd.s.group', `<button class="lk" data-c="${s.cat}">${esc(tr('c.' + s.cat))}</button>`)}${kv('bd.s.out', sigTag(s))}${kv('bd.cov', covTag(s))}${seenIn.length ? kv('bd.ev', esc(seenIn.join(' · '))) : ''}${kv('bd.in', esc(say))}</dl>${s.part ? `<p class="bnt">${esc(partWhy(s))} <button class="lk" data-evq>${esc(tr('q.go'))}</button></p>` : ''}
+${cs.size ? `<div class="acts"><button class="pri" data-see>${esc(tr('bd.s.see'))}</button></div>` : ''}
+${
+  D.length
+    ? `<section><h3>${esc(tr('bd.s.where'))}</h3>${D.slice(0, max)
+        .map((d) => `<p><button class="lk" data-dx="${d.id}">${esc(Engine.txt(d).t)}</button></p>`)
+        .join(
+          '',
+        )}${D.length > max ? `<div class="sh"><p class="mut">${esc(tr('d.page', { a: 1, b: max, n: D.length }))}</p><button data-sgn="${s.id}">${esc(tr('x.more'))}</button></div>` : ''}</section>`
+    : ''
+}${s.caps.map((c) => `<section><p>${esc(I18N.fmt(s.x.t, c.p))}</p><p class="mut">${esc(I18N.fmt(s.x.w, c.p))}</p></section>`).join('')}`;
 }
 const sgSet = (k) => {
   sgS = k;
@@ -2516,47 +2414,55 @@ const sgSet = (k) => {
 };
 $('sgb').onclick = (e) => {
   const b = e.target.closest('button');
-  if (b) sgSet(b.dataset.s);
+  if (b) sgSet(sgS === b.dataset.s ? '' : b.dataset.s);
 };
-$('sgc').onclick = (e) => {
-  const b = e.target.closest('button');
-  if (b) {
-    sgC = b.dataset.c;
-    if (sgC && sgS === 'hit' && !R.sigs.some((s) => s.cat === sgC && s.state === 'hit')) sgS = 'all';
-    signatures();
-  }
+$('sgo').onclick = () => sgSet(sgS === 'part' ? '' : 'part');
+$('sgq').oninput = () => signatures();
+$('sgx').onclick = () => {
+  $('sgq').value = sgC = '';
+  sgSet('');
+  $('sgq').focus();
 };
-{
-  let was = '';
-  $('sgq').oninput = () => {
-    const q = $('sgq').value.trim();
-    if (q && !was) {
-      was = sgS;
-      sgS = 'all';
-    } else if (!q && was) {
-      sgS = was;
-      was = '';
-    }
-    signatures();
-  };
-}
 $('sgr').onclick = () => {
   $('rudt').open = true;
   $('ru').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' });
   $('rux').focus({ preventScroll: true });
 };
 $('sgl').onclick = (e) => {
+  const b = e.target.closest('tr') && e.target.closest('tr').querySelector('[data-r]');
+  if (!b) return;
+  sgI = b.dataset.r;
+  redraw($('sgl'), 'data-r', () => {
+    for (const x of $('sgl').querySelectorAll('[data-r]')) {
+      const on = x === b;
+      x.closest('tr').className = on ? 'on' : '';
+      if (on) x.setAttribute('aria-current', 'true');
+      else x.removeAttribute('aria-current');
+    }
+  });
+  const s = R.sigs.find((s) => s.id === sgI);
+  rule({ ...s, x: I18N.sig(s.id) });
+  if (innerWidth <= 1000) $('sgd').scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' });
+};
+$('sgd').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  if ('evq' in b.dataset) {
+  const D = R.sigs.find((s) => s.id === sgI).hits.map((i) => R.D[i]);
+  if (b.id === 'sgk') $('sg').scrollIntoView();
+  else if (b.dataset.evq !== undefined) {
     go('reports');
     $('evq').scrollIntoView();
-  } else if (b.dataset.s) sgSet(b.dataset.s);
-  else if (b.dataset.sgn) {
+  } else if (b.dataset.c) {
+    sgC = b.dataset.c;
+    sgS = $('sgq').value = '';
+    signatures();
+  } else if (b.dataset.sgn) {
     sgMore.set(b.dataset.sgn, (sgMore.get(b.dataset.sgn) || SGN) + 200);
     signatures();
-  } else if (b.dataset.see) seeCase(R.D[b.dataset.see]);
-  else {
+  } else if (b.dataset.see !== undefined) {
+    const n = I18N.sig(sgI).n;
+    setFocus(() => n, new Set(D.flatMap((d) => [...d.convs])), Engine.least(D.map((d) => d.t)));
+  } else {
     go('diagnosis');
     openCase(b.dataset.dx);
   }
@@ -2588,7 +2494,6 @@ let cA = null;
 let cB = null;
 let cmp = null;
 let cmpNo = 0;
-let cLv = null;
 const PCI =
   '<svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="7" width="24" height="16" rx="2"/><path d="M12 28h10M17 23v5"/></svg>';
 const SVI =
@@ -2650,64 +2555,48 @@ function uT(u) {
           : String(x);
   return [tr('u.' + u.k, p), v(u.a), v(u.b), tr('u.' + u.k + 'x')];
 }
-function compareView() {
+// the two captures at the top, in both kinds of comparison
+function slots() {
   slotNames();
-  if (cMode === 'pt') return pointView();
-  $('ptr').hidden = true;
-  const slot = (c, N, M, S) => {
-    $(N).textContent = c ? c.name : tr('m.none');
-    $(M).textContent = c ? tr('m.q', { n: c.R.stats.n, c: c.R.C.length, d: c.R.stats.dur }) : tr('m.drop');
-    $(S).className = 'slot' + (c ? ' full' : '');
-  };
-  slot(cA, 'aN', 'aM', 'sA');
-  slot(cB, 'bN', 'bM', 'sB');
-  $('aP').className = cA ? '' : 'pri';
-  $('bP').className = cB ? '' : 'pri';
+  for (const [c, x] of [
+    [cA, 'a'],
+    [cB, 'b'],
+  ]) {
+    $(x + 'N').textContent = c ? c.name : tr('m.none');
+    $(x + 'M').textContent = c ? tr('m.q', { n: c.R.stats.n, c: c.R.C.length, d: c.R.stats.dur }) : tr('m.drop');
+    $('s' + x.toUpperCase()).className = 'slot pan' + (c ? ' full' : '');
+    $(x + 'P').className = c ? '' : 'pri';
+  }
   slotKeep();
   $('csw').disabled = !cA || !cB || !!cA.R.base;
-  const demo = cA && cB && cA.demo && cB.demo;
-  $('cdm').hidden = !demo;
   $('cexb').hidden = !!(cA && cB);
+}
+const pick = (s) => {
+  if (jobs[s]) return;
+  $(s === 'A' ? 'aP' : 'bP').textContent = tr((s === 'A' ? cA : cB) ? 'bd.m.rep' : 'm.pick', { x: s });
+};
+function compareView() {
+  slots();
+  if (cMode === 'pt') return pointView();
+  $('ptr').hidden = true;
+  const demo = cA && cB && cA.demo && cB.demo;
   if (!cA || !cB) {
     cmp = null;
     $('cres').hidden = true;
     $('bC').textContent = '';
     return;
   }
-  if (!cmp || cmp.ra !== cA.R || cmp.rb !== cB.R || (cLv && cmp.level !== cLv) || cmp.map !== CRIT.map.join()) {
-    cmp = Engine.compare(cA.R, cB.R, cLv, Engine.mapOf(CRIT.map));
+  if (!cmp || cmp.ra !== cA.R || cmp.rb !== cB.R || cmp.map !== CRIT.map.join()) {
+    cmp = Engine.compare(cA.R, cB.R, null, Engine.mapOf(CRIT.map));
     cmp.map = CRIT.map.join();
     cmpNo++;
     valid = null;
   }
   $('cres').hidden = false;
-  for (const b of $('clv').children) b.setAttribute('aria-pressed', b.dataset.l === cmp.level);
-  const n = cmp.n;
-  const br = n.broke + n.newfail;
-  const big = !cmp.common
-    ? `<span>${esc(tr('z.nocommon'))}.</span>`
-    : (br ? '' : esc(tr('z.fine')) + '. ') +
-      ['broke', 'newfail', 'worse', 'gone', 'new', 'better', 'same']
-        .filter((k) => n[k])
-        .map((k) => `<em class="r-${k}">${esc(tr('z.' + k, { n: n[k] }))}</em>`)
-        .join(', ') +
-      '.';
-  $('chx').innerHTML =
-    `<p class="h">${big}</p>` +
-    (cmp.shared ? `<p style="margin-top:10px;font-size:16px">${esc(tr(cmp.shared.k, cmp.shared))}</p>` : '') +
-    `<p class="mut">${esc(!cmp.common ? tr('z.nocommond') : tr('z.cover'))}${cmp.auto ? ' ' + esc(tr('z.auto')) : ''}</p>`;
+  const br = cmp.n.broke + cmp.n.newfail;
   validView();
   $('bC').textContent = demo ? '' : br || '';
   $('bC').className = br ? 'hot' : '';
-  const ch = cmp.cards.map((c, i) => [c, i]);
-  const a = ch.filter((x) => x[0].st !== 'same');
-  const s = ch.filter((x) => x[0].st === 'same');
-  $('cdl').innerHTML =
-    `<div class="chd cc"><span></span><span><b>${esc(tr('m.a'))}</b> <small>${esc(cA.name)}</small></span><span><b>${esc(tr('m.b'))}</b> <small>${esc(cB.name)}</small></span></div>` +
-    a.map((x) => card(...x)).join('') +
-    (s.length
-      ? `<details ${a.length ? '' : 'open'}><summary>${esc(tr('m.same', { n: s.length }))}</summary>${s.map((x) => card(...x)).join('')}</details>`
-      : '');
   $('cul').innerHTML =
     cmp.U.map(uT)
       .map(
@@ -2719,9 +2608,13 @@ function compareView() {
     `<div><h3>${esc(tr(k))}</h3>${a.map((d) => `<p class="${d.sev}"><span style="color:var(--c)">●</span> ${esc(Engine.txt(d).t)}</p>`).join('') || `<p class="mut">${esc(tr('m.fnone'))}</p>`}</div>`;
   $('cfs').innerHTML = F('m.fn', cmp.fNew) + F('m.fg', cmp.fGone) + F('m.fs', cmp.fSame);
 }
-$('cdl').onclick = (e) => {
-  const b = e.target.closest('button');
+$('val').onclick = (e) => {
+  const b = e.target.closest('button') || (e.target.closest('tr.go') || e.target).querySelector('[data-v]');
   if (!b) return;
+  if (b.dataset.v) {
+    vI = vI === b.dataset.v ? '' : b.dataset.v;
+    return changed();
+  }
   openB();
   if (b.dataset.dx !== undefined) {
     go('diagnosis');
@@ -2733,13 +2626,6 @@ $('cdl').onclick = (e) => {
       c.B.ids,
       Engine.least([...c.B.ids].map((i) => R.C[i].t0)),
     );
-  }
-};
-$('clv').onclick = (e) => {
-  const b = e.target.closest('button');
-  if (b) {
-    cLv = b.dataset.l;
-    compareView();
   }
 };
 $('cto').onclick = () => Inv.view('diff');
@@ -2767,7 +2653,7 @@ $('crp').onclick = (e) => {
       ': ' +
       cB.name +
       '\n\n**' +
-      $('chx').querySelector('.h').textContent +
+      $('vab').querySelector('p').textContent +
       '**\n\n| ' +
       [tr('f.sit'), tr('cv.server'), tr('m.a'), tr('m.b'), tr('cv.why')].join(' | ') +
       ' |\n|---|---|---|---|---|\n' +
@@ -2788,7 +2674,7 @@ async function put(s, u8, nm, demo) {
   const M = $(s === 'A' ? 'aM' : 'bM');
   const b = $(s === 'A' ? 'aP' : 'bP');
   const fin = () => {
-    if (!jobs[s]) b.textContent = tr('m.pick');
+    pick(s);
   };
   try {
     const w = read(s, u8, (t) => {
@@ -2805,7 +2691,6 @@ async function put(s, u8, nm, demo) {
     const c = { name: nm, R: r, demo };
     if (s === 'A') cA = c;
     else cB = c;
-    cLv = null;
     compareView();
     return true;
   } catch (e) {

@@ -4,7 +4,7 @@ Where to start, how a finding becomes a cause, and what each finding is worth. [
 
 ## Where to start
 
-A capture opens in **Diagnosis**, with one card that says where to start and what comes next. The order is the same in the list of cases, the reports, the command line and the summary for the AI:
+A capture opens in **Diagnosis**, with four numbers on top and the queue of cases below. The first case of the queue is where to start, and the order is the same in the list of cases, the reports, the command line and the summary for the AI:
 
 1. An incident with strong signs of an attack.
 2. The first cause of what is broken, because fixing it may fix the others.
@@ -12,7 +12,7 @@ A capture opens in **Diagnosis**, with one card that says where to start and wha
 4. An incident with weaker signs.
 5. The first cause of what needs attention, and then the rest.
 
-A note never starts anything. The list can also be sorted by type and by time.
+A note never starts anything. The notes stay behind a link at the end of the queue. The four numbers cut the queue to operational faults, what needs attention or signs of security, or open the groups of root cause.
 
 ## From the finding to the cause
 
@@ -24,7 +24,7 @@ Below it, **performance**: round trip, connection setup, first byte and DNS at P
 
 ## Types of finding
 
-Severity says how serious a finding is. The type says what kind of statement it makes, because a possible data theft is not something broken, and a capture with holes is not a fault of the network. **Diagnosis** can list the cases by type, and the reports, the JSON and the [library](../library/README.md) carry it too.
+Severity says how serious a finding is. The type says what kind of statement it makes, because a possible data theft is not something broken, and a capture with holes is not a fault of the network. Each case in **Diagnosis** shows its type, and the reports, the JSON and the [library](../library/README.md) carry it too.
 
 | Type | What it says |
 |---|---|
@@ -65,9 +65,9 @@ admin   10.0.0.40 Jump host
 
 Nothing is hidden, the reports say what was declared, and the list stays in your browser. The command line reads the same lines with `--known FILE`.
 
-## Your own rules
+## Custom rules
 
-What matters only in your network can become a signature, without code. In **Signatures**, open *Your own rules* and write conditions in JSON:
+What matters only in your network can become a signature, without code. In **Signatures**, open *Custom rules* and write conditions in JSON:
 
 ```json
 { "rules": [

@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const C = require('./content-case.js');
+const save = require('./save.js');
 let pw;
 try {
   pw = require('playwright');
@@ -84,11 +85,14 @@ fs.writeFileSync(EX, C.cap(C.exercise()));
   };
   const tab = (p, t) => p.evaluate((t) => document.querySelector('#t-' + t).click(), t);
   const shot = (p, x) => (shots ? p.screenshot({ path: path.join(shots, x + '.png') }) : null);
-  const down = async (p, s) => {
-    const [d] = await Promise.all([p.waitForEvent('download'), p.locator(s).first().click()]);
+  const keep = async (d) => {
     const f = path.join(T, 'd' + n);
     await d.saveAs(f);
     return [d.suggestedFilename(), fs.readFileSync(f)];
+  };
+  const down = async (p, s) => {
+    const [d] = await Promise.all([p.waitForEvent('download'), p.locator(s).first().click()]);
+    return keep(d);
   };
   const find = async (p, s, m) => {
     if (m) await p.click(`#srm [data-m=${m}]`);
@@ -148,7 +152,7 @@ fs.writeFileSync(EX, C.cap(C.exercise()));
     {
       const L = {};
       for (const k of ['html', 'json', 'md', 'time', 'hosts']) {
-        L[k] = (await down(p, `#rx [data-f=${k}]`))[1].toString();
+        L[k] = (await keep(await save(p, k)))[1].toString();
       }
       for (const k in L) clean(L[k], 'the report ' + k);
       ok(
@@ -285,7 +289,7 @@ fs.writeFileSync(EX, C.cap(C.exercise()));
     ok(/does not appear/.test(await find(p, 'nothing-like-this', 'text')), 'nothing');
     await tab(p, 'reports');
     {
-      const t = (await down(p, '#rx [data-f=json]'))[1].toString();
+      const t = (await keep(await save(p, 'json')))[1].toString();
       ok(!t.includes('529.982'), 'what was searched is not in the case record');
       clean(t, 'the case record');
     }

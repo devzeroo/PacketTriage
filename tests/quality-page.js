@@ -4,6 +4,7 @@ const http = require('http');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const save = require('./save.js');
 let pw;
 try {
   pw = require('playwright');
@@ -70,34 +71,33 @@ const shots = process.argv[2];
   try {
     const p = await start('en', 1440, 900);
     const q = p.locator('#evq');
-    ok((await p.locator('.ql').count()) === 7, 'the seven points');
+    ok((await p.locator('details.ql').count()) === 7, 'the seven points');
     ok(
-      (await p.locator('.ql.limited', { hasText: 'encrypted and were not opened' }).count()) === 1,
+      (await p.locator('details.ql:has(.tg.warn)', { hasText: 'encrypted and were not opened' }).count()) === 1,
       'what could not be read',
     );
     ok(/Origin\s+Cannot be measured/.test(await q.innerText()), 'the origin');
     if (shots) await q.screenshot({ path: path.join(shots, 'quality.png') });
     // to the signatures and back
-    const m = +/(\d+) signatures were evaluated only in part/.exec(await q.innerText())[1];
+    const m = +/Partial signatures\s+(\d+)/.exec(await q.innerText())[1];
     await p.click('#evqs');
     await p.waitForFunction(() => !document.querySelector('#p-signatures').hidden);
     const B = p.locator('#sgb [data-s=part]');
     ok(
-      (await B.getAttribute('aria-pressed')) === 'true' && +/\d+/.exec(await B.innerText())[0] === m,
+      (await B.getAttribute('aria-pressed')) === 'true' && +(await B.locator('b').innerText()) === m,
       'the filter shows as many as the panel said: ' + m,
     );
-    ok((await p.locator('#sgl .sgo .part, #sgl .sgh').count()) === m, 'and lists them');
-    ok(/\d+ conversations that may carry this are encrypted/.test(await p.innerText('#sgl')), 'with the reason');
+    ok((await p.locator('#sgl [data-r]').count()) === m, 'and lists them');
+    ok(/\d+ conversations that may carry this are encrypted/.test(await p.innerText('#sgd')), 'with the reason');
     if (shots) await p.screenshot({ path: path.join(shots, 'signatures.png') });
     const sum = await p.evaluate(() =>
-      ['hit', 'clear', 'na'].reduce(
-        (a, k) => a + +document.querySelector(`#sgb [data-s=${k}]`).textContent.match(/\d+/)[0],
-        0,
-      ),
+      ['hit', 'clear', 'na'].reduce((a, k) => a + +document.querySelector(`#sgb [data-s=${k}] b`).textContent, 0),
     );
-    const all = +/\d+/.exec(await p.innerText('#sgb [data-s=all]'))[0];
+    await p.click('#sgx');
+    const all = await p.locator('#sgl [data-r]').count();
     ok(sum === all, 'the three states still add up to all: ' + sum + ' of ' + all);
-    await p.click('[data-evq]');
+    await p.click('#sgb [data-s=part]');
+    await p.click('#sgd [data-evq]');
     await p.waitForFunction(() => !document.querySelector('#p-reports').hidden);
     ok(
       await p.evaluate(() => {
@@ -111,7 +111,7 @@ const shots = process.argv[2];
       ['html', /<h2>Quality of the evidence<\/h2>/],
       ['md', /## Quality of the evidence/],
     ]) {
-      const [d] = await Promise.all([p.waitForEvent('download'), p.click(`#rx [data-f=${f}]`)]);
+      const d = await save(p, f);
       const F = path.join(T, 'r.' + f);
       await d.saveAs(F);
       const t = fs.readFileSync(F, 'utf8');
@@ -121,7 +121,7 @@ const shots = process.argv[2];
       );
     }
     {
-      const [d] = await Promise.all([p.waitForEvent('download'), p.click('#rx [data-f=json]')]);
+      const d = await save(p, 'json');
       const F = path.join(T, 'm.json');
       await d.saveAs(F);
       const j = JSON.parse(fs.readFileSync(F, 'utf8'));
@@ -138,7 +138,7 @@ const shots = process.argv[2];
       ['es', /No se puede decir qué había/],
     ]) {
       const c = await start(l, 390, 844);
-      ok(re.test(await c.innerText('#evq')), 'in ' + l);
+      ok(re.test(await c.locator('#evq').textContent()), 'in ' + l);
       ok(await c.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'it fits a phone in ' + l);
       if (shots && l === 'pt') {
         await c.locator('#evq').screenshot({ path: path.join(shots, 'quality-phone.png') });

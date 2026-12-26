@@ -4,6 +4,7 @@ const http = require('http');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const save = require('./save.js');
 let pw;
 try {
   pw = require('playwright');
@@ -106,7 +107,7 @@ const shots = process.argv[2];
     await p.waitForFunction(() => /^[0-9a-f]{64}$/.test(document.querySelector('#evs').textContent));
     await p.fill('#rt', 'note of the case');
     await p.press('#rt', 'Tab');
-    const [d] = await Promise.all([p.waitForEvent('download'), p.click('#rx [data-f=json]')]);
+    const d = await save(p, 'json');
     const F = path.join(T, 'm.json');
     await d.saveAs(F);
     const t = fs.readFileSync(F, 'utf8');

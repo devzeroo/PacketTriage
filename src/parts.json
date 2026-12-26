@@ -3,7 +3,8 @@
     "i18n.js", "ui.js", "ui-intel.js", "ui-tools.js", "ui-map.js", "ui-vt.js", "ui-boss.js"
   ],
   "page_texts": [
-    "ui-ai.js", "ui-files.js", "ui-content.js"
+    "ui-ai.js", "ui-files.js", "ui-content.js",
+    "ui-board.js"
   ],
   "engine": [
     "decode.js", "packets.js", "stream.js", "boss.js", "quic.js", "files.js", "logins.js", "search.js", "proto.js", "lan.js",

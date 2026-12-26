@@ -88,7 +88,9 @@
     #vd b,
     .cnt,
     #state,
-    .stp b,
+    .tg,
+    .bhd h2,
+    .kb span,
     .sgb small
   ) {
   font-family: var(--disp);
@@ -106,7 +108,7 @@
   text-transform: uppercase;
   letter-spacing: 0.02em;
 }
-[data-skin='cyber'] :is(.vhd h2, #dvn b) {
+[data-skin='cyber'] :is(.vhd h2, .bhd h2, .kb b) {
   text-shadow:
     -1.5px 0 #ff2a6db3,
     1.5px 0 #00e5ff99;
@@ -129,12 +131,13 @@
     input,
     textarea,
     dialog,
-    .slot,
     .cvh,
     .tip,
     .lay,
     .op,
-    .vst,
+    .bnt,
+    .kb button,
+    .tg,
     .tiles div,
     #moc,
     .hex,
@@ -145,16 +148,14 @@
     .att,
     #state,
     #tabs i,
-    #dvs,
     .sev,
     .bmk2 > div,
     .aiav,
     .lgn,
-    .stp,
+    .ci,
     #bmdz,
     #bmaw,
-    #foc,
-    #cdm
+    #foc
   ) {
   border-radius: 0 !important;
 }
@@ -164,7 +165,7 @@
     corner-shape: bevel;
   }
   [data-skin='cyber']
-    :is(#open, .acts > button, button.pri, #play, #exd, .rail-keys button, #flt > button, .zoom button, #tls + button) {
+    :is(#open, .acts > button, button.pri, #play, #exd, .rail-keys button, #flt > button, .zoom button) {
     border-radius: 0 0 9px 0 !important;
     corner-shape: bevel;
   }
@@ -196,13 +197,13 @@
 [data-skin='cyber'] :is(button, select):not(.pri):not(:disabled):hover {
   border-color: var(--link);
 }
-[data-skin='cyber'] :is(.seg, #scv, .vtabs) button[aria-pressed='true'] {
+[data-skin='cyber'] :is(.seg, #scv) button[aria-pressed='true'] {
   background: var(--pri);
   color: var(--on);
   font-weight: 700;
   box-shadow: none;
 }
-[data-skin='cyber'] :is(.seg, #scv, .vtabs) button[aria-pressed='true'] * {
+[data-skin='cyber'] :is(.seg, #scv) button[aria-pressed='true'] * {
   color: inherit;
 }
 [data-skin='cyber'] #play {
@@ -220,7 +221,7 @@
 [data-skin='cyber'] :is(.hex mark, .aiav) {
   color: var(--on);
 }
-[data-skin='cyber'] :is(.ci[aria-current='true'], #sgc button[aria-pressed='true'], #sgc button[aria-current='true']) {
+[data-skin='cyber'] .ci[aria-current='true'] {
   box-shadow: inset 3px 0 var(--pri);
 }
 
@@ -384,7 +385,7 @@
   letter-spacing: 0.06em;
   font-weight: 500;
 }
-[data-skin='cyber'] #dvn b {
+[data-skin='cyber'] .kb b {
   font-family: var(--disp);
   font-weight: 700;
   letter-spacing: 0;

@@ -68,10 +68,9 @@ const shots = process.argv[2];
   try {
     // a fact that is written in the packets
     const p = await start('en', 1440, 900, 'tcp-refused');
-    const F = () => p.locator('#dc .facts > div').last().innerText();
-    ok(/What it rests on/i.test(await F()) && /Observed/.test(await F()), 'observed: ' + (await F()));
-    await p.click('#dc [data-t2=ev]');
-    const pk = p.locator('#dc [data-pk]');
+    ok(/Seen in the packets/i.test(await p.innerText('#dc .tgs')), 'observed: ' + (await p.innerText('#dc .tgs')));
+    await p.click('#dc [data-open=ev]');
+    const pk = p.locator('#dc .pf [data-pk]');
     ok(
       (await pk.count()) === 1 && /Packets that show it/.test(await p.innerText('#dc [data-part=ev]')),
       'one packet shows it: ' + (await pk.count()),
@@ -90,8 +89,9 @@ const shots = process.argv[2];
     await p.context().close();
     // a conclusion: something that did not come, and a habit that no single packet shows
     const q = await start('en', 1440, 900, 'tcp-timeout');
-    ok(/Inferred/.test(await q.locator('#dc .facts > div').last().innerText()), 'a missing answer is inferred');
-    await q.click('#dc [data-t2=ev]');
+    ok(/Review evidence/i.test(await q.innerText('#dc .tgs')), 'a missing answer is inferred');
+    await q.click('#dc [data-part=ev] summary');
+    ok(/Inferred/.test(await q.innerText('#dc [data-part=ev]')), 'and the evidence says so');
     ok(
       /did not come|no answer|without/i.test(await q.innerText('#dc .pf')),
       'and the packets are the questions: ' + (await q.innerText('#dc .pf')),
@@ -99,9 +99,9 @@ const shots = process.argv[2];
     await pic(q, 'proof-nothing');
     await q.context().close();
     const h = await start('en', 1440, 900, 'beacon');
-    await h.click('#dc [data-t2=ev]');
+    await h.click('#dc [data-part=ev] summary');
     ok(
-      (await h.locator('#dc [data-pk]').count()) <= 12 &&
+      (await h.locator('#dc .pf [data-pk]').count()) <= 12 &&
         /in the whole, not in one packet/.test(await h.innerText('#dc .pf')),
       'a habit: ' + (await h.innerText('#dc .pf')),
     );
@@ -115,10 +115,10 @@ const shots = process.argv[2];
       ['en', /Inferred/, 1440, { 'pt.mode': 'light' }, 'light'],
     ]) {
       const c = await start(l, w, 900, 'beacon', set);
-      ok(re.test(await c.innerText('#dc .facts')), 'in ' + l);
       ok(await c.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' fits');
       await pic(c, 'proof-' + name);
-      await c.click('#dc [data-t2=ev]');
+      await c.click('#dc [data-part=ev] summary');
+      ok(re.test(await c.innerText('#dc [data-part=ev]')), 'in ' + l);
       ok(!/undefined|\{\w+\}|\bpf\.|\bbs\./.test(await c.innerText('#dc')), 'texts in ' + l);
       await pic(c, 'proof-ev-' + name);
       await c.context().close();

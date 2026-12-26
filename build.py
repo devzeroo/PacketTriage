@@ -68,6 +68,8 @@ def app():
         + json.dumps({f: R('examples/' + f) for f in ('example-indicators.csv', 'example-alerts.json')})
         + ';\nconst OUI='
         + json.dumps(R('src/oui.txt'), ensure_ascii=False)
+        + ';\nconst CODES='
+        + json.dumps({i: c for c, i in re.findall(r'^(PT-\S+) (\S+)$', R('library/detections.txt'), re.M)})
         + ';\n'
     )
     files = PARTS['page'][:]
@@ -111,7 +113,7 @@ def body():
         p = p.replace('/*%s*/' % k, s.replace('</script', '<\\/script'), 1)
     p = (
         p.replace('/*FONTS*/', fonts(), 1)
-        .replace('/*SKIN*/', R('src/skin.css') + R('src/cyber.css'), 1)
+        .replace('/*SKIN*/', R('src/skin.css') + R('src/board.css') + R('src/cyber.css'), 1)
         .replace('/*VERSION*/', VERSION)
     )
     for l in LANGS:
