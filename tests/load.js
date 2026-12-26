@@ -20,6 +20,7 @@ const api = make();
 const open = async (f) => api.Engine.analyze(await api.Engine.decode(new Uint8Array(fs.readFileSync(f))));
 
 // a file of the page that stands alone, such as report.js, with what it needs from outside
-const part = (f, name, needs = {}) => new Function(...Object.keys(needs), read(f) + `\nreturn ${name};`)(...Object.values(needs));
+const part = (f, name, needs = {}) =>
+  new Function(...Object.keys(needs), read(f) + `\nreturn ${name};`)(...Object.values(needs));
 
 module.exports = { ...api, make, open, part, read, PARTS };

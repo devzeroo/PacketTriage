@@ -1,0 +1,15 @@
+{
+  "name": "packettriage",
+  "private": true,
+  "description": "Only the tools that check the source. The build needs Python 3 and nothing else, and the program has no dependencies.",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "format": "prettier --write . && eslint --fix .",
+    "lint": "prettier --check . && eslint . && node tools/texts.js"
+  },
+  "devDependencies": {
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3"
+  }
+}

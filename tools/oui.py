@@ -6,8 +6,10 @@
 One line per maker: name, a tab, and its prefixes sorted, each as the base 36 distance from the previous one.
 Only makers that are common in networks are kept; the page says so when a prefix is not in the table.
 """
+
 import json, pathlib, re, sys
-MAKERS = '''Apple|apple, inc
+
+MAKERS = """Apple|apple, inc
 Huawei|huawei
 Honor|honor device
 Cisco Meraki|cisco meraki
@@ -180,24 +182,40 @@ PAX|^pax comp
 Shelly|allterco|shelly
 Sercomm|sercomm
 Gemtek|gemtek
-Private|^private$'''
+Private|^private$"""
+
+
 def main(src):
-    data = json.load(open(src, encoding='utf-8')); rules = [(l.split('|')[0], re.compile('|'.join(l.split('|')[1:]), re.I)) for l in MAKERS.split('\n')]
+    data = json.load(open(src, encoding='utf-8'))
+    rules = [(l.split('|')[0], re.compile('|'.join(l.split('|')[1:]), re.I)) for l in MAKERS.split('\n')]
     by = {}
     for k, v in data.items():
-        if len(k) != 6: continue
+        if len(k) != 6:
+            continue
         n = next((n for n, r in rules if r.search(v.split('\n')[0].strip())), None)
-        if n: by.setdefault(n, []).append(int(k, 16))
-    by.setdefault('QEMU/KVM', []).append(0x525400) # chosen by the project, not an IEEE prefix
+        if n:
+            by.setdefault(n, []).append(int(k, 16))
+    by.setdefault('QEMU/KVM', []).append(0x525400)  # chosen by the project, not an IEEE prefix
+
     def b36(n):
         s = ''
         while True:
-            n, r = divmod(n, 36); s = '0123456789abcdefghijklmnopqrstuvwxyz'[r] + s
-            if not n: return s
+            n, r = divmod(n, 36)
+            s = '0123456789abcdefghijklmnopqrstuvwxyz'[r] + s
+            if not n:
+                return s
+
     out = []
     for n in sorted(by):
         a, p = [], 0
-        for x in sorted(by[n]): a.append(b36(x - p)); p = x
+        for x in sorted(by[n]):
+            a.append(b36(x - p))
+            p = x
         out.append(n + '\t' + ' '.join(a))
-    f = pathlib.Path(__file__).resolve().parent.parent / 'src/oui.txt'; f.write_text('\n'.join(out) + '\n', encoding='utf-8'); print(len(by), 'makers', sum(map(len, by.values())), 'prefixes', f.stat().st_size, 'bytes')
-if __name__ == '__main__': main(sys.argv[1])
+    f = pathlib.Path(__file__).resolve().parent.parent / 'src/oui.txt'
+    f.write_text('\n'.join(out) + '\n', encoding='utf-8')
+    print(len(by), 'makers', sum(map(len, by.values())), 'prefixes', f.stat().st_size, 'bytes')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

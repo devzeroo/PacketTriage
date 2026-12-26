@@ -2,18 +2,91 @@
      node tools/accuracy.js           measures, and writes library/accuracy.json and library/ACCURACY.md
      node tools/accuracy.js --check   only says if they are out of date (used by the tests)
    After python3 tests/plant.py and node tests/real.js, which bring the captures. */
-const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),T=path.join(R,'tests'),L=path.join(R,'library');
-const {Engine,I18N,open}=require('../tests/load.js'), second=require('../tests/second.js'), edges=require('../tests/edges.js'); I18N.lang='en';
-const hit=r=>r.sigs.filter(s=>s.state==='hit').map(s=>s.id), pct=(a,b)=>b?(100*a/b).toFixed(a===b||!a?0:1)+'%':'', uc=l=>[...new Set(l)];
-async function measure(){ const S=Object.fromEntries(Engine.SIGS.map(s=>[s.id,{planted:[0,0],near:[0,0],outside:[0,0],real:[0,0],false:[],missed:[]}])), total={planted:0,near:0,second:0,faults:0,healthy:0,healthy_wrong:0,real:0,real_healthy:0}; let labelled=0;
-  for(const f of fs.readdirSync(path.join(T,'captures')).sort()){ const id=edges.nameOf(f.replace('.pcapng','.pcap')); if(id==='clean') continue; total.planted++; const x=S[id]; x.planted[1]++; if(hit(await open(path.join(T,'captures',f))).includes(id)) x.planted[0]++; }
-  for(const f of fs.readdirSync(path.join(T,'near')).sort()){ total.near++; const got=hit(await open(path.join(T,'near',f))); for(const id of f.replace(/(--.*)?\.pcap(ng)?$/,'').split('+')){ S[id].near[1]++; if(!got.includes(id)) S[id].near[0]++; } }
-  const seen=(where,name,yes,got,what)=>{ labelled++; for(const id of uc(yes)){ S[id][where][1]++; if(got.includes(id)) S[id][where][0]++; else S[id].missed.push({file:name,what}); } const no=got.filter(i=>!yes.includes(i)); for(const id of no) S[id].false.push({file:name,what}); return no.length; };
-  for(const x of second.list()){ total.second++; const wrong=seen('outside','tests/second/'+x.f+'.pcap.gz',[...x.fault,...x.also],await second.hits(x),x.what); if(x.fault.length) total.faults++; else { total.healthy++; if(wrong) total.healthy_wrong++; } }
-  for(const l of fs.readFileSync(path.join(T,'real.txt'),'utf8').split('\n')){ if(!l||'#@'.includes(l[0])) continue; const [k,f,want,sha]=l.split(' | '), yes=want.split(/ \+ | /).filter(s=>s!=='-'); total.real++; if(!yes.length) total.real_healthy++; seen('real',k+': '+f,yes,uc((await open(path.join(T,'real',sha.slice(0,16)))).D.map(d=>d.sig)),''); }
+const fs = require('fs');
+const path = require('path');
+const R = path.join(__dirname, '..');
+const T = path.join(R, 'tests');
+const L = path.join(R, 'library');
+const { Engine, I18N, open } = require('../tests/load.js');
+const second = require('../tests/second.js');
+const edges = require('../tests/edges.js');
+I18N.lang = 'en';
+const hit = (r) => r.sigs.filter((s) => s.state === 'hit').map((s) => s.id);
+const pct = (a, b) => (b ? ((100 * a) / b).toFixed(a === b || !a ? 0 : 1) + '%' : '');
+const uc = (l) => [...new Set(l)];
+async function measure() {
+  const S = Object.fromEntries(
+    Engine.SIGS.map((s) => [
+      s.id,
+      { planted: [0, 0], near: [0, 0], outside: [0, 0], real: [0, 0], false: [], missed: [] },
+    ]),
+  );
+  const total = { planted: 0, near: 0, second: 0, faults: 0, healthy: 0, healthy_wrong: 0, real: 0, real_healthy: 0 };
+  let labelled = 0;
+  for (const f of fs.readdirSync(path.join(T, 'captures')).sort()) {
+    const id = edges.nameOf(f.replace('.pcapng', '.pcap'));
+    if (id === 'clean') continue;
+    total.planted++;
+    const x = S[id];
+    x.planted[1]++;
+    if (hit(await open(path.join(T, 'captures', f))).includes(id)) x.planted[0]++;
+  }
+  for (const f of fs.readdirSync(path.join(T, 'near')).sort()) {
+    total.near++;
+    const got = hit(await open(path.join(T, 'near', f)));
+    for (const id of f.replace(/(--.*)?\.pcap(ng)?$/, '').split('+')) {
+      S[id].near[1]++;
+      if (!got.includes(id)) S[id].near[0]++;
+    }
+  }
+  const seen = (where, name, yes, got, what) => {
+    labelled++;
+    for (const id of uc(yes)) {
+      S[id][where][1]++;
+      if (got.includes(id)) S[id][where][0]++;
+      else S[id].missed.push({ file: name, what });
+    }
+    const no = got.filter((i) => !yes.includes(i));
+    for (const id of no) S[id].false.push({ file: name, what });
+    return no.length;
+  };
+  for (const x of second.list()) {
+    total.second++;
+    const wrong = seen(
+      'outside',
+      'tests/second/' + x.f + '.pcap.gz',
+      [...x.fault, ...x.also],
+      await second.hits(x),
+      x.what,
+    );
+    if (x.fault.length) total.faults++;
+    else {
+      total.healthy++;
+      if (wrong) total.healthy_wrong++;
+    }
+  }
+  for (const l of fs.readFileSync(path.join(T, 'real.txt'), 'utf8').split('\n')) {
+    if (!l || '#@'.includes(l[0])) continue;
+    const [k, f, want, sha] = l.split(' | ');
+    const yes = want.split(/ \+ | /).filter((s) => s !== '-');
+    total.real++;
+    if (!yes.length) total.real_healthy++;
+    seen('real', k + ': ' + f, yes, uc((await open(path.join(T, 'real', sha.slice(0, 16)))).D.map((d) => d.sig)), '');
+  }
   // a capture where the fault is not, and that says so: each one is a chance of a false alarm
-  for(const x of Object.values(S)) x.quiet=[labelled-x.outside[1]-x.real[1]-x.false.length,labelled-x.outside[1]-x.real[1]]; return {total:{...total,labelled},S}; }
-function page({total:t,S}){ const J=JSON.parse(fs.readFileSync(path.join(L,'library.json'),'utf8')).detections, sum=(k,i)=>Object.values(S).reduce((s,x)=>s+x[k][i],0), f=x=>x[1]?x[0]+' of '+x[1]:'', wrong=J.filter(d=>S[d.id].false.length), miss=J.filter(d=>S[d.id].missed.length), ref=d=>`[${d.code}](${d.type}.md#${d.code.toLowerCase()}) ${d.name}`, out=J.filter(d=>S[d.id].outside[1]+S[d.id].real[1]), one=n=>(300/n).toFixed(1);
+  for (const x of Object.values(S))
+    x.quiet = [labelled - x.outside[1] - x.real[1] - x.false.length, labelled - x.outside[1] - x.real[1]];
+  return { total: { ...total, labelled }, S };
+}
+function page({ total: t, S }) {
+  const J = JSON.parse(fs.readFileSync(path.join(L, 'library.json'), 'utf8')).detections;
+  const sum = (k, i) => Object.values(S).reduce((s, x) => s + x[k][i], 0);
+  const f = (x) => (x[1] ? x[0] + ' of ' + x[1] : '');
+  const wrong = J.filter((d) => S[d.id].false.length);
+  const miss = J.filter((d) => S[d.id].missed.length);
+  const ref = (d) => `[${d.code}](${d.type}.md#${d.code.toLowerCase()}) ${d.name}`;
+  const out = J.filter((d) => S[d.id].outside[1] + S[d.id].real[1]);
+  const one = (n) => (300 / n).toFixed(1);
   return `<!-- Generated by tools/accuracy.js, not by hand. -->
 
 # How often it is right
@@ -22,11 +95,11 @@ Every detection was measured on captures where the answer is known. This page is
 
 | Captures | How many | Right | What they are |
 |---|---:|---:|---|
-| Planted faults | ${t.planted} | ${sum('planted',0)} of ${sum('planted',1)} found | One fault each, made by \`tests/plant.py\` |
-| Near misses | ${t.near} | ${sum('near',0)} of ${sum('near',1)} quiet | Almost the fault, and yet healthy. Made by the same program |
-| Independent, with a fault | ${t.faults} | ${sum('outside',0)} of ${sum('outside',1)} found | Made by a reviewer who did not look at the ones above |
-| Independent, healthy | ${t.healthy} | ${t.healthy-t.healthy_wrong} of ${t.healthy} with no false alarm | Healthy traffic, chosen because it looks odd |
-| Real, public | ${t.real} | ${sum('real',0)} of ${sum('real',1)} found | From the tests of Zeek, tcpdump, Wireshark and nDPI. ${t.real_healthy} of them are healthy |
+| Planted faults | ${t.planted} | ${sum('planted', 0)} of ${sum('planted', 1)} found | One fault each, made by \`tests/plant.py\` |
+| Near misses | ${t.near} | ${sum('near', 0)} of ${sum('near', 1)} quiet | Almost the fault, and yet healthy. Made by the same program |
+| Independent, with a fault | ${t.faults} | ${sum('outside', 0)} of ${sum('outside', 1)} found | Made by a reviewer who did not look at the ones above |
+| Independent, healthy | ${t.healthy} | ${t.healthy - t.healthy_wrong} of ${t.healthy} with no false alarm | Healthy traffic, chosen because it looks odd |
+| Real, public | ${t.real} | ${sum('real', 0)} of ${sum('real', 1)} found | From the tests of Zeek, tcpdump, Wireshark and nDPI. ${t.real_healthy} of them are healthy |
 
 The independent captures also have facts that are true and are not a fault, such as copies of packets. They count as found.
 
@@ -40,17 +113,17 @@ The independent captures also have facts that are true and are not a fault, such
 
 ## False alarms
 
-${wrong.reduce((s,d)=>s+S[d.id].false.length,0)} in ${t.labelled} labelled captures, of ${wrong.length} detections. Most of them are behaviors: the fact is in the packets, and the intention is not.
+${wrong.reduce((s, d) => s + S[d.id].false.length, 0)} in ${t.labelled} labelled captures, of ${wrong.length} detections. Most of them are behaviors: the fact is in the packets, and the intention is not.
 
 | Detection | Said, and should not | On |
 |---|---:|---|
-${wrong.map(d=>`| ${ref(d)} | ${S[d.id].false.length} | ${S[d.id].false.map(x=>x.what||x.file).join('; ')} |`).join('\n')}
+${wrong.map((d) => `| ${ref(d)} | ${S[d.id].false.length} | ${S[d.id].false.map((x) => x.what || x.file).join('; ')} |`).join('\n')}
 
 ## Missed
 
 | Detection | Did not say | On |
 |---|---:|---|
-${miss.map(d=>`| ${ref(d)} | ${S[d.id].missed.length} | ${S[d.id].missed.map(x=>x.what||x.file).join('; ')} |`).join('\n')}
+${miss.map((d) => `| ${ref(d)} | ${S[d.id].missed.length} | ${S[d.id].missed.map((x) => x.what || x.file).join('; ')} |`).join('\n')}
 
 ## Each detection
 
@@ -58,7 +131,11 @@ ${miss.map(d=>`| ${ref(d)} | ${S[d.id].missed.length} | ${S[d.id].missed.map(x=>
 
 | Code | Detection | Found | Quiet | Outside | False |
 |---|---|---:|---:|---:|---:|
-${J.map(d=>{ const x=S[d.id], o=[x.outside[0]+x.real[0],x.outside[1]+x.real[1]]; return `| [${d.code}](${d.type}.md#${d.code.toLowerCase()}) | ${d.name.replace(/([<>*_|[\]])/g,'\\$1')} | ${f(x.planted)} | ${f(x.near)} | ${f(o)} | ${x.false.length} of ${x.quiet[1]} |`; }).join('\n')}
+${J.map((d) => {
+  const x = S[d.id];
+  const o = [x.outside[0] + x.real[0], x.outside[1] + x.real[1]];
+  return `| [${d.code}](${d.type}.md#${d.code.toLowerCase()}) | ${d.name.replace(/([<>*_|[\]])/g, '\\$1')} | ${f(x.planted)} | ${f(x.near)} | ${f(o)} | ${x.false.length} of ${x.quiet[1]} |`;
+}).join('\n')}
 
 ## The limits
 
@@ -73,8 +150,39 @@ node tools/accuracy.js       # measures, and writes this page
 \`\`\`
 
 A false alarm or a miss on your network is worth a lot. [Open an issue](https://github.com/devzeroo/PacketTriage/issues/new/choose) and, if you can, send a capture with nothing private in it: the app can remove the addresses and the names.
-`; }
-module.exports={measure};
-if(require.main===module)measure().then(M=>{ const F={'accuracy.json':'{"total":'+JSON.stringify(M.total)+',\n"detections":{\n'+Object.entries(M.S).map(([k,v])=>JSON.stringify(k)+':'+JSON.stringify(v)).join(',\n')+'\n}}\n','ACCURACY.md':page(M)}; let old=0;
-  for(const [f,t] of Object.entries(F)){ const p=path.join(L,f); if(process.argv[2]!=='--check') fs.writeFileSync(p,t); else if(!fs.existsSync(p)||fs.readFileSync(p,'utf8')!==t){ old++; console.error('out of date: library/'+f+'. Run node tools/accuracy.js'); } }
-  console.log(`accuracy: ${M.total.labelled} labelled captures${process.argv[2]==='--check'?old?'':', up to date':', written'}`); process.exit(old?1:0); }).catch(e=>{ console.error(e); process.exit(1); });
+`;
+}
+module.exports = { measure };
+if (require.main === module) {
+  measure()
+    .then((M) => {
+      const F = {
+        'accuracy.json':
+          '{"total":' +
+          JSON.stringify(M.total) +
+          ',\n"detections":{\n' +
+          Object.entries(M.S)
+            .map(([k, v]) => JSON.stringify(k) + ':' + JSON.stringify(v))
+            .join(',\n') +
+          '\n}}\n',
+        'ACCURACY.md': page(M),
+      };
+      let old = 0;
+      for (const [f, t] of Object.entries(F)) {
+        const p = path.join(L, f);
+        if (process.argv[2] !== '--check') fs.writeFileSync(p, t);
+        else if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== t) {
+          old++;
+          console.error('out of date: library/' + f + '. Run node tools/accuracy.js');
+        }
+      }
+      console.log(
+        `accuracy: ${M.total.labelled} labelled captures${process.argv[2] === '--check' ? (old ? '' : ', up to date') : ', written'}`,
+      );
+      process.exit(old ? 1 : 0);
+    })
+    .catch((e) => {
+      console.error(e);
+      process.exit(1);
+    });
+}

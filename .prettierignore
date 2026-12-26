@@ -1,0 +1,12 @@
+*.md
+*.html
+*.json
+*.yml
+dist
+release
+library
+examples
+vendor
+src/world.js
+tests/captures
+tests/near

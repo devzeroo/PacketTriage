@@ -1,0 +1,15 @@
+line-length = 120
+
+[format]
+quote-style = "single"
+
+[lint]
+select = ["F", "E7", "E9", "B", "W6"]
+# short names for the pieces of a packet, and helpers of one line, are the way these scripts are written
+ignore = ["E731", "E741", "B007"]
+
+[lint.per-file-ignores]
+# the captures are written with the helpers of plant.py and of examples/gen.py, imported whole
+"tests/*.py" = ["F403", "F405"]
+"tests/plant_edge.py" = ["F403", "F405", "F821"]
+"examples/*.py" = ["F403", "F405"]

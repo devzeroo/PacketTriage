@@ -1,4 +1,4 @@
-  /* ---------- catalog: id, stage (1 local network, 2 names, 3 path, 4 server, 5 application, 6 security, 7 capture),
+/* ---------- catalog: id, stage (1 local network, 2 names, 3 path, 4 server, 5 application, 6 security, 7 capture),
      group, severity, traffic needed, certainty (3 certain, 2 likely, 1 clue), family of the explanation, type.
      The type says what kind of statement the finding is, and does not depend on how serious it is:
        event   what the protocol recorded. Alone, it is not a problem
@@ -8,7 +8,7 @@
        behave  traffic that resembles an attack or misuse. The purpose is not in the packets
        hypo    a conclusion that joins several signs. None of them proves it alone
        limit   what the capture itself cannot show ---------- */
-  const SIGS=`tcp-timeout 3 conn crit tcp 2 noans fault
+const SIGS = `tcp-timeout 3 conn crit tcp 2 noans fault
 tcp-host 3 conn crit tcp 2 noans fault
 tcp-interm 3 conn crit tcp 3 noans fault
 tcp-synretry 3 conn warn tcp 3 noans perf
@@ -333,7 +333,20 @@ cap-snap 7 cap info any 3 capt limit
 cap-time-back 7 cap info any 3 capt limit
 cap-ng-meta 7 cap info any 3 capt limit
 cap-clock-jump 7 cap warn any 2 capt limit
-cap-tcp-offload 7 cap info tcpdata 2 capt limit`.split('\n').map(l=>{const x=l.split(' ');return {id:x[0],step:+x[1],cat:x[2],sev:x[3],need:x[4],conf:+x[5],grp:x[6],type:x[7]}});
-  const SIG=Object.fromEntries(SIGS.map(s=>[s.id,s]));
-  // the names of the types in the files that the app writes, and in the rules
-  const TYPES={fault:'operational_fault',perf:'performance_anomaly',hypo:'correlated_hypothesis',behave:'suspicious_behavior',expose:'security_exposure',event:'protocol_event',limit:'evidence_limitation'};
+cap-tcp-offload 7 cap info tcpdata 2 capt limit`
+  .split('\n')
+  .map((l) => {
+    const x = l.split(' ');
+    return { id: x[0], step: +x[1], cat: x[2], sev: x[3], need: x[4], conf: +x[5], grp: x[6], type: x[7] };
+  });
+const SIG = Object.fromEntries(SIGS.map((s) => [s.id, s]));
+// the names of the types in the files that the app writes, and in the rules
+const TYPES = {
+  fault: 'operational_fault',
+  perf: 'performance_anomaly',
+  hypo: 'correlated_hypothesis',
+  behave: 'suspicious_behavior',
+  expose: 'security_exposure',
+  event: 'protocol_event',
+  limit: 'evidence_limitation',
+};

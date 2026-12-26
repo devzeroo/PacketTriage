@@ -1,18 +1,65 @@
 /* Example answers of Flima AI, only for a page built with python3 build.py --ai-demo. No model is called: the long texts were written once, from the
    summary of examples/company-incident.pcap, and other captures and languages get a text assembled from the findings. */
-function aiDemo(kind,q,{R,Engine,find}){
-  const pt=I18N.lang==='pt', own=R.D.length===31&&R.stats.n===14159, T=(i)=>Engine.txt(R.D[i]);
-  const L=pt?{s:'Resumo',b:'O que está quebrado',a:'O que merece atenção',e:'Evidência',n:'Próximo passo',l:'O que esta captura não diz',lt:'O conteúdo dos pacotes não faz parte do resumo. Confirme cada item com o filtro do Wireshark indicado no diagnóstico.',c:(n,t)=>`A captura tem ${n} conversas e ${t} achados.`,off:'Só posso falar sobre esta captura. Quer que eu explique o achado mais grave dela?',conv:n=>`Encontrei ${n} conversas que combinam com a pergunta:`,no:'O resumo não responde a isso. Pergunte por um endereço, um nome ou uma porta desta captura.'}
-    :{s:'Summary',b:'What is broken',a:'What deserves attention',e:'Evidence',n:'Next step',l:'What this capture cannot tell',lt:'Packet contents are not part of the summary. Confirm each item with the Wireshark filter given in the diagnosis.',c:(n,t)=>`The capture has ${n} conversations and ${t} findings.`,off:'I can only talk about this capture. Shall I explain its most serious finding?',conv:n=>`I found ${n} conversations that match the question:`,no:'The summary does not answer that. Ask about an address, a name or a port of this capture.'};
-  const item=(d,i)=>`### ${T(i).t} [F${i+1}]\n\n- **${L.e}:** ${T(i).w}\n- **${L.n}:** ${T(i).x[0]||''}`, list=(s,n)=>R.D.map((d,i)=>[d,i]).filter(([d])=>d.sev===s).slice(0,n).map(x=>item(...x)).join('\n\n');
-  if(kind){ if(own&&pt) return AIDEMO_PT[kind]; return `## ${L.s}\n\n${L.c(R.C.length,R.D.length)}\n\n## ${L.b}\n\n${list('crit',8)||'–'}\n\n## ${L.a}\n\n${list('warn',8)||'–'}\n\n## ${L.l}\n\n${L.lt}`; }
-  if(/bolo|cake|receita|recipe|poema|poem|piada|joke|futebol|football|capital|código python|python code/i.test(q)) return L.off;
-  if(own&&pt) for(const [r,a] of AIDEMO_QA) if(r.test(q)) return a;
-  const c=find; if(c.length) return L.conv(c.length)+'\n\n'+c.slice(0,6).map(x=>`- [${x[0]}] \`${x[1]}\` → \`${x[2]}\` ${x[5]} (${x[11]}${x[12]?': '+x[12]:''})`).join('\n');
-  if(/fix|first|corrig|primero|host|intrus/i.test(q)) return list('crit',3)||list('warn',3)||L.no; return L.no;
+function aiDemo(kind, q, { R, Engine, find }) {
+  const pt = I18N.lang === 'pt';
+  const own = R.D.length === 31 && R.stats.n === 14159;
+  const T = (i) => Engine.txt(R.D[i]);
+  const L = pt
+    ? {
+        s: 'Resumo',
+        b: 'O que está quebrado',
+        a: 'O que merece atenção',
+        e: 'Evidência',
+        n: 'Próximo passo',
+        l: 'O que esta captura não diz',
+        lt: 'O conteúdo dos pacotes não faz parte do resumo. Confirme cada item com o filtro do Wireshark indicado no diagnóstico.',
+        c: (n, t) => `A captura tem ${n} conversas e ${t} achados.`,
+        off: 'Só posso falar sobre esta captura. Quer que eu explique o achado mais grave dela?',
+        conv: (n) => `Encontrei ${n} conversas que combinam com a pergunta:`,
+        no: 'O resumo não responde a isso. Pergunte por um endereço, um nome ou uma porta desta captura.',
+      }
+    : {
+        s: 'Summary',
+        b: 'What is broken',
+        a: 'What deserves attention',
+        e: 'Evidence',
+        n: 'Next step',
+        l: 'What this capture cannot tell',
+        lt: 'Packet contents are not part of the summary. Confirm each item with the Wireshark filter given in the diagnosis.',
+        c: (n, t) => `The capture has ${n} conversations and ${t} findings.`,
+        off: 'I can only talk about this capture. Shall I explain its most serious finding?',
+        conv: (n) => `I found ${n} conversations that match the question:`,
+        no: 'The summary does not answer that. Ask about an address, a name or a port of this capture.',
+      };
+  const item = (d, i) => `### ${T(i).t} [F${i + 1}]\n\n- **${L.e}:** ${T(i).w}\n- **${L.n}:** ${T(i).x[0] || ''}`;
+  const list = (s, n) =>
+    R.D.map((d, i) => [d, i])
+      .filter(([d]) => d.sev === s)
+      .slice(0, n)
+      .map((x) => item(...x))
+      .join('\n\n');
+  if (kind) {
+    if (own && pt) return AIDEMO_PT[kind];
+    return `## ${L.s}\n\n${L.c(R.C.length, R.D.length)}\n\n## ${L.b}\n\n${list('crit', 8) || '–'}\n\n## ${L.a}\n\n${list('warn', 8) || '–'}\n\n## ${L.l}\n\n${L.lt}`;
+  }
+  if (/bolo|cake|receita|recipe|poema|poem|piada|joke|futebol|football|capital|código python|python code/i.test(q))
+    return L.off;
+  if (own && pt) for (const [r, a] of AIDEMO_QA) if (r.test(q)) return a;
+  const c = find;
+  if (c.length)
+    return (
+      L.conv(c.length) +
+      '\n\n' +
+      c
+        .slice(0, 6)
+        .map((x) => `- [${x[0]}] \`${x[1]}\` → \`${x[2]}\` ${x[5]} (${x[11]}${x[12] ? ': ' + x[12] : ''})`)
+        .join('\n')
+    );
+  if (/fix|first|corrig|primero|host|intrus/i.test(q)) return list('crit', 3) || list('warn', 3) || L.no;
+  return L.no;
 }
-const AIDEMO_PT={
-tech:`## Resumo
+const AIDEMO_PT = {
+  tech: `## Resumo
 
 A captura mostra dois problemas independentes na mesma rede: **defeitos de infraestrutura**, com serviços fora do ar, e **sinais fortes de comprometimento** da máquina \`192.168.10.57\` [F18, F23, F26]. A máquina suspeita vem primeiro: ela enviou 12,2 MB para fora no fim da captura [F26]. Entre os defeitos, os que mais afetam usuários são o DNS que não responde [F2] e o banco inacessível [F4].
 
@@ -68,7 +115,7 @@ A captura mostra dois problemas independentes na mesma rede: **defeitos de infra
 
 - São 348 segundos: não dá para saber quando cada defeito começou.
 - O conteúdo cifrado não é visível. O que saiu nos 12,2 MB só aparece em logs da máquina ou do proxy.`,
-exec:`## Situação
+  exec: `## Situação
 
 Em menos de 6 minutos de observação, a rede mostrou **um computador com sinais fortes de invasão** e **vários serviços com defeito**. As duas coisas parecem independentes. A primeira exige ação hoje.
 
@@ -103,7 +150,7 @@ O risco de segurança é **alto**. O mesmo computador procurou outras máquinas,
 - O que havia nos dados enviados.
 - Se outras máquinas foram comprometidas.
 - Desde quando isso acontece: a observação durou só alguns minutos.`,
-dfir:`## Resumo
+  dfir: `## Resumo
 
 A máquina \`192.168.10.57\` (ws-57) apresenta uma sequência coerente com comprometimento: download de um executável, contato regular com um endereço externo, varredura, movimento lateral e envio de 12,2 MB para fora. Cada achado isolado é um indício. **A ordem e a origem única tornam a hipótese forte**, mas a confirmação depende da análise da máquina.
 
@@ -161,16 +208,22 @@ O download ocorreu cerca de 10 segundos antes do primeiro contato regular. Isso 
 
 - **O login no RDP teve sucesso?** Veja os eventos 4624 e 4625 em 10.20.0.15.
 - **O que foi enviado?** Veja os logs do proxy e do EDR.
-- **O ADMIN$ foi usado para executar algo?** Procure o evento 7045 nos quatro servidores.`};
-const AIDEMO_QA=[
-[/primeiro|priorid|corrig/i,`Isole a máquina \`192.168.10.57\`. Ela baixou um executável, espalhou acessos pela rede e enviou 12,2 MB para fora [F26, F27], então cada minuto conta.
+- **O ADMIN$ foi usado para executar algo?** Procure o evento 7045 nos quatro servidores.`,
+};
+const AIDEMO_QA = [
+  [
+    /primeiro|priorid|corrig/i,
+    `Isole a máquina \`192.168.10.57\`. Ela baixou um executável, espalhou acessos pela rede e enviou 12,2 MB para fora [F26, F27], então cada minuto conta.
 
 Depois, nesta ordem:
 
 1. O DNS \`192.168.10.3\`, que não responde a 5 clientes [F2].
 2. O PostgreSQL em \`10.20.0.30:5432\`, inacessível para \`10.20.1.40\` [F4].
-3. O IP duplicado \`192.168.10.77\` [F1].`],
-[/invas|intrus|ataque|malware|hack|comprometid/i,`Sim, e os sinais apontam para uma máquina só: \`192.168.10.57\`.
+3. O IP duplicado \`192.168.10.77\` [F1].`,
+  ],
+  [
+    /invas|intrus|ataque|malware|hack|comprometid/i,
+    `Sim, e os sinais apontam para uma máquina só: \`192.168.10.57\`.
 
 - Baixou \`invoice-viewer.exe\` [F27] e, 10 segundos depois, passou a chamar \`203.0.113.99\` a cada 19,9 s [F23].
 - Procurou 40 hosts [F18] e acessou o ADMIN$ de 4 servidores [F25].
@@ -178,17 +231,26 @@ Depois, nesta ordem:
 
 São indícios fortes, não prova. A confirmação vem da própria máquina: processos, memória e logs de login.
 
-À parte, \`198.51.100.66\` tentou injeção de SQL no site [F24], sem ligação visível com esse caso.`],
-[/m[aá]quina|host|equipamento/i,`\`192.168.10.57\` (ws-57). Ela aparece em 9 dos achados de segurança e tem 73 tentativas de conexão sem sucesso só na varredura [F18].
+À parte, \`198.51.100.66\` tentou injeção de SQL no site [F24], sem ligação visível com esse caso.`,
+  ],
+  [
+    /m[aá]quina|host|equipamento/i,
+    `\`192.168.10.57\` (ws-57). Ela aparece em 9 dos achados de segurança e tem 73 tentativas de conexão sem sucesso só na varredura [F18].
 
-Em segundo lugar, \`10.20.0.15\`: sofreu 23 conexões de RDP em 45 s [F22] e teve o ADMIN$ acessado [F25]. Vale conferir se foi comprometida.`],
-[/n[aã]o (consegue|pode|diz)|limite|falta/i,`Quatro coisas importantes:
+Em segundo lugar, \`10.20.0.15\`: sofreu 23 conexões de RDP em 45 s [F22] e teve o ADMIN$ acessado [F25]. Vale conferir se foi comprometida.`,
+  ],
+  [
+    /n[aã]o (consegue|pode|diz)|limite|falta/i,
+    `Quatro coisas importantes:
 
 - **Quando começou.** A captura tem 348 segundos.
 - **O que havia nos 12,2 MB enviados** [F26]. O tráfego é cifrado.
 - **Se o login por RDP funcionou** [F22]. Veja os eventos 4624 e 4625 em \`10.20.0.15\`.
-- **Se o IP duplicado é erro ou ataque** [F1]. A porta de cada MAC no switch responde.`],
-[/banco|postgre|5432|10\.20\.0\.30/i,`O SYN sai de \`10.20.1.40\` e nada volta de \`10.20.0.30:5432\`: foram 24 SYNs em 6 tentativas [F4].
+- **Se o IP duplicado é erro ou ataque** [F1]. A porta de cada MAC no switch responde.`,
+  ],
+  [
+    /banco|postgre|5432|10\.20\.0\.30/i,
+    `O SYN sai de \`10.20.1.40\` e nada volta de \`10.20.0.30:5432\`: foram 24 SYNs em 6 tentativas [F4].
 
 O silêncio aponta para um firewall que descarta, falta de rota ou servidor desligado. Um serviço parado responderia com RST, como faz \`10.20.0.26:8080\` [F6].
 
@@ -198,6 +260,11 @@ Para separar os casos, rode no servidor:
 tcpdump -ni any host 10.20.1.40 and port 5432
 \`\`\`
 
-Se o SYN aparecer, o problema está no caminho de volta. Se não aparecer, está na ida.`]];
+Se o SYN aparecer, o problema está no caminho de volta. Se não aparecer, está na ida.`,
+  ],
+];
 
-if(!location.hash) try{ history.replaceState(null,'','#ai'); }catch{} // the demonstration opens on its own tab
+if (!location.hash)
+  try {
+    history.replaceState(null, '', '#ai');
+  } catch {} // the demonstration opens on its own tab
