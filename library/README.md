@@ -2,7 +2,7 @@
 
 # Library of detections
 
-Everything PacketTriage knows how to find: 313 detections of 19 types. Each one has a permanent code, how it works, a sample to try and what to expect. The same library is on the site, with search: [packettriage.com/library.html](https://packettriage.com/library.html).
+Everything PacketTriage knows how to find: 316 detections of 19 types. Each one has a permanent code, how it works, a sample to try and what to expect. The same library is on the site, with search: [packettriage.com/library.html](https://packettriage.com/library.html).
 
 It follows the main branch, which is what runs on [the site](https://packettriage.com/app/). A release can have fewer detections.
 
@@ -27,8 +27,8 @@ It follows the main branch, which is what runs on [the site](https://packettriag
 | [**CLD**](CLD.md) | [Cloud and containers](CLD.md) | 7 | Kubernetes, gRPC, VXLAN and Geneve. |
 | [**VPN**](VPN.md) | [VPN](VPN.md) | 4 | IKE and IPsec. |
 | [**OTN**](OTN.md) | [Industrial networks](OTN.md) | 13 | Modbus, DNP3, S7comm, BACnet, EtherNet/IP, IEC 104, OPC UA and PROFINET. |
-| [**SEC**](SEC.md) | [Security and forensics](SEC.md) | 79 | Behavior that resembles an attack, and doors left open. |
-| [**CAP**](CAP.md) | [Capture quality](CAP.md) | 6 | What the capture itself cannot prove, because of how it was made. |
+| [**SEC**](SEC.md) | [Security and forensics](SEC.md) | 80 | Behavior that resembles an attack, and doors left open. |
+| [**CAP**](CAP.md) | [Capture quality](CAP.md) | 8 | What the capture itself cannot prove, because of how it was made. |
 
 ## How to read a code
 

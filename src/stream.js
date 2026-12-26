@@ -151,12 +151,28 @@
   function bye(cap,st){ settle(cap,st); if(!cap.lean) return; const whole=st.fin!==undefined&&((st.nx-st.fin)|0)>=0; if(st.in) cap.lean.close(st.in,whole,st.fi); cap.lean.close(st,whole,st.fi); }
   function drain(cap){ if(!cap.fl) return; for(const st of cap.fl.values()) bye(cap,st); }
 
+  /* The same bytes of a conversation, sent twice with different content. stream() keeps the first copy it saw and drops the other, so this looks
+     before that. The last bytes of the whole capture stay in a ring of fixed size, and the segments of each direction are a chain through it:
+     what is repeated later than that is counted as not compared. Only what was really captured is compared, on the same interface and network. */
+  const RING=16<<20, SEGS=1<<16, CHAIN=64;
+  function clash(cap,st,pk,b,d,end){
+    const L=end-d; if(L<=0||cap.lean) return; const g=cap.ring||(cap.ring={b:new Uint8Array(RING),w:0,n:0,seq:new Uint32Array(SEGS),len:new Uint32Array(SEGS),at:new Float64Array(SEGS),no:new Uint32Array(SEGS),sc:new Uint32Array(SEGS),up:new Float64Array(SEGS)}), M=RING-1, Z=SEGS-1;
+    const s0=(pk.fl&2?pk.seq+1:pk.seq)>>>0, sc=((SEG<<12^(pk.vlan||0))*31^(pk.vni===undefined?0:pk.vni+1))>>>0;
+    if(st.hi===undefined){ st.hi=s0; st.seg=-1; }
+    const ov=(st.hi-s0)|0; if(ov>0&&!(L===1&&ov===1)){ // a keepalive repeats one byte, and it may be any byte
+      let diff=0, was=0, j=st.seg, gone=0, m=0; for(;j>=0;j=g.up[j&Z]){ if(j<g.n-SEGS||g.w-g.at[j&Z]>RING||++m>CHAIN){ gone=1; break; } const k=j&Z; if(g.sc[k]!==sc) continue;
+        const off=(g.seq[k]-s0)|0, a=Math.max(0,off), z=Math.min(L,off+g.len[k]); let x=0; for(let i=a,q=g.at[k]+a-off;i<z;i++,q++) if(b[d+i]!==g.b[q&M]) x++; if(x>diff){ diff=x; was=g.no[k]; } if(a===0&&z===L&&!x) break; }
+      if(diff){ const X=cap.clash||(cap.clash={n:0,L:[]}); X.n++; if(X.L.length<1000) X.L.push([was,pk.i,diff]); } else if(gone&&j>=0) cap.late=(cap.late||0)+1; }
+    if(L>RING) return; const p=g.w&M, one=Math.min(L,RING-p), k=g.n&Z; g.b.set(b.subarray(d,d+one),p); if(one<L) g.b.set(b.subarray(d+one,end),0);
+    g.seq[k]=s0; g.len[k]=L; g.at[k]=g.w; g.no[k]=pk.i; g.sc[k]=sc; g.up[k]=st.seg; st.seg=g.n; g.w+=L; g.n++; const e=(s0+L)>>>0; if(((e-st.hi)|0)>0) st.hi=e;
+  }
+
   function stream(cap,pk,b,d,end){
     const M=cap.fl||(cap.sb=cap.holes=0,cap.fl=new Map()), syn=pk.fl&2; if(!syn&&!(pk.pl>0)&&!(cap.lean&&pk.fl&1)) return;
     const k=pk.src+':'+pk.sp+'>'+pk.dst+':'+pk.dp; let st=M.get(k); if(cap.lean&&pk.fl&1&&!syn){ if(st&&st.fin===undefined){ st.fin=(pk.seq+pk.pl)>>>0; st.fi=pk.i; } if(!(pk.pl>0)) return; }
     if(!st||syn){ if(st) bye(cap,st); else if(M.size>=FLOWS){ let i=0; for(const [x,s] of M){ bye(cap,s); if(s.peer) s.peer.peer=null; M.delete(x); if(++i>=FLOWS/4) break; } }
       st=flow(pk,syn?1:0); if(syn) st.nx=(pk.seq+1)>>>0; const p=M.get(pk.dst+':'+pk.dp+'>'+pk.src+':'+pk.sp); if(p){ st.peer=p; p.peer=st; } if(cap.lean&&pk.fl&1){ st.fin=(pk.seq+pk.pl)>>>0; st.fi=pk.i; } M.set(k,st); }
-    if(!(pk.pl>0)) return;
+    if(!(pk.pl>0)) return; clash(cap,st,pk,b,d,end);
     let len=pk.pl, q=syn?0:(pk.seq-st.nx)|0; d=Math.min(d,end);
     if(q<-NEAR||q>NEAR&&q>st.skip){ settle(cap,st); jump(cap,st,pk.seq); q=0; }
     if(q<0){ if(q+len<=0) len=0; else { d=Math.min(end,d-q); len+=q; q=0; } } // already seen, whole or in part

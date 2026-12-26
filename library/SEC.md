@@ -2,7 +2,7 @@
 
 # SEC · Security and forensics
 
-Behavior that resembles an attack, and doors left open. 79 detections. [Back to the library](README.md)
+Behavior that resembles an attack, and doors left open. 80 detections. [Back to the library](README.md)
 
 | Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
@@ -85,6 +85,7 @@ Behavior that resembles an attack, and doors left open. 79 detections. [Back to 
 | [PT-SEC-077](#pt-sec-077) | Account or group changed remotely | Remote call that creates an account or adds a member to a group | Attention | Certain |
 | [PT-SEC-078](#pt-sec-078) | The SSH server key changed | The same address with two different keys of the same type | Attention | Certain |
 | [PT-SEC-079](#pt-sec-079) | Screen or files without a password | VNC, X11 or rsync that opens the session without a login | Attention | Certain |
+| [PT-SEC-080](#pt-sec-080) | Same TCP data, two contents | The same bytes of a connection sent twice with different content | Attention | Certain |
 
 ---
 
@@ -3648,3 +3649,48 @@ ip.addr == 10.20.0.80 && tcp.port == 5900
 
 1. Turn on the password, or allow access only through SSH
 2. Allow only the hosts that need it, in the firewall
+
+---
+
+<a id="pt-sec-080"></a>
+
+### PT-SEC-080 · Same TCP data, two contents
+
+`tcp-conflict` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP with data
+
+**Looks for.** The same bytes of a connection sent twice with different content.
+
+**How it works.** Each stretch of data that is sent again is compared, byte by byte, with the first copy, on the same interface and VLAN. The keepalive, which repeats one byte with any value, does not count. The last 16 MB of data are kept to compare.
+
+**Sampling.** Download [PT-SEC-080.pcap.gz](samples/PT-SEC-080.pcap.gz?raw=true) (178 packets, 24 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture the whole connection, with `-s 0`.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and tcp port PORT'
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **198.51.100.77:80 (http): two versions of the same data** Packets 5 and 6 carry the same stretch of the connection, in the name of www.example.com (198.51.100.77), and 38 bytes differ. The TTL was 61 in one and 52 in the other.
+
+In Wireshark, this filter shows 2 packets:
+
+```text
+frame.number in {5, 6}
+
+5  0.025  198.51.100.77:80  >  192.168.10.21:54376  PSH+ACK · 105 bytes · HTTP 200 OK
+6  0.028  198.51.100.77:80  >  192.168.10.21:54376  PSH+ACK · 105 bytes
+```
+
+- **It can also be:** A device that rewrites the content after the capture point, or a packet damaged on the way whose second copy arrived whole.
+- The tests also have a healthy look-alike, on which it must stay quiet.
+
+**Usual causes**
+
+- Somebody on the way injected an answer, or is trying to deceive the inspection
+- A device rewrites the content on the way
+- A damaged packet that was sent again
+
+**What to do**
+
+1. In Wireshark, compare the content of the two packets, and also their TTL and MAC
+2. Capture closer to the server, to see which of the two versions it sent

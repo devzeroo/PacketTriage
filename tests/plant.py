@@ -12,6 +12,7 @@ def okc(t,port=8000,s=S,c=C,rtt=.004,n=1,**k):
     f=Tcp(t,c,s,port,rtt,**k).open()
     for _ in range(n): f.req(pad(200),pad(300),.01)
     f.close()
+def again(x): pad(len(x)-3); return x # what is sent again is the same data. The draw is thrown away, so that the captures after this one stay as they were
 REASON={400:'Bad Request',405:'Method Not Allowed',408:'Request Timeout',413:'Content Too Large',302:'Found',401:'Unauthorized',404:'Not Found',429:'Too Many Requests',500:'Internal Server Error',503:'Service Unavailable',504:'Gateway Timeout'}
 def http(t,st,url='/a',hdr='',c=C,s=S,port=80,close=True):
     f=Tcp(t,c,s,port,.004).open(); f.send(0,('GET %s HTTP/1.1\r\nHost: app.example.local\r\n%s\r\n'%(url,hdr)).encode()); f.t+=.02; f.send(1,('HTTP/1.1 %s %s\r\n%sContent-Length: 0\r\n\r\n'%(st,REASON.get(st,'OK'),'Location: /x\r\n' if 300<=st<400 else '')).encode()); f.t+=.001; f.ackit(0); f.close()
@@ -30,7 +31,7 @@ f=Tcp(1,C,S,81); f.raw(0,'S'); f.q[0]+=1; f.t+=.002; f.raw(1,'RA',seq=0); case('
 f=Tcp(1,C,S,82); f.raw(0,'S'); f.q[0]+=1; [f.raw(1,'SA',t=1.01+d) for d in(0,1,3)]; case('tcp-half')
 f=Tcp(1,C,S,83).open(); f.send(0,pad(200)); f.t+=.5; f.raw(1,'RA'); case('tcp-reset')
 f=Tcp(1,C,S,84).open(); f.req(pad(200),pad(300)); f.send(0,pad(200)); f.t+=.01; f.raw(1,'RA',ttl=61); case('tcp-rst-ttl')
-f=Tcp(1,C,S,1521).open(); f.req(pad(200),pad(300)); f.t+=900; [f.raw(0,'PA',pad(100),t=f.t+d) for d in(0,.3,.9,2)]; case('tcp-idle',fin=930)
+f=Tcp(1,C,S,1521).open(); f.req(pad(200),pad(300)); f.t+=900; x=pad(100); [f.raw(0,'PA',again(x) if d else x,t=f.t+d) for d in(0,.3,.9,2)]; case('tcp-idle',fin=930)
 f=Tcp(1,C,S,85).open(); f.req(pad(200),pad(300)); [f.raw(0,'A',b'\0',seq=f.q[0]-1,t=f.t+5*k) for k in range(1,5)]; case('tcp-kadead')
 for k in range(6): f=Tcp(1+k,C,S,86).open(); f.close()
 case('tcp-empty')
@@ -45,7 +46,7 @@ for i in range(150):
     else: f.send(1,pad(1448)); f.t+=.001; f.ackit(0)
     f.t+=.005
 f.close(); case('tcp-loss')
-f=Tcp(1,C,S,88 if 0 else 9088,.006).open(); f.req(pad(100),pad(200)); s=f.q[0]; [f.raw(0,'PA',pad(300),seq=s,t=f.t+d) for d in(0,.3,.9,2.1,4.5)]; case('tcp-stuck')
+f=Tcp(1,C,S,88 if 0 else 9088,.006).open(); f.req(pad(100),pad(200)); s=f.q[0]; x=pad(300); [f.raw(0,'PA',again(x) if d else x,seq=s,t=f.t+d) for d in(0,.3,.9,2.1,4.5)]; case('tcp-stuck')
 f=Tcp(1,C,S,9089,.006).open()
 for i in range(120):
     if i%12==5: s=f.q[1]; f.raw(1,'A',pad(1448),seq=s+1448); f.raw(1,'A',pad(1448),seq=s,t=f.t+.0004); f.q[1]+=2896
@@ -54,8 +55,8 @@ for i in range(120):
 f.close(); case('tcp-ooo')
 f=Tcp(1,C,S,9090,.006).open()
 for i in range(60):
-    s=f.q[1]; f.send(1,pad(1448)); f.t+=.001; f.ackit(0); f.t+=.02
-    if i%8==3: f.raw(1,'A',pad(1448),seq=s); f.t+=.02
+    s=f.q[1]; x=pad(1448); f.send(1,x); f.t+=.001; f.ackit(0); f.t+=.02
+    if i%8==3: f.raw(1,'A',again(x),seq=s); f.t+=.02
 f.close(); case('tcp-spur')
 f=Tcp(1,C,S,9091,.003).open(); f.send(0,pad(1448)); f.t+=.001; f.raw(1,'A',win=0); f.t+=1; f.raw(1,'A',win=900); f.close(); case('tcp-zero')
 f=Tcp(1,C,S,9093,.003).open()
@@ -69,7 +70,7 @@ for k in range(8): okc(1+k,9096,rtt=.004 if k!=5 else .19)
 case('rtt-jit')
 # MTU
 f=Tcp(1,C,S,9097).open(); big=ip(C,S)/TCP(sport=f.cp,dport=9097,flags='PA',seq=f.q[0],ack=f.q[1])/Raw(pad(1460)); put(f.t,big); put(f.t+.01,ip('10.20.0.1',C,63)/ICMP(type=3,code=4,nexthopmtu=1400)/Raw(bytes(big[IP])[:28])); case('mtu-icmp')
-f=Tcp(1,C,S,9098).open(); f.req(pad(200),pad(200)); f.req(pad(200),pad(200)); s=f.q[0]; [f.raw(0,'A',pad(1448),seq=s,t=f.t+d) for d in(0,.3,.9,2.1,4.5)]; case('mtu-hole')
+f=Tcp(1,C,S,9098).open(); f.req(pad(200),pad(200)); f.req(pad(200),pad(200)); s=f.q[0]; x=pad(1448); [f.raw(0,'A',again(x) if d else x,seq=s,t=f.t+d) for d in(0,.3,.9,2.1,4.5)]; case('mtu-hole')
 okc(1,9099,opt=[('MSS',1240),('WScale',7)]); case('mss-low')
 for k in range(15):
     for fr in fragment(IP(src=C,dst=S,id=700+k)/UDP(sport=2049,dport=9100)/Raw(b'x'*3500),1480): put(1+k*.1,Ether(src=mac(C),dst=mac(S))/fr)
@@ -266,24 +267,24 @@ f=Tcp(1,C,S,1521).open(); f.req(pad(200),pad(300)); f.t+=900; f.req(pad(200),pad
 f=Tcp(1,C,S,9205).open(); f.req(pad(200),pad(300)); [(f.raw(0,'A',b'\0',seq=f.q[0]-1,t=f.t+5*k),f.raw(1,'A',t=f.t+5*k+.01)) for k in range(1,5)]; near('tcp-kadead--keepalive-answered')
 for k in range(4): f=Tcp(1+k,C,S,9206).open(); f.close()
 near('tcp-empty--only-four')
-def bulk(port,n,again=(),swap=(),rtt=.006,**k):
+def bulk(port,n,resent=(),swap=(),rtt=.006,**k):
     f=Tcp(1,C,S,port,rtt,**k).open()
     for i in range(n):
         s=f.q[1]
         if i in swap: f.raw(1,'A',pad(1448),seq=s+1448); f.raw(1,'A',pad(1448),seq=s,t=f.t+.0004); f.q[1]+=2896
         else:
-            f.send(1,pad(1448))
-            if i in again: f.raw(1,'A',pad(1448),seq=s,t=f.t+.3); f.t+=.3
+            x=pad(1448); f.send(1,x)
+            if i in resent: f.raw(1,'A',again(x),seq=s,t=f.t+.3); f.t+=.3
         f.t+=.001; f.ackit(0); f.t+=.005
     f.close()
-bulk(9207,300,again=(40,200)); near('tcp-loss+tcp-spur--two-in-three-hundred'); bulk(9208,200,swap=(50,120)); near('tcp-ooo--two-swaps')
+bulk(9207,300,resent=(40,200)); near('tcp-loss+tcp-spur--two-in-three-hundred'); bulk(9208,200,swap=(50,120)); near('tcp-ooo--two-swaps')
 f=Tcp(1,C,S,9209,.003).open(); f.send(0,pad(1448)); f.t+=.001; f.raw(1,'A',win=40); f.t+=1; f.raw(1,'A',win=900); f.close(); near('tcp-zero--small-window')
 bulk(9210,40,rtt=.03,opt=[('MSS',1460)]); near('tcp-nows--short-transfer')
 okc(1,9211,rtt=.15); near('rtt-high--150-ms'); [okc(1+k,9212,rtt=.15) for k in range(8)]; near('rtt-jit--steady-distance'); okc(1,9213,opt=[('MSS',1360),('WScale',7)]); near('mss-low--vpn-1360')
 for k in range(4):
     for fr in fragment(IP(src=C,dst=S,id=700+k)/UDP(sport=2049,dport=9100)/Raw(b'x'*3500),1480): put(1+k*.1,Ether(src=mac(C),dst=mac(S))/fr)
 near('ip-frag--a-few')
-f=Tcp(1,C,S,9214).open(); f.send(0,pad(200)); f.t+=.01; f.ackit(1); s=f.q[0]; [f.raw(0,'A',pad(1448),seq=s,t=f.t+d) for d in(0,.3)]; f.q[0]+=1448; f.t+=.35; f.ackit(1); f.req(pad(99),pad(99)); f.close(); near('mtu-hole+mtu-icmp--one-loss')
+f=Tcp(1,C,S,9214).open(); f.send(0,pad(200)); f.t+=.01; f.ackit(1); s=f.q[0]; x=pad(1448); [f.raw(0,'A',again(x) if d else x,seq=s,t=f.t+d) for d in(0,.3)]; f.q[0]+=1448; f.t+=.35; f.ackit(1); f.req(pad(99),pad(99)); f.close(); near('mtu-hole+mtu-icmp--one-loss')
 f=Tcp(1,C,S,9215).open(); f.req(pad(200),pad(300),.8); f.close(); near('app-slow+app-none--800-ms'); f=Tcp(1,C,S,5432).open(); f.req(pad(200),pad(300),.8); f.close(); near('db-slow--800-ms')
 [http(1+k,404) for k in range(2)]; near('http-404--twice'); [http(1+k*.2,302) for k in range(7)]; http(3,200); near('http-loop--arrived'); [http(1+k*.3,200) for k in range(12)]; near('http-noka--twelve')
 http(1,200,url='/reports/500/404'); near('http-500+http-404+http-400--numbers-in-the-path')

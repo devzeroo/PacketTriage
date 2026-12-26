@@ -66,7 +66,7 @@ icmp.type == 3 && icmp.code == 4 || icmpv6.type == 2
 
 **How it works.** A segment of 1,200 bytes or more is resent three or more times and never confirmed, while the same side also sent other data, and no ICMP message about size arrived.
 
-**Sampling.** Download [PT-MTU-002.pcap.gz](samples/PT-MTU-002.pcap.gz?raw=true) (50 packets, 3.8 kB) and open it in PacketTriage or Wireshark. To make your own: on the client and, if you can, on the server at the same time. Comparing the two files shows where the packets stop. Start before the connection opens, repeat what fails, and wait a few seconds before you stop.
+**Sampling.** Download [PT-MTU-002.pcap.gz](samples/PT-MTU-002.pcap.gz?raw=true) (50 packets, 3.2 kB) and open it in PacketTriage or Wireshark. To make your own: on the client and, if you can, on the server at the same time. Comparing the two files shows where the packets stop. Start before the connection opens, repeat what fails, and wait a few seconds before you stop.
 
 ```bash
 tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER or icmp'

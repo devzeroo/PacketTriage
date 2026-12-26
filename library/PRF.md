@@ -76,7 +76,7 @@ ip.addr == 10.20.0.80 && tcp.port == 87 && tcp.analysis.retransmission
 
 **How it works.** The same segment is sent again three or more times and never confirmed. When it is a full-size segment and other data was sent too, the finding is "MTU black hole" instead.
 
-**Sampling.** Download [PT-PRF-002.pcap.gz](samples/PT-PRF-002.pcap.gz?raw=true) (47 packets, 3.4 kB) and open it in PacketTriage or Wireshark. To make your own: on the client and, if you can, on the server at the same time. Comparing the two files shows where the packets stop. Start before the connection opens, repeat what fails, and wait a few seconds before you stop.
+**Sampling.** Download [PT-PRF-002.pcap.gz](samples/PT-PRF-002.pcap.gz?raw=true) (47 packets, 2.8 kB) and open it in PacketTriage or Wireshark. To make your own: on the client and, if you can, on the server at the same time. Comparing the two files shows where the packets stop. Start before the connection opens, repeat what fails, and wait a few seconds before you stop.
 
 ```bash
 tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and tcp port PORT'
@@ -166,7 +166,7 @@ ip.addr == 10.20.0.80 && tcp.analysis.out_of_order
 
 **How it works.** Five or more retransmissions of data that the other side had already confirmed, and more than 30% of all retransmissions of that conversation.
 
-**Sampling.** Download [PT-PRF-004.pcap.gz](samples/PT-PRF-004.pcap.gz?raw=true) (170 packets, 15 kB) and open it in PacketTriage or Wireshark. To make your own: on the client and, if you can, on the server at the same time. Comparing the two files shows where the packets stop. Start before the connection opens, repeat what fails, and wait a few seconds before you stop.
+**Sampling.** Download [PT-PRF-004.pcap.gz](samples/PT-PRF-004.pcap.gz?raw=true) (170 packets, 14 kB) and open it in PacketTriage or Wireshark. To make your own: on the client and, if you can, on the server at the same time. Comparing the two files shows where the packets stop. Start before the connection opens, repeat what fails, and wait a few seconds before you stop.
 
 ```bash
 tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and tcp port PORT'

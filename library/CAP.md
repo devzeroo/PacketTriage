@@ -2,7 +2,7 @@
 
 # CAP · Capture quality
 
-What the capture itself cannot prove, because of how it was made. 6 detections. [Back to the library](README.md)
+What the capture itself cannot prove, because of how it was made. 8 detections. [Back to the library](README.md)
 
 | Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
@@ -12,6 +12,8 @@ What the capture itself cannot prove, because of how it was made. 6 detections. 
 | [PT-CAP-004](#pt-cap-004) | The capture lost packets | ACK of data that is not in the file | Note | Certain |
 | [PT-CAP-005](#pt-cap-005) | Incomplete file | File ends in the middle of a packet | Note | Certain |
 | [PT-CAP-006](#pt-cap-006) | Packets saved in part | Short snaplen | Note | Certain |
+| [PT-CAP-007](#pt-cap-007) | The time goes back in the file | A packet recorded with an earlier time than the one before it | Note | Certain |
+| [PT-CAP-008](#pt-cap-008) | Damaged structure of the pcapng file | Blocks of the pcapng that contradict themselves | Note | Certain |
 
 ---
 
@@ -216,3 +218,74 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 **What to do**
 
 1. To see application messages, capture with `-s 0`
+
+---
+
+<a id="pt-cap-007"></a>
+
+### PT-CAP-007 · The time goes back in the file
+
+`cap-time-back` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
+
+**Looks for.** A packet recorded with an earlier time than the one before it.
+
+**How it works.** The time of each packet is compared with the previous one of the same interface, in the order of the file. It takes three steps back of more than 1 ms, or one of more than 1 second.
+
+**Sampling.** Download [PT-CAP-007.pcap.gz](samples/PT-CAP-007.pcap.gz?raw=true) (108 packets, 7.3 kB) and open it in PacketTriage or Wireshark. To make your own: anywhere. It judges the file, not the network. Any capture. This one judges the file, not the network.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **The time of the capture goes back** 1 time, and 5.00 s in the largest jump, at packet 58. The packets were put in order of time, so delays around these points are not reliable.
+
+- **It can also be:** Two files joined with `cat` or with a program that does not sort by time.
+- The tests also have a healthy look-alike, on which it must stay quiet.
+
+**Usual causes**
+
+- Clock of the machine adjusted during the capture (NTP, virtual machine)
+- Capture card or driver with several queues
+- Files joined out of order
+
+**What to do**
+
+1. Check the clock of the machine that captured, and repeat the capture if the delays matter
+2. To join files, use `mergecap`, which respects the time
+
+---
+
+<a id="pt-cap-008"></a>
+
+### PT-CAP-008 · Damaged structure of the pcapng file
+
+`cap-ng-meta` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
+
+**Looks for.** Blocks of the pcapng that contradict themselves.
+
+**How it works.** While the pcapng is read, each block is checked: the interface that the packet names exists, the sizes agree and the options end inside the block. Only for pcapng files.
+
+**Sampling.** Download [PT-CAP-008.pcapng.gz](samples/PT-CAP-008.pcapng.gz?raw=true) (107 packets, 7.5 kB) and open it in PacketTriage or Wireshark. To make your own: anywhere. It judges the file, not the network. Any capture. This one judges the file, not the network.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **The structure of the file has errors** 3 errors: packet of an interface that does not exist, saved size above the original size, the two sizes of a block do not match. The first one is at byte 8232 of the file. Some packets may be missing or belong to another interface.
+
+- **It can also be:** A program that writes a field of its own in the wrong place. The packets that could be read are still analyzed.
+- The tests also have a healthy look-alike, on which it must stay quiet.
+
+**Usual causes**
+
+- Program that writes the pcapng incorrectly
+- File changed or damaged after the capture
+
+**What to do**
+
+1. Compare the hash with the original file, and copy it again
+2. Open it in Wireshark and save it again, or export it once more from the original program

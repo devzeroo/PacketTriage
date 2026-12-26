@@ -396,7 +396,7 @@ ip.addr == 10.20.0.80 && tcp.flags.reset == 1
 
 **How it works.** After more than 60 s with no packets, only one side speaks: two or more data packets with no reply, or an RST in return.
 
-**Sampling.** Download [PT-TCP-009.pcap.gz](samples/PT-TCP-009.pcap.gz?raw=true) (46 packets, 3.1 kB) and open it in PacketTriage or Wireshark. To make your own: on the client and, if you can, on the server at the same time. Comparing the two files shows where the packets stop. Start before the session opens and wait longer than the pause that makes it fall.
+**Sampling.** Download [PT-TCP-009.pcap.gz](samples/PT-TCP-009.pcap.gz?raw=true) (46 packets, 2.8 kB) and open it in PacketTriage or Wireshark. To make your own: on the client and, if you can, on the server at the same time. Comparing the two files shows where the packets stop. Start before the session opens and wait longer than the pause that makes it fall.
 
 ```bash
 tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and tcp port PORT'

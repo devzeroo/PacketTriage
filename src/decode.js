@@ -1,5 +1,6 @@
 /* Engine: reads pcap / pcapng / .gz / tcpdump text. No dependencies. */
 const Engine = (() => {
+  let SEG=0; // the interface of the last packet read
   let LD=0, LE=0; // start and end of the TCP payload of the last packet read (stream.js puts it together)
   const PORTS = {20:'ftp-data',21:'ftp',22:'ssh',23:'telnet',25:'smtp',49:'tacacs',53:'dns',67:'dhcp',68:'dhcp',69:'tftp',80:'http',88:'kerberos',110:'pop3',111:'rpc',123:'ntp',135:'msrpc',137:'netbios',138:'netbios',139:'netbios',143:'imap',161:'snmp',162:'snmptrap',179:'bgp',389:'ldap',443:'https',445:'smb',465:'smtps',500:'ike',514:'syslog',546:'dhcpv6',547:'dhcpv6',587:'submission',623:'ipmi',636:'ldaps',853:'dns-tls',902:'vmware',993:'imaps',995:'pop3s',1194:'openvpn',3333:'stratum',1433:'mssql',1521:'oracle',1812:'radius',1813:'radius',1883:'mqtt',1900:'ssdp',2049:'nfs',2055:'netflow',2181:'zookeeper',2323:'telnet-alt',2375:'docker',2376:'docker',2379:'etcd',3128:'proxy',3260:'iscsi',3306:'mysql',3389:'rdp',4500:'ipsec',4789:'vxlan',5060:'sip',5353:'mdns',5355:'llmnr',5432:'postgres',5672:'amqp',5900:'vnc',5985:'winrm',5986:'winrm',6379:'redis',6443:'k8s-api',3784:'bfd',8000:'http-alt',8080:'http-alt',8443:'https-alt',8728:'mikrotik',9000:'http-alt',9092:'kafka',9200:'elastic',10050:'zabbix',10051:'zabbix',10250:'kubelet',11211:'memcached',20000:'dnp3',21050:'impala',27017:'mongodb',47808:'bacnet',50051:'grpc',6081:'geneve',102:'s7comm',502:'modbus',9094:'kafka'};
   const RCODE = {1:'FORMERR',2:'SERVFAIL',3:'NXDOMAIN',4:'NOTIMP',5:'REFUSED'};
@@ -306,8 +307,12 @@ const Engine = (() => {
     if((pk.fl&18)===2){ first(k); if(first(mix(k,P.seq[n]))) cap.heap+=1600; } else if(first(k)) cap.heap+=1600;
     if(a&&!a.g) cap.heap+=a.k==='dns'?350:150;
   }
+  // the time written in each record, in the order of the file and by interface. A clock that goes back is noted before the packets are put in order of time
+  function clock(cap,ifx,ts,res){ if(cap.peek||cap.lean||cap.cut) return; const m=cap.tick||(cap.tick=new Map()), was=m.get(ifx); m.set(ifx,ts); const d=was-ts; if(!(d>Math.max(.001,res*10))) return; const b=cap.back||(cap.back={n:0,max:0,i:0}); b.n++; if(d>b.max){ b.max=d; b.i=cap.no; } }
+  // what breaks the rules of pcapng, by kind, with the place in the file of the first ones
+  function rule(cap,k,pos){ if(cap.peek||cap.lean) return; const g=cap.ng; g.n++; g.k[k]=(g.k[k]||0)+1; if(g.at.length<5) g.at.push(pos); }
   function add(cap,u8,o,cl,ol,ts,lt,pos,ifx){
-    const no=++cap.no; if(!cap.pkts.fits()||cap.heap>cap.mem) cap.max=Math.min(cap.max,cap.pkts.length); // no memory left: the rest is summarized
+    const no=++cap.no; SEG=ifx; if(!cap.pkts.fits()||cap.heap>cap.mem) cap.max=Math.min(cap.max,cap.pkts.length); // no memory left: the rest is summarized
     if(cap.pkts.length>=cap.max||cap.to!==undefined&&(cap.z0??=ts,ts-cap.z0<cap.from||ts-cap.z0>=cap.to)) return cap.peek?false:cap.lean?cap.no<(cap.until||Infinity):rest(cap,no,u8,o,cl,ol,ts,lt);
     if(cap.t0===null) cap.t0=ts;
     if(!(cap.t1>ts)) cap.t1=ts;
@@ -372,6 +377,7 @@ const Engine = (() => {
       if(o+16+cl>u8.length){ const ok=await more(o,16+cl); o=0; if(!ok){cap.trunc=true;break} }
       sec0=dv.getUint32(o,le);
       if(!add(cap,u8,o+16,cl,Math.max(ol,cl),sec0+dv.getUint32(o+4,le)/div,lt,r.base+o,ix)) break;
+      clock(cap,ix,sec0+dv.getUint32(o+4,le)/div,1/div);
       o+=16+cl;
       if(prog&&cap.no%20000===0){prog(r.part());await(cap.lean?cap.lean.flush():tick())}
     }
@@ -379,29 +385,31 @@ const Engine = (() => {
   }
   async function pcapng(cap,r,prog){
     let {u8,dv}=r; const more=async(o,n)=>{ const ok=await r.fill(o,n); u8=r.u8; dv=r.dv; return ok; };
-    const F=cap.files[cap.files.length-1]; let o=0,le=true,ifs=[],n=0,ib=cap.ifs.length;
+    const F=cap.files[cap.files.length-1]; let o=0,le=true,ifs=[],n=0,ib=cap.ifs.length; cap.ng||(cap.ng={n:0,k:{},at:[]});
     const KNOWN=new Set([1,2,3,4,5,6,10,0x0a0d0d0a]), good=q=>{ const d=r.dv; if(q+12>d.byteLength) return -1; const l=d.getUint32(q+4,le); if(!KNOWN.has(d.getUint32(q,le))||l<12||l%4||l>0x4000000) return 0; return q+l>d.byteLength?0:d.getUint32(q+l-4,le)===l?l:0; };
+    const record=(f,cl,ol,e,o)=>{ if(!f) rule(cap,'ref',r.base+o); else if(o+28+cl>e) rule(cap,'len',r.base+o); else if(cl>ol) rule(cap,'orig',r.base+o); };
     for(;;){
       if(o+12>u8.length){ const ok=await more(o,12); o=0; if(!ok){ if(u8.length) cap.trunc=true; break; } }
       const isS=dv.getUint32(o,false)===0x0a0d0d0a;
       if(isS){ le=dv.getUint32(o+8,true)===0x1a2b3c4d; ifs=[]; ib=cap.ifs.length; }
       const ty=dv.getUint32(o,le), bl=dv.getUint32(o+4,le); let bad=bl<12||bl%4||bl>0x4000000;
       if(!bad&&o+bl>u8.length){ const ok=await more(o,bl); o=0; if(!ok){ if(good(0)===0&&!KNOWN.has(ty)) bad=true; else {cap.trunc=true;break} } }
-      if(bad){ const q=await resync(r,o,4,good); u8=r.u8; dv=r.dv; o=0; if(q<0){cap.trunc=true;break} cap.dmg++; o=q; continue; }
+      if(bad){ const q=await resync(r,o,4,good); u8=r.u8; dv=r.dv; o=0; if(q<0){cap.trunc=true;break} cap.dmg++; rule(cap,'size',r.base); o=q; continue; }
       const e=o+bl-4; // the block ends here, before its size is repeated
       if(isS) F.heads.push({k:0,o:r.base+o,l:bl,le});
+      if(isS&&!le&&dv.getUint32(o+8,false)!==0x1a2b3c4d) rule(cap,'magic',r.base+o); else if(dv.getUint32(e,le)!==bl) rule(cap,'tail',r.base+o); else if(ty===1&&bl<20||(ty===6||ty===2)&&bl<32||ty===3&&bl<16) rule(cap,'short',r.base+o);
       if(ty===1&&bl>=20){
         const f={lt:dv.getUint16(o+8,le),snap:dv.getUint32(o+12,le),res:1e6,off:0,name:''}; let p=o+16;
-        while(p+4<=e){ const c=dv.getUint16(p,le),l=dv.getUint16(p+2,le); if(c===0||p+4+l>e) break;
+        while(p+4<=e){ const c=dv.getUint16(p,le),l=dv.getUint16(p+2,le); if(c===0) break; if(p+4+l>e){ rule(cap,'opt',r.base+o); break; }
           if(c===9&&l>=1){const x=u8[p+4]; f.res=x&128?2**(x&127):10**x} if(c===2) f.name=new TextDecoder().decode(u8.subarray(p+4,p+4+Math.min(l,200))); if(c===14&&l>=8) f.off=Number(dv.getBigInt64(p+4,le));
           p+=4+((l+3)&~3); }
         F.heads.push({k:1,o:r.base+o,l:bl,le,...f}); ifs.push(f); cap.ifs.push(f.name);
       } else if(ty===6&&bl>=32){
-        const fi=dv.getUint32(o+8,le), f=ifs[fi], cl=dv.getUint32(o+20,le);
-        if(f&&o+28+cl<=e){ const ts=(dv.getUint32(o+12,le)*4294967296+dv.getUint32(o+16,le))/f.res+f.off; if(!add(cap,u8,o+28,cl,Math.max(cl,dv.getUint32(o+24,le)),ts,f.lt,r.base+o,ib+fi)) break; } else cap.dmg++;
+        const fi=dv.getUint32(o+8,le), f=ifs[fi], cl=dv.getUint32(o+20,le); record(f,cl,dv.getUint32(o+24,le),e,o);
+        if(f&&o+28+cl<=e){ const ts=(dv.getUint32(o+12,le)*4294967296+dv.getUint32(o+16,le))/f.res+f.off; if(!add(cap,u8,o+28,cl,Math.max(cl,dv.getUint32(o+24,le)),ts,f.lt,r.base+o,ib+fi)) break; clock(cap,ib+fi,ts,1/f.res); } else cap.dmg++;
       } else if(ty===2&&bl>=32){ // the old Packet Block
-        const fi=dv.getUint16(o+8,le), f=ifs[fi], cl=dv.getUint32(o+20,le);
-        if(f&&o+28+cl<=e){ const ts=(dv.getUint32(o+12,le)*4294967296+dv.getUint32(o+16,le))/f.res+f.off; if(!add(cap,u8,o+28,cl,Math.max(cl,dv.getUint32(o+24,le)),ts,f.lt,r.base+o,ib+fi)) break; } else cap.dmg++;
+        const fi=dv.getUint16(o+8,le), f=ifs[fi], cl=dv.getUint32(o+20,le); record(f,cl,dv.getUint32(o+24,le),e,o);
+        if(f&&o+28+cl<=e){ const ts=(dv.getUint32(o+12,le)*4294967296+dv.getUint32(o+16,le))/f.res+f.off; if(!add(cap,u8,o+28,cl,Math.max(cl,dv.getUint32(o+24,le)),ts,f.lt,r.base+o,ib+fi)) break; clock(cap,ib+fi,ts,1/f.res); } else cap.dmg++;
       } else if(ty===3&&bl>=16&&ifs[0]){
         const ol=dv.getUint32(o+8,le), cl=Math.min(ol,bl-16,ifs[0].snap||1e9); cap.nots=true;
         if(!add(cap,u8,o+12,cl,ol,cap.no*1e-3,ifs[0].lt,r.base+o,ib)) break;
@@ -449,7 +457,7 @@ const Engine = (() => {
   }
   function finish(cap){
     if(cap.lean){ drain(cap); cap.fl=null; bossEnd(cap); return cap; }
-    cap.flows=flowsOf(); delete cap.seen; delete cap.heap; delete cap.mem;
+    delete cap.tick; delete cap.ring; cap.flows=flowsOf(); delete cap.seen; delete cap.heap; delete cap.mem;
     drain(cap); cap.fl=null; bossEnd(cap); for(const f of cap.files){ f.at=f.at.slice(0,f.n); f.ifp=cap.ifu.size>1?f.ifp.slice(0,f.n):null; } total(cap);
     if(!cap.pkts.length){ if(cap.more) throw new Error('err.window'); const l=[...cap.lts]; throw Object.assign(new Error(l.length?'err.link':'err.none'),{p:{l:l.join(', ')}}); }
     const P=cap.pkts; P.order(); const z=P.t[0]; if(z<0){ cap.t0+=z; P.shift(z); } // the first record can be the one with the wrong time

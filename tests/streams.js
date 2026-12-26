@@ -17,13 +17,15 @@ const cut=(b,n,f=x=>x)=>{ const {h,a}=packets(b); return write(h,a.flatMap(p=>f(
 const swap=l=>{ if(l.length<3) return l; const t=l.map(p=>p.t), o=[l[0]]; for(let i=1;i<l.length;i+=2) i+1<l.length?o.push(l[i+1],l[i]):o.push(l[i]); return o.map((p,i)=>({...p,t:t[i]})); };
 const twice=l=>l.length<2?l:l.flatMap(p=>[p,{...p,t:p.t+4e-7}]);
 
+const plain=fs.readdirSync(dir).filter(f=>f.endsWith('.pcap')); // the ways below rewrite the old format
+
 (async()=>{
   // 1. same conversation, cut, reordered and repeated: same diagnosis
   let n=0; const WAYS={'pieces of 37':b=>cut(b,37),'pieces of 5':b=>cut(b,5),'out of order':b=>cut(b,37,swap),'sent twice':b=>cut(b,37,twice)}, FREE={'cap-cut':1,'cap-snap':1}, NEW={'out of order':'tcp-ooo','sent twice':'cap-dup'};
-  for(const f of fs.readdirSync(dir)){ const b=read(f), h0=hits(await run(b));
+  for(const f of plain){ const b=read(f), h0=hits(await run(b));
     for(const [w,x] of Object.entries(WAYS)){ n++; const h=hits(await run(x(b))); ok(!h0.some(s=>!h.includes(s)&&!FREE[s]),`${f}, ${w}: lost ${h0.filter(s=>!h.includes(s))}`); ok(!h.some(s=>!h0.includes(s)&&s!==NEW[w]),`${f}, ${w}: gained ${h.filter(s=>!h0.includes(s))}`); } }
   // a missing piece must not make the engine read the wrong bytes: nothing new may appear besides loss
-  for(const f of fs.readdirSync(dir)){ const b=read(f), h0=hits(await run(b)), h=hits(await run(cut(b,37,l=>l.length<4?l:l.filter((p,i)=>i!==2)))); n++; const g=h.filter(s=>!h0.includes(s)&&!/^(cap-lost|tcp-ooo)$/.test(s)); ok(!g.length,`${f}, one piece missing: gained ${g}`); }
+  for(const f of plain){ const b=read(f), h0=hits(await run(b)), h=hits(await run(cut(b,37,l=>l.length<4?l:l.filter((p,i)=>i!==2)))); n++; const g=h.filter(s=>!h0.includes(s)&&!/^(cap-lost|tcp-ooo)$/.test(s)); ok(!g.length,`${f}, one piece missing: gained ${g}`); }
 
   // 2. files damaged in known ways
   const b=read('http-500.pcap'), {h,a}=packets(b), N=a.length, g=ng(b), at=k=>24+a.slice(0,k).reduce((s,p)=>s+16+p.d.length,0); let d=0;

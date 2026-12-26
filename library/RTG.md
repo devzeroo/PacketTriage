@@ -459,6 +459,7 @@ icmp && ip.addr == 10.20.0.80
 
 - **It can also be:** The host is alive and only ignores ping. Try a connection to a port.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
+- The tests also have a healthy look-alike, on which it must stay quiet.
 
 **Usual causes**
 
@@ -505,6 +506,7 @@ icmp && ip.addr == 10.20.0.80
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
+- The tests also have a healthy look-alike, on which it must stay quiet.
 
 **Usual causes**
 

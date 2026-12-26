@@ -1110,6 +1110,11 @@ PT-SEC-079 desk-open
 how: Follows the opening of the session: VNC with the security type "None", X11 that accepts a client with no key, or an internal rsync server that gives a module without asking for a password. The level rises to Broken with an external address.
 also: A demonstration or a kiosk, in an isolated network.
 
+PT-SEC-080 tcp-conflict
+how: Each stretch of data that is sent again is compared, byte by byte, with the first copy, on the same interface and VLAN. The keepalive, which repeats one byte with any value, does not count. The last 16 MB of data are kept to compare.
+also: A device that rewrites the content after the capture point, or a packet damaged on the way whose second copy arrived whole.
+when: Capture the whole connection, with `-s 0`.
+
 PT-CAP-001 dsr-on
 how: The same packets are seen again on the way from the balancer to the servers, and the virtual address never answers in this capture. The missing replies of that address are not reported as a failure.
 
@@ -1134,3 +1139,13 @@ when: Any capture. This one judges the file, not the network.
 PT-CAP-006 cap-snap
 how: More than 2% of the packets were saved with less content than they had.
 when: Any capture. Use `-s 0` to save whole packets.
+
+PT-CAP-007 cap-time-back
+how: The time of each packet is compared with the previous one of the same interface, in the order of the file. It takes three steps back of more than 1 ms, or one of more than 1 second.
+also: Two files joined with `cat` or with a program that does not sort by time.
+when: Any capture. This one judges the file, not the network.
+
+PT-CAP-008 cap-ng-meta
+how: While the pcapng is read, each block is checked: the interface that the packet names exists, the sizes agree and the options end inside the block. Only for pcapng files.
+also: A program that writes a field of its own in the wrong place. The packets that could be read are still analyzed.
+when: Any capture. This one judges the file, not the network.

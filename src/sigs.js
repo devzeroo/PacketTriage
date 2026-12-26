@@ -308,9 +308,12 @@ dc-none 2 ident crit dns 2 dns
 ssh-hostkey 6 sec warn ssh 3 cert
 desk-open 6 sec warn tcp 3 plain
 upd-fail 5 netsvc warn ip 2 apperr
+tcp-conflict 6 sec warn tcpdata 3 malw
 cap-oneway 7 cap info tcp 2 capt
 cap-dup 7 cap info any 3 capt
 cap-lost 7 cap info tcp 3 capt
 cap-cut 7 cap info any 3 capt
-cap-snap 7 cap info any 3 capt`.split('\n').map(l=>{const x=l.split(' ');return {id:x[0],step:+x[1],cat:x[2],sev:x[3],need:x[4],conf:+x[5],grp:x[6]}});
+cap-snap 7 cap info any 3 capt
+cap-time-back 7 cap info any 3 capt
+cap-ng-meta 7 cap info any 3 capt`.split('\n').map(l=>{const x=l.split(' ');return {id:x[0],step:+x[1],cat:x[2],sev:x[3],need:x[4],conf:+x[5],grp:x[6]}});
   const SIG=Object.fromEntries(SIGS.map(s=>[s.id,s]));

@@ -467,10 +467,11 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     for(const d of D){ const ip=d.p.ip; const sec=SIG[d.sig].step===6&&d.p.cl0; const r=new Set(); for(const l of [ip&&byIp.get(ip),sec&&byCl.get(sec),...[...d.convs].slice(0,300).map(x=>byConv.get(x))]) if(l) for(const e of l.slice(0,9)) r.add(e.id); r.delete(d.id); d.rel=[...r].sort((a,b)=>a-b).slice(0,8); }
 
     /* ---- how sure: starts at what the signature can prove, then the evidence of this capture moves it ---- */
-    const lost=capLost>=5&&capLost>P.length*.002, src=d=>SIG[d.sig].step===6?d.p.cl0||d.sub:d.p.ip;
+    const lost=capLost>=5&&capLost>P.length*.002, src=d=>SIG[d.sig].step===6?d.p.cl0||d.sub:d.p.ip, clash=new Set(D.filter(d=>d.sig==='tcp-conflict').flatMap(d=>[...d.convs].map(i=>C[i])));
     for(const d of D){ const s=SIG[d.sig], cs=[...d.convs].slice(0,500).map(i=>C[i]), up=d.up=[], dn=d.dn=[], cl=new Set(cs.map(c=>c.a)).size;
       if(ABSENT.has(d.sig)){ if(oneway) dn.push(['k.oneway']); if(lost) dn.push(['k.lost',{n:capLost}]); if(cap.dmg) dn.push(['k.dmg']); }
       if(d.p.seg&&d.p.seg<100&&/^(tcp-loss|voip-loss)$/.test(d.sig)) dn.push(['k.small',{n:d.p.seg}]);
+      if(clash.size&&s.step>=5&&s.step<7&&d.sig!=='tcp-conflict'&&cs.length&&cs.every(c=>clash.has(c))) dn.push(['k.clash']);
       if(s.conf<3){
         const t=cs.filter(c=>c.proto==='TCP'); if(t.length&&t.every(c=>c.synT===undefined)) dn.push(['k.mid']);
         if(cs.length===1&&d.n===1&&s.step<6) dn.push(['k.once']);
@@ -481,11 +482,13 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
       } else d.conf=dn.length?'c2':'c3'; }
 
     /* ---- capture quality ---- */
+    // what this file cannot answer: that is not the same as "it did not occur"
+    const blind={'cap-time-back':cap.text||cap.nots?'k.notime':cap.cut?'k.part':'','cap-ng-meta':cap.ng?'':'k.nong','tcp-conflict':cap.cut?'k.part':cap.late?'k.late':''};
     const caps=[], cn=(sig,p={})=>caps.push({sig,p});
     if(oneway&&(!quiet.size||rich.filter(c=>!quiet.has(c.b)&&(!c.nrep||c.nrep===c.pk.length)).length>=3)) cn('cap-oneway'); if(dupCap>P.length*0.01) cn('cap-dup',{n:dupCap}); if(capLost>=5&&capLost>P.length*0.002) cn('cap-lost',{n:capLost});
-    if(cap.trunc) cn('cap-cut',{n:P.length}); if(cap.snap>P.length*.02) cn('cap-snap',{n:cap.snap});
+    if(cap.trunc) cn('cap-cut',{n:P.length}); if(cap.snap>P.length*.02) cn('cap-snap',{n:cap.snap}); if(cap.back&&(cap.back.n>=3||cap.back.max>1)) cn('cap-time-back',{...cap.back,i:String(cap.back.i)}); if(cap.ng&&cap.ng.n) cn('cap-ng-meta',{n:cap.ng.n,how:Object.keys(cap.ng.k).map(k=>({k:'ng.'+k})),at:String(cap.ng.at[0])});
     const notes=[]; if(sealed&&[...sealed.values()].some(o=>o.s==='open')){ const L=C.filter(c=>c.tk); notes.push(['bm.note',{n:L.filter(c=>c.tk.s==='open').length,m:L.length}]); } if(cap.cut) notes.push(['note.limit',{n:P.length}]); if(cap.skip) notes.push(['note.skip',{n:cap.skip}]); if(cap.dmg) notes.push(['note.dmg',{n:cap.dmg}]); if(cap.text) notes.push(['note.text']); if(cap.nots) notes.push(['note.nots']);
-    const sigs=SIGS.map(s=>{ const h=bySig.get(s.id)||[], cp=caps.filter(x=>x.sig===s.id); return {...s,hits:h.map(d=>d.id),caps:cp,...(h.length||cp.length?{state:'hit'}:!feat.has(s.need)?{state:'na'}:ABSENT.has(s.id)&&(oneway||dur<3)?{state:'na',why:oneway?'k.oneway':'k.short'}:{state:'clear'})}; });
+    const sigs=SIGS.map(s=>{ const h=bySig.get(s.id)||[], cp=caps.filter(x=>x.sig===s.id); return {...s,hits:h.map(d=>d.id),caps:cp,...(h.length||cp.length?{state:'hit'}:!feat.has(s.need)?{state:'na'}:blind[s.id]?{state:'na',why:blind[s.id]}:ABSENT.has(s.id)&&(oneway||dur<3)?{state:'na',why:oneway?'k.oneway':'k.short'}:{state:'clear'})}; });
 
     /* ---- network or application ---- */
     const svcs=[]; each(tcp.filter(c=>c.rttS!==undefined&&c.think.length),byS,(a,c)=>{ svcs.push({ip:c.b,port:c.port,nm:c.nm||names.get(c.b)||'',n:a.length,rtt:med(a.map(x=>x.rttS+(x.rttC||0))),think:med(a.flatMap(x=>x.think)),worst:most(a.map(x=>x.maxTh||0)),convs:new Set(a.map(x=>x.id))}); });

@@ -301,3 +301,28 @@ def ping(t,b,i,ans=0,a=C): put(t,ip(a,b)/ICMP(type=8,id=i,seq=1)/Raw(b'a'*32)); 
 [ping(1+k*.05,'10.20.3.%d'%(1+k),k,k%9==0) for k in range(60)]; case('scan-host--ping'); [ping(1+k*.2+r*6,'10.20.3.%d'%(1+k),k+r*50) for r in range(8) for k in range(20)]; near('scan-host--monitor-of-hosts-that-are-off')
 conv(1,80,rr('/ads/client31.dll?GetSAd=1',body=b'<html><script src="/a.js"></script></html>',host='ads.example.com'),s=E1); conv(2,80,rr('/beacon.dll?c=2',body=b'GIF89a\1\0\1\0\0\0\0;',host='ads.example.com'),s=E1); near('exe-http--page-made-by-a-dll')
 conv(1,80,rr('/x/up.dll',body=b'\x9a\x4f\1\x88'+pad(400),host='files.example.net'),s=E1); case('exe-http--scrambled')
+
+# the file itself: the time that goes back, the blocks of the pcapng, and the same bytes with two contents
+T0=1797940800
+def block(ty,b,e='<',tail=None): b+=b'\0'*(-len(b)%4); n=len(b)+12; return struct.pack(e+'II',ty,n)+b+struct.pack(e+'I',tail or n)
+def section(e='<',ifs=1,snap=0): return block(0x0a0d0d0a,struct.pack(e+'IHHq',0x1a2b3c4d,1,0,-1),e)+b''.join(block(1,struct.pack(e+'HHI',1,0,snap),e) for _ in range(ifs))
+def packet(t,b,i=0,e='<',cl=None,ol=None,**k): u=int((T0+t)*1e6); return block(6,struct.pack(e+'IIIII',i,u>>32,u&0xffffffff,len(b) if cl is None else cl,len(b) if ol is None else ol)+b,e,**k)
+def day(n=12,t=1): # a healthy half minute, as a list of (time, bytes)
+    for k in range(n): f=Tcp(t+k*2,C,S,443,.004).open(); f.req(pad(200),pad(300),.01); f.close()
+    o=sorted(gen.OUT,key=lambda x:x[0]); gen.OUT.clear(); return [(t,b) for t,b,_ in o]
+def write(path,*parts): open(path,'wb').write(b''.join(parts))
+def plain(path,l): write(path,struct.pack('<IHHiIII',0xa1b2c3d4,2,4,0,0,65535,1),*[struct.pack('<IIII',T0+int(t),int(round(t%1*1e6))%1000000,len(b),len(b))+b for t,b in l])
+l=day(); m=len(l)//2+3; plain(D+'cap-time-back.pcap',[(t-(5 if i>=m else 0),b) for i,(t,b) in enumerate(l)]); write(D+'cap-time-back--many-queues.pcapng',section(),*[packet(t-(.004 if i%9==5 else 0),b) for i,(t,b) in enumerate(l)])
+plain(NEAR+'cap-time-back--one-small-step.pcap',[(t-(.02 if i>=m else 0),b) for i,(t,b) in enumerate(l)])
+write(NEAR+'cap-time-back+cap-ng-meta--two-interfaces-one-clock-behind.pcapng',section(ifs=2),*[packet(t-(3 if i%2 else 0),b,i%2) for i,(t,b) in enumerate(l)])
+write(D+'cap-ng-meta.pcapng',section(),*[packet(t,b,**({m:dict(i=4),m+5:dict(ol=len(b)-9),m+9:dict(tail=8)}.get(i,{}))) for i,(t,b) in enumerate(l)])
+write(NEAR+'cap-ng-meta--two-sections-and-a-new-block.pcapng',section(),*[packet(t,b) for t,b in l[:m]],block(0x0bad,b'a block that nobody knows'),section('>',snap=96),*[packet(t,b[:96],e='>',ol=len(b)) for t,b in l[m:]])
+OKP=b'HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: 41\r\n\r\n'; GOOD,EVIL=OKP+b'<p>The page that the server has made.</p>',OKP+b'<script src="//cdn.example.net/x.js">    '
+def twice(first,second,ttl=None,at=None): # a server that answers, and the same stretch of data once more, before the client confirms it
+    f=Tcp(1,C,E1,80,.02); f.q[1]=f.q[1] if at is None else at-1; f.open(); f.send(0,b'GET / HTTP/1.1\r\nHost: www.example.com\r\n\r\n'); f.t+=.004; s=f.q[1]; f.raw(1,'PA',first,ttl=ttl); f.q[1]=(s+len(first))%2**32
+    for o,b in second: f.raw(1,'PA',b,seq=(s+o)%2**32,t=f.t+.003+o*1e-6)
+    f.t+=.01; f.ackit(0); [f.req(pad(200),20000) for _ in range(6)]; f.close() # and the rest of the visit
+twice(EVIL,[(0,GOOD)],ttl=61); case('tcp-conflict'); twice(GOOD,[(0,GOOD[:70]),(70,GOOD[70:100]+b'?'+GOOD[101:])],at=2**32-60); case('tcp-conflict--across-the-zero')
+twice(GOOD,[(0,GOOD[:33]),(33,GOOD[33:80]),(80,GOOD[80:])]); near('tcp-conflict--sent-again-in-pieces')
+f=Tcp(1,C,S,9100,.004).open(); f.req(pad(200),pad(300)); [(f.raw(0,'A',b'\0' if k%2 else b'x',seq=f.q[0]-1,t=f.t+5*k),f.raw(1,'A',t=f.t+5*k+.01)) for k in range(1,5)]; near('tcp-conflict--keepalive-with-any-byte')
+twice(GOOD,[]); a=[(t,b) for t,b,_ in gen.OUT]; gen.OUT.clear(); write(NEAR+'tcp-conflict--two-sides-of-a-device-that-rewrites.pcapng',section(ifs=2),*[packet(t+g,b.replace(b'server has',b'proxy  has') if i else b,i) for t,b in a for i,g in((0,0),(1,.0002))])
