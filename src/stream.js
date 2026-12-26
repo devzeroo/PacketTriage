@@ -3,7 +3,7 @@
      packets, or sharing a packet with something else, is still read. The result goes to the packet where the message starts.
      Everything has a limit: a message, the segments waiting for a missing one, the open flows and the total memory. */
   const MSG=65536, HOLD=262144, HOLDN=64, FLOWS=200000, POOL=64<<20, NEAR=1<<22;
-  const G=k=>({k,g:1}), KDB=G('db'), KIND={5432:KDB,3306:KDB,1433:KDB,1521:KDB,6379:KDB,27017:KDB,25:G('mail'),587:G('mail'),21:G('ftp'),110:G('mbox'),143:G('mbox'),389:G('ldap'),88:G('krb'),1883:G('mqtt'),3389:G('rdp'),3260:G('iscsi'),9092:G('kafka'),9094:G('kafka'),2049:G('nfs'),502:G('modbus'),20000:G('dnp3')};
+  const G=k=>({k,g:1}), KDB=G('db'), KIND={5432:KDB,3306:KDB,1433:KDB,1521:KDB,6379:KDB,27017:KDB,25:G('mail'),587:G('mail'),21:G('ftp'),110:G('mbox'),143:G('mbox'),389:G('ldap'),88:G('krb'),1883:G('mqtt'),3389:G('rdp'),3260:G('iscsi'),9092:G('kafka'),9094:G('kafka'),2049:G('nfs'),502:G('modbus'),20000:G('dnp3'),44818:G('enip'),2404:G('iec104'),4840:G('opcua')};
   const u24=(b,o)=>(b[o]<<16)|(b[o+1]<<8)|b[o+2], le24=(b,o)=>b[o]|b[o+1]<<8|b[o+2]<<16, le32=(b,o)=>(le24(b,o)|b[o+3]<<24)>>>0;
   const nl=(b,o,end)=>{ for(let i=o;i<end;i++) if(b[i]===10) return i+1; return -1; };
   const METH=['HTTP/1.','GET ','POST ','PUT ','DELETE ','HEAD ','OPTIONS ','PATCH ','CONNECT '];
@@ -22,13 +22,24 @@
     if(c>=65&&c<=90){ const h=latin(b,o,Math.min(end,o+8)), m=METH.find(x=>h.startsWith(x)||x.startsWith(h)); if(m){ if(n<m.length) return more(); return http(st,b,o,end,m); } }
     if(c===255&&(sp===179||dp===179)){ if(n<19) return more(); const l=u16(b,o+16); return b[o+15]===255&&l>=19&&l<=4096?is(l,l):0; }
     if(sp===445||dp===445||sp===139||dp===139){ if(c===0){ if(n<8) return more(); if(b[o+5]===83&&b[o+6]===77&&b[o+7]===66) is(4+u24(b,o+1),b[o+4]===0xfd?0:1200); } else if(c>=0x81&&c<=0x85){ if(n<4) return more(); is(4+u24(b,o+1),0); } return; }
+    if(c===83&&n<=4&&(sp===22||dp===22)&&'SSH-'.startsWith(latin(b,o,end))) return more();
+    if(c===83&&n>4&&b[o+1]===83&&b[o+2]===72&&b[o+3]===45){ const e=nl(b,o,Math.min(end,o+300)); if(e<0) return n<300?more():0; st.ssh=1; return is(e-o,e-o); }
+    if(st.ssh&&!st.kx){ if(n<6) return more(); const l=u32(b,o); if(b[o+5]===20&&l<35000){ if(n>=4+l) st.kx=1; return is(4+l,4+l); } }
+    if(c===5&&n<16&&st.sync&&(n<2||!b[o+1])&&(n<3||b[o+2]<20)&&(n<5||b[o+4]===0x10)) return more(); // DCE/RPC, on any port
+    if(c===5&&isDCE(b,o,end)){ const l=le16(b,o+8); return is(l,b[o+2]===11||b[o+2]===14?600:28); }
+    if((sp===4840||dp===4840)&&n<8&&st.sync) return more();
+    if((sp===4840||dp===4840)&&/^(HEL|ACK|ERR|OPN|MSG|CLO)[FCA]$/.test(latin(b,o,o+4))){ const l=le32(b,o+4); if(l>=8&&l<2**26) return is(l,300); }
+    if((sp===2404||dp===2404)&&c===0x68&&n<2) return more();
+    if((sp===2404||dp===2404)&&c===0x68&&b[o+1]>=4) return is(2+b[o+1],2+b[o+1]);
+    if((sp===44818||dp===44818)&&n<24&&st.sync) return more();
+    if((sp===44818||dp===44818)&&n>=24&&le16(b,o)<0x200) return is(24+le16(b,o+2),200);
     // recognized by position: only while the stream has been followed since the start
     if(!st.sync){ if(fits(sp,dp,b,o,n)) st.sync=1; else return; }
     if(sp===5432){ if(st.first&&n===1) return is(1,0); if(!/[A-Zc-v1-3]/.test(String.fromCharCode(c))) return; if(n<5) return more(); const l=u32(b,o+1); if(l>=4&&l<2**30) is(1+l,c===69?1000:0); }
     else if(sp===3306){ if(n<5) return more(); is(4+le24(b,o),b[o+4]===255?400:0); }
     else if(sp===1433){ if(n<8) return more(); const l=u16(b,o+2); if((c===4||c===18)&&l>=8) is(l,c===4?1000:0); }
     else if(sp===1521){ if(n<8) return more(); const l=u16(b,o)||u32(b,o); if(b[o+4]>0&&b[o+4]<20&&l>=8&&l<2**24) is(l,1400); }
-    else if(sp===6379){ if(!/[+\-:*$]/.test(String.fromCharCode(c))) return; const e=nl(b,o,Math.min(end,o+600)); if(e<0) return n<600?more():0; const l=c===36?parseInt(latin(b,o+1,e)):-1; is(e-o+(l>=0?l+2:0),c===45?600:0); }
+    else if(sp===6379){ if(!/[+\-:*$]/.test(String.fromCharCode(c))) return; const e=nl(b,o,Math.min(end,o+600)); if(e<0) return n<600?more():0; const l=c===36?parseInt(latin(b,o+1,e)):-1; is(e-o+(l>=0?l+2:0),c===45||!st.ok1&&(st.ok1=1)?600:0); }
     else if(sp===27017){ if(n<16) return more(); const l=le32(b,o); if(l>=16&&l<5e7) is(l,2000); }
     else if(sp===88||dp===88){ if(n<4) return more(); const l=u32(b,o); if(l>0&&l<1e6) is(4+l,4096); }
     else if(sp===389||dp===389){ if(c!==0x30) return; if(n<6) return more(); const x=b[o+1], k=x&127; let l=x; if(x&128){ if(k<1||k>4) return; l=0; for(let i=0;i<k;i++) l=l*256+b[o+2+i]; } if(l<2**28) is(2+(x&128?k:0)+l,600); }
@@ -37,6 +48,8 @@
     else if(sp===3260){ if(n<48) return more(); const op=c&63; if(op>=32) is(48+b[o+4]*4+((u24(b,o+5)+3)&~3),op===0x23?48:0); }
     else if(sp===25||sp===587||sp===21){ let q=o; for(;;){ const e=nl(b,q,end); if(e<0) return end-o<8192?more():0; if(!/^\d{3}[ -]?/.test(latin(b,q,Math.min(e,q+4)))) return; if(b[q+3]!==45) return is(e-o,1000); q=e; } }
     else if(sp===143||sp===110){ if(++st.ln>40) return; const e=nl(b,o,end); if(e<0){ st.ln--; return n<2000?more():0; } is(e-o,300); } // the sign-in is at the start; after that come the messages
+    else if(dp===25||dp===587||dp===110||dp===143){ if(++st.ln>16) return; const e=nl(b,o,end); if(e<0){ st.ln--; return n<600?more():0; } is(e-o,300); } // only the sign-in, never the messages
+    else if(dp===6379){ if(c!==42||++st.ln>40) return; let q=nl(b,o,Math.min(end,o+20)), k=q<0?-1:parseInt(latin(b,o+1,q)); if(q<0||k<1||k>16){ st.ln--; return q<0&&n<20?more():0; } for(;k--;){ if(q>=end){ st.ln--; return more(); } const e=b[q]===36?nl(b,q,Math.min(end,q+20)):0; if(!e) return; if(e<0){ st.ln--; return end-q<20?more():0; } q=e+parseInt(latin(b,q+1,e))+2; if(!(q-o<1200)) return; } is(q-o,q-o); }
     else if(sp===3389||dp===3389){ if(c!==3) return; if(n<4) return more(); const l=u16(b,o+2); if(b[o+1]===0&&l>=7) is(l,19); }
     else if(sp===9092||dp===9092||sp===9094||dp===9094){ if(n<4) return more(); const l=u32(b,o); if(l>=4&&l<2**28) is(4+l,1400); }
     else if(sp===2049||dp===2049){ if(n<4) return more(); const l=u32(b,o), z=st.rm; st.rm=l>>>31?0:1; is(4+(l&0x7fffffff),z?0:400); }
@@ -74,8 +87,8 @@
       if(q+4+l>e){ if((t===1||t===2||t===11)&&l<=MSG){ st.hm=b.slice(q-5,e); st.hp=pk; st.hn=n; } else { shake(b,q,e,pk,n,1,st.quic); st.hs=q+4+l-e; } return; }
       shake(b,q,q+4+l,pk,n,0,st.quic); if(BOSS) hear(st,b,q,q+4+l,pk); q+=4+l; }
   }
-  function shake(b,q,e,pk,n,cut,quic){ const t=b[q]; if(t===1||t===2) give(pk,parseTLS(b,q-5,e,cut,quic),n); else if(t===11&&!pk.cert){ const d=certDates(b,q,e); if(d){ pk.cert=d; const z=q+(b[q+11]===0x30&&b[q+12]===0x82?11:10), l=u24(b,z-3); if(!cut&&b[z]===0x30&&l>100&&z+l<=e) d.push(Hash.bytes(b.subarray(z,z+l))); } } } // [from, to, signed by itself, names, SHA-256 of the whole certificate when it is all there]
-  function give(pk,a,n,st){ if(!a) return; if(st&&st.dec&&Object.keys(a).length>1) a.dec=1; if(n>1) pk.rs=n; if(!pk.app||pk.app.g) pk.app=a; else if(Object.keys(a).length>1){ const m=pk.more=pk.more||[]; if(m.length<32) m.push(a); } }
+  function shake(b,q,e,pk,n,cut,quic){ const t=b[q]; if(t===1||t===2) give(pk,parseTLS(b,q-5,e,cut,quic),n); else if(t===11&&!pk.cert){ const d=certDates(b,q,e); if(d){ pk.cert=d; const z=q+(b[q+11]===0x30&&b[q+12]===0x82?11:10), l=u24(b,z-3); if(!cut&&b[z]===0x30&&l>100&&z+l<=e) d.push(Hash.bytes(b.subarray(z,z+l))); if(b[z]===0x30){ const s=issuerOf(b,z,e); if(s) d[5]=s; } } } } // [from, to, signed by itself, names, SHA-256 of the whole certificate when it is all there]
+  function give(pk,a,n,st){ if(!a) return; if(st&&st.dec&&!a.g&&Object.keys(a).length>1) a.dec=1; if(n>1) pk.rs=n; if(!pk.app||pk.app.g) pk.app=a; else if(Object.keys(a).length>1){ const m=pk.more=pk.more||[]; if(m.length<32) m.push(a); } }
 
   const flow=(pk,sync)=>({sp:pk.sp,dp:pk.dp,proto:'TCP',nx:pk.seq,sync,first:1,skip:0,chunk:0,ln:0,rm:0,hs:0,hm:null,hp:null,hn:0,me:'',peer:null,b:null,bl:0,pk:null,n:0,h:null,hb:0});
   function drop(cap,st){ if(st.b){ cap.sb-=st.b.length; st.b=null; st.bl=0; st.pk=null; } }

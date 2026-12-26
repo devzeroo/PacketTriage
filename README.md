@@ -11,7 +11,7 @@
 [![CI](https://github.com/devzeroo/PacketTriage/actions/workflows/ci.yml/badge.svg)](https://github.com/devzeroo/PacketTriage/actions/workflows/ci.yml)
 [![Status](https://img.shields.io/badge/status-beta-F59E0B?style=flat-square)](#read-this-first)
 [![License](https://img.shields.io/badge/license-AGPL%203.0-0891B2?style=flat-square)](LICENSE)
-[![Signatures](https://img.shields.io/badge/signatures-206-31C277?style=flat-square)](#what-it-finds)
+[![Signatures](https://img.shields.io/badge/signatures-303-31C277?style=flat-square)](#what-it-finds)
 [![Languages](https://img.shields.io/badge/UI-English%20%C2%B7%20Portugu%C3%AAs%20%C2%B7%20Espa%C3%B1ol-8B5CF6?style=flat-square)](#add-or-fix-a-translation)
 [![No upload](https://img.shields.io/badge/your%20capture-never%20uploaded-3F63F0?style=flat-square)](#your-capture-stays-with-you)
 
@@ -46,7 +46,7 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
 > [!WARNING]
 > **PacketTriage is in beta.**
 >
-> - Every signature has an automated test, but most of those tests use **synthetic traffic**, and only 42 public real captures. Real networks are messier. Expect some wrong or missing diagnoses, and please [report them](https://github.com/devzeroo/PacketTriage/issues/new/choose).
+> - Every signature has an automated test, but most of those tests use **synthetic traffic**, and only 56 public real captures. Real networks are messier. Expect some wrong or missing diagnoses, and please [report them](https://github.com/devzeroo/PacketTriage/issues/new/choose).
 > - A diagnosis is a **lead to confirm**, not forensic proof. Each case states how certain it is, what makes it more or less certain in this capture, and brings the filter to check it in Wireshark.
 > - Signs of attack are behaviors. Monitoring agents, updaters and CDNs can look the same.
 > - It does not capture live traffic. It reads a file you captured.
@@ -182,29 +182,29 @@ The [releases](https://github.com/devzeroo/PacketTriage/releases) also bring thi
 
 ## What it finds
 
-206 signatures in 19 groups. A few from each:
+303 signatures in 19 groups. A few from each:
 
 | Group | | Examples |
 |---|---:|---|
-| **TCP connection** | 12 | Port does not answer, connection refused, session dies after being idle, RST not sent by the server |
+| **TCP connection** | 17 | Port does not answer, connection refused, session dies after being idle, RST not sent by the server, a reset that says why, a server behind DSR that answers with its own address |
 | **TCP performance** | 9 | Packet loss, receiver is full, high or unstable latency |
 | **Packet size (MTU)** | 5 | Packet larger than the path allows, MTU black hole |
-| **Web and API** | 24 | HTTP 4xx and 5xx, slow replies, redirect loops, CORS, WebSocket, proxy, HTTP/2 and QUIC |
+| **Web and API** | 25 | HTTP 4xx and 5xx, slow replies, redirect loops, CORS, WebSocket, proxy, page of a firewall in place of the answer, HTTP/2 and QUIC |
 | **Databases** | 8 | Login refused, out of connections, deadlock, lock timeout, read-only (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Redis) |
-| **Identity and login** | 8 | LDAP, Kerberos clock and SPN, RADIUS, RDP negotiation |
-| **Files and storage** | 9 | SMB, NFS, iSCSI, FTP |
+| **Identity and login** | 13 | LDAP, Kerberos clock and SPN, RADIUS, TACACS+, 802.1X, RDP negotiation, SSH that does not agree on the algorithms |
+| **Files and storage** | 12 | SMB, NFS and its mount, iSCSI, FTP, TFTP |
 | **Mail and messaging** | 9 | SMTP, IMAP, AMQP, MQTT, Kafka |
 | **Voice** | 4 | SIP errors, lost voice packets, one-way audio |
-| **TLS and certificates** | 13 | Expired or rejected certificate, name that does not match, mutual TLS, old versions, weak ciphers |
-| **DNS** | 11 | Silent or slow server, SERVFAIL, servers that disagree, IPv6 queries ignored |
-| **Routing and IP** | 18 | Routing loop, blocked by ICMP, OSPF mismatch, BFD and BGP down, routes that come and go |
-| **Local network** | 11 | Duplicate IP, IPv6 neighbors and routers, broadcast storm, switching loop, spanning tree and gateway changes |
-| **DHCP, time and SNMP** | 9 | No DHCP offer, more than one DHCP server, clocks that do not match, SNMP refused |
+| **TLS and certificates** | 14 | Expired or rejected certificate, name that does not match, mutual TLS, old versions, weak ciphers, a firewall that opens the traffic |
+| **DNS** | 18 | Silent or slow server, SERVFAIL, servers that disagree, broken alias, DNSSEC, EDNS, server that asks itself, IPv6 queries ignored |
+| **Routing and IP** | 37 | Routing loop, blocked by ICMP, OSPF, IS-IS, EIGRP, BGP, HSRP and VRRP that do not agree, BFD down, routes that come and go |
+| **Local network** | 17 | Duplicate IP, IPv6 neighbors and routers, broadcast storm, switching loop, spanning tree, LACP, native VLAN, duplex, gateway changes |
+| **DHCP, time and SNMP** | 14 | No DHCP offer, more than one DHCP server, clocks that do not match, SNMP refused, multicast without IGMP, errors sent by syslog, firewall cluster |
 | **Cloud and containers** | 7 | Kubernetes DNS, pod without an answer, gRPC errors, VXLAN and Geneve |
 | **VPN** | 4 | IKE without an answer or refused, IPsec in one direction |
-| **Industrial networks** | 6 | Modbus, DNP3, S7 and BACnet errors, commands to equipment, exposure to the Internet |
-| **Security and forensics** | 34 | Scans, brute force, Kerberoasting, password spraying, beaconing, DNS and ICMP tunnels, random domains, lateral movement, large uploads, passwords in the clear |
-| **Capture quality** | 5 | One-way capture, duplicate or lost packets, truncated file |
+| **Industrial networks** | 13 | Modbus, DNP3, S7, BACnet, EtherNet/IP, IEC 104, OPC UA and PROFINET errors, commands to equipment, exposure to the Internet |
+| **Security and forensics** | 71 | Scans, brute force, Kerberoasting, copy of the directory (DCSync), remote services and tasks, password spraying, beaconing, DNS and ICMP tunnels, SMB to the Internet, files that are not what they say, ransomware on a share, large uploads, services open without a login, passwords in the clear |
+| **Capture quality** | 6 | One-way capture, duplicate or lost packets, truncated file |
 
 The last group matters more than it looks: PacketTriage says when the capture itself is not good enough to support a conclusion.
 
@@ -217,6 +217,7 @@ Below it, **performance**: round trip, connection setup, first byte and DNS at P
 ## Assets, hunting and evidence
 
 - **Assets.** Every host that spoke, with name, card maker, likely system and role, services that answered, volume and findings. The guess of the system shows its signs and how strong they are.
+- **Hosts to investigate.** A careful intruder stays below every limit. Weak signs that mean little alone, such as uneven calls to a destination nobody else uses, a service account on a personal computer, a first remote control of a server, or a large read followed by an upload, are added up for each host, with the steps of an attack they resemble.
 - **Security and timeline.** Security events in order, with the evidence, the Wireshark filter and the MITRE ATT&CK techniques the behavior resembles. Add bookmarks and notes.
 - **Indicators.** Paste a list or open a CSV, JSON or STIX 2.1 file. Addresses, networks, domains, URLs and JA3 or JA4 fingerprints are compared inside the browser. The list never leaves it either.
 - **Outside contacts, regular contacts, DNS names and TLS fingerprints**, to look for what no signature has caught. The country and the operator of each outside address come from a database that is part of the page.
@@ -378,7 +379,7 @@ flowchart LR
   A[pcap, pcapng, gz<br>or tcpdump text] --> B[decode.js<br>packets and protocols]
   B --> S[stream.js<br>TCP streams put back in order]
   S --> C[analyze.js<br>conversations and TCP state]
-  C --> D[206 signatures<br>data only]
+  C --> D[303 signatures<br>data only]
   D --> E[catalog<br>en · pt · es]
   C --> I[intel.js<br>assets, root cause, hunting]
   C --> M[graph.js, geo.js<br>investigation graph, map]
@@ -399,7 +400,9 @@ The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so
 | `src/stream.js` | Reassembly of TCP streams, with limits per message, per flow and in total |
 | `src/job.js` | The analysis in a Web Worker, with progress and cancel |
 | `src/sigs.js` | One line per signature: stage, group, severity, traffic needed, certainty, explanation |
-| `src/analyze.js` | TCP state machine, verdict of each conversation, detectors |
+| `src/lan.js`, `src/serv.js` | Protocols of the local network, of routers and of servers: VLAN, LACP, OSPF, IS-IS, BGP, SSH, syslog, RPC, equipment |
+| `src/analyze.js`, `src/finds.js` | TCP state machine, verdict of each conversation, detectors |
+| `src/signs.js` | Weak signs of an intrusion and the hosts to investigate |
 | `src/intel.js` | Assets, performance, root cause, hunting, indicators and MITRE ATT&CK |
 | `src/graph.js`, `src/geo.js`, `src/world.js` | Investigation graph, network path, sums by country and operator, shapes of the countries ([Natural Earth](https://www.naturalearthdata.com/), made by `tools/world.py`) |
 | `src/hash.js`, `src/oui.txt` | SHA-256 in pieces, table of network card makers |
@@ -425,8 +428,8 @@ They open in Wireshark too. All of them are invented and use private and documen
 | [`before-change.pcap`](examples/before-change.pcap) | Everything works, minutes before the change window |
 | [`after-change.pcap`](examples/after-change.pcap) | Firewall replaced, ERP on a new server, three integrations broken |
 | [`intrusion-exercise.pcap`](examples/intrusion-exercise.pcap) | One compromised workstation, from the download to the exfiltration. The "executable" is plain text |
-| [`boss-mode-exercise.pcap`](examples/boss-mode-exercise.pcap) | Encrypted traffic that looks healthy, with 7 faults inside. Open it with its [keys](examples/boss-mode-exercise.keys) in [Boss Mode](#boss-mode) |
-| [`http3-exercise.pcap`](examples/http3-exercise.pcap) | The same idea over HTTP/3: UDP that looks healthy, with 6 faults inside. Open it with its [keys](examples/http3-exercise.keys) |
+| [`boss-mode-exercise.pcap`](examples/boss-mode-exercise.pcap) | Encrypted traffic that looks healthy, with 7 faults inside (8 findings). Open it with its [keys](examples/boss-mode-exercise.keys) in [Boss Mode](#boss-mode) |
+| [`http3-exercise.pcap`](examples/http3-exercise.pcap) | The same idea over HTTP/3: UDP that looks healthy, with 6 faults inside (7 findings). Open it with its [keys](examples/http3-exercise.keys) |
 
 ## Tests
 
@@ -439,7 +442,7 @@ node tests/readers.js      # packets, export, anonymizer, validation, two points
 node tests/map.js          # investigation graph, GeoIP databases and the sums of the map
 node tests/streams.js      # the same captures cut, repeated, out of order and damaged
 node tests/fuzz.js         # random damage
-node tests/real.js         # downloads 42 public captures and checks them
+node tests/real.js         # downloads 56 public captures and checks them
 python3 build.py --app && node tests/app.js   # installs a hosted copy in a browser (needs Playwright)
 node tests/boss.js         # Boss Mode: TLS made by OpenSSL, opened, damaged and with the wrong keys
 node tests/quic.js         # the same for QUIC and HTTP/3, made by aioquic (pip install aioquic)
@@ -453,9 +456,9 @@ node tests/screens.js                         # graph and map in a browser (need
 ```
 
 - **Faults:** every signature fires on its own capture, a clean capture raises no alarm, the three languages carry the same parameters, and the examples still tell the same story.
-- **Near misses:** 104 healthy captures that look almost like the fault, such as a backup inside the network or a user browsing, for 153 of the signatures.
+- **Near misses:** 193 healthy captures that look almost like the fault, such as a backup inside the network or a user browsing, for 254 of the signatures.
 - **Streams:** each capture is rewritten in five ways, and the diagnosis of the application must not change.
-- **Real captures:** 42 files from the public test suites of Zeek, tcpdump and Wireshark, pinned by commit and SHA-256. The expected result of each one was confirmed with `tshark`. They are downloaded, not redistributed here.
+- **Real captures:** 56 files from the public test suites of Zeek, tcpdump and Wireshark, pinned by commit and SHA-256. The expected result of each one was confirmed with `tshark`. They are downloaded, not redistributed here.
 
 During development, addresses, ports and TCP payload lengths were also compared with `tshark`, packet by packet, on 45 public captures.
 
@@ -476,9 +479,9 @@ Pull requests need the [Contributor License Agreement](CLA.md): you keep the own
 Four small edits, explained step by step in [CONTRIBUTING.md](CONTRIBUTING.md):
 
 1. One line in `src/sigs.js`.
-2. One detector in `src/analyze.js`.
+2. One detector in `src/analyze.js` or `src/finds.js`.
 3. One line in each catalog: `en.txt`, `pt.txt` and `es.txt`.
-4. One planted capture in `tests/plant.py`.
+4. One planted capture in `tests/plant.py` or `tests/plant_net.py`.
 
 ### Add or fix a translation
 

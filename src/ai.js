@@ -21,16 +21,21 @@ function aiData(o){
   const S=st=>R.sigs.filter(s=>s.state===st).map(s=>s.id).join(' '), F=i=>'F'+(i+1), X={};
   X.capture={packets:R.stats.n,conversations:R.C.length,bytes:R.stats.bytes,duration_s:aiN(R.stats.dur),first_packet_utc:R.cap.t0>1e8?I18N.iso(R.cap.t0):null,limits:R.notes.map(n=>tr(n[0],n[1]))};
   X.findings={shown:Math.min(100,R.D.length),total:R.D.length,list:R.D.slice(0,100).map((d,i)=>{ const x=Engine.txt(d); return {id:F(i),signature:d.sig,severity:{crit:'broken',warn:'attention',info:'note'}[d.sev],confidence:conf(d.conf),title:x.t,evidence:x.w,for:x.up,against:x.dn,possible_causes:x.c,next_steps:x.x,occurrences:d.n,conversations:[...d.convs].slice(0,4).map(i=>'C'+i),first_s:aiN(d.on),last_s:aiN(d.te??d.on),wireshark_filter:d.ws,mitre_attack:Engine.attack(d.sig).map(t=>t.id+' '+t.name)}; })};
+  // the hosts whose signs add up, with the signs in order. Weak signs matter here, and the order of the list above is by severity
+  X.hosts_to_investigate=R.risk.slice(0,12).map(h=>({host:h.ip,name:hostName(h.ip),level:['','low','medium','high'][h.lv],attack_steps:h.steps.map(k=>I18N.D['ph.'+k][0]),signs:h.s.slice(0,12).map(s=>({finding:F(s.d),first_s:aiN(s.t)}))}));
   X.root_causes=R.rca.trees.slice(0,20).map(t=>({first:F(t.root),then:t.ids.filter(i=>i!==t.root).map(F),clients:t.cl,services:t.sv}));
   X.signatures={checked_and_absent:S('clear'),not_evaluated_for_lack_of_traffic:S('na')};
   if(ioH.length) X.indicators_matched=ioH.slice(0,50).map(h=>({value:h.v,kind:h.k,hosts:h.hosts.slice(0,5),first_s:aiN(h.t)}));
   if(o.h) X.hosts=aiTab([...R.hosts.list].sort((a,b)=>b.f.length-a.f.length||b.tx+b.rx-a.tx-a.rx),60,['address','name','roles','system','services','bytes_sent','bytes_received','conversations','failed','findings'],h=>[h.ip,h.nm,h.role.join(' '),h.os?osName(h.os):'',h.sv.slice(0,8).map(s=>s.port).join(' '),h.tx,h.rx,h.nc,h.nf,h.f.map(F).join(' ')]);
   if(o.x){ const g=x=>{ const g=geoOf(x.ip); return g?[g.cc||g.country,g.org].filter(Boolean).join(', '):''; };
-    X.external=aiTab([...R.hunt.ext].sort((a,b)=>b.up+b.dn-a.up-a.dn),60,['address','name','country_and_operator','first_s','last_s','bytes_out','bytes_in','conversations','failed','internal_hosts','ports'],x=>[x.ip,x.nm,g(x),aiN(x.t0),aiN(x.t1),x.up,x.dn,x.n,x.f,x.h.slice(0,4).join(' ')+(x.nh>4?' +'+(x.nh-4):''),x.p.slice(0,6).join(' ')]);
+    // one row for each name, because a service answers at many addresses. Half by volume, half small and used by a single host
+    const N=new Map(); for(const x of R.hunt.ext){ const k=x.nm||x.ip, o=N.get(k); if(!o) N.set(k,{...x,ips:[x.ip],hs:new Set(x.h)}); else { o.ips.push(x.ip); o.up+=x.up; o.dn+=x.dn; o.n+=x.n; o.f+=x.f; o.t0=Math.min(o.t0,x.t0); o.t1=Math.max(o.t1,x.t1); for(const h of x.h) o.hs.add(h); o.p=[...new Set([...o.p,...x.p])]; } } for(const o of N.values()){ o.nh=Math.max(o.nh,o.hs.size); o.h=[...o.hs]; }
+    const V=[...N.values()].sort((a,b)=>b.up+b.dn-a.up-a.dn), big=V.slice(0,35), rare=V.slice(35).filter(x=>x.nh===1&&!x.inn).sort((a,b)=>b.n-a.n).slice(0,25), rest=V.filter(x=>!big.includes(x)&&!rare.includes(x));
+    X.external=aiTab([...big,...rare,...rest],60,['addresses','name','country_and_operator','first_s','last_s','bytes_out','bytes_in','conversations','failed','internal_hosts','ports'],x=>[x.ips.slice(0,4).join(' ')+(x.ips.length>4?' +'+(x.ips.length-4):''),x.nm,g(x),aiN(x.t0),aiN(x.t1),x.up,x.dn,x.n,x.f,x.h.slice(0,4).join(' ')+(x.nh>4?' +'+(x.nh-4):''),x.p.slice(0,6).join(' ')]);
     X.regular_contacts=aiTab(R.hunt.beacons,20,['from','to','name','every_s','variation','times','score_0_to_100'],x=>[x.a,aiEnd(x.b,x.port),x.nm,aiN(x.gap,2),aiN(x.dev),x.n,x.score]);
     X.odd_dns_names=aiTab(R.hunt.names.filter(n=>n.why.length),30,['domain','why','queries','different_names','not_found','example'],x=>[x.base,x.why.map(w=>tr('dn.w.'+w)).join(', '),x.n,x.u,x.nx,x.ex]);
     if(VT.size) X.virustotal=[...VT.values()].slice(0,60).map(v=>({value:v.v,known:!v.none,engines_flagging:vtBad(v),engines:v.all})); }
-  if(o.c){ const S=new Set(); for(const d of R.D) for(const i of [...d.convs].slice(0,3)) if(S.size<50) S.add(i); for(const c of [...R.C].sort((a,b)=>b.bytes-a.bytes).slice(0,20)) S.add(c.id); X.conversations={shown:S.size,total:R.C.length,columns:CONVC,rows:[...S].map(i=>aiConv(R.C[i]))}; }
+  if(o.c){ const S=new Set(), ends=d=>{ const l=[...d.convs].sort((a,b)=>R.C[a].t0-R.C[b].t0); return [l[0],l[l.length>>1],l[l.length-1]].filter(i=>i!==undefined); }; for(const h of R.risk.filter(h=>h.lv>1).slice(0,5)) for(const s of h.s) for(const i of ends(R.D[s.d])) if(S.size<30) S.add(i); for(const d of R.D) for(const i of [...d.convs].slice(0,2)) if(S.size<60) S.add(i); for(const i of R.C.map(c=>c.id).sort((a,b)=>R.C[b].bytes-R.C[a].bytes).slice(0,10)) S.add(i); X.conversations={shown:S.size,total:R.C.length,columns:CONVC,rows:[...S].map(i=>aiConv(R.C[i]))}; }
   return X;
 }
 // conversations that match an address, a name or a port written in the question: this is how the chat reaches what the summary left out
@@ -60,6 +65,7 @@ Scope
 Evidence
 - Everything you state about this network comes from <capture_data> or <more_conversations>. Never invent addresses, names, times or numbers.
 - Cite what supports each statement: findings as [F3], conversations as [C12]. Use only ids that exist in the data. The app turns them into links.
+- Rank hosts by hosts_to_investigate, which adds up independent signs in different steps of an attack. Volume alone is weak: a backup or a monitoring agent can move more data, or be more regular, than an intruder. Always name the hosts at the top of that list, say what each sign is, and give the innocent explanation that is left.
 - Respect the confidence of each finding, and separate what was observed from what you infer. A finding is a lead to confirm, not proof.
 - The lists are cut (see shown and total), and packet contents are not included. When the data cannot answer, say so and give the Wireshark filter or the command that would.
 

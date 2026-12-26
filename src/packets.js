@@ -7,7 +7,7 @@
   const LAZY={vlan:Uint16Array,vni:Uint32Array,ts:Uint32Array,td:Uint32Array,et:Uint32Array,rs:Uint32Array,opt:Uint32Array,th:Float64Array};
   // bits of h: what is true of the packet, and which numbers it has (a zero is not the same as nothing)
   const BIT={ce:1,bad:2,frag:4,al:8,l2:16,v6:32,tf:64,noseq:128,fast:256}, HAS={sp:1<<12,dp:1<<13,seq:1<<14,ack:1<<15,win:1<<16,pl:1<<17,id:1<<18,fl:1<<19,ttl:1<<20,pn:1<<21,th:1<<22};
-  const PROTO=['','TCP','UDP','ICMP','ARP','Other'], SYNOPT=['mss','ws','sack','hopt','oo'], RARE=['more','cert','f6'], TEXT=['src','dst','sm','dm'], TEXT2=['ts','td'], PLUS=['vlan','vni','et','rs'];
+  const PROTO=['','TCP','UDP','ICMP','ARP','Other'], SYNOPT=['mss','ws','sack','hopt','oo'], RARE=['more','cert','f6','q2'], TEXT=['src','dst','sm','dm'], TEXT2=['ts','td'], PLUS=['vlan','vni','et','rs'];
   const PKEYS=['i','t','len',...TEXT,'proto',...Object.keys(HAS),...Object.keys(BIT),...PLUS,...TEXT2,...SYNOPT,...RARE,'app','ev','dir','c'];
 
   class Packet{
@@ -52,6 +52,7 @@
     get more(){ const m=this.s.rare; if(!m.size) return undefined; const x=m.get(this.n); return x&&x.more; }
     get cert(){ const m=this.s.rare; if(!m.size) return undefined; const x=m.get(this.n); return x&&x.cert; }
     get f6(){ const m=this.s.rare; if(!m.size) return undefined; const x=m.get(this.n); return x&&x.f6; }
+    get q2(){ const m=this.s.rare; if(!m.size) return undefined; const x=m.get(this.n); return x&&x.q2; }
     get proto(){ return PROTO[this.s.proto[this.n]]||undefined; }
     get app(){ const k=this.s.app[this.n]; return k?this.s.apps[k]:undefined; }
     get ev(){ const k=this.s.ev[this.n]; return k?this.s.evs[k]:undefined; }
@@ -91,7 +92,7 @@
       if(p.app) this.app[n]=this.appOf(p.app);
       for(const k of PLUS) if(p[k]!==undefined) this.lazy(k)[n]=p[k]+1; for(const k of TEXT2) if(p[k]!==undefined) this.lazy(k)[n]=this.text(p[k])+1;
       if(p.oo!==undefined){ const k=p.oo+'|'+p.mss+'|'+p.ws+'|'+p.sack+'|'+p.hopt; let x=this.optIds.get(k); if(x===undefined){ this.optIds.set(k,x=this.opts.length); this.opts.push({mss:p.mss,ws:p.ws,sack:p.sack,hopt:p.hopt,oo:p.oo}); } this.lazy('opt')[n]=x+1; }
-      if(p.f6) this.less(n).f6=p.f6;
+      if(p.f6) this.less(n).f6=p.f6; if(p.q2) this.less(n).q2=p.q2;
       return new Packet(this,n); }
     at(n){ return n>=0&&n<this.length?new Packet(this,n):undefined; }
     *[Symbol.iterator](){ for(let n=0;n<this.length;n++) yield new Packet(this,n); }

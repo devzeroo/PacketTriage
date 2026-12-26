@@ -120,14 +120,14 @@
         else { if(!S.m) S.m=qmsg(S,pk); const w={}, h=qfields(E.qp,z,w); if(h) qheads(N,S,h,pk); else if(E.qp.wait.length<1000) E.qp.wait.push([S,z.slice(),pk,w]); } }
     }catch(y){ if(y!==0) throw y; S.buf=x.slice(o); if(S.buf.length>QHEAD+16){ S.buf=null; S.dead=1; } }
   }
-  function qpart(S,x,pk){ const F=lean(); if(F) return F.h3body(S,x,pk); if(BOSS.out) qbody(S.m||(S.m=qmsg(S,pk)),x); if(S.d&&!S.mz){ S.mz=(S.z||'')+latin(x,0,Math.min(2,x.length)); if(S.mz.length<2){ S.z=S.mz; S.mz=''; } else if(S.mz.startsWith('MZ')&&S.a&&S.a.st===200) S.a.exe=1; } }
+  function qpart(S,x,pk){ const F=lean(); if(F) return F.h3body(S,x,pk); if(S.a&&S.ah){ bodyMore(S.a,x,0,x.length,hct(S.ah),S.ah['content-encoding']); S.ah=null; } if(BOSS.out) qbody(S.m||(S.m=qmsg(S,pk)),x); if(S.d&&!S.mz){ S.mz=(S.z||'')+latin(x,0,Math.min(2,x.length)); if(S.mz.length<2){ S.z=S.mz; S.mz=''; } else if(S.mz.startsWith('MZ')&&S.a&&S.a.st===200) S.a.exe=1; } }
   const PROG=/\.(exe|dll|msi|scr|ps1|hta|vbs|bat|jar)(\?|$)/i;
   function qheads(N,S,L,pk){
     const F=lean(); if(F) return F.h3head(N,S,L,pk);
     const h=Object.fromEntries([...L].reverse()), rq=N.rq.get(S.id);
     if(BOSS.out){ const first=h[':method']?h[':method']+' '+(h[':path']||''):h[':status']; if(first&&S.m.line) S.m=qmsg(S,pk); if(first) S.m.line=first; if(h[':authority']) S.m.head.push(['host',h[':authority']]); S.m.head.push(...L.filter(y=>y[0][0]!==':')); }
     if(h[':method']){ const a=asks(h,{h3:1}); if(N.rq.size>5000) N.rq.clear(); N.rq.set(S.id,{a,S}); give(pk,a,1,N.e[0]); return; }
-    const a=answers(h,{h3:1},rq&&rq.a); if(!a) return; if(a.k==='http'){ S.a=a; if(a.st===200&&(S.mz&&S.mz.startsWith('MZ')||rq&&PROG.test(rq.a.url))) a.exe=1; }
+    const a=answers(h,{h3:1},rq&&rq.a); if(!a) return; if(a.k==='http'){ S.a=a; S.ah=h; if(a.st===200&&(S.mz&&S.mz.startsWith('MZ')||rq&&PROG.test(rq.a.url))) a.exe=1; }
     if(rq&&!rq.t&&(a.k==='grpc'||a.st>=200)){ rq.t=1; const w=pk.t-rq.S.lt; if(w>0) a.th=w; } give(pk,a,1,N.e[1]); // from the last byte of the question to the first of the answer
   }
 

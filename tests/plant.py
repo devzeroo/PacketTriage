@@ -476,3 +476,49 @@ conv(1,445,[(0,nt3('ana',24)),(1,smb2(0))]); case('ntlm-v1',snap=900)
 def two(b): i=77; q=DNSQR(qname='bank.example.com'); udp(1,C,N1,50777,53,bytes(DNS(id=i,rd=1,qd=q))); [udp(1.004+k*.01,N1,C,53,50777,bytes(DNS(id=i,qr=1,qd=q,an=DNSRR(rrname='bank.example.com',rdata=a)))) for k,a in enumerate(['198.51.100.9',b])]
 two('203.0.113.9'); case('dns-poison'); two('198.51.100.9'); near('dns-poison--same-answer-twice')
 dns(1,C,N1,'portal.example.com','198.51.100.9'); dns(2,C,N2,'portal.example.com','10.1.1.9'); case('dns-mixed'); dns(1,C,N1,'portal.example.com','198.51.100.9'); dns(2,C,N2,'portal.example.com','203.0.113.9'); near('dns-mixed--two-public-addresses')
+
+# ---- weak signs: a working day in an office of ten people, with a backup server and one person of the support team. Nobody attacks, and yet
+# there is a lot that looks bad. Each fault adds one habit of a careful intruder to the same day
+FS,DC,BK,ERP='10.20.0.13','10.20.0.10','10.20.0.15','10.20.0.41'; PC=['192.168.20.%d'%k for k in range(31,41)]; BAD=PC[6]; OPS=PC[1]; H=3600
+SITES=[('www.example.com','198.51.100.20'),('mail.example.com','198.51.100.25'),('docs.example.net','198.51.100.80'),('news.example.org','203.0.113.40')]
+def talk(t,c,name,s,up,dn,port=443): # one TLS conversation with these volumes, in large segments to keep the file small
+    f=Tcp(t,c,s,port,.02).open(); f.send(0,hello(name)); f.t+=.02; f.send(1,shello()); f.t+=.001; f.ackit(0)
+    for w,n in((0,up),(1,dn)):
+        while n>0: f.send(w,b'\x17\3\3'+b'q'*min(n,61000)); n-=61000; f.t+=.01; f.ackit(1-w)
+    f.close()
+def files(t,c,n,s=FS,sign=None): # reads n bytes over SMB
+    f=Tcp(t,c,s,445,.002).open()
+    if sign: f.send(0,nt3(sign,150)); f.t+=.01; f.send(1,smb2(0)); f.t+=.01
+    while n>0: f.send(1,b'\0'+b'q'*min(n,61000)); n-=61000; f.t+=.01; f.ackit(0)
+    f.close()
+def rdp(t,c,s,port=3389): f=Tcp(t,c,s,port,.002).open(); f.req(pad(400),pad(900)); f.close()
+def day(sites=True):
+    for i,c in enumerate(PC):
+        files(60+i*7,c,300000,sign='user%d'%i); t=100+i
+        while sites and t<8*H: # a person opens several pages at once and then stops to read
+            n,s=random.choice(SITES)
+            for _ in range(random.randint(1,4)): talk(t,c,n,s,2000,40000); t+=random.uniform(.5,6)
+            t+=random.expovariate(1/2400)
+        files(4*H+i*60,c,random.randint(1,4)*10**6)
+    for k in range(3): files(600+k*2*H,BK,30*10**6,sign='svc-backup'); talk(900+k*2*H,BK,'backup.example.net','203.0.113.113',28*10**6,20000)
+    rdp(1+H//2,PC[3],ERP); rdp(900+H//2,'10.20.0.12',ERP) # works on this server every day
+    for k in range(7): rdp(5000+k*60,OPS,'10.20.0.%d'%(20+k)) # support team
+    p='\\\\10.20.0.20\\C$'.encode('utf-16le'); f=Tcp(5100,OPS,'10.20.0.20',445,.002).open(); f.send(0,nt3('user1',150)); f.t+=.01; f.send(1,smb2(0)); f.t+=.01; q=b'\xfeSMB@\0\0\0\0\0\0\0\3\0\x01\0'+b'\0'*44+b'\x09\0\0\0'+struct.pack('<HH',72,len(p))+p; f.send(0,b'\0'+struct.pack('>I',len(q))[1:]+q); f.t+=.01; f.send(1,smb2(0)); f.t+=.01; f.close()
+    for k in range(60): talk(30+k*300,PC[8],'agent.example.org','198.51.100.138',300,300) # monitoring agent, every five minutes
+    talk(5*H,PC[4],'share.example.net','203.0.113.104',18*10**6,30000) # a person sends a video to a customer
+def calls():
+    t=1.5*H
+    for _ in range(30): talk(t,BAD,'api.quiet.example','203.0.113.77',700,900); t+=random.uniform(420,1140)
+def sign(): files(2.4*H,BAD,200000,sign='svc-backup')
+def first(): rdp(2.9*H,BAD,ERP,5985)
+def take():
+    for k in range(3): files(3.2*H+k*300,BAD,28*10**6)
+def send():
+    for k in range(18): talk(4.5*H+k*400,BAD,'up.example.net',('203.0.113.201','203.0.113.202','203.0.113.203')[k%3],14*10**5,9000)
+end8=8*H+60; day(); DAY=list(gen.OUT); gen.OUT.clear() # the same day for all, because making it is slow
+def habits(n,*a,to=case):
+    gen.OUT.extend(DAY); [f() for f in a]; to(n,snap=700,fin=end8)
+habits('far-calls+acct-odd+admin-new+host-risk--working-day',to=near)
+files(4000,C,28*10**6); talk(100,C,'up.example.net',E1,28*10**6,9000); talk(5000,C,'up.example.net',E1,2*10**6,9000); near('stage-out--uploaded-before-reading',snap=700,fin=6000)
+habits('far-calls',calls); habits('acct-odd',sign); habits('admin-new',first); habits('stage-out',take,send); habits('peer-odd',take); habits('host-risk',calls,sign,first,take,send)
+import plant_net # the second part: local network, routers, balancers, firewalls, Windows, Linux, mail and the plant floor

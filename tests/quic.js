@@ -5,7 +5,7 @@ let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.error('FAIL',m); } 
 const T=fs.mkdtempSync(path.join(os.tmpdir(),'pt-quic-')), HERE=path.join(__dirname,'..','examples'); execFileSync('python3',[path.join(__dirname,'quic.py'),T],{stdio:['ignore','ignore','inherit']});
 const rd=f=>fs.readFileSync(path.join(T,f)), cap=rd('http3-exercise.pcap'), keys=rd('http3-exercise.keys').toString(), run=async(b,text)=>{ const r=E.analyze(await E.decode(new Uint8Array(b),null,true,text===undefined?{}:{boss:{text}})); r.src=b; return r; };
 const tls=r=>r.C.filter(c=>c.tk), st=r=>{ const o={}; for(const c of tls(r)) o[c.tk.s]=(o[c.tk.s]||0)+1; return o; }, sigs=r=>r.D.map(d=>d.sig).sort(), badR=r=>tls(r).reduce((s,c)=>s+c.tk.bad,0), msgs=r=>Array.from(r.P,p=>(p.more||[]).filter(a=>a.k==='http')).flat().map(a=>a.me?a.me+' '+a.url:a.st+'').sort().join('\n');
-const say=(r,L,text)=>E.reveal(new Uint8Array(r.src),r.cap,L.flatMap(c=>c.pk).map(i=>r.P.at(i).i).sort((a,b)=>a-b),{text}), ALL=['app-slow','exe-http','http-503','http-auth','tls-exp','web-attack'], FULL={open:40,nokey:2};
+const say=(r,L,text)=>E.reveal(new Uint8Array(r.src),r.cap,L.flatMap(c=>c.pk).map(i=>r.P.at(i).i).sort((a,b)=>a-b),{text}), ALL=['app-slow','exe-http','http-503','http-auth','tls-exp','web-attack','web-brute'], FULL={open:40,nokey:2};
 (async()=>{
   // the exercise
   const out=await run(cap); eq([sigs(out),tls(out).length],[[],0],'from the outside, nothing is wrong');

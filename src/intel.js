@@ -1,17 +1,19 @@
   /* ---------- what the capture says beyond single findings: hosts, performance, root cause and hunting.
      Everything here is read from data the analysis already has. Nothing is looked up outside the file. ---------- */
 
-  // MITRE ATT&CK v20.1, only the techniques a signature can point to: id|name|tactics
+  // MITRE ATT&CK v20.2, only the techniques a signature can point to: id|name|tactics
   const TECH=Object.fromEntries(`T0883|Internet Accessible Device|initial-access
 T1018|Remote System Discovery|discovery
 T1021|Remote Services|lateral-movement
 T1021.002|Remote Services: SMB/Windows Admin Shares|lateral-movement
+T1039|Data from Network Shared Drive|collection
 T1040|Network Sniffing|credential-access,discovery
 T1041|Exfiltration Over C2 Channel|exfiltration
 T1046|Network Service Discovery|discovery
 T1048|Exfiltration Over Alternative Protocol|exfiltration
 T1071|Application Layer Protocol|command-and-control
 T1071.004|Application Layer Protocol: DNS|command-and-control
+T1078|Valid Accounts|initial-access,evasion,persistence,privilege-escalation
 T1095|Non-Application Layer Protocol|command-and-control
 T1105|Ingress Tool Transfer|command-and-control
 T1110|Brute Force|credential-access
@@ -25,12 +27,31 @@ T1557.002|Adversary-in-the-Middle: ARP Cache Poisoning|credential-access,collect
 T1557.003|Adversary-in-the-Middle: DHCP Spoofing|credential-access,collection
 T1558.003|Steal or Forge Kerberos Tickets: Kerberoasting|credential-access
 T1558.004|Steal or Forge Kerberos Tickets: AS-REP Roasting|credential-access
+T1567|Exfiltration Over Web Service|exfiltration
 T1568.002|Dynamic Resolution: Domain Generation Algorithms|command-and-control
 T1571|Non-Standard Port|command-and-control
 T1572|Protocol Tunneling|command-and-control
 T1602.001|Data from Configuration Repository: SNMP (MIB Dump)|collection
-T1692.001|Unauthorized Message: Command Message|evasion,impair-process-control`.split('\n').map(l=>{ const [id,name,t]=l.split('|'); return [id,{id,name,tactics:t.split(',')}]; }));
-  const ATTACKS=Object.fromEntries('arp-dup T1557.002|nd-dup T1557|ra-multi T1557|route-redir T1557|dhcp-rogue T1557.003|dns-poison T1557|arp-scan T1018|scan-port T1046|scan-host T1046|scan-flag T1046|syn-flood T1498.001|brute T1110|krb-spray T1110.003|ntlm-spray T1110.003|krb-roast T1558.003|krb-asrep T1558.004|llmnr T1557.001|wpad T1557.001|beacon T1071|dns-tun T1071.004 T1572|dns-dga T1568.002|icmp-tun T1095 T1572|exfil T1041 T1048|lateral T1021|smb-admin T1021.002|exe-http T1105|web-attack T1190|miner T1496.001|ssh-odd T1571|clear-auth T1040|clear-form T1040|clear-ldap T1040|clear-proto T1040|snmp-clear T1040|snmp-weak T1602.001|ot-write T1692.001|ot-public T0883'.split('|').map(l=>{ const a=l.split(' '); return [a[0],a.slice(1).map(t=>TECH[t])]; }));
+T1692.001|Unauthorized Message: Command Message|evasion,impair-process-control
+T0816|Device Restart/Shutdown|inhibit-response-function
+T0858|Change Operating Mode|execution,evasion
+T1003.006|OS Credential Dumping: DCSync|credential-access
+T1021.006|Remote Services: Windows Remote Management|lateral-movement
+T1047|Windows Management Instrumentation|execution
+T1053.005|Scheduled Task/Job: Scheduled Task|execution,persistence,privilege-escalation
+T1078.001|Valid Accounts: Default Accounts|initial-access,evasion,persistence,privilege-escalation
+T1187|Forced Authentication|credential-access
+T1210|Exploitation of Remote Services|lateral-movement
+T1486|Data Encrypted for Impact|impact
+T1498.002|Network Denial of Service: Reflection Amplification|impact
+T1543.003|Create or Modify System Process: Windows Service|persistence,privilege-escalation
+T1552.001|Unsecured Credentials: Credentials In Files|credential-access
+T1569.002|System Services: Service Execution|execution
+T1590.002|Gather Victim Network Information: DNS|reconnaissance
+T1595.003|Active Scanning: Wordlist Scanning|reconnaissance
+T1599|Network Boundary Bridging|defense-impairment
+T1649|Steal or Forge Authentication Certificates|credential-access`.split('\n').map(l=>{ const [id,name,t]=l.split('|'); return [id,{id,name,tactics:t.split(',')}]; }));
+  const ATTACKS=Object.fromEntries('arp-dup T1557.002|nd-dup T1557|ra-multi T1557|route-redir T1557|dhcp-rogue T1557.003|dns-poison T1557|arp-scan T1018|scan-port T1046|scan-host T1046|scan-flag T1046|syn-flood T1498.001|brute T1110|krb-spray T1110.003|ntlm-spray T1110.003|krb-roast T1558.003|krb-asrep T1558.004|llmnr T1557.001|wpad T1557.001|beacon T1071|dns-tun T1071.004 T1572|dns-dga T1568.002|icmp-tun T1095 T1572|exfil T1041 T1048|lateral T1021|smb-admin T1021.002|exe-http T1105|far-calls T1071|acct-odd T1078|admin-new T1021|stage-out T1039 T1567|web-attack T1190|miner T1496.001|ssh-odd T1571|clear-auth T1040|clear-form T1040|clear-ldap T1040|clear-proto T1040|snmp-clear T1040|snmp-weak T1602.001|ot-write T1692.001|ot-public T0883|ad-dcsync T1003.006|wmi-exec T1047|win-svc T1543.003 T1569.002|win-task T1053.005|win-coerce T1187|zerologon T1210|winrm-ps T1021.006|adcs-web T1649|smb-ransom T1486|smb-guest T1078.001|smb-nosign T1557.001|smb-out T1105 T1187|web-scan T1595.003|web-brute T1110|web-leak T1552.001|clear-mail T1040|route-clear T1040|dns-amp T1498.002|dns-axfr T1590.002|ot-stop T0858 T0816|svc-open T1190|odd-up T1041 T1571|raw-ip T1105|agent-odd T1105|odd-file T1105|dns-doh T1071.004|vlan-hop T1599'.split('|').map(l=>{ const a=l.split(' '); return [a[0],a.slice(1).map(t=>TECH[t])]; }));
   const attack=sig=>ATTACKS[sig]||[];
 
   const isPriv=ip=>/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|127\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip)||/^f[cde]/i.test(ip)||ip==='::1';
@@ -185,24 +206,59 @@ h2-goaway > grpc-down grpc-err h2-rst : conv host
 kafka-broker kafka-auth > kafka-err kafka-throttle : host client
 nfs-none tcp-stuck > nfs-sess : conv host
 scan-port scan-host scan-flag arp-scan > tcp-timeout tcp-refused tcp-host tcp-half tcp-empty icmp-port icmp-unreach icmp-filter arp-none tcp-reset : client
-syn-flood > tcp-half tcp-timeout tcp-interm tcp-synretry app-slow app-none http-503 tcp-refused : host`.split('\n');
+syn-flood > tcp-half tcp-timeout tcp-interm tcp-synretry app-slow app-none http-503 tcp-refused : host
+fw-log > tcp-timeout tcp-host tcp-refused tcp-interm udp-none dns-none ping-dead icmp-filter tls-mute app-none lb-probe : conv host
+waf-block > http-auth http-500 http-503 http-400 : conv
+tls-inspect > tls-cert tls-self tls-name tls-hs tls-reset : conv host
+dsr-src dsr-arp > tcp-timeout tcp-interm tcp-half tcp-reset tcp-host : conv host
+tcp-backlog > tcp-stuck app-none app-slow tcp-synretry tcp-timeout http-gw http-503 : conv host dep
+tcp-refused tcp-timeout tcp-host http-500 http-503 http-gw http-auth http-404 icmp-filter > lb-probe : conv
+rst-why > tcp-reset tls-reset tcp-rst-ttl : conv host
+tcp-reuse > tcp-synretry tcp-timeout : conv host
+tacacs-drop ssh-alg > tcp-reset : conv
+rpc-port nfs-mount > nfs-none nfs-err : host
+radius-rej > dot1x-fail : any
+dot1x-fail dot1x-none > dhcp-none apipa : any
+lacp-down lacp-split > tcp-loss ping-loss l2-loop l2-storm stp-tc tcp-timeout : any
+link-duplex > tcp-loss tcp-ooo tcp-spur rtt-jit app-slow voip-loss voip-jit : any
+vlan-native vlan-leak > dhcp-rogue arp-dup l2-storm l2-loop stp-root dhcp-none : any
+igmp-none igmp-multi > voip-loss : any
+dns-none > capwap-none : client
+fhrp-mis > fhrp arp-dup tcp-timeout tcp-loss : any
+bfd-down > ospf-flap : any
+ospf-mtu ospf-rid ospf-auth ospf-oneway > ospf-flap : any
+ospf-mtu ospf-rid ospf-auth ospf-oneway ospf-flap eigrp-mis eigrp-sia isis-mis isis-mtu isis-auth isis-oneway isis-dup bgp-loop > route-change route-loop icmp-unreach tcp-host tcp-timeout ping-dead : any
+bgp-md5 > bgp bgp-flap : conv host
+bgp-md5 > route-change icmp-unreach tcp-host tcp-timeout ping-dead : any
+dns-cname dns-edns dns-dnssec dns-loop dns-block > dns-nx dns-fail dns-refused dns-none dns-slow : conv host
+dns-dnssec dns-block dns-loop dns-edns > app-slow app-none http-gw http-500 : dep
+web-scan web-brute > http-404 http-auth http-400 : client`.split('\n');
   // one step of an attack that usually comes after another
   const STEPS=`arp-scan > scan-host scan-port brute lateral smb-admin arp-dup : client
 scan-host scan-port scan-flag > brute web-attack smb-admin lateral krb-spray ntlm-spray exe-http : client
 web-attack > exe-http beacon : dep
 arp-dup dhcp-rogue nd-dup llmnr wpad > ntlm dns-poison clear-auth : client host
-brute krb-spray ntlm-spray krb-roast krb-asrep > lateral smb-admin exfil : client
-exe-http > beacon dns-tun dns-dga miner exfil scan-host arp-scan smb-admin lateral : client
+brute krb-spray ntlm-spray krb-roast krb-asrep acct-odd > admin-new stage-out lateral smb-admin exfil : client
+exe-http > far-calls acct-odd admin-new stage-out beacon dns-tun dns-dga miner exfil scan-host arp-scan smb-admin lateral : client
 dns-dga > beacon exe-http : client
-beacon dns-tun icmp-tun > exe-http exfil lateral smb-admin scan-host arp-scan : client
-lateral smb-admin > exfil : client`.split('\n');
+beacon far-calls dns-tun icmp-tun > acct-odd admin-new stage-out exe-http exfil lateral smb-admin scan-host arp-scan : client
+lateral smb-admin admin-new > stage-out exfil : client
+stage-out > exfil : client
+web-scan > web-leak web-brute web-attack exe-http : client
+scan-host scan-port > win-coerce zerologon : client
+zerologon win-coerce > ad-dcsync : client host
+win-coerce > adcs-web : client
+brute krb-spray ntlm-spray lateral smb-admin admin-new > win-svc win-task wmi-exec winrm-ps ad-dcsync smb-ransom : client
+agent-odd > exe-http odd-file raw-ip : client
+exe-http agent-odd odd-file raw-ip smb-out > beacon far-calls odd-up exfil clear-mail dns-tun scan-host arp-scan lateral win-svc win-task wmi-exec mail-fan smb-ransom ad-dcsync : client
+win-svc win-task wmi-exec > smb-ransom stage-out exfil ad-dcsync : client`.split('\n');
   const RULE=new Map(); for(const [k,l] of [['c',LINKS],['s',STEPS]]) for(const r of l){ const [a,b,w]=r.split(/ > | : /); for(const x of a.split(' ')) for(const y of b.split(' ')) if(x!==y&&!RULE.has(x+'>'+y)) RULE.set(x+'>'+y,[k,new Set(w.split(' '))]); }
 
   // the numbers have to agree as well: a long path only explains a slow answer if it takes a good part of the wait
   const FITS={'rtt-high>app-slow':(a,b)=>a.p.rtt>=b.p.max*.4,'rtt-high>db-slow':(a,b)=>a.p.rtt>=b.p.max*.4};
 
   function rca(x){
-    const {C,D,stats}=x, V=D.filter(d=>SIG[d.sig].step<7), info=new Map();
+    const {C,D,stats}=x, V=D.filter(d=>SIG[d.sig].step<7&&d.sig!=='host-risk'&&d.sig!=='peer-odd'), info=new Map();
     for(const d of V){ const A=new Set(),B=new Set(); let t1=d.t,k=0; for(const i of d.convs){ if(k++>5000) break; const c=C[i]; A.add(c.a); B.add(c.b); if(c.t1>t1) t1=c.t1; } if(d.p.ip) B.add(d.p.ip); d.te=t1; info.set(d,{A,B}); }
     const E=[], shares=(p,q)=>{ const [s,l]=p.size<q.size?[p,q]:[q,p]; const r=[]; for(const v of s) if(l.has(v)){ r.push(v); if(r.length>=50) break; } return r; };
     for(const a of V) for(const b of V){ const r=a!==b&&RULE.get(a.sig+'>'+b.sig); if(!r||FITS[a.sig+'>'+b.sig]&&!FITS[a.sig+'>'+b.sig](a,b)) continue; const [k,w]=r, ia=info.get(a), ib=info.get(b);

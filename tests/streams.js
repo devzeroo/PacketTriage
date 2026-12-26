@@ -9,7 +9,7 @@ const sum=d=>{ d.writeUInt16BE(0,24); let s=0; for(let i=14;i<34;i+=2) s+=d.read
 // every TCP payload that the capture holds in full becomes pieces of n bytes
 function pieces(p,n){
   const d=p.d; if(d.length<54||d.readUInt16BE(12)!==0x800||d[14]!==0x45||d[23]!==6) return [p];
-  const at=34+(d[46]>>4)*4, end=14+d.readUInt16BE(16), L=end-at; if(L<=n||d.length<end||d[47]&2) return [p];
+  const at=34+(d[46]>>4)*4, end=14+d.readUInt16BE(16), L=end-at; if(L<=n||d.length<end||d[47]&6) return [p]; // nor the text inside a reset
   const out=[]; for(let o=0;o<L;o+=n){ const m=Math.min(n,L-o), x=Buffer.concat([d.subarray(0,at),d.subarray(at+o,at+o+m)]); x.writeUInt16BE(at-14+m,16); x.writeUInt16BE(d.readUInt16BE(18)+out.length&0xffff||1,18); x.writeUInt32BE((d.readUInt32BE(38)+o)>>>0,38); if(o+m<L) x[47]&=~1; out.push({t:p.t+out.length*1e-6,len:x.length,d:sum(x)}); }
   return out;
 }

@@ -21,7 +21,7 @@ zeek | testing/btest/Traces/communityid/icmp6.pcap | route-trace | 37a29ca1aa6eb
 zeek | testing/btest/Traces/erspan.pcap | ip-frag | 50a9b13a1b14f0d59b98c10381c0287c0a67449119df4cedf104d28c29647d46 | ip.flags.mf == 1 || ip.frag_offset > 0: 55
 zeek | testing/btest/Traces/tls/tls13draft16-ff52.a01.pcap | tls-cert | 05371d5bfcdfe10812b3b35995f1b5c66bb7f060074618f5383194476fc65376 | tls.alert_message.level == 2: 1
 zeek | testing/btest/Traces/tls/certificate-request-failed.pcap | tls-hs | 347a2b10aa592dc91a229e0196793adcf6401eb7b65204b95308bc872fdc866a | tls.alert_message: 1
-zeek | testing/btest/Traces/smb/tree-id-reuse.pcap | smb1 tcp-kadead | 493b45f3a4e44bd014423eba8a104417729e834e058fd3759d0c1a249d759d3f | tcp.analysis.keep_alive: 9
+zeek | testing/btest/Traces/smb/tree-id-reuse.pcap | tcp-kadead | 493b45f3a4e44bd014423eba8a104417729e834e058fd3759d0c1a249d759d3f | tcp.analysis.keep_alive: 9
 zeek | testing/btest/Traces/wikipedia.pcap | dns-nx dns-search | 11d2ce14fcb893f3ca6d77a02344fdb1d087b1546b53fffb64b836943a1113b6 | dns.flags.rcode == 3: 4
 zeek | testing/btest/Traces/snmp/leak_test.pcapng | snmp-weak | 475829ac660fd76536d62d8aefea7892a9891c88071d6169c0935f52afc88aa8 | snmp.community == "public": 63
 zeek | doc/traces/20171220_smb_at_schedule.pcap | smb-admin | 81a9a85c521d1f9d897c3722c2071bf374be174994f03ef1e9097b8b0a225c37 | atsvc JobAdd over SMB
@@ -32,9 +32,23 @@ tcpdump | tests/bgp-cease-hard-reset.pcap | bgp | f0ff99cd8605b50f8829f812d10083
 tcpdump | tests/bfd-raw-auth-md5.pcap | bfd-down | 54bbea4646c22750db2004d91d51665b5b4deb8a1cddb6c540a21fdf1b18f629 | bfd.sta == 1: 31
 tcpdump | tests/ntp.pcap | ntp-bad | a858f6d32e82516b67fa98edb9304ca7872493e0bede8decc5637b7e6fc882d3 | ntp.stratum == 0 || ntp.stratum == 16: 5
 wireshark | test/captures/arp-dup-storm.pcap | arp-dup | 51c61e9d0e0d4087f25870b70c35f3e632f403afc0365102cde766e52bdd18df | arp.duplicate-address-detected: 1
+tcpdump | tests/tcp_rst_data.pcap | rst-why | c3a8b6ac58e7059ccd14418499b417616384e7ab9a7615b58de20bb4efd9770d | tcp.flags.reset == 1 && tcp.len > 0: 1
+zeek | testing/btest/Traces/dns/dynamic-update.pcap | dns-upd | ed63b2c9960eff8c2f469aaa02bf26a7c101b6c8aa06cbbffc143e8ff565d5f5 | dns.flags.opcode == 5 && dns.flags.rcode != 0: 1
+zeek | testing/btest/Traces/dnssec/nsec.pcap | dns-cname | dca8ef5e7e47c30fd82dbd21accf26212f082ad94b448aa0c155d3396780bbd8 | dns.qry.name == "www.upenn.edu": 2
+zeek | doc/traces/20171220_smb_at_schedule.pcap | win-task | 81a9a85c521d1f9d897c3722c2071bf374be174994f03ef1e9097b8b0a225c37 | atsvc || taskschedulerservice: 2
+zeek | testing/btest/Traces/ssh/single-conn.pcap | ssh-weak | 93679c8a800d1a53971aaf5e50aff98efc77ff513a1c6f9b05d24da28d65a0eb | ssh.message_code == 20 && ip.addr == 131.159.14.23: 2
+zeek | testing/btest/Traces/tcp-syslog.pcap | syslog-err | afcce76cb0a379241f8b3e92a7fc2f5ee26373c137fb87e2d3a7a92ce83389f2 | tcp.port == 514 && ip.addr == 192.168.1.1: 10
+zeek | testing/btest/Traces/smtp.pcap | clear-mail | 2c003ad125a8230bb5b857ed91acf6d0639343b6c3b62d9c71a1f718ffd15e1d | (smtp.req.command == "AUTH" || pop.request.command == "PASS" || imap.request.command == "LOGIN") && ip.addr == 74.53.140.153: 1
+zeek | testing/btest/Traces/rpc-portmap-sadmind.pcap | rpc-port | b8e4aca346617e2fb9a82641724f2b9426cb04ad8e2f81636bbc9d88c81a548c | portmap: 20
+tcpdump | tests/DTP.pcap | dtp-on | c810558984973ecd0d7fcd852a7ad6001d0272262d9a7a440865cc9c5034866c | dtp: 10
+tcpdump | tests/HSRP_coup.pcap | route-clear | 744a557ca331b34bd5ed90512f97e68aa4c5f2e3e428b7febbe3c558e71cf062 | ospf.auth.type == 1 || isis.hello.clv.type == 10 || vrrp.auth_type == 1 || hsrp.auth_data: 42
+tcpdump | tests/spb.pcap | isis-over | b069c84c05af6dff16a89d6e74c4da0733a8be312c78c71b17253c0c52215c1a | isis.lsp.overload == 1: 2
+wireshark | test/captures/opcua-encrypted.pcapng | ot-opcua | 8516144f882c6b10a70213c859f763cd301a132c18eb84341b333a548e9ad7eb | opcua: 33
+zeek | testing/btest/Traces/dnp3/dnp3.pcap | ot-stop | 7a30496184c93b12ef57fd0877acbead85975b20a8db35d8ac7b5c45e4f9f305 | ip.src == 10.0.0.8 && dnp3.al.func in {13, 14, 18}: 5
+zeek | testing/btest/Traces/smb/smb1_transaction2_request.pcap | smb1 | 24c2f6bcc492d889077afa7bf5d10d6e2bb074e57558e069eed52656d6857f74 | smb: 7
 zeek | testing/btest/Traces/http/100-continue.pcap | - | e1f85b2202c8b65b20bef58523a734653a616e4244d3108e2238d775dd080f2f | healthy
 zeek | testing/btest/Traces/http/byteranges.pcap | - | 62bd3a3ec96d3d94b5065ae56128ec6c42f6224d22ad9980099208addfee3a86 | healthy
-zeek | testing/btest/Traces/http/docker-http-upgrade.pcap | - | 66647813d76fd0c3283a72bcb17f6b743fa4c66d7b3e7e97a1579b5693dad934 | healthy
+zeek | testing/btest/Traces/http/docker-http-upgrade.pcap | svc-open | 66647813d76fd0c3283a72bcb17f6b743fa4c66d7b3e7e97a1579b5693dad934 | tcp.port == 2375 && http.request: 1, no login (HTTP 101)
 zeek | testing/btest/Traces/http/iso-download.pcap.gz | - | 7dddb3bb2495a321379a875be4151bc022c93bb5e1a068fd33ff0ba0111a2b62 | healthy
 zeek | testing/btest/Traces/http/m57-long-49583-80.pcap | - | 958b8d8d14d789eaa5b5e5d6b9cb042828bba336f0eaa4cfad003d570bfad894 | healthy
 zeek | testing/btest/Traces/http/pipelined-requests.pcap | - | a07f2c5b0f0ceda52a0a1f6ebf4b18c22442a35306e6c33ceeb689a68c63a149 | healthy

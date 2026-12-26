@@ -71,15 +71,16 @@
   const GRPC=['OK','CANCELLED','UNKNOWN','INVALID_ARGUMENT','DEADLINE_EXCEEDED','NOT_FOUND','ALREADY_EXISTS','PERMISSION_DENIED','RESOURCE_EXHAUSTED','FAILED_PRECONDITION','ABORTED','OUT_OF_RANGE','UNIMPLEMENTED','INTERNAL','UNAVAILABLE','DATA_LOSS','UNAUTHENTICATED'];
   const h2=st=>st.h2||st.peer&&st.peer.h2;
   // the headers h of HTTP/2 or HTTP/3 as a request, and as the answer to the request q. n: which of the two
-  function asks(h,n){ const u=h[':path']||'/'; return {k:'http',...n,me:h[':method'],url:clean(u),host:(h[':authority']||h.host||'').replace(/:\d+$/,''),basic:/^Basic /i.test(h.authorization||''),atk:ATTACK.test(u),grpc:/^application\/grpc/.test(h['content-type']||'')?1:0,ua:h['user-agent']||''}; }
+  function asks(h,n){ const u=h[':path']||'/'; return {k:'http',...n,me:h[':method'],url:clean(u),host:(h[':authority']||h.host||'').replace(/:\d+$/,''),basic:/^Basic /i.test(h.authorization||''),au:h.authorization||h['x-auth-token']||h['x-api-key']?1:0,atk:ATTACK.test(u),grpc:/^application\/grpc/.test(h['content-type']||'')?1:0,ua:h['user-agent']||''}; }
   function answers(h,n,q){
     if(h['grpc-status']!==undefined){ const c=+h['grpc-status']||0; return {k:'grpc',st:c,url:q?q.url:'',...(c?{code:c,err:GRPC[c]||'code '+c,cl:c===16||c===7?'auth':c===14||c===4||c===8?'down':'err'}:{})}; }
-    if(h[':status']){ const s=+h[':status']; return q&&q.grpc&&s===200?{k:'grpc',st:0}:{k:'http',...n,st:s,txt:'',q:q||{},sv:h.server||''}; } return null;
+    if(h[':status']){ const s=+h[':status']; if(q&&q.grpc&&s===200) return {k:'grpc',st:0}; const r={k:'http',...n,st:s,txt:'',q:q||{},sv:h.server||''}; if(h['set-cookie']) lbCookie(r,h['set-cookie']); return r; } return null;
   }
   function parseH2(st,b,o,end){
     const t=b[o+3], fl=b[o+4], sid=u32(b,o+5)&0x7fffffff; let p=o+9;
     if(t===7&&p+8<=end){ const c=u32(b,p+4); return c?{k:'h2',m:'GOAWAY',cl:[1,3,4,5,6,9].includes(c)?'proto':'goaway',code:c,err:H2E[c]||'code '+c}:{k:'h2',m:'GOAWAY'}; }
     if(t===3&&p+4<=end){ const c=u32(b,p); return c&&c!==8?{k:'h2',m:'RST_STREAM',cl:[1,3,4,5,6,9].includes(c)?'proto':'rst',code:c,err:H2E[c]||'code '+c}:{k:'h2',m:'RST_STREAM'}; }
+    if(t===0&&st.h2a){ const w=st.h2a.get(sid); if(w){ st.h2a.delete(sid); const q=fl&8?p+1:p, z=fl&8?end-b[p]:end; if(z>q) bodyMore(w[0],b,q,z,hct(w[1]),w[1]['content-encoding']); } }
     if(t!==1&&t!==9&&t!==5) return {k:'h2'};
     let e=end; if(t!==9&&fl&8){ e-=b[p]; p++; } if(t===1&&fl&32) p+=5; if(t===5) p+=4;
     if(t===9&&st.hf){ const x=new Uint8Array(st.hf.length+end-p); x.set(st.hf); x.set(b.subarray(p,end),st.hf.length); b=x; p=0; e=x.length; }
@@ -88,7 +89,8 @@
     const h=Object.fromEntries(hpack(hk,b,p,e).reverse()), S=st.h2s=st.h2s||new Map(); if(t===5) return {k:'h2'};
     if(h[':method']){ const q=asks(h,{h2:1}); if(S.size>5000) S.clear(); S.set(sid,q); return q; }
     const R=st.peer&&st.peer.h2s, q=R&&R.get(sid); if(fl&1&&R) R.delete(sid);
-    return answers(h,{h2:1},q)||{k:'h2'};
+    const r=answers(h,{h2:1},q); if(r&&r.k==='http'&&!(fl&1)){ const A=st.h2a=st.h2a||new Map(); if(A.size>1000) A.clear(); A.set(sid,[r,h]); }
+    return r||{k:'h2'};
   }
 
   /* NFS over RPC */
@@ -124,11 +126,14 @@
   /* BGP: routes announced and withdrawn, and the reason of a shutdown */
   const BGPN={1:['Message Header Error'],2:['OPEN Message Error','Unsupported Version','Bad Peer AS','Bad BGP Identifier','Unsupported Optional Parameter','','Unacceptable Hold Time','Unsupported Capability'],3:['UPDATE Message Error'],4:['Hold Timer Expired'],5:['Finite State Machine Error'],6:['Cease','Maximum Number of Prefixes Reached','Administrative Shutdown','Peer De-configured','Administrative Reset','Connection Rejected','Other Configuration Change','Connection Collision Resolution','Out of Resources','Hard Reset','BFD Down']};
   const pfx=(b,p,end,v6)=>{ const a=[]; while(p<end&&a.length<200){ const l=b[p], n=(l+7)>>3; if(l>(v6?128:32)||p+1+n>end) break; const x=new Uint8Array(16); x.set(b.subarray(p+1,p+1+n)); a.push((v6?ip6(x,0):ip4(x,0))+'/'+l); p+=1+n; } return a; };
+  // are the numbers of the path 2 or 4 bytes long? Only one of the two sizes fits the attribute
+  const asw=(b,q,e)=>{ for(const w of [4,2]){ let z=q; while(z+2<=e&&(b[z]===1||b[z]===2)&&b[z+1]) z+=2+b[z+1]*w; if(z===e) return w; } return 0; };
   function parseBGP(b,d,end){
     const r={k:'bgp',ty:b[d+18],code:b[d+19],sub:b[d+20]};
     if(r.ty===3){ const t=BGPN[r.code]||[]; r.err=(t[0]||'code '+r.code)+(t[r.sub]&&r.sub?': '+t[r.sub]:''); }
+    if(r.ty===1&&d+29<=end){ r.as=u16(b,d+20); for(let p=d+29;p+2<=end;p+=2+b[p+1]) if(b[p]===2) for(let q=p+2;q+2<=Math.min(end,p+2+b[p+1]);q+=2+b[q+1]) if(b[q]===65&&b[q+1]===4&&q+6<=end) r.as=u32(b,q+2); }
     if(r.ty===2){ let p=d+19; const e=Math.min(end,d+u16(b,d+16)), wl=u16(b,p); p+=2; const wd=pfx(b,p,Math.min(e,p+wl)); p+=wl; const al=u16(b,p); p+=2; const ae=Math.min(e,p+al); let up=[];
-      while(p+3<=ae){ const x=b[p]&16, l=x?u16(b,p+2):b[p+2], q=p+(x?4:3), t=b[p+1]; if((t===14||t===15)&&q+3<=ae&&b[q+2]===1&&u16(b,q)<=2){ const v=u16(b,q)===2; if(t===15) wd.push(...pfx(b,q+3,Math.min(ae,q+l),v)); else up.push(...pfx(b,q+5+b[q+3],Math.min(ae,q+l),v)); } p=q+l; }
+      while(p+3<=ae){ const x=b[p]&16, l=x?u16(b,p+2):b[p+2], q=p+(x?4:3), t=b[p+1]; if(t===2||t===17){ const w=t===17?4:asw(b,q,Math.min(ae,q+l)), o=[]; for(let z=q;w&&z+2<=Math.min(ae,q+l);){ const n=b[z+1]; for(let i=0;i<n&&z+2+(i+1)*w<=ae;i++) if(b[z]===2||b[z]===1) o.push(w===4?u32(b,z+2+i*4):u16(b,z+2+i*2)); z+=2+n*w; } if(o.length&&(t===17||!r.path)) r.path=o; } if((t===14||t===15)&&q+3<=ae&&b[q+2]===1&&u16(b,q)<=2){ const v=u16(b,q)===2; if(t===15) wd.push(...pfx(b,q+3,Math.min(ae,q+l),v)); else up.push(...pfx(b,q+5+b[q+3],Math.min(ae,q+l),v)); } p=q+l; }
       up=up.concat(pfx(b,ae,e)); if(wd.length) r.wd=wd; if(up.length) r.up=up; }
     return r;
   }
@@ -161,12 +166,13 @@
 
   /* names inside a certificate: subject alternative names, else the common name */
   function certNames(b,o,end){ const a=[]; let i=-1; for(let p=o;p+5<end;p++) if(b[p]===6&&b[p+1]===3&&b[p+2]===0x55&&b[p+3]===0x1d&&b[p+4]===0x11){ i=p+5; break; }
-    if(i<0) return a; let y=der(b,i,end); if(y&&y.t===1) y=der(b,y.n,end); const s=y&&y.t===4?der(b,y.s,end):null; if(s) for(let p=s.s;p<s.e&&a.length<100;){ const z=der(b,p,end); if(!z) break; if(z.t===0x82) a.push(ascii(b,z.s,z.e,120).toLowerCase()); p=z.n; } return a; }
+    if(i<0) return a; let y=der(b,i,end); if(y&&y.t===1) y=der(b,y.n,end); const s=y&&y.t===4?der(b,y.s,end):null; if(s&&s.n<=end) for(let p=s.s;p<s.e&&a.length<5000;){ const z=der(b,p,end); if(!z) break; if(z.t===0x82) a.push(ascii(b,z.s,z.e,120).toLowerCase()); p=z.n; } return a; }
 
   // by port, for what is not recognized by its first bytes. x: the packet (UDP) or the flow (TCP)
   function proto(x,b,d,end){
     const sp=x.sp, dp=x.dp, on=p=>sp===p||dp===p, tcp=x.proto==='TCP';
     if(tcp&&h2(x)&&x.sync) return parseH2(x,b,d,end);
+    { const r=serv(x,b,d,end); if(r) return r; }
     if(tcp&&(on(9092)||on(9094))) return x.sync?parseKafka(x,b,d,end,sp===9092||sp===9094):{k:'kafka'};
     if(on(2049)) return parseNFS(b,tcp?d+4:d,end);
     if(on(502)&&tcp) return parseModbus(b,d,end,sp===502);

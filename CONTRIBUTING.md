@@ -46,7 +46,7 @@ Suppose you want `dns-foo`.
    | certainty | 3 written in the packets, 2 fits what the packets show, 1 a clue. It is the starting point: the evidence of each capture raises or lowers it |
    | explanation | a key of `LEARN` in `src/i18n.js` |
 
-2. **`src/analyze.js`**: find the conversations and call `F_('dns-foo', conversations, {parameters})`. Send data only, never text.
+2. **`src/analyze.js`** or **`src/finds.js`**: find the conversations and call `F_('dns-foo', conversations, {parameters})`. Send data only, never text.
 
 3. **`src/catalog/en.txt`, `pt.txt`, `es.txt`**: one line in each, with the fields separated by `|`:
 
@@ -56,7 +56,7 @@ Suppose you want `dns-foo`.
 
    `{srv}` inserts a value, `{t:ms}` formats it, `{n#query#queries}` makes the plural, and `{x?if set:otherwise}` chooses a text. Put the most common cause first, and use backticks for commands.
 
-4. **`tests/plant.py`**: build a small capture with the fault and finish with `case('dns-foo')`. Then build the closest healthy situation you can think of and finish with `near('dns-foo--why-it-is-healthy')`.
+4. **`tests/plant.py`** or **`tests/plant_net.py`**: build a small capture with the fault and finish with `case('dns-foo')`. Then build the closest healthy situation you can think of and finish with `near('dns-foo--why-it-is-healthy')`.
 
 Lists that complete the picture, in `src/analyze.js`: `ABSENT`, if the signature rests on something missing, and `AGREE`, if another signature on the same host supports it. In `src/intel.js`: `ATTACKS`, if the behavior resembles a MITRE ATT&CK technique, and `STEPS` or `LINKS`, if the fault can cause another one.
 

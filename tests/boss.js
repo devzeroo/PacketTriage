@@ -5,7 +5,7 @@ let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.error('FAIL',m); } 
 const T=fs.mkdtempSync(path.join(os.tmpdir(),'pt-boss-')); execFileSync('python3',[path.join(__dirname,'..','examples','boss.py'),T],{stdio:'ignore'});
 const rd=f=>fs.readFileSync(path.join(T,f)), cap=rd('boss-mode-exercise.pcap'), keys=rd('boss-mode-exercise.keys').toString(), pem=rd('payroll-private-key.pem').toString(), HERE=path.join(__dirname,'..','examples');
 const run=async(b,text,own)=>E.analyze(await E.decode(new Uint8Array(b),null,true,text===undefined?{}:{boss:{text,own}})), tls=r=>r.C.filter(c=>c.tk), st=r=>{ const o={}; for(const c of tls(r)) o[c.tk.s]=(o[c.tk.s]||0)+1; return o; }, sigs=r=>r.D.map(d=>d.sig).sort(), badR=r=>tls(r).reduce((s,c)=>s+c.tk.bad,0);
-const ALL=['exe-http','http-500','http-503','http-auth','ldap-auth','tls-exp','web-attack'], say=(r,c,text)=>E.reveal(new Uint8Array(r.src),r.cap,c.pk.map(i=>r.P.at(i).i),{text});
+const ALL=['exe-http','http-500','http-503','http-auth','ldap-auth','tls-exp','web-attack','web-brute'], say=(r,c,text)=>E.reveal(new Uint8Array(r.src),r.cap,c.pk.map(i=>r.P.at(i).i),{text});
 (async()=>{
   // the exercise
   const out=await run(cap); eq([sigs(out),tls(out).length,!!out.cap.boss],[[],0,false],'from the outside, nothing is wrong');
