@@ -1,0 +1,65 @@
+# The manual of PacketTriage, in the order of the menu. One line per page: file, then the name in the menu.
+# After a change in the app: node tools/manual.js --check says which page to read again. See CONTRIBUTING.md.
+
+== Start here
+overview | Overview
+trust-but-verify | Trust, but verify
+quick-start | Quick start
+capturing | Make a good capture
+opening-captures | Open captures
+interface | Find your way around
+
+== Analysis workspace
+traffic | Traffic
+packets | Packets and conversations
+export | Export and anonymize
+diagnosis | Diagnosis
+root-cause | Root cause
+performance | Performance
+signatures | Signatures
+rules | Your own rules
+assets | Assets
+security | Security and timeline
+incidents | Correlated incidents
+
+== Content
+search | Search
+files | Files
+emails | E-mails
+credentials | Credentials
+
+== Visual intelligence
+graph | Investigation graph
+global-traffic | Global traffic
+
+== Case and evidence
+compare | Compare two captures
+validate | Approve a change
+two-points | Two capture points
+reports | Reports
+evidence-quality | Quality of the evidence
+
+== Integrations
+virustotal | VirusTotal Analysis
+flima-ai | Ask Flima AI
+boss-mode | Boss Mode
+
+== Reference
+command-line | Command line
+privacy | Privacy and data
+limits | Limits
+self-hosting | Offline and self-hosting
+troubleshooting | Troubleshooting
+glossary | Glossary
+
+# Texts of the app that no page has to describe: reasons in a line of a table, names of protocols, parts of sentences
+apart: w. i. e. p. n. l. c. o. l0. none client server andmore up. fw.ha fw.log fw.neigh t. ta. os. lb. lg. rp.n rp.e rp.k rp.c rp.t a.
+
+# Files of the program that no page has to follow. What they show is in the texts and in the buttons, which are checked
+apart-code: src/app.js src/start.js src/views.js src/tools.js src/pane.js src/runner.js src/world.js src/i18n.js src/ui.js src/ui-ai.js src/ui-boss.js src/ui-content.js src/ui-files.js src/ui-intel.js src/ui-map.js src/ui-tools.js src/ui-vt.js
+
+# Readers of protocols. What they find reaches the person as a signature, and tools/library.js --check asks for its entry in the library
+apart-code: src/lan.js src/serv.js src/proto.js src/stream.js src/twin.js src/lookup.js src/find-path.js src/find-app.js src/find-lan.js src/find-routing.js src/find-servers.js src/find-attack.js src/find-malice.js
+
+# Buttons that need no explanation
+apart-buttons: m.pick bm.pick fl.all fl.clr vt.clr

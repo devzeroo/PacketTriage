@@ -1,0 +1,183 @@
+{
+ "overview": {
+  "texts": "e3b0c44298fc1c14",
+  "VERSION": "304f6f080c41dd9b"
+ },
+ "trust-but-verify": {
+  "texts": "7330af46c04165dc",
+  "src/certainty.js": "b880dab5aba5b7ce",
+  "library/ACCURACY.md": "d0e515b854358cb9"
+ },
+ "quick-start": {
+  "texts": "e74273c865a386b0"
+ },
+ "capturing": {
+  "texts": "b83561a16cb016df"
+ },
+ "opening-captures": {
+  "texts": "639e1c50b5a22194",
+  "src/decode.js": "5d4d589a25b1e6db",
+  "src/job.js": "c78c2647aaf4e3fd",
+  "src/netflow.js": "509e9f112e4342af"
+ },
+ "interface": {
+  "texts": "a7f9530c647c93b0",
+  "src/app.js": "795e6def9b0ae85f",
+  "src/page.html": "c987e26888f7ca8e"
+ },
+ "traffic": {
+  "texts": "d4b8a6826293286e",
+  "src/app.js": "795e6def9b0ae85f",
+  "src/follow.js": "555259758211dc9b",
+  "src/verdict.js": "45223d18acdcb03d"
+ },
+ "packets": {
+  "texts": "191637f6ae63dace",
+  "src/frames.js": "6af2ff96af260675",
+  "src/packets.js": "42e5a6ef57d5305e"
+ },
+ "export": {
+  "texts": "ff69c71528ac64d3",
+  "src/anon.js": "680cd86ba0210c79",
+  "src/frames.js": "6af2ff96af260675"
+ },
+ "diagnosis": {
+  "texts": "8417ee7fea969298",
+  "src/analyze.js": "69248c49d9793c8b",
+  "src/order.js": "4adaf61bfbac2a8b",
+  "src/proof.js": "977f4ffe7893953f",
+  "src/finds.js": "b01dc3ec41bfd556"
+ },
+ "root-cause": {
+  "texts": "fdefdfe176e948e1",
+  "src/causes.js": "0c757cf676f164c5",
+  "src/intel.js": "23e85e56c4b342b6"
+ },
+ "performance": {
+  "texts": "bc1647e4851cce97",
+  "src/intel.js": "23e85e56c4b342b6"
+ },
+ "signatures": {
+  "texts": "21bad2fb5fbb904b",
+  "src/sigs.js": "cbd2334c25259123"
+ },
+ "rules": {
+  "texts": "c6c0c646a9162e1f",
+  "src/rules.js": "3e44f797dff6b629"
+ },
+ "assets": {
+  "texts": "90f78a9916554bd3",
+  "src/intel.js": "23e85e56c4b342b6",
+  "src/oui.txt": "0953d596d042c953",
+  "src/known.js": "8704645ecc0a1a1a",
+  "src/sight.js": "ade6494a003f5e0b"
+ },
+ "security": {
+  "texts": "105d2d17f20e68e9",
+  "src/signs.js": "b3ce097301cc4c24",
+  "src/sources.js": "8048ae5451bb9cdc",
+  "src/netflow.js": "509e9f112e4342af"
+ },
+ "incidents": {
+  "texts": "a95ac170772f5cfc",
+  "src/episodes.js": "e3b8407559b06243",
+  "src/story.js": "e7bdbb51eaceda7d"
+ },
+ "search": {
+  "texts": "55f3f6947ddca52b",
+  "src/search.js": "f7db07205ea839ff"
+ },
+ "files": {
+  "texts": "7f34b78b4369baf9",
+  "src/files.js": "02a55c7cb53c5654",
+  "src/files-view.js": "e165384e8239ac25"
+ },
+ "emails": {
+  "texts": "ead286f73d05257e",
+  "src/logins.js": "c6e8d55b2872922d",
+  "src/content-view.js": "cc3f5d21ca27f26f"
+ },
+ "credentials": {
+  "texts": "6894a954b5acb4db",
+  "src/logins.js": "c6e8d55b2872922d",
+  "src/content-view.js": "cc3f5d21ca27f26f"
+ },
+ "graph": {
+  "texts": "04481ec90d940e18",
+  "src/graph.js": "ea38c02dbd901513",
+  "src/graph-view.js": "d81f73e7dfcb81c8",
+  "src/graph-iso.js": "9d9fa42da463ab80"
+ },
+ "global-traffic": {
+  "texts": "000fa617d5b0888d",
+  "src/geo.js": "5994dca304793052",
+  "src/geo-view.js": "21bb2ec516c05426"
+ },
+ "compare": {
+  "texts": "8f38a66facae7832",
+  "src/compare.js": "e2e30da675fa9e3b"
+ },
+ "validate": {
+  "texts": "cf9dcebeb0d0c453",
+  "src/validate.js": "3330b87ff80483f3"
+ },
+ "two-points": {
+  "texts": "15f50fb81e8d0caf",
+  "src/points.js": "c6761efc152d1419"
+ },
+ "reports": {
+  "texts": "ae19067eac1688a2",
+  "src/report.js": "d890d4b3495aade4",
+  "src/pdf.js": "39fd1b17cbc75ffe",
+  "src/hash.js": "151ec583f0349991"
+ },
+ "evidence-quality": {
+  "texts": "686f9da9dbde6589",
+  "src/quality.js": "968f4f923e0abc68"
+ },
+ "virustotal": {
+  "texts": "4df2e9ceac341c92",
+  "src/vt.js": "7d93284761ffed95",
+  "tools/vt-relay.js": "38d3bd010d1b63fc"
+ },
+ "flima-ai": {
+  "texts": "6b18b494e759b4af",
+  "src/ai.js": "0cdc25e217e162e2"
+ },
+ "boss-mode": {
+  "texts": "6181ca75914ecf62",
+  "src/boss.js": "8eacfeb93099912b",
+  "src/quic.js": "7a0b6c6dae47c5f4",
+  "src/boss-view.js": "96b6b833f74977c6"
+ },
+ "command-line": {
+  "texts": "e3b0c44298fc1c14",
+  "src/cli.js": "cd0d9e5ef858b533"
+ },
+ "privacy": {
+  "texts": "a9d948f96719fa97",
+  "src/app/sw.js": "f5bb90602e8251eb"
+ },
+ "limits": {
+  "texts": "e3b0c44298fc1c14",
+  "src/decode.js": "5d4d589a25b1e6db",
+  "src/files.js": "02a55c7cb53c5654",
+  "src/search.js": "f7db07205ea839ff",
+  "src/logins.js": "c6e8d55b2872922d",
+  "src/graph.js": "ea38c02dbd901513",
+  "src/sources.js": "8048ae5451bb9cdc",
+  "src/known.js": "8704645ecc0a1a1a"
+ },
+ "self-hosting": {
+  "texts": "e3b0c44298fc1c14",
+  "build.py": "1410ac467a5df030",
+  "tools/vt-relay.js": "38d3bd010d1b63fc",
+  "tools/geoip.py": "89f9d3335cc39041"
+ },
+ "troubleshooting": {
+  "texts": "ee3b96a0f8ebe939"
+ },
+ "glossary": {
+  "texts": "d6366d8126c3b6ab"
+ }
+}
