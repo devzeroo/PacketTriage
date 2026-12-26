@@ -20,6 +20,7 @@ pip install scapy cryptography      # only for the tests
 python3 tests/plant.py
 node tests/run.js
 node tests/intel.js
+node tests/incidents.js
 node tests/readers.js
 node tests/map.js                   # investigation graph, GeoIP and the sums of the map
 node tests/streams.js

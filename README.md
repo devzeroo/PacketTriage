@@ -242,6 +242,7 @@ Below it, **performance**: round trip, connection setup, first byte and DNS at P
 
 - **Assets.** Every host that spoke, with name, card maker, likely system and role, services that answered, volume and findings. The guess of the system shows its signs and how strong they are.
 - **Hosts to investigate.** A careful intruder stays below every limit. Weak signs that mean little alone, such as uneven calls to a destination nobody else uses, a service account on a personal computer, a first remote control of a server, or a large read followed by an upload, are added up for each host, with the steps of an attack they resemble.
+- **Correlated incidents.** Signs of one host, close in time, that together resemble a known story: a login that worked and what followed, files collected and sent outside, files changed in bulk, an attacked server that calls outside. Each one shows the order, the packets, what weakens it and what else it can be. Signs that describe the same event count once. It is a hypothesis to check, never a verdict, and it does not change the findings.
 - **Security and timeline.** Security events in order, with the evidence, the Wireshark filter and the MITRE ATT&CK techniques the behavior resembles. Add bookmarks and notes.
 - **Indicators.** Paste a list or open a CSV, JSON or STIX 2.1 file. Addresses, networks, domains, URLs and JA3 or JA4 fingerprints are compared inside the browser. The list never leaves it either.
 - **Outside contacts, regular contacts, DNS names and TLS fingerprints**, to look for what no signature has caught. The country and the operator of each outside address come from a database that is part of the page.
@@ -436,6 +437,7 @@ The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so
 | `src/lan.js`, `src/serv.js` | Protocols of the local network, of routers and of servers: VLAN, LACP, OSPF, IS-IS, BGP, SSH, syslog, RPC, equipment |
 | `src/analyze.js`, `src/finds.js` | TCP state machine, verdict of each conversation, detectors |
 | `src/signs.js` | Weak signs of an intrusion and the hosts to investigate |
+| `src/episodes.js` | Correlated incidents: which signs of one host make a story, and what weakens it |
 | `src/intel.js` | Assets, performance, root cause, hunting, indicators and MITRE ATT&CK |
 | `src/graph.js`, `src/geo.js`, `src/world.js` | Investigation graph, network path, sums by country and operator, shapes of the countries ([Natural Earth](https://www.naturalearthdata.com/), made by `tools/world.py`) |
 | `src/hash.js`, `src/oui.txt` | SHA-256 in pieces, table of network card makers |
@@ -473,6 +475,7 @@ python3 tests/plant.py     # generates the faults and the near misses
 node tests/run.js          # every signature fires on its fault and stays quiet on the near misses
 node tools/library.js --check   # the library of detections agrees with the app and its samples
 node tests/intel.js        # assets, performance, root cause, hunting and indicators
+node tests/incidents.js    # correlated incidents: which signs make a story and which do not
 node tests/readers.js      # packets, export, anonymizer, validation, two points, rules and logs
 node tests/map.js          # investigation graph, GeoIP databases and the sums of the map
 node tests/streams.js      # the same captures cut, repeated, out of order and damaged

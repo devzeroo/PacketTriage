@@ -501,7 +501,8 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     for(const c of C){ for(const l of [c.tx,c.ec]) if(l) for(const x of l) x.c=null; if(c.s) c.s[0].recent=c.s[1].recent=null; } // the result holds no loops, so it can travel between threads
     if(cap.boss) delete cap.boss.at;
     const stats={dataSeg,retxSeg,dupCap,oneway,dur,n:P.length,bytes:P.bytes}, X={P,C,D,names,macs,hostMac,neigh,stats,lost:lost?capLost:0};
-    return {cap,P,C,D,names,notes,caps,svcs,sigs,feat,macs,neigh,hostHops,hostMac,onPath:[...new Set(icmpErr.filter(e=>e[0].app.m==='ttl').map(e=>e[0].src))],stats,risk,hosts:hosts(X),perf:perf(X),rca:rca(X),hunt:hunt(X)};
+    const hl=hosts(X), rc=rca(X), incidents=episodesOf({...X,cap,risk,rca:rc,hosts:hl});
+    return {cap,P,C,D,names,notes,caps,svcs,sigs,feat,macs,neigh,hostHops,hostMac,onPath:[...new Set(icmpErr.filter(e=>e[0].app.m==='ttl').map(e=>e[0].src))],stats,risk,incidents,hosts:hl,perf:perf(X),rca:rc,hunt:hunt(X)};
   }
 
   // packet event → class (fail, warn, slow or mute)
@@ -530,6 +531,6 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
   const txt=(d,h)=>{ const s=I18N.sig(d.sig), p={...d.p}; if(p.dt&&/^tls-(exp|soon)$/.test(d.sig)) p.date=I18N.date(p.dt); if(d.sig==='host-risk') p.sigs=p.sigs.map(k=>I18N.sig(k).n).join('; '); const f=(t,q)=>I18N.fmt(t,p,q); return {t:f(s.t),w:f(s.w,h).trim(),c:s.c.map(x=>f(x,h)),x:s.x.map(x=>f(x)),n:s.n,
     up:(d.up||[]).map(sure),dn:(d.dn||[]).map(sure)}; };
 /*COMPARE*/
-  return {readKeys,reveal,filesOf,takeFiles,searchIn,needle,safeName,suiteName,bodyOf,masked,MAXPK,PHASES,least,most,sendPackets,takePackets,allPackets,RFIELDS:Object.keys(RF),ROPS:Object.keys(OPS),readLog,matchLog,readGeo,unpackGeo,readMmdb,readTable,geoTable,mergeGeo,normIp,scope,land,places,landAt,geoBase,geoSum,geoState,protoOf,SCOPES,certKey,graph,graphMore,graphPick,graphPlace,graphZones,zonePlace,graphPath,graphDiff,FATE,readRules,runRules,baseline,readBaseline,validate,criteria,mapOf,CRITERIA,points,packet,dissect,cut,anonymize,maskMap,fileOf,ifOf,hop,RCODE,attack,isPriv,readIoc,findIoc,kindOf,decode,analyze,info,svc,EV,SIGS,SIG,text,txt,whyText,convName,profile,compare};
+  return {episodesOf,EP,readKeys,reveal,filesOf,takeFiles,searchIn,needle,safeName,suiteName,bodyOf,masked,MAXPK,PHASES,least,most,sendPackets,takePackets,allPackets,RFIELDS:Object.keys(RF),ROPS:Object.keys(OPS),readLog,matchLog,readGeo,unpackGeo,readMmdb,readTable,geoTable,mergeGeo,normIp,scope,land,places,landAt,geoBase,geoSum,geoState,protoOf,SCOPES,certKey,graph,graphMore,graphPick,graphPlace,graphZones,zonePlace,graphPath,graphDiff,FATE,readRules,runRules,baseline,readBaseline,validate,criteria,mapOf,CRITERIA,points,packet,dissect,cut,anonymize,maskMap,fileOf,ifOf,hop,RCODE,attack,isPriv,readIoc,findIoc,kindOf,decode,analyze,info,svc,EV,SIGS,SIG,text,txt,whyText,convName,profile,compare};
 })();
 if(typeof module!=='undefined') module.exports=Engine;
