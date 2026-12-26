@@ -1,8 +1,9 @@
-# Public captures from the test suites of Zeek, tcpdump and Wireshark. They are downloaded by tests/real.js, not kept here.
+# Public captures from the test suites of Zeek, tcpdump, Wireshark and nDPI. They are downloaded by tests/real.js, not kept here.
 # Each expectation was confirmed with tshark, by the filter in the last column. "-": healthy, nothing may be reported.
 @ zeek zeek/zeek 13366d62d5eff903623ccc9bd00491f438098b85
 @ tcpdump the-tcpdump-group/tcpdump f3d209f12a74d9cc630db2d841f4050b2584e336
 @ wireshark wireshark/wireshark 81c2516a97984e68650c2a91e7ceea49446b0335
+@ nDPI ntop/nDPI 01c3c3919a693149ca44897f76083f9bbc6c761a
 zeek | testing/btest/Traces/tls/tls-expired-cert.pcap | tls-exp tls-old | d446936d074fe216f7de982e63a5262f6ceb78ec50eb34f32880432c4a5c8ccd | x509af.utcTime 2014-03-04 < frame.time 2014-03-13
 zeek | testing/btest/Traces/ldap/ldap_invalid_credentials.pcap | ldap-auth | 18c8abfda320df1d8f821f1e3d238c3449bb8e5402030d53005f659df52851c9 | ldap.resultCode == 49: 12
 zeek | testing/btest/Traces/radius/radius_localhost.pcap | radius-rej | 4822c70dbd72d5501cb82ce0f829ed8b0c2ef7fd55b6a878419147e863e96958 | radius.code == 3: 2
@@ -46,6 +47,12 @@ tcpdump | tests/spb.pcap | isis-over | b069c84c05af6dff16a89d6e74c4da0733a8be312
 wireshark | test/captures/opcua-encrypted.pcapng | ot-opcua | 8516144f882c6b10a70213c859f763cd301a132c18eb84341b333a548e9ad7eb | opcua: 33
 zeek | testing/btest/Traces/dnp3/dnp3.pcap | ot-stop | 7a30496184c93b12ef57fd0877acbead85975b20a8db35d8ac7b5c45e4f9f305 | ip.src == 10.0.0.8 && dnp3.al.func in {13, 14, 18}: 5
 zeek | testing/btest/Traces/smb/smb1_transaction2_request.pcap | smb1 | 24c2f6bcc492d889077afa7bf5d10d6e2bb074e57558e069eed52656d6857f74 | smb: 7
+wireshark | test/captures/vnc_clipboard.pcap.gz | desk-open | d2ff3f1f4c23e1b5d857ef911eac98a083c2c205151edf1c4c987dc0ce7c942c | ip.addr == 192.168.122.1 && tcp.port == 5999: 15
+wireshark | test/captures/x11_coverage.pcap.gz | desk-open | dbd1c9a57bd6408fdd22156ab7d7611537f99e798d28e7f11d84508ddf19a2f1 | ip.addr == 10.0.0.2 && tcp.port == 6000: 769
+wireshark | test/captures/dcerpc_nt_coverage.pcap.gz | acct-new | 091f8a3d26934017b654897b5dc0542d010163b6de18656bd5c28a5270f21a1f | samr && dcerpc.opnum in {12, 22, 31, 50, 52}: 8
+wireshark | test/captures/dcerpc_winreg_coverage.pcap.gz | reg-save | 685d8be11daded2987468677d6aebc00f3c4b7773b8aed8d8deb7b307c4553b1 | winreg && dcerpc.opnum in {20, 31}: 20
+wireshark | test/captures/ssh-mlkem-hybrid.pcap | ssh-hostkey | b306a4fe057c9126c70a5c05c71a8a94a1d05fb803cbff94b996b2fb70556c3e | ssh.message_code in {31, 33} && ip.addr == 10.0.0.2: 3
+nDPI | tests/cfgs/default/pcap/log4j-webapp-exploit.pcap | web-hit rev-shell | 390bc06ffc54eecc28f2d3539e8326b8aa8481e3c589a2768a67505c55d141ba | (ip.addr == 172.16.238.1 && http) || ip.src == 172.16.238.10 && tcp.flags == 0x002: 8; ip.addr == 172.16.238.10 && ip.addr == 10.10.10.31 && tcp.port == 9001: 356
 zeek | testing/btest/Traces/http/100-continue.pcap | - | e1f85b2202c8b65b20bef58523a734653a616e4244d3108e2238d775dd080f2f | healthy
 zeek | testing/btest/Traces/http/byteranges.pcap | - | 62bd3a3ec96d3d94b5065ae56128ec6c42f6224d22ad9980099208addfee3a86 | healthy
 zeek | testing/btest/Traces/http/docker-http-upgrade.pcap | svc-open | 66647813d76fd0c3283a72bcb17f6b743fa4c66d7b3e7e97a1579b5693dad934 | tcp.port == 2375 && http.request: 1, no login (HTTP 101)

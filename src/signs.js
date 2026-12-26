@@ -50,7 +50,7 @@
   }
 
   /* The steps of an attack, and the findings that suggest each one, with the weight each carries alone */
-  const PHASE={entry:'exe-http 3 agent-odd 2 odd-file 2 smb-out 2 raw-ip 1',recon:'scan-host 2 scan-port 2 scan-flag 2 arp-scan 1 web-scan 1',c2:'beacon 2 far-calls 1 dns-dga 3 dns-tun 2 icmp-tun 2',cred:'brute 2 krb-roast 3 krb-asrep 2 krb-spray 3 ntlm-spray 3 acct-odd 2 web-brute 2 win-coerce 3 zerologon 3 ad-dcsync 3',move:'lateral 2 smb-admin 2 admin-new 1 wmi-exec 1 win-svc 1 win-task 1',got:'stage-out 1',out:'exfil 2 odd-up 2 clear-mail 2',impact:'miner 3 smb-ransom 3 mail-fan 2',peer:'peer-odd 1'};
+  const PHASE={entry:'web-hit 3 login-won 2 exe-http 3 agent-odd 2 odd-file 2 smb-out 2 raw-ip 1',recon:'scan-host 2 scan-port 2 scan-flag 2 arp-scan 1 web-scan 1',c2:'rev-shell 3 beacon 2 far-calls 1 dns-dga 3 dns-tun 2 icmp-tun 2',cred:'brute 2 krb-roast 3 krb-asrep 2 krb-spray 3 ntlm-spray 3 acct-odd 2 web-brute 2 win-coerce 3 zerologon 3 ad-dcsync 3 reg-save 3 ntlm-relay 3',move:'lateral 2 smb-admin 2 admin-new 1 wmi-exec 1 win-svc 1 win-task 1 acct-new 1',got:'stage-out 1',out:'exfil 2 odd-up 2 clear-mail 2',impact:'miner 3 smb-ransom 3 mail-fan 2',peer:'peer-odd 1'};
   const PHASES=Object.keys(PHASE).filter(k=>k!=='peer'), PHOF=new Map(Object.entries(PHASE).flatMap(([k,l])=>l.split(' ').reduce((a,w,i,s)=>i%2?a:[...a,[w,[k,+s[i+1]]]],[])));
   // -> hosts with at least one sign, the most suspicious first. d is the finding itself
   function riskOf(D,C){

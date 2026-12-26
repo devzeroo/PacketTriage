@@ -96,14 +96,18 @@ const Engine = (() => {
     return r;
   }
   const AGENTS=new Map(), keep1=s=>s&&once(AGENTS,s,()=>s);
+  // text or a picture where a program was asked: the name in the address is of the program that answers, as in /ad.dll?id=1
+  const notProgram=(t,url)=>/\.(exe|dll|msi|scr|jar)(\?|$)/i.test(url)&&/^(?:[\t\r\n\x20-\x7e]{4,}$|GIF8|\x89PNG|\xff\xd8\xff)/.test(t)&&!/^(MZ|PK|MSCF)/.test(t);
   const ATTACK=/(union(\s|%20|\+)+(all(\s|%20|\+)+)?select|(\.\.(\/|%2f)){2,}|\$\{jndi:|%24%7bjndi|\/etc\/passwd|cmd\.exe|<script|%3cscript|xp_cmdshell|(\bor\b|%20or%20|\+or\+)['"%0-9 ]*1['"% ]*=['"% ]*1|\/\.env\b|\/\.git\/|wp-config\.php|\/actuator\/env|;wget |;curl )/i;
+  // the address that an attack tells the server to call: ${jndi:ldap://here}, ;curl http://here
+  function back(h){ if(!/jndi|wget|curl|\/dev\/tcp\//i.test(h)) return ''; let s=h.slice(0,8192); try{ s=decodeURIComponent(s.replace(/%(?![0-9a-f]{2})/gi,'%25').replace(/\+/g,' ')); }catch{} const m=/\$\{jndi:\w{2,6}:\/\/([\w.-]+)|[;|&`(\s](?:wget|curl)\s[^\r\n]{0,80}?(?:https?|ftp):\/\/([\w.-]+)|\/dev\/tcp\/([\w.-]+)/i.exec(s); return m?(m[1]||m[2]||m[3]).toLowerCase():''; }
   function parseHTTP(b,o,end){
     const s=ascii(b,o,end,400);
     let m=/^HTTP\/1\.[01] (\d{3}) ?(.*)/.exec(s);
-    if(m){ const r={k:'http',st:+m[1],txt:m[2]}; { const v=/\r\nServer: ([^\r\n]{1,80})/i.exec(latin(b,o,Math.min(end,o+700))); if(v) r.sv=keep1(v[1]); } httpMore(r,b,o,end); if(r.st===200) for(let i=o;i+5<end&&i<o+900;i++) if(b[i]===13&&b[i+1]===10&&b[i+2]===13&&b[i+3]===10){ if(b[i+4]===77&&b[i+5]===90) r.exe=1; break; } return r; }
+    if(m){ const r={k:'http',st:+m[1],txt:m[2]}; { const v=/\r\nServer: ([^\r\n]{1,80})/i.exec(latin(b,o,Math.min(end,o+700))); if(v) r.sv=keep1(v[1]); } httpMore(r,b,o,end); if(r.st===200) for(let i=o;i+5<end&&i<o+900;i++) if(b[i]===13&&b[i+1]===10&&b[i+2]===13&&b[i+3]===10){ const p=i+4; if(b[p]===77&&b[p+1]===90) r.exe=1; else if(!/\r\nTransfer-Encoding:/i.test(latin(b,o,p))) r.hd=latin(b,p,Math.min(end,p+16)); break; } return r; }
     m=/^(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH|CONNECT) (\S+)/.exec(s); if(!m) return null;
     let h=''; for(let i=o;i<end&&i<o+8192;i++) h+=String.fromCharCode(b[i]);
-    const x=/\r\nHost: ([^\r\n:]+)/i.exec(h); return {k:'http',me:m[1],url:clean(m[2]),host:x?x[1].trim():'',ua:keep1((/\r\nUser-Agent: ([^\r\n]{1,160})/i.exec(h)||[])[1]||''),au:/\r\nAuthorization: (NTLM|Negotiate) /i.test(h)?2:/\r\n(Authorization|X-Auth-Token|X-Api-Key):/i.test(h)?1:0,basic:/\r\nAuthorization: Basic /i.test(h),ntlm:/\r\nAuthorization: (NTLM|Negotiate) TlRMTVNT/i.test(h),up:/\r\nUpgrade: websocket/i.test(h),form:m[1]==='POST'&&/[?&\n](password|passwd|pwd|senha|clave|contrasena)=[^&\s]/i.test(h),atk:ATTACK.test(h.slice(0,1200))};
+    const x=/\r\nHost: ([^\r\n:]+)/i.exec(h); return {k:'http',me:m[1],url:clean(m[2]),host:x?x[1].trim():'',ua:keep1((/\r\nUser-Agent: ([^\r\n]{1,160})/i.exec(h)||[])[1]||''),au:/\r\nAuthorization: (NTLM|Negotiate) /i.test(h)?2:/\r\n(Authorization|X-Auth-Token|X-Api-Key):/i.test(h)?1:0,basic:/\r\nAuthorization: Basic /i.test(h),ntlm:/\r\nAuthorization: (NTLM|Negotiate) TlRMTVNT/i.test(h),up:/\r\nUpgrade: websocket/i.test(h),cb:back(h),form:m[1]==='POST'&&/[?&\n](password|passwd|pwd|senha|clave|contrasena)=[^&\s]/i.test(h),atk:ATTACK.test(h.slice(0,1200))};
   }
   function parseDHCP(b,o,end){
     if(o+240>end||u32(b,o+236)!==0x63825363) return null;
@@ -141,7 +145,7 @@ const Engine = (() => {
     if(sp===25||sp===587||dp===25||dp===587){ const m=sp===25||sp===587?/^([45]\d\d)[ -](.*)/.exec(ascii(b,d,end,120)):null; return m?{k:'mail',cl:m[1][0]==='4'?'temp':'rej',code:m[1],err:m[2]}:{k:'mail'}; }
     if(sp===21||dp===21){ const m=sp===21?/^([45]\d\d)[ -](.*)/.exec(ascii(b,d,end,120)):null; return m&&(m[1]==='530'||m[1]==='425'||m[1]==='426')?{k:'ftp',cl:m[1]==='530'?'login':'data',code:m[1],err:m[2]}:{k:'ftp'}; }
     if(sp===110||sp===143||dp===110||dp===143){ const t=sp===110||sp===143?ascii(b,d,end,120):'',m=/^(-ERR|\S+ NO) (.*(auth|login|password|credential|denied|disabled).*)/i.exec(t); return m?{k:'mbox',err:m[2],code:'NO'}:{k:'mbox'}; }
-    if((sp===389||dp===389)&&b[d]===0x30&&n>=14){ let p=d+1; p+=b[p]&128?1+(b[p]&127):1; if(b[p]===2){ p+=2+b[p+1]; const op=b[p]; p++; p+=b[p]&128?1+(b[p]&127):1; if(op===0x61&&b[p]===10&&b[p+1]===1){ const c=b[p+2],t=ascii(b,p+3,end,200),m=/data (\w{3})/.exec(t); return {k:'ldap',code:c,err:m?LDAPD[m[1]]||'data '+m[1]:'',bad:c!==0&&c!==14}; } if(op===0x60&&b[p]===2){ p+=3; if(b[p]===4){ const l=b[p+1]; p+=2+l; if(b[p]===0x80&&b[p+1]>0&&l>0) return {k:'ldap',simple:1}; } } } return {k:'ldap'}; }
+    if((sp===389||dp===389)&&b[d]===0x30&&n>=14){ let p=d+1; p+=b[p]&128?1+(b[p]&127):1; if(b[p]===2){ p+=2+b[p+1]; const op=b[p]; p++; p+=b[p]&128?1+(b[p]&127):1; if(op===0x61&&b[p]===10&&b[p+1]===1){ const c=b[p+2],t=ascii(b,p+3,end,200),m=/data (\w{3})/.exec(t), nc=c===14?challenge(b,p,end):''; if(nc) return {k:'ldap',code:c,bad:false,nc}; return {k:'ldap',code:c,err:m?LDAPD[m[1]]||'data '+m[1]:'',bad:c!==0&&c!==14}; } if(op===0x60&&b[p]===2){ p+=3; if(b[p]===4){ const l=b[p+1]; p+=2+l; if(b[p]===0x80&&b[p+1]>0&&l>0) return {k:'ldap',simple:1}; } } } return {k:'ldap'}; }
     if(sp===88||dp===88){ return parseKRB(b,pk.proto==='TCP'?d+4:d,end)||{k:'krb'}; }
     if((sp===179||dp===179)&&n>=19&&b[d]===255&&b[d+15]===255) return parseBGP(b,d,end);
     if(sp===5060||dp===5060){ const m=/^SIP\/2\.0 (\d{3}) (.*)/.exec(ascii(b,d,end,100)); return m?{k:'sip',st:+m[1],err:m[2]}:{k:'sip'}; }
@@ -158,7 +162,7 @@ const Engine = (() => {
     return null;
   }
   // one segment on its own, for what stream.js cannot cut into messages
-  function segment(pk,b,d,end){ if(d+4>end) return null; const c=b[d]; return (c===22||c===21?parseTLS(b,d,end,1):c>=65&&c<=90?parseHTTP(b,d,end):null)||parseMisc(pk,b,d,end); }
+  function segment(pk,b,d,end){ if(d+4>end) return pk.nx!==undefined?shell(pk,b,d,end):null; const c=b[d]; return (c===22||c===21?parseTLS(b,d,end,1):c>=65&&c<=90?parseHTTP(b,d,end):null)||parseMisc(pk,b,d,end); }
   // Validity of the first certificate (SEQUENCE with two UTCTime)
   function certDates(b,o,end){
     const rd=p=>{const s=ascii(b,p,p+13,13),m=/^(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)Z$/.exec(s);return m?Date.UTC((+m[1]<50?2000:1900)+ +m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6])/1000:0};
@@ -174,7 +178,7 @@ const Engine = (() => {
     if(proto===6&&o+20<=end){
       pk.proto='TCP'; pk.sp=u16(b,o); pk.dp=u16(b,o+2); pk.seq=u32(b,o+4); pk.ack=u32(b,o+8); pk.fl=b[o+13]&63; pk.win=u16(b,o+14);
       const h=(b[o+12]>>4)*4; pk.pl=Math.max(0,iplen-h);
-      if(pk.fl&2){ let oo=''; for(let q=o+20;q<o+h&&q<end;){ const t=b[q]; if(t===0){oo+='E';break;} if(t===1){q++;oo+='N';continue} const l=b[q+1]; if(l<2)break; oo+=t===2?'M':t===3?'W':t===4?'S':t===8?'T':t===19?'D':t===29?'A':'?'; if(t===2) pk.mss=u16(b,q+2); else if(t===3) pk.ws=b[q+2]; else if(t===4) pk.sack=1; q+=l; } pk.hopt=h>20; pk.oo=oo; }
+      if(pk.fl&2){ let oo=''; for(let q=o+20;q<o+h&&q<end;){ const t=b[q]; if(t===0){oo+='E';break;} if(t===1){q++;oo+='N';continue} const l=b[q+1]; if(l<2)break; oo+=t===2?'M':t===3?'W':t===4?'S':t===8?'T':t===19?'D':t===29?'A':'?'; if(t===2&&l===4) pk.mss=u16(b,q+2); else if(t===3&&l===3) pk.ws=b[q+2]; else if(t===4) pk.sack=1; q+=l; } pk.hopt=h>20; pk.oo=oo; }
       const d=o+h;
       LD=Math.min(d,end); LE=end;
       if(pk.fl&4&&pk.pl>0&&d<end){ LE=0; const s=ascii(b,d,end,120).replace(/\.+$/,''); if(s.length>=6&&!/\.\.|[<>]/.test(s)&&/[a-z]{3}/i.test(s)) pk.app={k:'rst',code:'',err:s}; return pk; } // a reset may say why, in plain text (F5 and others)

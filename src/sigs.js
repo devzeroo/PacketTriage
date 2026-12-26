@@ -298,6 +298,16 @@ opcua-none 6 ot warn opcua 3 plain
 pn-name 1 ot crit pn 3 arp
 pn-stop 5 ot crit pn 3 apperr
 ot-stop 6 ot crit ot 3 malw
+web-hit 6 sec crit http 2 malw
+rev-shell 6 sec crit tcpdata 3 malw
+login-won 6 sec crit tcp 1 auth
+ntlm-relay 6 sec crit tcpdata 2 auth
+reg-save 6 sec crit dce 2 malw
+acct-new 6 sec warn dce 3 auth
+dc-none 2 ident crit dns 2 dns
+ssh-hostkey 6 sec warn ssh 3 cert
+desk-open 6 sec warn tcp 3 plain
+upd-fail 5 netsvc warn ip 2 apperr
 cap-oneway 7 cap info tcp 2 capt
 cap-dup 7 cap info any 3 capt
 cap-lost 7 cap info tcp 3 capt

@@ -5,14 +5,16 @@
   const putAsk=(k,v)=>{ if(ASK.size>5e4) ASK.clear(); ASK.set(k,v); };
 
   /* DCE/RPC: the bind says the interface, and each request only the number of the function */
-  const DCEI={'e3514235-4b06-11d1-ab04-00c04fc2dcd2':'drsuapi','9556dc99-828c-11cf-a37e-00aa003240c7':'IWbemServices','367abb81-9844-35f1-ad32-98f038001003':'svcctl','86d35949-83c9-4044-b424-db363231fd0c':'ITaskSchedulerService','1ff70682-0a51-30e8-076d-740be8cee98b':'atsvc','c681d488-d850-11d0-8c52-00c04fd90f7e':'efsrpc','df1941c5-fe89-4e79-bf10-463657acf44d':'efsrpc','4fc742e0-4a10-11cf-8273-00aa004ae673':'netdfs','12345678-1234-abcd-ef00-0123456789ab':'spoolss','a8e0653c-2744-4389-a61d-7373df8b2292':'fsrvp','12345678-1234-abcd-ef00-01234567cffb':'netlogon'};
+  const DCEI={'e3514235-4b06-11d1-ab04-00c04fc2dcd2':'drsuapi','9556dc99-828c-11cf-a37e-00aa003240c7':'IWbemServices','367abb81-9844-35f1-ad32-98f038001003':'svcctl','86d35949-83c9-4044-b424-db363231fd0c':'ITaskSchedulerService','1ff70682-0a51-30e8-076d-740be8cee98b':'atsvc','c681d488-d850-11d0-8c52-00c04fd90f7e':'efsrpc','df1941c5-fe89-4e79-bf10-463657acf44d':'efsrpc','4fc742e0-4a10-11cf-8273-00aa004ae673':'netdfs','12345678-1234-abcd-ef00-0123456789ab':'spoolss','a8e0653c-2744-4389-a61d-7373df8b2292':'fsrvp','12345678-1234-abcd-ef00-01234567cffb':'netlogon','338cd001-2244-31f1-aaaa-900038001003':'winreg','12345778-1234-abcd-ef00-0123456789ac':'samr'};
   const guid=(b,o)=>{ const h=(...i)=>i.map(k=>hex2(b[o+k])).join(''); return h(3,2,1,0)+'-'+h(5,4)+'-'+h(7,6)+'-'+h(8,9)+'-'+h(10,11,12,13,14,15); };
   const isDCE=(b,d,end)=>d+16<=end&&b[d]===5&&b[d+1]===0&&b[d+2]<20&&b[d+4]===0x10&&le16(b,d+8)>=16;
+  // the account to be created: after the handle, a string with its size twice, a pointer and the counts. '' when it is encrypted
+  const newName=(b,s,end)=>{ const l=s+40<=end?le16(b,s+20):0, n=le32(b,s+36); return l&&n===l>>1&&s+40+l<=end?utf16(b,s+40,s+40+l,60):''; };
   // M: interface of each context of this connection (or of this named pipe, whose number is id). -> [interface, function]
   function dce(M,id,b,d,end){
     if(!isDCE(b,d,end)) return null; const t=b[d+2];
     if((t===11||t===14)&&d+28<=end){ let p=d+28; for(let n=b[d+24];n>0&&p+24<=end;n--){ const i=DCEI[guid(b,p+4)], k=id+le16(b,p); if(M.size>500) M.clear(); i?M.set(k,i):M.delete(k); p+=24+20*b[p+2]; } return null; }
-    if(t===0&&d+24<=end){ const i=M.get(id+le16(b,d+20)); if(i) return [i,le16(b,d+22)]; } return null;
+    if(t===0&&d+24<=end){ const i=M.get(id+le16(b,d+20)); if(i){ const f=le16(b,d+22); return i==='samr'&&(f===12||f===50)?[i,f,newName(b,d+24+(b[d+3]&128?16:0),end)]:[i,f]; } } return null;
   }
 
   /* SMB 2 and 3: what the reader in decode.js does not look at. h: start of the header */
@@ -20,7 +22,7 @@
     const q=h+64; if(q+8>end) return;
     if(rsp){
       if(cmd===0&&!status) r.sg=b[q+2]&2?1:0; // must messages be signed?
-      if(cmd===1&&!status){ const f=le16(b,q+2); if(f&1) r.gs=1; r.in=1; }
+      if(cmd===1&&!status){ const f=le16(b,q+2); if(f&1) r.gs=1; r.in=1; } if(cmd===1&&status===0xc0000016){ const n=challenge(b,q,end); if(n) r.nc=n; }
       if(cmd===5&&!status&&q+80<=end&&st.peer){ const m=st.peer.sn; if(m){ const k=hexs(b,h+24,8), n=m.get(k); if(n){ m.delete(k); r.op=n; r.mk=le32(b,q+4)===2?1:0; } } }
       return; }
     const M=st.dce=st.dce||new Map(); let p=0, id='';
@@ -46,6 +48,21 @@
 
   /* SSH: the lists of algorithms of each side travel before the encryption starts */
   function parseKEX(b,d,end){ if(d+26>end||b[d+5]!==20) return null; let p=d+22; const L=[]; for(let i=0;i<8;i++){ if(p+4>end) break; const l=u32(b,p); if(p+4+l>end) break; L.push(once(AGENTS,latin(b,p+4,p+4+l),()=>latin(b,p+4,p+4+l))); p+=4+l; } return L.length===8?{k:'ssh',kex:L}:null; }
+
+  // the key that proves who the server is, as ssh-keygen -l writes it
+  function hostKey(b,d,end){ const p=d+6, l=u32(b,p); if(l<16||l>16384||p+4+l>end||!isKey(b,p+4)) return null; const a=u32(b,p+4), h=Hash.bytes(b.subarray(p+4,p+4+l)); return {k:'ssh',hk:[latin(b,p+8,p+8+Math.min(a,60)),'SHA256:'+btoa(h.replace(/../g,x=>String.fromCharCode(parseInt(x,16)))).replace(/=+$/,'')]}; }
+
+  /* A prompt or the banner of a command interpreter, in a connection that no protocol here explains. x: the flow, which keeps the end of the text */
+  const SHB=/Microsoft Windows \[[^\]\n]{3,60}\]|no job control in this shell|\buid=\d+\([\w.-]+\) gid=\d+\([\w.-]+\)|Windows PowerShell\r?\n.{0,40}Microsoft Corp/, SHP=/(?:^|\n|\r)(\[?[\w.-]+@[\w.-]+[: ][^\n\r]{0,80}[#$] ?|(?:ba|z|da|a)?sh-\d+\.\d+[#$] ?|PS [A-Z]:\\[^\r\n>]{0,120}> ?|[A-Z]:\\[^\r\n>|"<]{0,120}>)$/;
+  const TEXTY=new Set([22,23,513,514,601,2323,2049,502,102,20000,9092,9094]); // terminals by design, and what other readers take
+  function shell(x,b,d,end){
+    if(x.sht===null||TEXTY.has(x.dp)||TEXTY.has(x.sp)) return null; x.shc=(x.shc||0)+end-d; let s='';
+    for(let i=d;i<end&&i<d+3000;i++){ const c=b[i]; if(c<9||c>126&&c<160||c>13&&c<27){ if(i<d+16){ x.sht=null; return null; } s+='.'; } else s+=String.fromCharCode(c); }
+    if(x.shc>1<<17){ x.sht=null; return null; } s=(x.sht||'')+s; const v=s.replace(/\x1b\][^\x07\x1b]{0,200}\x07?|\x1b\[[\d;?]*[A-Za-z]/g,''), m=SHB.exec(v), q=SHP.exec(v.slice(-240)); x.sht=v.slice(-400);
+    if(m){ x.sht=null; return {k:'shell',sh:hush(m[0].replace(/\s+/g,' ')).slice(0,60)}; } if(q){ if((x.shp=(x.shp||0)+1)>=2){ x.sht=null; return {k:'shell',sh:hush(q[1]).slice(0,60)}; } x.sht=v.slice(-400)+' '; } return null; }
+
+  // NTLM: the number that the server asks the client to sign. Each login has its own
+  function challenge(b,o,end){ const i=find(b,o,end,'NTLMSSP',700); if(i<0||i+32>end||b[i+8]!==2) return ''; const n=hexs(b,i+24,8); return /^(..)\1{7}$/.test(n)?'':n; }
 
   // passwords inside a log line never reach the screen
   const hush=s=>clean(s).replace(/\b(pass(?:word|wd)?|pwd|secret|token|key)\b(\s*[:=]?\s+|\s*[:=]\s*)["']?[^\s"',;]+/gi,'$1$2***');
@@ -94,19 +111,22 @@
   // a refusal that also names its maker. In a normal page (200) the name proves nothing
   const BRAND=/\b(Fortinet|FortiGate|FortiWeb|Palo Alto Networks|SonicWall|Sophos|Zscaler|WatchGuard|Check Point|Barracuda|Forcepoint|Blue Coat|Netskope|Cisco Umbrella)\b/i;
   const LEAKS=[[/^root:[^:\n]*:0:0:/m,'/etc/passwd'],[/-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/,'private key'],[/^\[core\][\s\S]{0,80}repositoryformatversion/m,'.git/config'],[/^(?:DB_PASSWORD|APP_KEY|AWS_SECRET_ACCESS_KEY|SECRET_KEY)=\S/m,'.env'],[/^aws_secret_access_key *= *\S/m,'AWS credentials'],[/define\( *['"]DB_PASSWORD['"]/,'wp-config.php']];
+  // what a command prints, where a page was expected
+  const CMDO=/\buid=\d+\([\w.-]+\) gid=\d+\([\w.-]+\)|\bnt authority\\(?:system|network service|local service)\b|\biis apppool\\[\w .-]{2,40}|Directory of [A-Z]:\\[^\r\n<]{0,60}|\bLinux [\w.-]+ \d+\.\d+\.\d+\S* #\d+[^\r\n<]{0,40}/i;
   const KIND2=/^(image\/(?:png|jpe?g|gif|bmp|webp)|application\/(?:zip|x-rar(?:-compressed)?|vnd\.rar|pdf|x-7z-compressed|gzip))$/i;
   // first bytes of the formats that are common on the web. A server that calls a WebP a PNG is only careless
   const known=(b,o,end)=>{ const h=hexs(b,o,Math.min(8,end-o)); return /^(89504e47|ffd8ff|47494638|424d|52494646|504b|52617221|25504446|377abcaf|1f8b|4d5a|00000100|3c|efbbbf|7b|5b|.{8}66747970)/.test(h)||[...b.subarray(o,Math.min(end,o+16))].every(c=>c>8&&c<127); };
   function httpMore(r,b,o,end){
     const s=latin(b,o,Math.min(end,o+2400)), i=s.indexOf('\r\n\r\n'); if(i<0) return; const hd=s.slice(0,i+2); let at=o+i+4;
     const ck=/\r\nSet-Cookie: *(BIGipServer[^\r\n]{0,120})/i.exec(hd); if(ck) lbCookie(r,ck[1]);
+    { const m=/\r\nWWW-Authenticate: *(?:NTLM|Negotiate) (TlRMTVNTUAAC[\w+\/]{20,2000})/i.exec(hd); if(m){ const z=Uint8Array.from(atob(m[1].slice(0,64)),c=>c.charCodeAt(0)), n=challenge(z,0,z.length); if(n) r.nc=n; } }
     if(/\r\nTransfer-Encoding: *[^\r\n]*chunked/i.test(hd)){ const m=/^[0-9a-f]{1,8}[^\r\n]*\r\n/i.exec(s.slice(i+4)); if(!m) return; at+=m[0].length; }
     if(at<end) bodyMore(r,b,at,end,(/\r\nContent-Type: *([\w.+\/-]+)/i.exec(hd)||[])[1],/\r\nContent-Encoding:/i.test(hd));
   }
   function lbCookie(r,v){ const ck=/^(BIGipServer[^=;\s]{0,60})=(\d{6,10})\.(\d{1,5})\.0000/i.exec(v); if(ck){ const n=+ck[2]; if(n<4294967296) r.lb=[(n&255)+'.'+(n>>>8&255)+'.'+(n>>>16&255)+'.'+(n>>>24&255),(+ck[3]&255)<<8|+ck[3]>>8,ck[1]]; } }
   // the first bytes of what the server sent, in any version of HTTP. ct: content type, ce: compressed
   function bodyMore(r,b,at,end,ct,ce){
-    if(ce) return; const body=latin(b,at,Math.min(end,at+2000));
+    if(ce) return; const body=latin(b,at,Math.min(end,at+2000)); { const m=CMDO.exec(body); if(m) r.out=[m[0].trim().replace(/\s+/g,' ').slice(0,60),/^(\s|<pre>|<html>|<body>)*$/i.test(body.slice(0,m.index))?1:0]; }
     if([200,403,406,501,503].includes(r.st)){ for(const [x,n,y] of WAFS) if(x.test(body)){ r.waf=n; const m=y&&y.exec(body); if(m) r.wid=m[1].replace(/&#46;/g,'.'); break; } if(!r.waf&&r.st!==200&&/\b(blocked|denied|violat)/i.test(body)){ const m=BRAND.exec(body); if(m) r.waf=m[1]; } }
     if(r.st!==200) return;
     if(!(ct&&/html|javascript/i.test(ct))) for(const [x,n] of LEAKS) if(x.test(body.slice(0,1400))){ r.leak=n; break; }
@@ -127,9 +147,9 @@
       if(isDCE(b,d,end)){ const M=x.dce=x.dce||new Map(), r=dce(M,'',b,d,end); return r?{k:'dce',rp:r}:{k:'dce',g:1}; }
       if(on(44818)) return parseENIP(b,d,end,sp===44818); if(on(2404)) return parse104(b,d,end); if(on(4840)) return parseUA(x,b,d,end);
       if(on(514)||on(601)) return parseSyslog(b,d,end);
-      if(x.ssh&&n>26&&b[d+5]===20) return parseKEX(b,d,end);
+      if(x.ssh&&n>26&&b[d+5]===20) return parseKEX(b,d,end); if(x.ssh&&n>40&&(b[d+5]===31||b[d+5]===33)){ const r=hostKey(b,d,end); if(r) return r; }
       if(n>=28&&b[d]&128&&(on(111)||u32(b,d+8)===0&&u32(b,d+12)===2||ASK.has('r'+dp+'/'+u32(b,d+4)))) return parseSunRPC(x,b,d+4,end);
-      return null; }
+      return shell(x,b,d,end); }
     if(on(514)) return parseSyslog(b,d,end);
     if(n>=4&&b[d]===0&&(dp===69||b[d+1]>2&&b[d+1]<7)){ const r=parseTFTP(x,b,d,end); if(r) return r; }
     if(n>=24&&(u32(b,d+4)===0&&u32(b,d+8)===2||u32(b,d+4)===1&&ASK.has('r'+dp+'/'+u32(b,d)))&&!on(2049)) return parseSunRPC(x,b,d,end);

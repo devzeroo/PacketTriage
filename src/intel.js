@@ -50,8 +50,14 @@ T1569.002|System Services: Service Execution|execution
 T1590.002|Gather Victim Network Information: DNS|reconnaissance
 T1595.003|Active Scanning: Wordlist Scanning|reconnaissance
 T1599|Network Boundary Bridging|defense-impairment
-T1649|Steal or Forge Authentication Certificates|credential-access`.split('\n').map(l=>{ const [id,name,t]=l.split('|'); return [id,{id,name,tactics:t.split(',')}]; }));
-  const ATTACKS=Object.fromEntries('arp-dup T1557.002|nd-dup T1557|ra-multi T1557|route-redir T1557|dhcp-rogue T1557.003|dns-poison T1557|arp-scan T1018|scan-port T1046|scan-host T1046|scan-flag T1046|syn-flood T1498.001|brute T1110|krb-spray T1110.003|ntlm-spray T1110.003|krb-roast T1558.003|krb-asrep T1558.004|llmnr T1557.001|wpad T1557.001|beacon T1071|dns-tun T1071.004 T1572|dns-dga T1568.002|icmp-tun T1095 T1572|exfil T1041 T1048|lateral T1021|smb-admin T1021.002|exe-http T1105|far-calls T1071|acct-odd T1078|admin-new T1021|stage-out T1039 T1567|web-attack T1190|miner T1496.001|ssh-odd T1571|clear-auth T1040|clear-form T1040|clear-ldap T1040|clear-proto T1040|snmp-clear T1040|snmp-weak T1602.001|ot-write T1692.001|ot-public T0883|ad-dcsync T1003.006|wmi-exec T1047|win-svc T1543.003 T1569.002|win-task T1053.005|win-coerce T1187|zerologon T1210|winrm-ps T1021.006|adcs-web T1649|smb-ransom T1486|smb-guest T1078.001|smb-nosign T1557.001|smb-out T1105 T1187|web-scan T1595.003|web-brute T1110|web-leak T1552.001|clear-mail T1040|route-clear T1040|dns-amp T1498.002|dns-axfr T1590.002|ot-stop T0858 T0816|svc-open T1190|odd-up T1041 T1571|raw-ip T1105|agent-odd T1105|odd-file T1105|dns-doh T1071.004|vlan-hop T1599'.split('|').map(l=>{ const a=l.split(' '); return [a[0],a.slice(1).map(t=>TECH[t])]; }));
+T1649|Steal or Forge Authentication Certificates|credential-access
+T1003.002|OS Credential Dumping: Security Account Manager|credential-access
+T1021.005|Remote Services: VNC|lateral-movement
+T1059|Command and Scripting Interpreter|execution
+T1098.007|Account Manipulation: Additional Local or Domain Groups|persistence,privilege-escalation
+T1136|Create Account|persistence
+T1505.003|Server Software Component: Web Shell|persistence`.split('\n').map(l=>{ const [id,name,t]=l.split('|'); return [id,{id,name,tactics:t.split(',')}]; }));
+  const ATTACKS=Object.fromEntries('web-hit T1190 T1505.003|rev-shell T1059 T1095|login-won T1110 T1078|ntlm-relay T1557.001|reg-save T1003.002|acct-new T1136 T1098.007|ssh-hostkey T1557|desk-open T1021.005|arp-dup T1557.002|nd-dup T1557|ra-multi T1557|route-redir T1557|dhcp-rogue T1557.003|dns-poison T1557|arp-scan T1018|scan-port T1046|scan-host T1046|scan-flag T1046|syn-flood T1498.001|brute T1110|krb-spray T1110.003|ntlm-spray T1110.003|krb-roast T1558.003|krb-asrep T1558.004|llmnr T1557.001|wpad T1557.001|beacon T1071|dns-tun T1071.004 T1572|dns-dga T1568.002|icmp-tun T1095 T1572|exfil T1041 T1048|lateral T1021|smb-admin T1021.002|exe-http T1105|far-calls T1071|acct-odd T1078|admin-new T1021|stage-out T1039 T1567|web-attack T1190|miner T1496.001|ssh-odd T1571|clear-auth T1040|clear-form T1040|clear-ldap T1040|clear-proto T1040|snmp-clear T1040|snmp-weak T1602.001|ot-write T1692.001|ot-public T0883|ad-dcsync T1003.006|wmi-exec T1047|win-svc T1543.003 T1569.002|win-task T1053.005|win-coerce T1187|zerologon T1210|winrm-ps T1021.006|adcs-web T1649|smb-ransom T1486|smb-guest T1078.001|smb-nosign T1557.001|smb-out T1105 T1187|web-scan T1595.003|web-brute T1110|web-leak T1552.001|clear-mail T1040|route-clear T1040|dns-amp T1498.002|dns-axfr T1590.002|ot-stop T0858 T0816|svc-open T1190|odd-up T1041 T1571|raw-ip T1105|agent-odd T1105|odd-file T1105|dns-doh T1071.004|vlan-hop T1599'.split('|').map(l=>{ const a=l.split(' '); return [a[0],a.slice(1).map(t=>TECH[t])]; }));
   const attack=sig=>ATTACKS[sig]||[];
 
   const isPriv=ip=>/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|127\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip)||/^f[cde]/i.test(ip)||ip==='::1';
@@ -232,7 +238,11 @@ bgp-md5 > bgp bgp-flap : conv host
 bgp-md5 > route-change icmp-unreach tcp-host tcp-timeout ping-dead : any
 dns-cname dns-edns dns-dnssec dns-loop dns-block > dns-nx dns-fail dns-refused dns-none dns-slow : conv host
 dns-dnssec dns-block dns-loop dns-edns > app-slow app-none http-gw http-500 : dep
-web-scan web-brute > http-404 http-auth http-400 : client`.split('\n');
+web-scan web-brute > http-404 http-auth http-400 : client
+dns-none dns-refused dns-fail dns-loop > dc-none upd-fail : conv client
+tcp-timeout icmp-filter fw-log proxy-deny tls-inspect ntp-off tls-cert > upd-fail : conv client
+icmp-filter fw-log > dc-none : conv client
+dc-none > krb-err krb-spn ldap-auth smb-logon app-slow ntlm : client`.split('\n');
   // one step of an attack that usually comes after another
   const STEPS=`arp-scan > scan-host scan-port brute lateral smb-admin arp-dup : client
 scan-host scan-port scan-flag > brute web-attack smb-admin lateral krb-spray ntlm-spray exe-http : client
@@ -251,14 +261,23 @@ win-coerce > adcs-web : client
 brute krb-spray ntlm-spray lateral smb-admin admin-new > win-svc win-task wmi-exec winrm-ps ad-dcsync smb-ransom : client
 agent-odd > exe-http odd-file raw-ip : client
 exe-http agent-odd odd-file raw-ip smb-out > beacon far-calls odd-up exfil clear-mail dns-tun scan-host arp-scan lateral win-svc win-task wmi-exec mail-fan smb-ransom ad-dcsync : client
-win-svc win-task wmi-exec > smb-ransom stage-out exfil ad-dcsync : client`.split('\n');
+win-svc win-task wmi-exec > smb-ransom stage-out exfil ad-dcsync : client
+web-attack web-scan web-brute > web-hit : conv dep
+web-hit > rev-shell beacon exe-http scan-host scan-port lateral miner exfil raw-ip : client host
+rev-shell > scan-host scan-port arp-scan lateral smb-admin exfil exe-http reg-save acct-new miner stage-out : client
+brute ntlm-spray > login-won : client conv
+login-won > win-svc win-task wmi-exec winrm-ps reg-save acct-new lateral smb-admin stage-out exfil : client
+llmnr wpad arp-dup win-coerce > ntlm-relay : client host
+ntlm-relay > adcs-web win-svc reg-save acct-new ad-dcsync smb-admin : client
+smb-admin win-svc wmi-exec > reg-save acct-new : client
+arp-dup > ssh-hostkey : host`.split('\n');
   const RULE=new Map(); for(const [k,l] of [['c',LINKS],['s',STEPS]]) for(const r of l){ const [a,b,w]=r.split(/ > | : /); for(const x of a.split(' ')) for(const y of b.split(' ')) if(x!==y&&!RULE.has(x+'>'+y)) RULE.set(x+'>'+y,[k,new Set(w.split(' '))]); }
 
   // the numbers have to agree as well: a long path only explains a slow answer if it takes a good part of the wait
   const FITS={'rtt-high>app-slow':(a,b)=>a.p.rtt>=b.p.max*.4,'rtt-high>db-slow':(a,b)=>a.p.rtt>=b.p.max*.4};
 
   function rca(x){
-    const {C,D,stats}=x, V=D.filter(d=>SIG[d.sig].step<7&&d.sig!=='host-risk'&&d.sig!=='peer-odd'), info=new Map();
+    const {C,D,stats}=x, V=D.filter(d=>SIG[d.sig].step<7&&d.sig!=='host-risk'&&d.sig!=='peer-odd'), rest=V.splice(4000), info=new Map(); // the most serious come first
     for(const d of V){ const A=new Set(),B=new Set(); let t1=d.t,k=0; for(const i of d.convs){ if(k++>5000) break; const c=C[i]; A.add(c.a); B.add(c.b); if(c.t1>t1) t1=c.t1; } if(d.p.ip) B.add(d.p.ip); d.te=t1; info.set(d,{A,B}); }
     const E=[], shares=(p,q)=>{ const [s,l]=p.size<q.size?[p,q]:[q,p]; const r=[]; for(const v of s) if(l.has(v)){ r.push(v); if(r.length>=50) break; } return r; };
     for(const a of V) for(const b of V){ const r=a!==b&&RULE.get(a.sig+'>'+b.sig); if(!r||FITS[a.sig+'>'+b.sig]&&!FITS[a.sig+'>'+b.sig](a,b)) continue; const [k,w]=r, ia=info.get(a), ib=info.get(b);
@@ -281,7 +300,7 @@ win-svc win-task wmi-exec > smb-ransom stage-out exfil ad-dcsync : client`.split
       let f=0; for(const j of cv) if(C[j].st==='fail') f++; trees.push({root:d.id,ids,cl:cl.size,sv:sv.size,n:cv.size,f,steps:[...new Set(ids.map(i=>SIG[D[i].sig].step))].sort()}); }
     const O={crit:0,warn:1,info:2}, worst=t=>Math.min(...t.ids.map(i=>O[D[i].sev])); trees.sort((p,q)=>worst(p)-worst(q)||q.ids.length-p.ids.length||p.root-q.root);
     const inside=new Set(trees.flatMap(t=>t.ids));
-    return {trees,links:[...up.values()].map(e=>({a:e.a,b:e.b,k:e.k,c:e.c,ev:e.ev,alt:[...new Set(other.get(e.b)||[])].slice(0,3)})),alone:V.filter(d=>!inside.has(d.id)&&d.sev!=='info').map(d=>d.id),weak:stats.oneway?'k.oneway':x.lost?'k.lost':'',lost:x.lost};
+    return {trees,links:[...up.values()].map(e=>({a:e.a,b:e.b,k:e.k,c:e.c,ev:e.ev,alt:[...new Set(other.get(e.b)||[])].slice(0,3)})),alone:V.concat(rest).filter(d=>!inside.has(d.id)&&d.sev!=='info').map(d=>d.id),weak:stats.oneway?'k.oneway':x.lost?'k.lost':'',lost:x.lost};
   }
 
   /* ---------- hunting: outside addresses, regular contact, names and TLS fingerprints ---------- */

@@ -25,8 +25,10 @@
     if(c===83&&n<=4&&(sp===22||dp===22)&&'SSH-'.startsWith(latin(b,o,end))) return more();
     if(c===83&&n>4&&b[o+1]===83&&b[o+2]===72&&b[o+3]===45){ const e=nl(b,o,Math.min(end,o+300)); if(e<0) return n<300?more():0; st.ssh=1; return is(e-o,e-o); }
     if(st.ssh&&!st.kx){ if(n<6) return more(); const l=u32(b,o); if(b[o+5]===20&&l<35000){ if(n>=4+l) st.kx=1; return is(4+l,4+l); } }
+    if(st.ssh&&st.kx&&!st.hkd){ if(n<6) return more(); const l=u32(b,o), t=b[o+5]; if((t===31||t===33)&&l<35000){ if(n>=4+l&&(t===33||isKey(b,o+6))) st.hkd=1; return is(4+l,4+l); } st.hkd=1; } // the key of the server travels in the clear, once
+    { const r=desk(st,b,o,end,n,c); if(r) return r<0?more():is(r,Math.min(r,n)); } // it keeps where it is, so each message is measured once
     if(c===5&&n<16&&st.sync&&(n<2||!b[o+1])&&(n<3||b[o+2]<20)&&(n<5||b[o+4]===0x10)) return more(); // DCE/RPC, on any port
-    if(c===5&&isDCE(b,o,end)){ const l=le16(b,o+8); return is(l,b[o+2]===11||b[o+2]===14?600:28); }
+    if(c===5&&isDCE(b,o,end)){ const l=le16(b,o+8), t=b[o+2]; if(!t&&n<24&&l>=24) return more(); return is(l,t===11||t===14?600:!t&&(b[o+22]===12||b[o+22]===50)?200:28); }
     if((sp===4840||dp===4840)&&n<8&&st.sync) return more();
     if((sp===4840||dp===4840)&&/^(HEL|ACK|ERR|OPN|MSG|CLO)[FCA]$/.test(latin(b,o,o+4))){ const l=le32(b,o+4); if(l>=8&&l<2**26) return is(l,300); }
     if((sp===2404||dp===2404)&&c===0x68&&n<2) return more();
@@ -56,7 +58,24 @@
     else if(sp===502||dp===502){ if(n<6) return more(); const l=u16(b,o+4); if(!u16(b,o+2)&&l>1&&l<261) is(6+l,9); }
     else if(sp===102||dp===102){ if(n<4) return more(); const l=u16(b,o+2); if(c===3&&l>=7) is(l,64); }
     else if(sp===20000||dp===20000){ if(n<10) return more(); const l=b[o+2]-5; if(c===5&&b[o+1]===0x64&&l>=0) is(10+l+2*Math.ceil(l/16),40); }
-    else if(sp===53||dp===53){ if(n<2) return more(); const l=u16(b,o); if(l>=12) is(2+l,4096); }
+    else if(sp===53||dp===53){ if(n<2) return more(); if(c>31&&c<127&&b[o+1]>31&&b[o+1]<127) return; // text, not DNS
+      const l=u16(b,o); if(l>=12) is(2+l,4096); }
+  }
+  const isKey=(b,p)=>/^(ssh-|ecdsa|rsa-|sk-|x509)/.test(latin(b,p+4,p+9));
+  /* VNC, X11 and rsync: did the server let the person in without asking for a password? Followed from the first byte, until that is known.
+     st.vo: what was opened, told by the message being measured. -> size of the message, -1 for more bytes, 0 when it is something else */
+  function desk(st,b,o,end,n,c){
+    const {sp,dp}=st, p=st.peer||{}; if(st.dk===9) return 0; const done=v=>{ st.dk=9; return v; };
+    if(st.dk===undefined){ if(!st.first||!st.sync) return 0;
+      if(c===82&&(sp>=5900&&sp<6000||dp>=5900&&dp<6000||n>=12&&b[o+1]===70&&b[o+2]===66&&b[o+3]===32)){ if(n<12) return -1; const m=/^RFB 003\.(\d{3})\n/.exec(latin(b,o,o+12)); if(!m) return done(0); st.dk=p.vv?1:0; st.vv=+m[1]; st.vs=st.dk?0:1; return 12; }
+      if(dp>=6000&&dp<6064&&(c===0x6c||c===0x42)){ if(n<12) return -1; const le=c===0x6c, v=q=>le?le16(b,o+q):u16(b,o+q), k=x=>(x+3)&~3; if(b[o+1]||v(2)!==11) return done(0); st.xa=v(6)?1:2; st.xl=le; st.dk=9; return 12+k(v(6))+k(v(8)); }
+      if(sp>=6000&&sp<6064&&p.xa){ if(n<8) return -1; if(c===1&&p.xa===2) st.vo='X11'; return done(8+4*(p.xl?le16(b,o+6):u16(b,o+6))); }
+      if(sp===873&&c===64) st.dk=5; else return 0; }
+    if(st.dk===5){ if(++st.ln>200) return done(0); const e=nl(b,o,Math.min(end,o+1000)); if(e<0){ st.ln--; return n<1000?-1:done(0); } const s=latin(b,o,e); if(/^@RSYNCD: AUTHREQD/.test(s)) return done(e-o); if(/^@RSYNCD: OK/.test(s)){ st.vo='rsync'; return done(e-o); } if(/^@(RSYNCD: EXIT|ERROR)/.test(s)) return done(e-o); return Math.max(1,e-o); }
+    if(st.vs){ // the server: the list of ways in, then the result
+      const v=Math.min(st.vv,p.vv||3); if(st.dk===0){ if(v<7){ if(n<4) return -1; st.dk=2; st.v3=u32(b,o)===1; return 4; } if(n<1+c) return -1; if(!c) return done(0); st.dk=2; return 1+c; }
+      const none=v<7?st.v3:p.pick===1; if(!none) return done(0); if(v>=8){ if(n<4) return -1; if(!u32(b,o)) st.vo='VNC'; return done(4); } if(n<24) return -1; st.vo='VNC'; return done(24); }
+    st.pick=c; return done(1); // the client: its choice
   }
   // a capture that starts in the middle: a size that matches the packet exactly is as good as having seen the start
   const fits=(sp,dp,b,o,n)=>{ const on=p=>sp===p||dp===p; if(n<12) return false; return on(9092)||on(9094)?u32(b,o)+4===n:on(2049)?(u32(b,o)&0x7fffffff)+4===n:on(502)?!u16(b,o+2)&&u16(b,o+4)+6===n:on(102)?b[o]===3&&u16(b,o+2)===n:on(20000)?b[o]===5&&b[o+1]===0x64:false; };
@@ -71,6 +90,7 @@
 
   // Reads one message. e: end of the message; lim: end of the bytes at hand.
   function deliver(st,b,o,e,lim,pk,n){
+    if(st.vo){ give(pk,{k:'desk',open:st.vo},n); st.vo=''; return; }
     const c=b[o], x=e-o; if(x<4) return; let a=null; if(BOSS&&c>=20&&c<=23&&b[o+1]===3&&unseal(BOSS.cap,st,b,o,e,pk,n)) return;
     if((c===22||c===21)&&b[o+1]===3){
       if(c===21) a=parseTLS(b,o,e);

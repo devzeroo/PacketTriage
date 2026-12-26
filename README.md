@@ -11,7 +11,7 @@
 [![CI](https://github.com/devzeroo/PacketTriage/actions/workflows/ci.yml/badge.svg)](https://github.com/devzeroo/PacketTriage/actions/workflows/ci.yml)
 [![Status](https://img.shields.io/badge/status-beta-F59E0B?style=flat-square)](#read-this-first)
 [![License](https://img.shields.io/badge/license-AGPL%203.0-0891B2?style=flat-square)](LICENSE)
-[![Signatures](https://img.shields.io/badge/signatures-303-31C277?style=flat-square)](#what-it-finds)
+[![Signatures](https://img.shields.io/badge/signatures-313-31C277?style=flat-square)](#what-it-finds)
 [![Languages](https://img.shields.io/badge/UI-English%20%C2%B7%20Portugu%C3%AAs%20%C2%B7%20Espa%C3%B1ol-8B5CF6?style=flat-square)](#add-or-fix-a-translation)
 [![No upload](https://img.shields.io/badge/your%20capture-never%20uploaded-3F63F0?style=flat-square)](#your-capture-stays-with-you)
 
@@ -182,7 +182,7 @@ The [releases](https://github.com/devzeroo/PacketTriage/releases) also bring thi
 
 ## What it finds
 
-303 signatures in 19 groups. A few from each:
+313 signatures in 19 groups. A few from each:
 
 | Group | | Examples |
 |---|---:|---|
@@ -191,7 +191,7 @@ The [releases](https://github.com/devzeroo/PacketTriage/releases) also bring thi
 | **Packet size (MTU)** | 5 | Packet larger than the path allows, MTU black hole |
 | **Web and API** | 25 | HTTP 4xx and 5xx, slow replies, redirect loops, CORS, WebSocket, proxy, page of a firewall in place of the answer, HTTP/2 and QUIC |
 | **Databases** | 8 | Login refused, out of connections, deadlock, lock timeout, read-only (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Redis) |
-| **Identity and login** | 13 | LDAP, Kerberos clock and SPN, RADIUS, TACACS+, 802.1X, RDP negotiation, SSH that does not agree on the algorithms |
+| **Identity and login** | 14 | A server that does not find the domain controller, LDAP, Kerberos clock and SPN, RADIUS, TACACS+, 802.1X, RDP negotiation, SSH that does not agree on the algorithms |
 | **Files and storage** | 12 | SMB, NFS and its mount, iSCSI, FTP, TFTP |
 | **Mail and messaging** | 9 | SMTP, IMAP, AMQP, MQTT, Kafka |
 | **Voice** | 4 | SIP errors, lost voice packets, one-way audio |
@@ -199,11 +199,11 @@ The [releases](https://github.com/devzeroo/PacketTriage/releases) also bring thi
 | **DNS** | 18 | Silent or slow server, SERVFAIL, servers that disagree, broken alias, DNSSEC, EDNS, server that asks itself, IPv6 queries ignored |
 | **Routing and IP** | 37 | Routing loop, blocked by ICMP, OSPF, IS-IS, EIGRP, BGP, HSRP and VRRP that do not agree, BFD down, routes that come and go |
 | **Local network** | 17 | Duplicate IP, IPv6 neighbors and routers, broadcast storm, switching loop, spanning tree, LACP, native VLAN, duplex, gateway changes |
-| **DHCP, time and SNMP** | 14 | No DHCP offer, more than one DHCP server, clocks that do not match, SNMP refused, multicast without IGMP, errors sent by syslog, firewall cluster |
+| **DHCP, time and SNMP** | 15 | No DHCP offer, more than one DHCP server, clocks that do not match, SNMP refused, multicast without IGMP, errors sent by syslog, firewall cluster, system that cannot update itself |
 | **Cloud and containers** | 7 | Kubernetes DNS, pod without an answer, gRPC errors, VXLAN and Geneve |
 | **VPN** | 4 | IKE without an answer or refused, IPsec in one direction |
 | **Industrial networks** | 13 | Modbus, DNP3, S7, BACnet, EtherNet/IP, IEC 104, OPC UA and PROFINET errors, commands to equipment, exposure to the Internet |
-| **Security and forensics** | 71 | Scans, brute force, Kerberoasting, copy of the directory (DCSync), remote services and tasks, password spraying, beaconing, DNS and ICMP tunnels, SMB to the Internet, files that are not what they say, ransomware on a share, large uploads, services open without a login, passwords in the clear |
+| **Security and forensics** | 79 | Scans, brute force, a login accepted after many refusals, a web attack that worked, reverse shell, NTLM relay, registry copied remotely, SSH server key that changed, Kerberoasting, copy of the directory (DCSync), remote services and tasks, password spraying, beaconing, DNS and ICMP tunnels, SMB to the Internet, files that are not what they say, ransomware on a share, large uploads, services open without a login, passwords in the clear |
 | **Capture quality** | 6 | One-way capture, duplicate or lost packets, truncated file |
 
 The last group matters more than it looks: PacketTriage says when the capture itself is not good enough to support a conclusion.
@@ -379,7 +379,7 @@ flowchart LR
   A[pcap, pcapng, gz<br>or tcpdump text] --> B[decode.js<br>packets and protocols]
   B --> S[stream.js<br>TCP streams put back in order]
   S --> C[analyze.js<br>conversations and TCP state]
-  C --> D[303 signatures<br>data only]
+  C --> D[313 signatures<br>data only]
   D --> E[catalog<br>en · pt · es]
   C --> I[intel.js<br>assets, root cause, hunting]
   C --> M[graph.js, geo.js<br>investigation graph, map]
@@ -456,9 +456,9 @@ node tests/screens.js                         # graph and map in a browser (need
 ```
 
 - **Faults:** every signature fires on its own capture, a clean capture raises no alarm, the three languages carry the same parameters, and the examples still tell the same story.
-- **Near misses:** 193 healthy captures that look almost like the fault, such as a backup inside the network or a user browsing, for 254 of the signatures.
+- **Near misses:** 217 healthy captures that look almost like the fault, such as a backup inside the network or a user browsing, for 264 of the signatures.
 - **Streams:** each capture is rewritten in five ways, and the diagnosis of the application must not change.
-- **Real captures:** 56 files from the public test suites of Zeek, tcpdump and Wireshark, pinned by commit and SHA-256. The expected result of each one was confirmed with `tshark`. They are downloaded, not redistributed here.
+- **Real captures:** 62 files from the public test suites of Zeek, tcpdump, Wireshark and nDPI, pinned by commit and SHA-256. The expected result of each one was confirmed with `tshark`. They are downloaded, not redistributed here.
 
 During development, addresses, ports and TCP payload lengths were also compared with `tshark`, packet by packet, on 45 public captures.
 
