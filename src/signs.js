@@ -9,7 +9,7 @@ const SVCACC =
 const net24 = (ip) => (ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip.replace(/\.\d+$/, ''));
 
 function signs(x) {
-  const { tcp, accts, F_, priv, wip, uc, med, dur, D } = x;
+  const { tcp, accts, F_, priv, uc, dur, D } = x;
   const group = (a, f) => {
     const m = new Map();
     for (const v of a) {

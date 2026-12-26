@@ -77,6 +77,30 @@ const shared = {
   },
 };
 
+/** How long a function is, without the functions inside it: a group of small functions that share a state is not one long function. */
+const length = {
+  meta: { schema: [{ type: 'object', properties: { max: { type: 'integer' } } }] },
+  create(context) {
+    const { max } = context.options[0];
+    const open = [];
+    const enter = () => open.push(0);
+    const leave = (node) => {
+      const lines = node.loc.end.line - node.loc.start.line + 1;
+      const own = lines - open.pop();
+      if (open.length) open[open.length - 1] += lines > 3 ? lines : 0;
+      if (own <= max) return;
+      const name = node.id?.name || node.parent.id?.name || node.parent.key?.name || 'a function';
+      context.report({ loc: node.loc.start, message: `${name} has ${own} lines of its own, and the limit is ${max}` });
+    };
+    return {
+      'FunctionDeclaration, FunctionExpression, ArrowFunctionExpression': enter,
+      'ArrowFunctionExpression:exit': leave,
+      'FunctionDeclaration:exit': leave,
+      'FunctionExpression:exit': leave,
+    };
+  },
+};
+
 const from = (group) => Object.fromEntries(group.flatMap((f) => [...f.defines.keys()].map((n) => [n, 'writable'])));
 const packaged = { I18N: 'readonly', tr: 'readonly', LEARN: 'readonly', Hash: 'readonly' };
 
@@ -108,17 +132,15 @@ const rules = {
   eqeqeq: ['error', 'always', { null: 'ignore' }],
   'use-isnan': 'error',
   'valid-typeof': 'error',
-  'max-lines-per-function': ['error', { max: 250, skipBlankLines: true, skipComments: true, IIFEs: false }],
 };
 const list = (group) => group.map((f) => 'src/' + f.file);
 
 export default [
   { ignores: ['dist/**', 'release/**', 'src/world.js', 'tests/captures/**', 'tests/near/**'] },
-  { files: ['**/*.js'], languageOptions: language, rules },
+  { files: ['**/*.js'], plugins: { packettriage: { rules: { shared, length } } }, languageOptions: language, rules },
   {
     files: ['src/**/*.js'],
-    plugins: { packettriage: { rules: { shared } } },
-    rules: { 'packettriage/shared': 'error' },
+    rules: { 'packettriage/shared': 'error', 'packettriage/length': ['error', { max: 200 }] },
   },
   { files: list(texts), languageOptions: { globals: { ...from(texts), document: 'readonly' } } },
   {
