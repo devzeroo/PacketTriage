@@ -53,7 +53,7 @@ also: Health checks of balancers and monitoring do exactly this, all day long.
 when: A few minutes are enough.
 
 PT-TCP-012 v6-fallback
-how: A connection over IPv6 gets no answer, and a connection over IPv4 to the same name opens. The names come from DNS, TLS and HTTP.
+how: A connection over IPv6 gets no answer, and the same machine opens a connection over IPv4 to the same name at that moment. The names come from DNS, TLS and HTTP. The two addresses are of the same machine when they have the same MAC. When the MAC is the one of a router, or was not captured, only one machine may have opened that name over IPv4 then.
 
 PT-TCP-013 rst-why
 how: The RST carries a readable text, as F5 and other balancers do. The text is shown.
@@ -210,6 +210,18 @@ also: The network lost the confirmation, or a firewall lets only the first packe
 PT-WEB-025 waf-block
 how: The reply has the known text of a block page of F5, Cloudflare, Imperva, Akamai, FortiGate, Palo Alto or ModSecurity. Other brands count only when the reply is an error and says that it blocked. The number for the support team is shown.
 also: An innocent request that looks like an attack. The number of the block page helps to release it.
+
+PT-WEB-026 app-empty
+how: The client sends a request, and the server is the first one to close the connection, without sending a byte. TLS greetings, print, log and TACACS+ ports are left out, and so are conversations of which the capture lost a part.
+also: A service that only receives data and never replies.
+
+PT-WEB-027 http-cut
+how: The reply has a Content-Length, and less than that arrived when the server closed the connection, or when the data stopped for 5 s or more until the client left (10 s when nobody closed). A person who cancels a download while the data flows is not counted, nor is a client that stopped reading. It needs HTTP without TLS, and a capture that did not lose packets of that conversation.
+also: An application that announces a wrong size.
+
+PT-WEB-028 greet-slow
+how: In SSH, FTP, SMTP, POP3, IMAP, MySQL and VNC the server speaks first. The first message came more than 2 s after the connection opened or, for 5 s or more, it did not come at all. The level is Note up to 5 s and Attention above.
+also: A mail server that delays its greeting on purpose, because programs that send spam do not wait.
 
 PT-DBS-001 db-auth
 how: Reads the error code of the database. PostgreSQL class 28, MySQL 1044, 1045 and 1130, SQL Server 18452 and 18456, ORA-01017, ORA-28000 and ORA-28001, MongoDB authentication errors, Redis `NOAUTH`, `WRONGPASS` and `NOPERM`.
@@ -813,11 +825,11 @@ how: One host asks for 20 or more addresses, and at least half of them do not an
 also: An inventory or monitoring tool.
 
 PT-SEC-002 scan-port
-how: Attempts of one client fail on 15 or more combinations of address and port: no answer, refused or blocked by ICMP. The ports that did open are listed.
+how: Attempts of one client fail on 15 or more combinations of address and port: no answer, refused or blocked by ICMP. The ports that did open during the scan are listed. Failures that come half an hour or more before or after the scan are not part of it.
 also: A vulnerability scanner or an inventory that belongs to the company.
 
 PT-SEC-003 scan-host
-how: Attempts of one client fail on 15 or more hosts, on at most three ports. Or it pings 30 or more hosts, up to four times each, with no reply.
+how: Attempts of one client fail on 15 or more hosts, on at most three ports. Or it pings 30 or more hosts, up to four times each, with no reply. Failures that come half an hour or more before or after the scan are not part of it. Only what the client opened during the scan, on the ports it was trying, is shown as reached.
 also: Monitoring that tests hosts that are off.
 
 PT-SEC-004 scan-flag
@@ -828,7 +840,7 @@ how: Connections to one port that never complete, from 20 or more sources or 100
 also: A server that is down while many clients insist, or a busy moment.
 
 PT-SEC-006 brute
-how: Ten or more connections from one client to the same SSH, RDP, Telnet, FTP or VNC server, each one shorter than 15 s and smaller than 20 kB.
+how: Ten or more connections in half an hour from one client to the same SSH, RDP, Telnet, FTP or VNC server, each one shorter than 15 s and smaller than 20 kB.
 also: Backup, automation and monitoring by SSH open many short sessions with success.
 
 PT-SEC-007 beacon
@@ -837,7 +849,7 @@ also: Updaters, antivirus, monitoring agents and chat programs call home at an e
 when: Capture at least eight intervals. For a call every 30 minutes, that is four hours.
 
 PT-SEC-008 dns-tun
-how: Thirty or more different names under the same domain, each with 25 or more characters before it.
+how: Thirty or more different names under the same domain, each with 25 or more characters before it, that hardly repeat a piece of four characters. Names made by people or by a system, such as the reverse of IPv6 addresses and the services of Kubernetes, repeat many.
 also: CDNs, antivirus and reputation services that carry data in the name.
 
 PT-SEC-009 dns-dga
@@ -845,11 +857,11 @@ how: One client gets NXDOMAIN for 20 or more domains with names that look random
 also: Browsers and some network tests ask for random names. Look at how many domains and for how long.
 
 PT-SEC-010 icmp-tun
-how: Twenty or more pings to an external address, with more than 200 bytes of content.
-also: A person who tests the MTU with large pings, or monitoring.
+how: Twenty or more pings to an external address, with more than 200 bytes of content that changes from one to the next, or that comes back different. When the capture did not keep the content, the size is all there is.
+also: A tool of monitoring that fills its pings with random data.
 
 PT-SEC-011 exfil
-how: 10 MB or more sent from an internal host to one external name or address, counting once what was sent again, and at least 20 times more than what came back. Backups do the same. As a note, it also takes 10 MB in 12 or more uploads of less than 2 MB each, for an hour or longer, and 20 MB sent in one hour to five or more services, with none of them taking more than 70%. In both, at least five times more goes out than comes back.
+how: 10 MB or more sent from an internal host to one external name or address, counting once what was sent again, and at least 20 times more than what came back. Backups do the same. As a note, it also takes 10 MB in 12 or more uploads of less than 2 MB each, for an hour or longer, and 20 MB sent in one hour to five or more services, with none of them taking more than 70%. In both, at least five times more goes out than comes back. Uploads over QUIC count too, and so do the machines of the capture that use public addresses.
 also: Backup in the cloud, a video call or a large file sent to a customer.
 
 PT-SEC-012 lateral
@@ -1154,7 +1166,7 @@ also: Nothing is wrong in the network. The copies are not counted as loss.
 when: Any capture. This one judges the file, not the network.
 
 PT-CAP-004 cap-lost
-how: One side confirms data that is not in the file, five or more times and in more than 0.2% of the packets. So the network delivered it and the capture lost it. It also says when nothing was recorded for 5 seconds or more, while two or more connections went on: their numbers jump from one side of the stretch to the other.
+how: One side confirms data that is not in the file: enough to fill five or more packets, and more than 0.2% of the packets of the file. So the network delivered it and the capture lost it. It also says when nothing was recorded for 5 seconds or more, while two or more connections went on: their numbers jump from one side of the stretch to the other.
 when: Any capture. This one judges the file, not the network.
 
 PT-CAP-005 cap-cut

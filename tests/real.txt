@@ -20,7 +20,7 @@ zeek | testing/btest/Traces/http/http-non-printable-characters.pcap | http-404 |
 zeek | testing/btest/Traces/dhcp/dhcp.pcap | dhcp-nak dhcp-dec | a15895ce48c79cd71b56953d08bfd0924d9bca1585a83609a7f1b8105a63d65e | dhcp.option.dhcp == 6: 1, == 4: 1
 zeek | testing/btest/Traces/sip/wireshark.pcap | sip-err | 4e819dcceae793b109c6c55c5bfe0db4652deb2e2255b13621cf99e16f186869 | sip.Status-Code >= 400: 23
 zeek | testing/btest/Traces/communityid/icmp6.pcap | route-trace + icmp-port | 37a29ca1aa6eb5d404f864b824f8fa73b35322c0cad6a7c9d4926b7bbccb0d19 | icmpv6.type == 3: 9 + icmpv6.type == 1 && icmpv6.code == 4
-zeek | testing/btest/Traces/erspan.pcap | ip-frag | 50a9b13a1b14f0d59b98c10381c0287c0a67449119df4cedf104d28c29647d46 | ip.flags.mf == 1 || ip.frag_offset > 0: 55
+zeek | testing/btest/Traces/erspan.pcap | ip-frag + dns-fail dns-nx llmnr ntlm wpad app-slow | 50a9b13a1b14f0d59b98c10381c0287c0a67449119df4cedf104d28c29647d46 | ip.flags.mf == 1 || ip.frag_offset > 0: 55 + inside ERSPAN: dns.flags.rcode == 2: 3, == 3: 2; llmnr: 4, all for the name wpad; ntlmssp; 53 s for the answer of frame 105
 zeek | testing/btest/Traces/tls/tls13draft16-ff52.a01.pcap | tls-cert | 05371d5bfcdfe10812b3b35995f1b5c66bb7f060074618f5383194476fc65376 | tls.alert_message.level == 2: 1
 zeek | testing/btest/Traces/tls/certificate-request-failed.pcap | tls-hs | 347a2b10aa592dc91a229e0196793adcf6401eb7b65204b95308bc872fdc866a | tls.alert_message: 1
 zeek | testing/btest/Traces/smb/tree-id-reuse.pcap | tcp-kadead | 493b45f3a4e44bd014423eba8a104417729e834e058fd3759d0c1a249d759d3f | tcp.analysis.keep_alive: 9

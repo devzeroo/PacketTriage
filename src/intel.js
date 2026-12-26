@@ -66,6 +66,8 @@ T1505.003|Server Software Component: Web Shell|persistence`.split('\n').map(l=>{
   const isGroup=ip=>/^(22[4-9]|23\d)\./.test(ip)||/\.255$/.test(ip)||/^ff/i.test(ip)&&ip.includes(':');
   const isHost=ip=>!!ip&&ip!=='?'&&ip!=='::'&&!ip.startsWith('0.')&&!isGroup(ip)&&(ip.includes('.')||ip.includes(':')&&!/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/i.test(ip));
   // the part of a name that is registered, and what comes before it
+  // data written as names hardly repeats a piece. Names made by people or by a system do, such as the ones of machines, of services and of the reverse of an address
+  const coded=l=>{ const g=new Set(), n=Math.min(40,l.length); let all=0; for(let i=0;i<n;i++){ const s=l[Math.floor(i*l.length/n)]; for(let k=0;k+4<=s.length;k++){ g.add(s.slice(k,k+4)); all++; } } return g.size>=all*.5; };
   const splitName=q=>{ const s=q.split('.'), k=/^(com|net|org|gov|edu|jus|leg|mil|co|ac|or|ne|go)$/.test(s[s.length-2]||'')&&s.length>2&&s[s.length-1].length===2?3:2; return [s.slice(-k).join('.'),s.slice(0,-k).join('.')]; };
   /** a registered name that reads like the output of a generator: long, with few vowels or with digits */
   const madeUp=base=>{ const l=base.split('.')[0], v=(l.match(/[aeiou]/g)||[]).length; return l.length>=8&&(v/l.length<.3||/\d/.test(l)); };
@@ -210,11 +212,11 @@ vxlan-mtu > mtu-hole mtu-icmp ip-frag pod-none tls-mute tcp-stuck tcp-loss : any
 vni-mix > pod-none : any
 pod-none > tcp-timeout tcp-host udp-none dns-none k8s-dns grpc-down : conv host
 v6-frag > dns-none udp-none dns-trunc : conv host
-dns-none dns-fail dns-refused dns-slow k8s-dns > app-slow app-none http-timeout http-gw http-503 http-500 grpc-down v6-fallback : dep
+dns-none dns-fail dns-refused dns-slow k8s-dns > app-slow app-none app-empty greet-slow http-timeout http-gw http-503 http-500 grpc-down v6-fallback : dep
 dns-search > dns-nx : conv client
-tcp-refused tcp-timeout tcp-host tcp-interm tcp-synretry tcp-stuck > http-gw http-503 http-500 http-timeout grpc-down app-slow app-none kafka-broker : dep
+tcp-refused tcp-timeout tcp-host tcp-interm tcp-synretry tcp-stuck > http-gw http-503 http-500 http-timeout grpc-down app-slow app-none app-empty http-cut kafka-broker : dep
 icmp-filter icmp-unreach > http-gw http-503 http-500 http-timeout grpc-down app-slow app-none : dep
-db-auth db-full db-dead db-lock db-ro db-list db-slow db-err > http-gw http-503 http-500 http-timeout app-slow app-none grpc-down grpc-err : dep
+db-auth db-full db-dead db-lock db-ro db-list db-slow db-err > http-gw http-503 http-500 http-timeout app-slow app-none app-empty http-cut grpc-down grpc-err : dep
 db-lock > db-slow app-slow : conv host
 db-slow > app-slow : conv
 ldap-auth krb-pass krb-err krb-skew krb-spn > http-auth http-500 http-gw smb-logon : dep client

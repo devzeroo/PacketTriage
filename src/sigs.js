@@ -36,6 +36,9 @@ mss-low 3 mtu info tcp 2 mtu event
 ip-frag 3 mtu info ip 3 mtu perf
 app-slow 5 web warn tcpdata 3 slow perf
 app-none 5 web warn tcpdata 2 slow fault
+app-empty 5 web warn tcpdata 3 reset fault
+http-cut 5 web warn http 3 reset fault
+greet-slow 5 web info tcpdata 3 slow perf
 http-500 5 web warn http 3 apperr fault
 http-gw 5 web crit http 3 apperr fault
 http-503 5 web crit http 3 apperr fault

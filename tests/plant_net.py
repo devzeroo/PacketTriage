@@ -436,3 +436,59 @@ for k in range(12):
 f.close(); case('tcp-loss--waits-for-the-timer')
 # another protocol on a port that firewalls let through
 conv(1,443,[(1,b'SSH-2.0-OpenSSH_9.6\r\n'),(0,b'SSH-2.0-OpenSSH_9.6\r\n')]+[(k%2,pad(300)) for k in range(6)],s=E1); case('ssh-odd--on-the-port-of-https')
+
+# ---- what was silent before: an empty reply, a reply that stops halfway and a server that takes long to greet ----
+GET=b'GET /report.pdf HTTP/1.1\r\nHost: app.example.local\r\n\r\n'
+def shut(f,w): f.raw(w,'FA'); f.q[w]+=1; f.t+=.001; f.raw(1-w,'FA'); f.q[1-w]+=1; f.t+=.004; f.raw(w,'A')
+def empty(w):
+    for k in range(3): f=Tcp(1+k,C,S,8082).open(); f.send(0,GET); f.t+=.02; f.raw(1,'A'); f.t+=.01; shut(f,w)
+empty(1); case('app-empty'); empty(0); near('app-empty--the-client-leaves-first')
+def part(got,wait,end,all_=200000,q=GET,go=1): # got: bytes that arrive. end: who leaves
+    f=Tcp(1,C,S,8083).open(); f.send(0,q); f.t+=.02; x=b'HTTP/1.1 200 OK\r\nContent-Type: application/pdf\r\nContent-Length: %d\r\n\r\n'%all_+b'%PDF-1.7\n'+b'.'*max(0,got-9)*go
+    for i in range(0,len(x),1448): f.send(1,x[i:i+1448]); f.t+=.0004; f.ackit(0)
+    f.t+=wait
+    if end=='rst': f.raw(0,'RA')
+    else: shut(f,end)
+part(60000,.01,1); case('http-cut'); part(60000,20,'rst'); case('http-cut--the-data-stops')
+part(60000,.01,'rst'); near('http-cut--the-person-cancels'); part(200000,.01,1); near('http-cut--all-of-it'); part(0,.01,1,q=GET.replace(b'GET',b'HEAD'),go=0); near('http-cut+app-empty--only-the-headers-were-asked')
+def greet(wait,port=25,say=1):
+    for k in range(2):
+        f=Tcp(1+k*12,C,S,port).open(); f.t+=wait
+        if say:
+            f.send(1,b'220 mail.example.local ESMTP\r\n'); f.t+=.001; f.ackit(0)
+            for q,a in((b'EHLO pc\r\n',b'250 mail.example.local\r\n'),(b'QUIT\r\n',b'221 Bye\r\n')): f.send(0,q); f.t+=.01; f.send(1,a); f.t+=.001; f.ackit(0)
+        f.close()
+greet(3); case('greet-slow'); greet(8,3306,0); case('greet-slow--it-never-comes'); greet(1); near('greet-slow--within-a-second'); greet(.01,22,0); near('greet-slow--a-probe-that-only-opens')
+# ---- inside other packets, and uploads that were not counted ----
+def tun(f):
+    x=Tcp(1,C,S,81); x.raw(0,'S'); x.q[0]+=1; x.t+=.002; x.raw(1,'RA',seq=0); web(2,'/a',500)
+    gen.OUT[:]=[(t,bytes(y),len(y)) for t,y in((t,f(Ether(b))) for t,b,_ in gen.OUT)]
+T1,T2='172.16.0.1','172.16.0.2'; tun(lambda p:ip(T1,T2)/GRE()/p[IP]); case('tcp-refused--inside-gre'); tun(lambda p:ip(T1,T2)/GRE(proto=0x6558,key_present=1,key=7)/p); case('tcp-refused--inside-gre-with-a-key')
+tun(lambda p:ip(T1,T2)/GRE(proto=0x88be,seqnum_present=1,seqence_number=1)/Raw(struct.pack('>HHI',0x1001,5,0))/p); case('tcp-refused--inside-erspan'); tun(lambda p:ip(T1,T2)/GRE(proto=0x22eb,seqnum_present=1,seqence_number=1)/Raw(struct.pack('>HHIHH',0x2001,5,9,0,0))/p); case('tcp-refused--inside-erspan-iii'); tun(lambda p:ip(T1,T2)/p[IP]); case('tcp-refused--ip-inside-ip')
+for k in range(9000): udp(1+k*.002,C,E2,50443,443,b'\x43'+b'q'*1199)
+for k in range(300): udp(1.01+k*.06,E2,C,443,50443,b'\x43'+b'a'*30)
+case('exfil--over-quic',snap=120)
+def far(a,ct,st,n=170,d='203.0.113.99'):
+    f=Tcp(1,a,d,443,.02,cttl=ct,sttl=st).open(); f.send(0,hello('files.example.net')); f.t+=.02; f.send(1,shello()); f.t+=.001; f.ackit(0)
+    for _ in range(n): f.send(0,b'\x17\3\3'+b'q'*61000); f.t+=.02; f.ackit(1)
+    f.close()
+far('198.51.100.40',64,52); case('exfil--public-addresses-inside',snap=160); far('198.51.100.40',55,52); near('exfil--between-two-others',snap=160); far('198.51.100.40',64,52,d='198.51.7.9'); near('exfil--between-two-of-the-house',snap=160)
+# ---- what the mirror lost in a row, and what only arrived out of order ----
+def flow(n,drop=(),swap=()):
+    f=Tcp(1,C,S,8084,.002).open(); f.send(0,GET); f.t+=.01; mark=len(gen.OUT)
+    for k in range(n): f.send(1,b'\x17\3\3'+b'z'*1400); f.t+=.0004; k%2 and f.ackit(0)
+    f.close(); gen.OUT[:]=[x for i,x in enumerate(gen.OUT) if not any(a<=i-mark<b for a,b in drop)]
+    for i in swap: a,b=gen.OUT[mark+i],gen.OUT[mark+i+2]; gen.OUT[mark+i],gen.OUT[mark+i+2]=(b[0],a[1],a[2]),(a[0],b[1],b[2])
+flow(900,[(100+k*150,125+k*150) for k in range(7)]); case('cap-lost--a-few-long-bursts'); flow(900,swap=range(60,1200,30)); near('cap-lost+tcp-loss--two-queues-of-one-card')
+# ---- what looked like an attack and is not ----
+for k in range(45): dns(1+k*.3,C,'192.168.10.2','.'.join('%032x'%(0xfd000db8<<96|k*0x9e3779b97f4a7c15&(1<<64)-1))[::-1]+'.ip6.arpa',rc=3)
+near('dns-tun--reverse-of-ipv6'); [dns(1+k*.3,C,'192.168.10.2','service-%s-%02d.production-eu.svc.cluster.local'%(('orders','stock','billing','search')[k%4],k),'10.96.3.%d'%k) for k in range(40)]; near('dns-tun--services-of-kubernetes')
+for k in range(30): x=bytes(range(16,256))*6; put(1+k*.5,ip(C,E1)/ICMP(type=8,id=9,seq=k)/Raw(x)); put(1.03+k*.5,ip(E1,C)/ICMP(type=0,id=9,seq=k)/Raw(x))
+near('icmp-tun--mtu-test')
+for k in range(12): f=Tcp(1+k*3600,C,S,22).open(); f.send(1,b'SSH-2.0-y\r\n'); f.t+=.01; f.req(b'SSH-2.0-x\r\n',pad(300)); f.req(pad(300),pad(200)); f.close()
+near('brute--one-every-hour',fin=12*3600)
+def six(m,t): # two names of one address, the IPv6 without an answer, and who opens the IPv4
+    for k,(ty,a) in enumerate((('AAAA','2001:db8:9::1'),('A',S))): put(1+k*.1,ip(C,'192.168.10.2')/UDP(sport=51000,dport=53)/DNS(id=70+k,rd=1,qd=DNSQR(qname='two.example.com',qtype=ty))); put(1.01+k*.1,ip('192.168.10.2',C)/UDP(sport=53,dport=51000)/DNS(id=70+k,qr=1,qd=DNSQR(qname='two.example.com',qtype=ty),an=DNSRR(rrname='two.example.com',type=ty,rdata=a)))
+    for d in(0,1,3): put(1.2+d,Ether(src=mac(C),dst=gen.GW)/IPv6(src='2001:db8::10',dst='2001:db8:9::1')/TCP(sport=50500,dport=443,flags='S',seq=5,options=OPT))
+    f=Tcp(t,m,S,443).open(); f.req(pad(200),pad(300)); f.close()
+six('192.168.10.22',4.5); near('v6-fallback--another-machine-opened-it'); six(C,400); near('v6-fallback--much-later',fin=430); six(C,4.5); case('v6-fallback--same-mac')

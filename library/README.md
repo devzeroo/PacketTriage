@@ -2,7 +2,7 @@
 
 # Library of detections
 
-Everything PacketTriage knows how to find: 323 detections of 19 types. Each one has a permanent code, how it works, a sample to try and what to expect. The same library is on the site, with search: [packettriage.com/library.html](https://packettriage.com/library.html).
+Everything PacketTriage knows how to find: 326 detections of 19 types. Each one has a permanent code, how it works, a sample to try and what to expect. The same library is on the site, with search: [packettriage.com/library.html](https://packettriage.com/library.html).
 
 It follows the main branch, which is what runs on [the site](https://packettriage.com/app/). A release can have fewer detections.
 
@@ -13,7 +13,7 @@ It follows the main branch, which is what runs on [the site](https://packettriag
 | [**TCP**](TCP.md) | [TCP connection](TCP.md) | 17 | Connections that do not open, are refused, or fall. |
 | [**PRF**](PRF.md) | [TCP performance](PRF.md) | 10 | Connections that work, but slowly: loss, delay and full receivers. |
 | [**MTU**](MTU.md) | [Packet size (MTU)](MTU.md) | 5 | Packets that are larger than the path accepts. |
-| [**WEB**](WEB.md) | [Web and API](WEB.md) | 25 | HTTP/1.1, HTTP/2, HTTP/3, WebSocket and proxies: errors, delays and refusals. |
+| [**WEB**](WEB.md) | [Web and API](WEB.md) | 28 | HTTP/1.1, HTTP/2, HTTP/3, WebSocket and proxies: errors, delays and refusals. |
 | [**DBS**](DBS.md) | [Databases](DBS.md) | 8 | What the database answers when it cannot serve: login, limits, locks and slow queries. |
 | [**IDN**](IDN.md) | [Identity and login](IDN.md) | 14 | LDAP, Kerberos, RADIUS, TACACS+, 802.1X, RDP and SSH: who cannot get in, and why. |
 | [**FIL**](FIL.md) | [Files and storage](FIL.md) | 12 | SMB, NFS, iSCSI, FTP and TFTP. |
@@ -42,8 +42,8 @@ It follows the main branch, which is what runs on [the site](https://packettriag
 
 | Type of finding | What it says | Detections |
 |---|---|---:|
-| **Operational fault** | Something does not work. | 164 |
-| **Performance anomaly** | It works, but slowly or with waste. | 24 |
+| **Operational fault** | Something does not work. | 166 |
+| **Performance anomaly** | It works, but slowly or with waste. | 25 |
 | **Correlated hypothesis** | A conclusion that joins several signs. None of them proves it alone. | 5 |
 | **Suspicious behavior** | It resembles an attack or misuse. The packets do not show the purpose. | 51 |
 | **Security exposure** | A door that is open or weak. It does not say that anyone used it. | 30 |

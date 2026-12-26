@@ -140,7 +140,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 **Looks for.** ACK of data that is not in the file.
 
-**How it works.** One side confirms data that is not in the file, five or more times and in more than 0.2% of the packets. So the network delivered it and the capture lost it. It also says when nothing was recorded for 5 seconds or more, while two or more connections went on: their numbers jump from one side of the stretch to the other.
+**How it works.** One side confirms data that is not in the file: enough to fill five or more packets, and more than 0.2% of the packets of the file. So the network delivered it and the capture lost it. It also says when nothing was recorded for 5 seconds or more, while two or more connections went on: their numbers jump from one side of the stretch to the other.
 
 **Sampling.** Download [PT-CAP-004.pcap.gz](samples/PT-CAP-004.pcap.gz?raw=true) (92 packets, 6.2 kB) and open it in PacketTriage or Wireshark. To make your own: anywhere. It judges the file, not the network. Any capture. This one judges the file, not the network.
 
@@ -150,7 +150,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 **What to expect.** With the sample, PacketTriage says:
 
-> **The capture itself lost packets** 10 confirmations of data missing from the file.
+> **The capture itself lost packets** The other side confirmed the data of about 10 packets that the file does not have.
 
 - The tests also have a healthy look-alike, on which it must stay quiet.
 

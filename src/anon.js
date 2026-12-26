@@ -69,7 +69,11 @@
         else if(!v&&![0,8].includes(t)) z.fill(0,o+4,o+8); fix(o+2); }
       else if(pn===89&&o+24<=e){ cp(o,4); m4(o+4); cp(o+8,4); if(b[o+1]===1&&o+44<=e) cp(o+24,16); }
       else if(pn===112&&o+8<=e){ cp(o,o+8<=e?6:4); if(!v6) for(let i=0;i<b[o+3]&&o+12+i*4<=e;i++) m4(o+8+i*4); }
-      else if(pn===50&&o+8<=e) cp(o,8); }
+      else if(pn===50&&o+8<=e) cp(o,8);
+      // tunnels: what goes inside is a packet like the others, and hides the same way. The checksum of GRE is made again
+      else if(pn===47&&o+4<=e&&part!==2&&!(b[o+1]&7)&&!(b[o]&0x40)){ const g=b[o], t=u16(b,o+2); let d=o+4+(g&0x80?4:0)+(g&0x20?4:0)+(g&0x10?4:0); if(t===0x88be&&g&0x10) d+=8; else if(t===0x22eb&&d+12<=e) d+=b[d+11]&1?20:12; cp(o,Math.min(d,e)-o); if(d<e){ if(t===0x6558||t===0x88be||t===0x22eb) ether(d); else ety(d,t); } if(g&0x80&&o+8<=e){ w16(z,o+4,0); if(!part&&o+len<=end) w16(z,o+4,65535-sum(z,o,len)); } }
+      else if((pn===4||pn===41)&&o+20<=e&&part!==2) ip(o);
+      else if(pn===51&&o+12<=e){ const h=(b[o+1]+2)*4; cp(o,12); if(o+h<e){ z.fill(1,o+12,o+h); l4x(b[o],o+h,e,io,v6,len-h,part); } } }
     // TLS records follow each other across packets: the place of the next one has to be known
     function stream2(o,e,sp,dp,seq,len,key){ const s=st.get(key), one=(p)=>{ let left=0; while(p<e){ if(p+5>e||b[p]<20||b[p]>24||b[p+1]!==3||b[p+2]>4) return -1; const l=u16(b,p+3); if(l>18432) return -1; tls(p,Math.min(e,p+5+l),l); p+=5+l; if(p>e) left=p-e; } return left; };
       if(st.size>50000) st.clear();

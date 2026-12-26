@@ -133,6 +133,7 @@ function incOne(e){
   return `<li class="${e.high?'fail':'warn'} open" data-inc="${e.id}">${head}<div class="isp"><section class="iln"><h4>${esc(tr('is.what'))}</h4><ol>${line}</ol></section><div class="isd">
 ${sect('is.need',`<ul class="ind">${s.needs.map(n=>{ const t=Report.needOf(n); return `<li class="${n.st}"><b>${esc(t.name)}</b><small>${esc(t.state)}${t.plus?' · '+esc(t.plus):''}</small>${t.why.length?`<small>${esc(t.why.join(' '))}</small>`:''}</li>`; }).join('')}</ul>`)}
 ${sect('is.first',`<ul class="ifs">${Report.firstOf(R,e).map(f=>`<li>${rich(esc(f.x))}<small>${esc(f.t)}</small></li>`).join('')}</ul>`)}
+${e.also?sect('is.also',`<ul>${e.also.map(a=>`<li>${esc(tr('ic.s.'+a.sc))}<small>${a.ids.map(d=>`<button class="lk" data-dx="${d}">${esc(ttl(d))}</button>`).join('; ')}</small></li>`).join('')}</ul><p class="mut">${esc(tr('is.alsod'))}</p>`):''}
 ${sect('ic.alt',`<ul>${e.alt.map(k=>`<li>${esc(Report.big(tr('ic.a.'+k)))}<small>${esc(tr('is.check'))} ${esc(tr('is.c.'+k))}</small></li>`).join('')}</ul>`)}
 ${sect('is.hosts',`<ul class="iho"><li>${ipl(e.ip)}<small>${esc(tr('is.r.me'))}</small></li>${s.hosts.map(h=>`<li>${ipl(h.ip)}${h.nm?` <span class="mut">${esc(h.nm)}</span>`:''}<small>${esc(tr('is.r.'+h.r))}</small></li>`).join('')}</ul>${s.more?`<p class="mut">${esc(tr('is.hmore',{n:s.more}))}</p>`:''}`)}
 ${sect('ic.lim',`<p>${esc(Report.incLim(e))}.</p>`)}</div></div>

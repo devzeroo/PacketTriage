@@ -11,7 +11,7 @@
 [![CI](https://github.com/devzeroo/PacketTriage/actions/workflows/ci.yml/badge.svg)](https://github.com/devzeroo/PacketTriage/actions/workflows/ci.yml)
 [![Status](https://img.shields.io/badge/status-beta-F59E0B?style=flat-square)](#read-this-first)
 [![License](https://img.shields.io/badge/license-AGPL%203.0-0891B2?style=flat-square)](LICENSE)
-[![Signatures](https://img.shields.io/badge/signatures-323-31C277?style=flat-square)](#what-it-finds)
+[![Signatures](https://img.shields.io/badge/signatures-326-31C277?style=flat-square)](#what-it-finds)
 [![Languages](https://img.shields.io/badge/UI-English%20%C2%B7%20Portugu%C3%AAs%20%C2%B7%20Espa%C3%B1ol-8B5CF6?style=flat-square)](#add-or-fix-a-translation)
 [![No upload](https://img.shields.io/badge/your%20capture-never%20uploaded-3F63F0?style=flat-square)](#your-capture-stays-with-you)
 
@@ -123,7 +123,7 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
     <td width="50%"><img src="docs/media/reports.png" alt="Reports tab"></td>
   </tr>
   <tr>
-    <td><b>323 signatures.</b> What matched comes first, by severity. What did not occur, what was evaluated only in part and what could not be evaluated is one click away. Each one also says [what kind of finding it is](#types-of-finding).</td>
+    <td><b>326 signatures.</b> What matched comes first, by severity. What did not occur, what was evaluated only in part and what could not be evaluated is one click away. Each one also says [what kind of finding it is](#types-of-finding).</td>
     <td><b>Evidence you can trace.</b> What the capture lets you conclude, SHA-256, case data, notes, and reports in HTML, PDF, JSON, Markdown and CSV.</td>
   </tr>
   <tr>
@@ -198,14 +198,14 @@ The [releases](https://github.com/devzeroo/PacketTriage/releases) also bring thi
 
 ## What it finds
 
-323 signatures in 19 groups. The **[library of detections](library/README.md)** has all of them, each with a permanent code, how it works, a sample to download and what to expect. A few from each group:
+326 signatures in 19 groups. The **[library of detections](library/README.md)** has all of them, each with a permanent code, how it works, a sample to download and what to expect. A few from each group:
 
 | Group | | Examples |
 |---|---:|---|
 | **[TCP connection](library/TCP.md)** | 17 | Port does not answer, connection refused, session dies after being idle, RST not sent by the server, a reset that says why, a server behind DSR that answers with its own address |
 | **[TCP performance](library/PRF.md)** | 10 | Retransmissions and packet loss, receiver is full, receive window that shrinks, high or unstable latency |
 | **[Packet size (MTU)](library/MTU.md)** | 5 | Packet larger than the path allows, MTU black hole |
-| **[Web and API](library/WEB.md)** | 25 | HTTP 4xx and 5xx, slow replies, redirect loops, CORS, WebSocket, proxy, page of a firewall in place of the answer, HTTP/2 and QUIC |
+| **[Web and API](library/WEB.md)** | 28 | HTTP 4xx and 5xx, slow replies, a server that hangs up without a reply, a download that stops halfway, redirect loops, CORS, WebSocket, proxy, page of a firewall in place of the answer, HTTP/2 and QUIC |
 | **[Databases](library/DBS.md)** | 8 | Login refused, out of connections, deadlock, lock timeout, read-only (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Redis) |
 | **[Identity and login](library/IDN.md)** | 14 | A server that does not find the domain controller, LDAP, Kerberos clock and SPN, RADIUS, TACACS+, 802.1X, RDP negotiation, SSH that does not agree on the algorithms |
 | **[Files and storage](library/FIL.md)** | 12 | SMB, NFS and its mount, iSCSI, FTP, TFTP |
@@ -244,7 +244,7 @@ Below it, **performance**: round trip, connection setup, first byte and DNS at P
 
 - **Assets.** Every host that spoke, with name, card maker, likely system and role, services that answered, volume and findings. The guess of the system shows its signs and how strong they are.
 - **Hosts to investigate.** A careful intruder stays below every limit. Weak signs that mean little alone, such as uneven calls to a destination nobody else uses, a service account on a personal computer, a first remote control of a server, or a large read followed by an upload, are added up for each host, with the steps of an attack they resemble.
-- **Correlated incidents.** Signs of one host, close in time, that together resemble a known story: a login that worked and what followed, files collected and sent outside, files changed in bulk, an attacked server that calls outside. Each one opens in its own screen: what happened and whether the order is proven, the packets, what the story asks for and what was not seen, the machines involved, what to check first, and what else it can be, with a way to check. You can record your own decision, which goes to the reports apart from what the packets show. Each packet it cites says whether it shows the fact, is one of many examples or is only context, and a clock that jumped or a damaged file lowers the confidence. Signs that describe the same event count once. It is a hypothesis to check, never a verdict, and it does not change the findings.
+- **Correlated incidents.** Signs of one host, close in time, that together resemble a known story: a login that worked and what followed, files collected and sent outside, files changed in bulk, an attacked server that calls outside. Each one opens in its own screen: what happened and whether the order is proven, the packets, what the story asks for and what was not seen, the machines involved, what to check first, and what else it can be, with a way to check. When the same signs fit a second story, that one is named too. You can record your own decision, which goes to the reports apart from what the packets show. Each packet it cites says whether it shows the fact, is one of many examples or is only context, and a clock that jumped or a damaged file lowers the confidence. Signs that describe the same event count once. It is a hypothesis to check, never a verdict, and it does not change the findings.
 - **Quality of the evidence.** What this capture lets you conclude, and what it does not, in seven points: the file, missing packets, the time, whether both sides were captured, readable content, TCP content put together, and origin. Each one says why. It is not a grade, and it does not say that the file is authentic. A signature that could see only part of its traffic is marked **In part**, so "nothing found" is not read as "nothing happened".
 - **Security and timeline.** Security events in order, with the evidence, the Wireshark filter and the MITRE ATT&CK techniques the behavior resembles. Add bookmarks and notes.
 - **Indicators.** Paste a list or open a CSV, JSON or STIX 2.1 file. Addresses, networks, domains, URLs and JA3 or JA4 fingerprints are compared inside the browser. The list never leaves it either.
@@ -432,7 +432,7 @@ flowchart LR
   A[pcap, pcapng, gz<br>or tcpdump text] --> B[decode.js<br>packets and protocols]
   B --> S[stream.js<br>TCP streams put back in order]
   S --> C[analyze.js<br>conversations and TCP state]
-  C --> D[323 signatures<br>data only]
+  C --> D[326 signatures<br>data only]
   D --> E[catalog<br>en · pt · es]
   C --> I[intel.js<br>assets, root cause, hunting]
   C --> M[graph.js, geo.js<br>investigation graph, map]
@@ -498,6 +498,7 @@ node tools/library.js --check   # the library of detections agrees with the app 
 node tests/intel.js        # assets, performance, root cause, hunting and indicators
 node tests/causes.js       # why each root cause was chosen, ties, causes ruled out and where to capture next
 node tests/trust.js        # what the app may say: copies, coincidences, commands, passwords and half captures
+node tests/detections.js   # what belongs to a scan, delay between two points, what the capture lost, tunnels, and incidents that fit two stories
 node tests/incidents.js    # correlated incidents: which signs make a story and which do not
 node tests/quality.js      # quality of the evidence, and what is evaluated only in part
 node tests/readers.js      # packets, export, anonymizer, validation, two points, rules and logs
@@ -521,9 +522,9 @@ node tests/screens.js                         # graph and map in a browser (need
 ```
 
 - **Faults:** every signature fires on its own capture, a clean capture raises no alarm, the three languages carry the same parameters, and the examples still tell the same story.
-- **Near misses:** 256 healthy captures that look almost like the fault, such as a backup inside the network or a user browsing, for 275 of the signatures.
+- **Near misses:** 271 healthy captures that look almost like the fault, such as a backup inside the network or a user browsing, for 279 of the signatures.
 - **Streams:** each capture is rewritten in five ways, and the diagnosis of the application must not change.
-- **Real captures:** 62 files from the public test suites of Zeek, tcpdump, Wireshark and nDPI, pinned by commit and SHA-256. The expected result of each one was confirmed with `tshark`. They are downloaded, not redistributed here.
+- **Real captures:** 62 files from the public test suites of Zeek, tcpdump, Wireshark and nDPI, pinned by commit and SHA-256. Everything reported in each one was confirmed with `tshark`, and anything new fails the test. They are downloaded, not redistributed here.
 
 During development, addresses, ports and TCP payload lengths were also compared with `tshark`, packet by packet, on 45 public captures.
 
@@ -562,6 +563,8 @@ All text lives in `src/catalog/`, `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.
 **I am learning. Can it teach?** Every finding comes with an explanation for beginners.
 
 **Can it watch the network live?** No. During an ongoing incident, capture for a few minutes and open the file. Repeat as needed.
+
+**Does it look inside tunnels?** Yes, when they are not encrypted: VXLAN, Geneve, GRE, IP inside IP, 6in4, the header of IPsec AH, and ERSPAN, which is how Cisco sends a mirror port to another network. The conversation inside is analyzed like any other. IPsec ESP and WireGuard stay closed.
 
 **Will it catch every C2 channel or DNS tunnel?** No. Beaconing with a lot of jitter, a single long-lived connection, DNS over HTTPS and very slow tunnels can go unnoticed.
 

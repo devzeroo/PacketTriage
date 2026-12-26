@@ -13,7 +13,7 @@
   // where another capture helps: both ends of the path, the server, the server and what it asks for, the machine itself, the segment, or nowhere because the answer is already in the packets
   const WHERE={}; for(const [k,l] of Object.entries({both:'tcp-loss tcp-stuck tcp-ooo tcp-spur tcp-interm tcp-synretry tcp-idle tcp-kadead tcp-win-shrink rtt-high rtt-jit mtu-hole mtu-icmp vxlan-mtu mss-low ping-dead ping-loss voip-loss voip-oneway voip-jit esp-oneway v6-frag ip-frag ip-ecn dsr-src dsr-arp',
     server:'tcp-timeout tcp-host tcp-half tcp-empty app-none udp-none dns-none dns-refused quic-none nfs-none ike-none dc-none tls-mute tcp-reuse lb-probe icmp-port',
-    back:'app-slow http-gw http-500 http-503 http-timeout grpc-down grpc-err db-slow db-lock dns-slow dns-fail kafka-err tcp-backlog h2-goaway',rst:'tcp-refused tcp-reset tls-reset rst-why',host:'tcp-zero tcp-nows tcp-dack'})) for(const s of l.split(' ')) WHERE[s]=k;
+    back:'app-slow app-empty http-cut greet-slow http-gw http-500 http-503 http-timeout grpc-down grpc-err db-slow db-lock dns-slow dns-fail kafka-err tcp-backlog h2-goaway',rst:'tcp-refused tcp-reset tls-reset rst-why',host:'tcp-zero tcp-nows tcp-dack'})) for(const s of l.split(' ')) WHERE[s]=k;
   const placeOf=s=>WHERE[s]||{1:'seg',2:'none',3:'path',4:'server',5:'none',6:'host'}[SIG[s].step];
 
   // x: what rca() knows. E: every pair that has something in common, the strongest first. up: the one that was chosen for each problem. no: what was ruled out

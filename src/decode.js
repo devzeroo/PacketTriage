@@ -178,8 +178,19 @@ const Engine = (() => {
   /* ---------- link, network and transport ---------- */
   // what travels inside VXLAN or Geneve, with the number of the virtual network and the two ends of the tunnel
   function tunnel(x,pk,vni){ x.vni=vni; x.ts=pk.src; x.td=pk.dst; if(pk.frag) x.tf=1; return x; }
+  // GRE (with IP, a whole frame or MPLS inside), ERSPAN types I, II and III, IP inside IP and the header of AH. DEEP: how many are open, because each one can hold another
+  let DEEP=0;
+  function opened(pk,b,o,end,proto,iplen){
+    if(proto===51&&o+12<=end){ const h=(b[o+1]+2)*4; if(o+h>=end) return null; return l4(pk,b,o+h,end,b[o],iplen-h); }
+    const x={i:pk.i,t:pk.t,len:pk.len,o0:pk.o0}; let p=o, t=proto===4?0x800:proto===41?0x86dd:0;
+    if(proto===47){ if(o+4>end) return null; const f=b[o]; if(b[o+1]&7||f&0x40) return null; t=u16(b,o+2); p+=4+(f&0x80?4:0)+(f&0x20?4:0)+(f&0x10?4:0); if(t===0x88be&&f&0x10) p+=8; else if(t===0x22eb&&p+12<=end) p+=b[p+11]&1?20:12; }
+    if(p+14>=end) return null;
+    if(t===0x6558||t===0x88be||t===0x22eb) eth(x,b,p,end); else if(t===0x800||t===0x86dd||t===0x8847) etype(x,b,p,end,t); else return null;
+    delete x.o0; if(!x.src) return null; if(pk.frag) x.tf=1; x.ts=pk.src; x.td=pk.dst; return x;
+  }
   function l4(pk,b,o,end,proto,iplen){
     pk.pn=proto;
+    if((proto===47||proto===4||proto===41||proto===51)&&DEEP<8){ DEEP++; const x=opened(pk,b,o,end,proto,iplen); DEEP--; if(x) return x; }
     if(proto===6&&o+20<=end){
       pk.proto='TCP'; pk.sp=u16(b,o); pk.dp=u16(b,o+2); pk.seq=u32(b,o+4); pk.ack=u32(b,o+8); pk.fl=b[o+13]&63; pk.win=u16(b,o+14);
       const h=(b[o+12]>>4)*4; pk.pl=Math.max(0,iplen-h);
@@ -192,8 +203,8 @@ const Engine = (() => {
     } else if(proto===17&&o+8<=end){
       pk.proto='UDP'; pk.sp=u16(b,o); pk.dp=u16(b,o+2); pk.pl=Math.max(0,u16(b,o+4)-8);
       const d=o+8;
-      if(pk.dp===4789&&d+22<=end&&(b[d]&8)){ const vni=(b[d+4]<<16)|(b[d+5]<<8)|b[d+6]; const inner={i:pk.i,t:pk.t,len:pk.len}; eth(inner,b,d+8,end); if(inner.src) return tunnel(inner,pk,vni); }
-      if(pk.dp===6081&&d+22<=end&&!(b[d]>>6)){ const h=d+8+(b[d]&63)*4, inner={i:pk.i,t:pk.t,len:pk.len,o0:h}; if(u16(b,d+2)===0x6558) eth(inner,b,h,end); else if(h<end) etype(inner,b,h,end,u16(b,d+2)); delete inner.o0; if(inner.src) return tunnel(inner,pk,(b[d+4]<<16)|(b[d+5]<<8)|b[d+6]); }
+      if(pk.dp===4789&&d+22<=end&&(b[d]&8)){ const vni=(b[d+4]<<16)|(b[d+5]<<8)|b[d+6]; const inner={i:pk.i,t:pk.t,len:pk.len}; if(DEEP<8){ DEEP++; eth(inner,b,d+8,end); DEEP--; } if(inner.src) return tunnel(inner,pk,vni); }
+      if(pk.dp===6081&&d+22<=end&&!(b[d]>>6)){ const h=d+8+(b[d]&63)*4, inner={i:pk.i,t:pk.t,len:pk.len,o0:h}; DEEP++; if(DEEP>8); else if(u16(b,d+2)===0x6558) eth(inner,b,h,end); else if(h<end) etype(inner,b,h,end,u16(b,d+2)); DEEP--; delete inner.o0; if(inner.src) return tunnel(inner,pk,(b[d+4]<<16)|(b[d+5]<<8)|b[d+6]); }
       LD=Math.min(d,end); LE=end;
       if(pk.sp===53||pk.dp===53||pk.sp===5353||pk.sp===5355||pk.dp===5355) pk.app=parseDNS(b,d,end,pk.sp===5353||pk.sp===5355);
       else if(pk.dp===67||pk.dp===68) pk.app=parseDHCP(b,d,end);
@@ -205,7 +216,7 @@ const Engine = (() => {
       else if(d+8<=end) pk.app=parseMisc(pk,b,d,end);
     } else if((proto===1||proto===58)&&o+4<=end){
       pk.proto='ICMP'; const v6=proto===58, t=b[o], c=b[o+1]; const ic={k:'icmp',ty:t,co:c,v6};
-      if(v6?t===128||t===129:t===8||t===0){ if(o+8<=end){ ic.m='echo'; ic.rep=v6?t===129:t===0; ic.id=u16(b,o+4); ic.sq=u16(b,o+6); } }
+      if(v6?t===128||t===129:t===8||t===0){ if(o+8<=end){ ic.m='echo'; ic.rep=v6?t===129:t===0; ic.id=u16(b,o+4); ic.sq=u16(b,o+6); if(iplen>208&&o+56<=end){ let h=0; for(let q=o+24;q<Math.min(end,o+88);q++) h=Math.imul(h^b[q],16777619)+q-o|0; ic.ph=h>>>0; } } }
       else if(v6?t<=3&&t>0:t===3||t===11){
         ic.m=v6?(t===1?'unreach':t===2?'big':'ttl'):(t===11?'ttl':c===4?'big':'unreach');
         ic.txt=ic.m==='ttl'?'i.ttl':ic.m==='big'?'i.frag':v6?({0:'i.net',1:'i.filter',3:'i.host',4:'i.port'}[c]||'i.other'):(UNREACH[c]||'i.other');

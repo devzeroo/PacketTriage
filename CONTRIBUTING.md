@@ -24,6 +24,7 @@ node tests/incidents.js
 node tests/quality.js
 node tests/causes.js
 node tests/trust.js                 # what the app may say, and what it may not
+node tests/detections.js            # scans, two points, losses of the capture, tunnels and incidents with two stories
 node tests/readers.js
 node tests/map.js                   # investigation graph, GeoIP and the sums of the map
 node tests/streams.js
@@ -44,7 +45,7 @@ The engine must stay free of runtime dependencies and must never open a network 
 
 Suppose you want `dns-foo`.
 
-1. **`src/sigs.js`**: add a line with `id stage group severity traffic certainty explanation`.
+1. **`src/sigs.js`**: add a line with `id stage group severity traffic certainty explanation type`.
 
    | Field | Values |
    |---|---|
@@ -53,6 +54,7 @@ Suppose you want `dns-foo`.
    | traffic | what the capture must contain for the signature to be evaluated, such as `dns` or `tcp` |
    | certainty | 3 written in the packets, 2 fits what the packets show, 1 a clue. It is the starting point: the evidence of each capture raises or lowers it |
    | explanation | a key of `LEARN` in `src/i18n.js` |
+   | type | `event`, `fault`, `perf`, `expose`, `behave`, `hypo` or `limit`, explained at the top of the file |
 
 2. **`src/analyze.js`** or **`src/finds.js`**: find the conversations and call `F_('dns-foo', conversations, {parameters})`. Send data only, never text.
 

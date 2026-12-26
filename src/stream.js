@@ -85,7 +85,7 @@
     const h=latin(b,o,i+2), hd=i+4-o, cl=/\r\nContent-Length: *(\d{1,15})/i.exec(h), rsp=m==='HTTP/1.', s=rsp?+h.slice(9,12):0, ask=st.peer&&st.peer.me; let body=cl?+cl[1]:0;
     if(!rsp) st.me=m; const none=rsp&&(s<200||s===204||s===304||ask==='HEAD '||ask==='CONNECT '&&s<300);
     if(none) body=0; else if(/\r\nTransfer-Encoding: *[^\r\n]*chunked/i.test(h)){ st.chunk=1; body=0; } else if(rsp&&s===200&&!cl) body=2; // no size: the body goes to the end of the connection
-    N=hd+body; W=hd+Math.min(body,1400);
+    N=hd+body; W=hd+Math.min(body,1400); if(rsp&&ask&&cl&&!none&&!st.chunk&&!st.dec) st.due=+cl[1];
   }
 
   // Reads one message. e: end of the message; lim: end of the bytes at hand.
@@ -95,7 +95,7 @@
     if((c===22||c===21)&&b[o+1]===3){
       if(c===21) a=parseTLS(b,o,e);
       else return hand(st,b,o,e,pk,n);
-    } else if(c>=65&&c<=90) a=parseHTTP(b,o,Math.min(lim,Math.max(e,o+8192)));
+    } else if(c>=65&&c<=90){ a=parseHTTP(b,o,Math.min(lim,Math.max(e,o+8192))); if(st.due&&a&&a.st){ a.cl=st.due; a.to=st.to; } st.due=0; }
     if(!a&&(st.sp===53||st.dp===53)&&st.sync) a=parseDNS(b,o+2,e);
     give(pk,a||parseMisc(st,b,o,e),n,st);
   }
@@ -128,7 +128,7 @@
       let own=pk;
       if(st.b){ const l=end-o; if(st.bl+l>st.b.length){ const x=new Uint8Array((st.bl+l)*2); x.set(st.b.subarray(0,st.bl)); cap.sb+=x.length-st.b.length; st.b=x; } st.b.set(b.subarray(o,end),st.bl); st.bl+=l; st.n++; b=st.b; o=0; end=st.bl; own=st.pk; }
       while(o<end){
-        measure(st,b,o,end); if(N<0&&end-o>MSG) N=0;
+        measure(st,b,o,end); if(N<0&&end-o>MSG) N=0; if(st.due) st.to=(st.nx-miss-(end-o)+N)>>>0;
         if(N<0||N>0&&W>end-o){ keep(cap,st,b,o,end,own); break; }
         const n=own===pk?1:st.n;
         if(!N){ give(own,segment(st,b,o,end),n,st); st.sync=0; o=end; }

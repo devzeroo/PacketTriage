@@ -15,15 +15,24 @@
       const used=new Set(); for(const x of left){ const n=new Map(); for(const s of sig(x)) for(const y of by.get(s)||[]) if(!used.has(y)&&y.c.proto===x.c.proto) n.set(y,(n.get(y)||0)+1); let best=null,m=0,tie=false; for(const [y,v] of n){ const w=v+(y.c.b===x.c.b||y.c.a===x.c.a?1.5:0)+(y.c.port===x.c.port?.5:0); if(w>m){ best=y;m=w;tie=false; } else if(w===m) tie=true; } if(best&&!tie&&m>=Math.min(2,x.p.length)+.5){ used.add(best); pairs.push([x,best,1]); } }
       for(const [k,l] of freeB) freeB.set(k,l.filter(y=>!used.has(y))); }
     // 2. packets of each pair, in each direction
-    const conv=[], D=[[],[]];
+    const conv=[], D=[[],[]], some=[], usual=[[],[]];
     for(const [x,y,nat] of pairs){
       const o={a:x.c,b:y.c,nat,dir:[]}, tn=turned(x.c,y.c)?1:0; for(const d of [0,1]){
         const P=x.p.filter(p=>(p.dir||0)===d), Q=y.p.filter(p=>(p.dir||0)===(d^tn)), tcp=x.c.proto==='TCP';
         const isn=L=>{ const s=L.find(p=>p.fl&2); return s?s.seq:null; }, ia=tcp?isn(P):0, ib=tcp?isn(Q):0, rel=tcp&&ia!=null&&ib!=null&&ia!==ib, ids=(()=>{ const s=new Set(Q.map(p=>p.id).filter(Boolean)); let h=0,n=0; for(const p of P) if(p.id){ n++; if(s.has(p.id)) h++; } return n>0&&h>=n*.5; })();
-        const key=(p,z)=>(tcp?((p.seq-(rel?z:0))>>>0)+','+(rel?'':p.ack)+',':'')+body(p)+(ids?','+(p.id||0):''), m=new Map(); for(const p of Q){ const k=key(p,ib); (m.get(k)||m.set(k,[]).get(k)).push(p); }
-        const hit=[], miss=[]; for(const p of P){ const l=m.get(key(p,ia)); if(l&&l.length) hit.push([p,l.shift()]); else miss.push(p); } const extra=[...m.values()].flat();
-        const dl=hit.map(([p,q])=>T(rb,q)-T(ra,p)); if(dl.length) for(const v of dl) D[d].push(v); o.dir.push({hit,miss,extra,dl,ids,rel}); }
+        const key=(p,z)=>(tcp?((p.seq-(rel?z:0))>>>0)+','+(rel?'':p.ack)+',':'')+body(p)+(ids?','+(p.id||0):''), m=new Map(), of=(k,i)=>(m.get(k)||m.set(k,[[],[]]).get(k))[i]; for(const p of P) of(key(p,ia),0).push(p); for(const q of Q) of(key(q,ib),1).push(q);
+        // packets that look the same, such as confirmations with no IP ID, are matched in order. When one of the points saw fewer of them, that waits for the usual time of the crossing
+        const hit=[], miss=[], extra=[], z={hit,miss,extra,ids,rel}, one=[]; for(const [u,v] of m.values()) if(u.length===v.length) u.forEach((p,i)=>{ hit.push([p,v[i]]); if(u.length===1) one.push(T(rb,v[i])-T(ra,p)); }); else if(!u.length) extra.push(...v); else if(!v.length) miss.push(...u); else some.push([z,u,v,d]);
+        z.own=one.length>=3?pq(one.sort((x,y)=>x-y),.5):null; for(const v of one) usual[d].push(v); o.dir.push(z); }
       conv.push(o); }
+    { const all=usual.map(l=>l.length?pq(l.sort((x,y)=>x-y),.5):null); let room=5e6;
+      for(const [z,u,v,d] of some){ const far=z.own??all[d], few=u.length<v.length, S=few?u:v, L=few?v:u, n=S.length, w=L.length-n+1, to=new Int32Array(n);
+        if(far==null||(room-=n*w)<0) for(let i=0;i<n;i++) to[i]=i;
+        else { // the order is kept: the i-th of the few goes to one of the places from i to i+w-1, and the sum of the distances from the usual time is the smallest
+          let was=new Float64Array(w); const from=new Int32Array(n*w); for(let i=0;i<n;i++){ const now=new Float64Array(w); let b=Infinity,at=0; for(let j=0;j<w;j++){ if(was[j]<b){ b=was[j]; at=j; } const x=S[i], y=L[i+j]; now[j]=b+Math.abs((few?T(rb,y)-T(ra,x):T(rb,x)-T(ra,y))-far); from[i*w+j]=at; } was=now; }
+          let j=0; for(let k=1;k<w;k++) if(was[k]<was[j]) j=k; for(let i=n-1;i>=0;i--){ to[i]=i+j; j=from[i*w+j]; } }
+        const used=new Set(to); S.forEach((x,i)=>z.hit.push(few?[x,L[to[i]]]:[L[to[i]],x])); L.forEach((x,i)=>{ if(!used.has(i)) (few?z.extra:z.miss).push(x); }); }
+      const t=(x,y)=>x.t-y.t; for(const o of conv) o.dir.forEach((z,d)=>{ z.hit.sort((x,y)=>x[0].t-y[0].t); z.miss.sort(t); z.extra.sort(t); z.dl=z.hit.map(([p,q])=>T(rb,q)-T(ra,p)); for(const v of z.dl) D[d].push(v); }); }
     const hits=conv.reduce((s,o)=>s+o.dir[0].hit.length+o.dir[1].hit.length,0); if(!hits) return {ok:false,convs:[0,A.length,B.length]};
     // Captures of different moments can still hold equal contents, such as a monitor that asks the same thing every minute.
     // Between two points of one path the differences of time stay together; between different moments they are scattered.

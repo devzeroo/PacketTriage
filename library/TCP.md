@@ -17,7 +17,7 @@ Connections that do not open, are refused, or fall. 17 detections. [Back to the 
 | [PT-TCP-009](#pt-tcp-009) | Session dies after being idle | Over 60 s of silence, then only retransmissions or RST | Operational fault | Attention | Likely |
 | [PT-TCP-010](#pt-tcp-010) | Keep-alive without reply | Three or more keep-alives in a row without reply | Operational fault | Attention | Likely |
 | [PT-TCP-011](#pt-tcp-011) | Connections with no data | Five or more connections that open and close empty | Protocol event | Note | Clue |
-| [PT-TCP-012](#pt-tcp-012) | IPv6 fails before IPv4 works | IPv6 connection without answer and IPv4 fine for the same name | Operational fault | Attention | Likely |
+| [PT-TCP-012](#pt-tcp-012) | IPv6 fails before IPv4 works | IPv6 connection without answer and, on the same machine, IPv4 fine for the same name | Operational fault | Attention | Likely |
 | [PT-TCP-013](#pt-tcp-013) | Reset with its reason | RST that carries a text with the reason | Operational fault | Attention | Certain |
 | [PT-TCP-014](#pt-tcp-014) | Port reused too soon | SYN answered by a plain ACK, and not by a SYN-ACK | Operational fault | Attention | Certain |
 | [PT-TCP-015](#pt-tcp-015) | Accept queue full | The server repeats the SYN-ACK although the client already confirmed it | Operational fault | Broken | Likely |
@@ -534,9 +534,9 @@ ip.addr == 10.20.0.80 && tcp.port == 86
 
 `v6-fallback` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IPv6
 
-**Looks for.** IPv6 connection without answer and IPv4 fine for the same name.
+**Looks for.** IPv6 connection without answer and, on the same machine, IPv4 fine for the same name.
 
-**How it works.** A connection over IPv6 gets no answer, and a connection over IPv4 to the same name opens. The names come from DNS, TLS and HTTP.
+**How it works.** A connection over IPv6 gets no answer, and the same machine opens a connection over IPv4 to the same name at that moment. The names come from DNS, TLS and HTTP. The two addresses are of the same machine when they have the same MAC. When the MAC is the one of a router, or was not captured, only one machine may have opened that name over IPv4 then.
 
 **Sampling.** Download [PT-TCP-012.pcap.gz](samples/PT-TCP-012.pcap.gz?raw=true) (52 packets, 2.9 kB) and open it in PacketTriage or Wireshark. To make your own: on the client and, if you can, on the server at the same time. Comparing the two files shows where the packets stop. Start the capture, repeat what fails, and wait a few seconds before you stop.
 
@@ -559,6 +559,7 @@ ipv6.addr == 2001:db8:1::80 && tcp.port == 443
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
+- The tests also have a healthy look-alike, on which it must stay quiet.
 
 **Usual causes**
 

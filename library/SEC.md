@@ -11,11 +11,11 @@ Behavior that resembles an attack, and doors left open. 84 detections. [Back to 
 | [PT-SEC-003](#pt-sec-003) | Host sweep | One source trying the same port on 15 or more hosts, or a ping on 30 | Suspicious behavior | Attention | Certain |
 | [PT-SEC-004](#pt-sec-004) | Impossible TCP flags | NULL, XMAS or SYN+FIN packets | Suspicious behavior | Attention | Certain |
 | [PT-SEC-005](#pt-sec-005) | SYN flood | Many incomplete handshakes against one port | Suspicious behavior | Broken | Likely |
-| [PT-SEC-006](#pt-sec-006) | Repeated login attempts | Ten or more short connections to SSH, RDP, Telnet, FTP or VNC | Suspicious behavior | Attention | Likely |
+| [PT-SEC-006](#pt-sec-006) | Repeated login attempts | Ten or more short connections to SSH, RDP, Telnet, FTP or VNC in half an hour | Suspicious behavior | Attention | Likely |
 | [PT-SEC-007](#pt-sec-007) | Contact at regular intervals | Eight or more connections at a near-constant interval, or twelve or more, for 20 minutes or longer, around an interval that varies within a band | Suspicious behavior | Attention | Clue |
-| [PT-SEC-008](#pt-sec-008) | Possible DNS tunnel | Many long and distinct subdomains | Suspicious behavior | Attention | Clue |
+| [PT-SEC-008](#pt-sec-008) | Possible DNS tunnel | Many long and distinct subdomains that look like encoded data | Suspicious behavior | Attention | Clue |
 | [PT-SEC-009](#pt-sec-009) | Random domain names | Many non-existent and random domains | Suspicious behavior | Attention | Likely |
-| [PT-SEC-010](#pt-sec-010) | Possible ICMP tunnel | Many pings with large payload | Suspicious behavior | Attention | Clue |
+| [PT-SEC-010](#pt-sec-010) | Possible ICMP tunnel | Many pings with a large payload that keeps changing | Suspicious behavior | Attention | Clue |
 | [PT-SEC-011](#pt-sec-011) | Large upload to the outside | More than 10 MB sent, 20 times more than received. Or, as a note, the same volume in small uploads for an hour or longer, or 20 MB in one hour to five or more services | Suspicious behavior | Attention | Clue |
 | [PT-SEC-012](#pt-sec-012) | Access to many internal hosts | One host opening SMB, RDP, RPC or WinRM on five or more hosts | Suspicious behavior | Attention | Clue |
 | [PT-SEC-013](#pt-sec-013) | Administrative share accessed | Connection to C$, ADMIN$ or remote service control | Suspicious behavior | Attention | Likely |
@@ -148,7 +148,7 @@ arp.src.proto_ipv4 == 192.168.10.21
 
 **Looks for.** One source trying 15 or more ports.
 
-**How it works.** Attempts of one client fail on 15 or more combinations of address and port: no answer, refused or blocked by ICMP. The ports that did open are listed.
+**How it works.** Attempts of one client fail on 15 or more combinations of address and port: no answer, refused or blocked by ICMP. The ports that did open during the scan are listed. Failures that come half an hour or more before or after the scan are not part of it.
 
 **Sampling.** Download [PT-SEC-002.pcap.gz](samples/PT-SEC-002.pcap.gz?raw=true) (66 packets, 2.8 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture for as long as you can. Behavior only shows with time.
 
@@ -196,7 +196,7 @@ ip.src == 203.0.113.66 && tcp.flags.syn == 1 && tcp.flags.ack == 0
 
 **Looks for.** One source trying the same port on 15 or more hosts, or a ping on 30.
 
-**How it works.** Attempts of one client fail on 15 or more hosts, on at most three ports. Or it pings 30 or more hosts, up to four times each, with no reply.
+**How it works.** Attempts of one client fail on 15 or more hosts, on at most three ports. Or it pings 30 or more hosts, up to four times each, with no reply. Failures that come half an hour or more before or after the scan are not part of it. Only what the client opened during the scan, on the ports it was trying, is shown as reached.
 
 **Sampling.** Download [PT-SEC-003.pcap.gz](samples/PT-SEC-003.pcap.gz?raw=true) (66 packets, 2.9 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture for as long as you can. Behavior only shows with time.
 
@@ -327,9 +327,9 @@ ip.addr == 10.20.0.80 && tcp.flags.syn == 1
 
 `brute` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP · [T1110](https://attack.mitre.org/techniques/T1110/) Brute Force
 
-**Looks for.** Ten or more short connections to SSH, RDP, Telnet, FTP or VNC.
+**Looks for.** Ten or more short connections to SSH, RDP, Telnet, FTP or VNC in half an hour.
 
-**How it works.** Ten or more connections from one client to the same SSH, RDP, Telnet, FTP or VNC server, each one shorter than 15 s and smaller than 20 kB.
+**How it works.** Ten or more connections in half an hour from one client to the same SSH, RDP, Telnet, FTP or VNC server, each one shorter than 15 s and smaller than 20 kB.
 
 **Sampling.** Download [PT-SEC-006.pcap.gz](samples/PT-SEC-006.pcap.gz?raw=true) (204 packets, 9.9 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture for as long as you can. Behavior only shows with time.
 
@@ -422,9 +422,9 @@ ip.addr == 192.168.10.21 && ip.addr == 203.0.113.99 && tcp.flags.syn == 1
 
 `dns-tun` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: DNS · [T1071.004](https://attack.mitre.org/techniques/T1071/004/) Application Layer Protocol: DNS · [T1572](https://attack.mitre.org/techniques/T1572/) Protocol Tunneling
 
-**Looks for.** Many long and distinct subdomains.
+**Looks for.** Many long and distinct subdomains that look like encoded data.
 
-**How it works.** Thirty or more different names under the same domain, each with 25 or more characters before it.
+**How it works.** Thirty or more different names under the same domain, each with 25 or more characters before it, that hardly repeat a piece of four characters. Names made by people or by a system, such as the reverse of IPv6 addresses and the services of Kubernetes, repeat many.
 
 **Sampling.** Download [PT-SEC-008.pcap.gz](samples/PT-SEC-008.pcap.gz?raw=true) (116 packets, 5.6 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture for as long as you can. Behavior only shows with time.
 
@@ -515,11 +515,11 @@ ip.addr == 192.168.10.21 && dns.flags.rcode == 3
 
 `icmp-tun` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: ping · [T1095](https://attack.mitre.org/techniques/T1095/) Non-Application Layer Protocol · [T1572](https://attack.mitre.org/techniques/T1572/) Protocol Tunneling
 
-**Looks for.** Many pings with large payload.
+**Looks for.** Many pings with a large payload that keeps changing.
 
-**How it works.** Twenty or more pings to an external address, with more than 200 bytes of content.
+**How it works.** Twenty or more pings to an external address, with more than 200 bytes of content that changes from one to the next, or that comes back different. When the capture did not keep the content, the size is all there is.
 
-**Sampling.** Download [PT-SEC-010.pcap.gz](samples/PT-SEC-010.pcap.gz?raw=true) (96 packets, 3.7 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture for as long as you can. Behavior only shows with time.
+**Sampling.** Download [PT-SEC-010.pcap.gz](samples/PT-SEC-010.pcap.gz?raw=true) (96 packets, 58 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture for as long as you can. Behavior only shows with time.
 
 ```bash
 tcpdump -ni IFACE -s 0 -w sample.pcap 'icmp or icmp6'
@@ -542,7 +542,7 @@ icmp && data.len > 200
 6  1.030  203.0.113.99   >  192.168.10.21  echo reply 2
 ```
 
-- **It can also be:** A person who tests the MTU with large pings, or monitoring.
+- **It can also be:** A tool of monitoring that fills its pings with random data.
 - The tests also have a healthy look-alike, on which it must stay quiet.
 
 **Usual causes**
@@ -564,7 +564,7 @@ icmp && data.len > 200
 
 **Looks for.** More than 10 MB sent, 20 times more than received. Or, as a note, the same volume in small uploads for an hour or longer, or 20 MB in one hour to five or more services.
 
-**How it works.** 10 MB or more sent from an internal host to one external name or address, counting once what was sent again, and at least 20 times more than what came back. Backups do the same. As a note, it also takes 10 MB in 12 or more uploads of less than 2 MB each, for an hour or longer, and 20 MB sent in one hour to five or more services, with none of them taking more than 70%. In both, at least five times more goes out than comes back.
+**How it works.** 10 MB or more sent from an internal host to one external name or address, counting once what was sent again, and at least 20 times more than what came back. Backups do the same. As a note, it also takes 10 MB in 12 or more uploads of less than 2 MB each, for an hour or longer, and 20 MB sent in one hour to five or more services, with none of them taking more than 70%. In both, at least five times more goes out than comes back. Uploads over QUIC count too, and so do the machines of the capture that use public addresses.
 
 **Sampling.** Download [PT-SEC-011.pcap.gz](samples/PT-SEC-011.pcap.gz?raw=true) (445 packets, 9.9 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture for as long as you can. Behavior only shows with time.
 

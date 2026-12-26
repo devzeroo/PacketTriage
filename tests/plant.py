@@ -1,5 +1,5 @@
 """Plants one fault per capture: tests/captures/<signature>.pcap must trigger <signature>."""
-import os,sys; sys.path.insert(0,os.path.join(os.path.dirname(__file__),"..","examples"))
+import os,sys,hashlib; sys.path.insert(0,os.path.join(os.path.dirname(__file__),"..","examples"))
 from gen import *
 import gen
 random.seed(3); D=os.path.join(os.path.dirname(__file__),'captures',''); os.makedirs(D,exist_ok=True)
@@ -234,7 +234,8 @@ E1='203.0.113.99'
 for k in range(12): f=Tcp(1+k*30+random.uniform(-.5,.5),C,E1,443,.03).open(); f.send(0,hello('cdn-a.example.net')); f.t+=.03; f.send(1,shello()); f.t+=.01; f.req(pad(120),pad(90)); f.close()
 case('beacon',fin=380)
 [dns(1+k*.2,C,N1,''.join(random.choice('bcdfghjklmnpqrstvwxz0123456789') for _ in range(13))+'.com',rc=3) for k in range(30)]; case('dns-dga')
-for k in range(30): put(1+k*.5,ip(C,E1)/ICMP(type=8,id=9,seq=k)/Raw(b'z'*900)); put(1.03+k*.5,ip(E1,C)/ICMP(type=0,id=9,seq=k)/Raw(b'z'*900))
+hid=lambda *a:b''.join(hashlib.sha256(repr((a,i)).encode()).digest() for i in range(29))[:900] # what goes in a tunnel changes in each packet
+for k in range(30): put(1+k*.5,ip(C,E1)/ICMP(type=8,id=9,seq=k)/Raw(hid(k,0))); put(1.03+k*.5,ip(E1,C)/ICMP(type=0,id=9,seq=k)/Raw(hid(k,1)))
 case('icmp-tun',snap=1500)
 f=Tcp(1,C,E1,443,.02).open(); f.send(0,hello('drop.example.net')); f.t+=.02; f.send(1,shello()); f.t+=.001; f.ackit(0)
 for k in range(200): f.send(0,b'\x17\3\3'+b'q'*61000); f.t+=.02; f.ackit(1)

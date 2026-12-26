@@ -2,7 +2,7 @@
 
 # WEB · Web and API
 
-HTTP/1.1, HTTP/2, HTTP/3, WebSocket and proxies: errors, delays and refusals. 25 detections. [Back to the library](README.md)
+HTTP/1.1, HTTP/2, HTTP/3, WebSocket and proxies: errors, delays and refusals. 28 detections. [Back to the library](README.md)
 
 | Code | Detection | Looks for | Type of finding | Severity | Confidence Level |
 |---|---|---|---|---|---|
@@ -31,6 +31,9 @@ HTTP/1.1, HTTP/2, HTTP/3, WebSocket and proxies: errors, delays and refusals. 25
 | [PT-WEB-023](#pt-web-023) | QUIC asks to start again more than once | Two or more Retry packets in the same conversation | Operational fault | Attention | Likely |
 | [PT-WEB-024](#pt-web-024) | QUIC does not finish opening | Handshake with answers, and no data after it | Operational fault | Attention | Likely |
 | [PT-WEB-025](#pt-web-025) | Blocked by an application firewall | Block page of a known firewall in the reply | Operational fault | Attention | Certain |
+| [PT-WEB-026](#pt-web-026) | Server hangs up without a reply | The server takes the request and closes the connection with no data | Operational fault | Attention | Certain |
+| [PT-WEB-027](#pt-web-027) | Reply interrupted | An HTTP reply that ends before the size that the server announced | Operational fault | Attention | Certain |
+| [PT-WEB-028](#pt-web-028) | Slow greeting | More than 2 s for the first message in SSH, FTP, mail, MySQL and VNC, where the server speaks first | Performance anomaly | Note | Certain |
 
 ---
 
@@ -1118,3 +1121,144 @@ http.response && ip.addr == 10.20.0.80
 
 1. Look for the number of the block, or for the time, in the log of F5 BIG-IP
 2. If the request is legitimate, make an exception only for this rule and this address
+
+---
+
+<a id="pt-web-026"></a>
+
+### PT-WEB-026 · Server hangs up without a reply
+
+`app-empty` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP with data
+
+**Looks for.** The server takes the request and closes the connection with no data.
+
+**How it works.** The client sends a request, and the server is the first one to close the connection, without sending a byte. TLS greetings, print, log and TACACS+ ports are left out, and so are conversations of which the capture lost a part.
+
+**Sampling.** Download [PT-WEB-026.pcap.gz](samples/PT-WEB-026.pcap.gz?raw=true) (60 packets, 3.2 kB) and open it in PacketTriage or Wireshark. To make your own: on the server, or on a mirror port (SPAN) next to it. Start before the connection opens and repeat what fails.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and tcp port PORT'
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **10.20.0.80:8082 takes the request and hangs up without a reply** 3 connections sent a request, and the server closed without sending one byte back (GET /report.pdf).
+
+In Wireshark, this filter shows 6 packets:
+
+```text
+ip.addr == 10.20.0.80 && tcp.port == 8082 && tcp.flags.fin == 1
+
+ 6  0.044  10.20.0.80:8082      >  192.168.10.21:51468  FIN+ACK
+ 7  0.045  192.168.10.21:51468  >  10.20.0.80:8082      FIN+ACK
+14  1.042  10.20.0.80:8082      >  192.168.10.21:57599  FIN+ACK
+15  1.043  192.168.10.21:57599  >  10.20.0.80:8082      FIN+ACK
+22  2.043  10.20.0.80:8082      >  192.168.10.21:49755  FIN+ACK
+23  2.044  192.168.10.21:49755  >  10.20.0.80:8082      FIN+ACK
+```
+
+- **It can also be:** A service that only receives data and never replies.
+- It depends on something that did not come. With only one direction in the capture, it stays quiet.
+- The tests also have a healthy look-alike, on which it must stay quiet.
+
+**Usual causes**
+
+- A balancer or proxy with no healthy server behind it
+- The process of the application died while handling the request
+- The port expects another protocol, such as TLS
+
+**What to do**
+
+1. Look at the log of 10.20.0.80 at that time
+2. If 10.20.0.80 is a balancer, check the health of the servers behind it
+
+---
+
+<a id="pt-web-027"></a>
+
+### PT-WEB-027 · Reply interrupted
+
+`http-cut` · Type of finding: **Operational fault** · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
+
+**Looks for.** An HTTP reply that ends before the size that the server announced.
+
+**How it works.** The reply has a Content-Length, and less than that arrived when the server closed the connection, or when the data stopped for 5 s or more until the client left (10 s when nobody closed). A person who cancels a download while the data flows is not counted, nor is a client that stopped reading. It needs HTTP without TLS, and a capture that did not lose packets of that conversation.
+
+**Sampling.** Download [PT-WEB-027.pcap.gz](samples/PT-WEB-027.pcap.gz?raw=true) (127 packets, 4.9 kB) and open it in PacketTriage or Wireshark. To make your own: on the server, or on a mirror port (SPAN) next to it. Start before the connection opens and repeat what fails.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and tcp port 80'
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **The reply of 10.20.0.80:8083 stops before the end** 1 reply incomplete. In the worst, 60.0 kB of 200.0 kB arrived (GET /report.pdf). The server closed the connection.
+
+In Wireshark, this filter shows 1 packet:
+
+```text
+ip.addr == 10.20.0.80 && tcp.port == 8083 && http
+
+4  0.012  192.168.10.21:55674  >  10.20.0.80:8083  PSH+ACK · 53 bytes · GET /report.pdf
+```
+
+- **It can also be:** An application that announces a wrong size.
+- It depends on something that did not come. With only one direction in the capture, it stays quiet.
+- In HTTPS it only sees the content with Boss Mode.
+- The tests also have a healthy look-alike, on which it must stay quiet.
+
+**Usual causes**
+
+- Time limit of a balancer or proxy in the middle of the transfer
+- The application failed while writing the reply
+- Server restarted
+
+**What to do**
+
+1. Look at the log of 10.20.0.80 at that time
+2. Repeat the download straight from the server, without the balancer
+
+---
+
+<a id="pt-web-028"></a>
+
+### PT-WEB-028 · Slow greeting
+
+`greet-slow` · Type of finding: **Performance anomaly** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TCP with data
+
+**Looks for.** More than 2 s for the first message in SSH, FTP, mail, MySQL and VNC, where the server speaks first.
+
+**How it works.** In SSH, FTP, SMTP, POP3, IMAP, MySQL and VNC the server speaks first. The first message came more than 2 s after the connection opened or, for 5 s or more, it did not come at all. The level is Note up to 5 s and Attention above.
+
+**Sampling.** Download [PT-WEB-028.pcap.gz](samples/PT-WEB-028.pcap.gz?raw=true) (64 packets, 3.3 kB) and open it in PacketTriage or Wireshark. To make your own: on the server, or on a mirror port (SPAN) next to it. Start before the connection opens and repeat what fails.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and tcp port PORT'
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **10.20.0.80:25 (smtp) takes long to greet who connects** The worst wait was 3.00 s after the connection opened. The network takes only 13 ms.
+
+In Wireshark, this filter shows 2 packets:
+
+```text
+ip.addr == 10.20.0.80 && tcp.port == 25 && tcp.time_delta > 1
+
+ 4   3.013  10.20.0.80:25  >  192.168.10.21:56325  PSH+ACK · 30 bytes · MAIL
+18  15.013  10.20.0.80:25  >  192.168.10.21:57033  PSH+ACK · 30 bytes · MAIL
+```
+
+- **It can also be:** A mail server that delays its greeting on purpose, because programs that send spam do not wait.
+- The tests also have a healthy look-alike, on which it must stay quiet.
+
+**Usual causes**
+
+- The server looks up the name of who connects, and its DNS does not answer
+- Too many connections, or a server with no free process
+- A mail server that delays on purpose, against spam
+
+**What to do**
+
+1. On 10.20.0.80, check the reverse lookup of the client: `dig -x 192.168.10.21`
+2. In SSH, test with `UseDNS no`. In MySQL, with `skip-name-resolve`
