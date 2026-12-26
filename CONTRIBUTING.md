@@ -26,6 +26,7 @@ node tests/causes.js
 node tests/trust.js                 # what the app may say, and what it may not
 node tests/detections.js            # scans, two points, losses of the capture, tunnels and incidents with two stories
 node tests/order.js                 # one order of priority for the screens, the reports and the command line
+node tests/known.js                 # networks and tools declared by the person
 node tests/edges.js                 # both sides of each number in tests/edges.txt: with one more it speaks, with one less it is quiet
 node tests/proof.js                 # each finding points at the packets that show it, compared with tshark when it is installed
 node tests/second.js                # 72 captures of an independent reviewer, and what the app still gets wrong in them

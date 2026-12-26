@@ -172,8 +172,23 @@ const toLine=k=>{ sV='tl'; sN=Math.max(sN,k?EVS.length+100:100); tAll=lineCard.a
 $('tlg').onclick=()=>toLine(); $('tls').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const d=R.D.find(d=>dKey(d)===b.dataset.k); if(d) openCase(d.id,innerWidth<=1000); else toLine(b.dataset.k); }; // a case opens here, and the rest is in the timeline
 
 /* ---------- texts of these views ---------- */
-function toolTexts(){ critForm(); slotNames(); setCx(cxV); ruleView(); if(R){ const v=$('iff').value; if(!$('iff').hidden){ $('iff').options[0].textContent=tr('px.anyif'); $('iff').value=v; } drawMore(); } if(XP&&$('xpd').open) drawXp(); $('aL').title=$('bL').title=tr('bl.d'); }
-function boot(){ try{ const t=localStorage.getItem('pt.rules'); if(t){ $('rux').value=t; useRules(t); } }catch{} }
+function toolTexts(){ critForm(); knownView(); slotNames(); setCx(cxV); ruleView(); if(R){ const v=$('iff').value; if(!$('iff').hidden){ $('iff').options[0].textContent=tr('px.anyif'); $('iff').value=v; } drawMore(); } if(XP&&$('xpd').open) drawXp(); $('aL').title=$('bL').title=tr('bl.d'); }
+/* ---------- what the person knows about the network ----------
+   The networks of the company and the known tools (src/known.js). They stay in this browser, and a change reads the capture again. */
+function knownView(){ const k=Engine.readKnown(KNOWN), n=k.nets.length+k.tools.length; $('kns').textContent=n?tr('kn.on',{n:k.nets.length,m:k.tools.length}):tr('kn.none'); $('kno').disabled=!KNOWN; if(document.activeElement!==$('knx')&&!$('knx').value) $('knx').value=KNOWN; }
+async function useKnown(text){
+  const bad=Engine.readKnown(text).bad; $('knb').hidden=!bad.length; $('knb').innerHTML=bad.map(b=>`<li>${esc(tr('kn.bad',{n:String(b.line),x:b.text}))}</li>`).join(''); if(bad.length) return;
+  KNOWN=text.trim()?text:''; try{ if(KNOWN) localStorage.setItem('pt.known',KNOWN); else localStorage.removeItem('pt.known'); }catch{}
+  Engine.setHome(Engine.readKnown(KNOWN)); knownView(); const src=R&&SRCS.get(R); if(src&&await tryLoad(src,name,exKey,bmCut(R.cap))) log('lg.known',{});
+}
+// from a case or a machine: the line is started, and the person says what it is
+const ROLE_OF_SIG=sig=>/^(scan|arp-scan|web-|brute)/.test(sig||'')?'scanner':/^(exfil|odd-up|stage-out|smb-mass)/.test(sig||'')?'backup':/^(beacon|far-calls|raw-ip|agent)/.test(sig||'')?'monitor':'admin';
+function knownAdd(ip,sig){
+  go('assets'); $('kndt').open=true; const x=$('knx'); if(!x.value) x.value=KNOWN; if(ip&&!Engine.readKnown(x.value).tools.some(t=>t.v===ip)) x.value=(x.value.trim()?x.value.trimEnd()+'\n':'')+ROLE_OF_SIG(sig)+' '+ip+' ';
+  $('kn').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'}); x.focus({preventScroll:true}); x.selectionStart=x.selectionEnd=x.value.length;
+}
+$('kng').onclick=()=>useKnown($('knx').value); $('kno').onclick=()=>{ $('knx').value=''; useKnown(''); };
+function boot(){ knownView(); try{ const t=localStorage.getItem('pt.rules'); if(t){ $('rux').value=t; useRules(t); } }catch{} }
 
 /* ---------- installed as an app: only in a hosted copy that was built for it ---------- */
 { const m=document.querySelector('link[rel=manifest]'); let ask=null;

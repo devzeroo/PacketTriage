@@ -87,7 +87,7 @@ input[type=number]{background:var(--bg);color:var(--ink);border:1px solid var(--
 .tline li.flash{background:var(--sel);border-radius:6px}
 #ruh{white-space:pre-line;overflow-wrap:anywhere}#rux{font-size:11.5px}#rub{margin:0;padding-left:18px}
 @media(max-width:600px){.fd{grid-template-columns:minmax(0,120px) minmax(0,1fr)}.sgb{flex-direction:column}.nb{width:calc(50% - 8px)}#cxw .hid{}}
-#cmm{flex:none}.dhx .acts{margin-left:auto;flex-wrap:nowrap}#ru #rudt>summary{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:14px 17px;cursor:pointer;list-style-position:inside}#ru #rudt>summary h2{display:inline}#ru details details summary{padding:4px 0 8px}#ru details details{padding-top:6px}
+#cmm{flex:none}.dhx .acts{margin-left:auto;flex-wrap:nowrap}#ru #rudt>summary,#kn #kndt>summary{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;padding:14px 17px;cursor:pointer;list-style-position:inside}#ru #rudt>summary h2,#kn #kndt>summary h2{display:inline}#ru details details summary{padding:4px 0 8px}#ru details details{padding-top:6px}
 .top-title{min-width:0;overflow:hidden}.top-title .current{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:1180px){.top-title .workspace-label,.top-title .slash{display:none}}
 /* Investigation graph and global traffic */

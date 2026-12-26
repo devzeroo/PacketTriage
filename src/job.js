@@ -20,7 +20,7 @@ const Job=(()=>{
   }
 
   // stages: read (part of the file), run (packets analyzed), send (back to the page)
-  async function run(src,say,opt){ const cap=await Engine.decode(src,p=>say('read',p),false,opt||{}); say('run',0,cap.pkts.length); const r=await Engine.analyze(cap,p=>say('run',p,cap.pkts.length)); r.graph=Engine.graph(r); return r; }
+  async function run(src,say,opt){ const cap=await Engine.decode(src,p=>say('read',p),false,opt||{}); if(opt&&opt.known!==undefined) cap.known=opt.known; say('run',0,cap.pkts.length); const r=await Engine.analyze(cap,p=>say('run',p,cap.pkts.length)); r.graph=Engine.graph(r); return r; }
 
   // worker side
   function serve(){

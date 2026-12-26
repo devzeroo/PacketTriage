@@ -64,7 +64,7 @@
   // -> hosts with at least one sign, the most suspicious first. d is the finding itself
   function riskOf(D,C,inside=isPriv){
     const H=new Map(), sentBy=new Map(); for(const d of D) if(d.sig==='exfil') for(const i of d.convs) sentBy.set(i,1);
-    for(const d of D){ const w=PHOF.get(d.sig); if(!w||d.sig==='clear-mail'&&!d.p.out) continue; const convs=[...d.convs].slice(0,3000), who=d.sig==='stage-out'||d.sig==='acct-odd'||d.sig==='peer-odd'?[d.p.cl0]:[...new Set(convs.map(i=>C[i].a))].filter(inside); if(!who.length||who.length>5) continue;
+    for(const d of D){ const w=PHOF.get(d.sig); if(!w||d.known&&d.known.all||d.sig==='clear-mail'&&!d.p.out) continue; const convs=[...d.convs].slice(0,3000), who=d.sig==='stage-out'||d.sig==='acct-odd'||d.sig==='peer-odd'?[d.p.cl0]:[...new Set(convs.map(i=>C[i].a))].filter(inside); if(!who.length||who.length>5) continue;
       if(d.sig==='beacon'&&convs.filter(i=>sentBy.has(i)).length>=convs.length*.8) continue; // a scheduled upload is one sign, not two
       for(const ip of who){ const h=H.get(ip)||{ip,s:[]}; const mine=convs.filter(i=>C[i].a===ip), t=mine.length?Math.max(d.on,least(mine.map(i=>C[i].t0))):d.on; h.s.push({d,k:w[0],w:d.p.lo?1:w[1],t}); H.set(ip,h); } }
     const L=[...H.values()].map(h=>{ const best={}; for(const s of h.s) best[s.k]=Math.max(best[s.k]||0,s.w); const steps=PHASES.filter(k=>best[k]), n=steps.length, score=Object.values(best).reduce((a,b)=>a+b,0)+2*Math.max(0,n-1); h.s.sort((a,b)=>a.t-b.t); return {ip:h.ip,steps,score,lv:n>=4||n===3&&score>=10?3:n===3||n===2&&score>=6?2:1,s:h.s}; });

@@ -22,6 +22,9 @@ Output
 
 analyze, export, baseline, anonymize
   --rules FILE            also look for your own rules
+  --known FILE            networks of the company and known tools, one for each line:
+                            network 200.10.20.0/24 Headquarters
+                            scanner|backup|monitor|admin 10.0.0.9 Name
   --from S, --to S        only this part, in seconds after the first packet
   --max N                 packets kept in detail (default ${Engine.MAXPK.toLocaleString('en')}). The rest is summarized
 analyze
@@ -46,10 +49,10 @@ Exit code
   2  wrong use, or a file that could not be read    3  validate: approved with degradation
   4  validate, points: the captures cannot be compared
 `;
-const FLAGS={'--format':'format','-f':'format','--out':'out','-o':'out','--lang':'lang','-l':'lang','--rules':'rules','--from':'from','--to':'to','--max':'max','--fail-on':'failOn','--criteria':'criteria','--names':'names'},
+const FLAGS={'--format':'format','-f':'format','--out':'out','-o':'out','--lang':'lang','-l':'lang','--rules':'rules','--known':'known','--from':'from','--to':'to','--max':'max','--fail-on':'failOn','--criteria':'criteria','--names':'names'},
   MANY={'--logs':'logs','--require':'require','--map':'map','--finding':'finding','--host':'host','--port':'port'}, ON={'--quiet':'quiet','-q':'quiet','--strict':'strict','--anonymize':'anonymize','--print-criteria':'printCriteria','--help':'help','-h':'help','--version':'version'};
 // which options mean something in each command: a mistyped or misplaced one must not pass in silence
-const TAKES={analyze:'format out lang quiet rules from to max logs failOn',validate:'format out lang quiet criteria require map strict printCriteria max',points:'format out lang quiet max',baseline:'out quiet from to max',export:'out quiet rules from to max finding host port anonymize names',anonymize:'out quiet from to max names',rules:'lang',signatures:'format out lang'};
+const TAKES={analyze:'format out lang quiet rules known from to max logs failOn',validate:'format out lang quiet criteria require map strict printCriteria known max',points:'format out lang quiet known max',baseline:'out quiet known from to max',export:'out quiet rules known from to max finding host port anonymize names',anonymize:'out quiet from to max names',rules:'lang',signatures:'format out lang'};
 class Stop extends Error{ constructor(m,code=2){ super(m); this.code=code; } }
 // Text of a capture can come from anyone: no control character reaches the terminal
 const plain=s=>String(s).replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,'\ufffd');
@@ -82,7 +85,7 @@ async function capture(files,o){
   const src=L.length>1?L:L[0].src; let cap; try{ cap=await Engine.decode(src,p=>show(o,'reading '+name,p),false,opt); }catch(e){ show(o,'',0,1); throw new Stop(`${name}: ${/^err\./.test(e.message)?tr(e.message):e.message}`); }
   show(o,'',0,1); return {L,src,cap,name}; }
 async function analysis(files,o){
-  const c=await capture(files,o); if(!c.cap.pkts.length) throw new Stop(`${c.name}: ${tr('err.empty')}`); c.R=await Engine.analyze(c.cap,p=>show(o,'analyzing '+c.name,p)); show(o,'',0,1);
+  const c=await capture(files,o); if(o.known){ c.cap.known=read(o.known).toString('utf8'); const bad=Engine.readKnown(c.cap.known).bad; if(bad.length) throw new Stop(bad.map(b=>`${o.known}: ${tr('kn.bad',{n:String(b.line),x:b.text})}`).join('\n')); } if(!c.cap.pkts.length) throw new Stop(`${c.name}: ${tr('err.empty')}`); c.R=await Engine.analyze(c.cap,p=>show(o,'analyzing '+c.name,p)); show(o,'',0,1);
   if(o.rules){ const r=Engine.readRules(read(o.rules).toString('utf8')); if(r.bad.length) throw new Stop(ruleErrors(o.rules,r.bad)); Engine.runRules(c.R,r.rules); } return c; }
 const ruleErrors=(f,bad)=>bad.map(b=>`${f}: ${b.i?tr('ru.bad',{i:String(b.i),x:b.name||'?',e:tr(b.err[0],b.err[1])}):tr(b.err[0],b.err[1])}`).join('\n');
 

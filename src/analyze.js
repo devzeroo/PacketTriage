@@ -55,6 +55,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
   // the request in a packet that may hold other messages too. f: the mark it has to have
   const asked=(p,f)=>{ const L=[p.app,...p.more||[]].filter(a=>a&&a.k==='http'), z=f&&L.find(a=>a[f]); return z?z.me?z:z.q||z:L.find(a=>a.me)||(L.find(a=>a.q)||{}).q||p.app; };
   function analyze(cap,prog){
+    const known=readKnown(cap.known); if(cap.known!==undefined) setHome(known);
     const P=cap.pkts, C=[], cur=new Map(), names=new Map(), macs=new Map(), dur=cap.dur;
     const mk=(proto,a,b,cp,port,p)=>{const c={id:C.length,proto,a,b,cp,port,pk:[],bytes:0,by:[0,0],t0:p.t,t1:p.t,st:'ok',why:[],nm:''}; if(p.vni!==undefined){ c.vni=p.vni; c.vt=[p.ts,p.td]; } if(p.vlan) c.vlan=p.vlan; C.push(c);return c};
     const key=(x,a,ap,b,bp)=>{const l=a+'|'+ap,r=b+'|'+bp;return x+(l<r?l+'>'+r:r+'>'+l)};
@@ -520,6 +521,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
       one('tftp-err','tftp.opcode == 5',q=>q[0].k==='tftp'); one('rpc-port','portmap',q=>q[0].k==='rpc'&&q[0].cl==='port'); one('nfs-mount','mount',q=>q[0].k==='rpc'&&q[0].cl==='mount'); }
     finds({P,C,D,B,tcp,cap,F_,feat,uc,wip,byS,nm,sv,priv,isMulti,dur,hev,dnsTx,names,macs,oneway,quiet,warn,fail,fwd,otw,inScan,app,alerts,near,look,ntlm:new Set(ntlm.map(x=>x[0]))});
     signs({tcp,accts,F_,priv,wip,uc,med,dur,D});
+    explainKnown(D,C,known); // before the signs of each host are added up
     const risk=riskOf(D,C,inside); for(const h of risk) if(h.steps.length>=3) F_('host-risk',uc(h.s.flatMap(s=>[...s.d.convs].slice(0,1000))).slice(0,5000).map(i=>C[i]).filter(c=>c.a===h.ip||c.b===h.ip),{sub:h.ip,cl0:h.ip,n:h.s.length,steps:h.steps.length,sigs:uc(h.s.map(s=>s.d.sig)),t:h.s[0].t,ws:wip(h.ip)});
 
     const SV={crit:0,warn:1,info:2}; const hot=new Set(risk.filter(h=>h.lv>1).flatMap(h=>[...h.s.map(s=>s.d),...D.filter(d=>d.sig==='host-risk'&&d.sub===h.ip)])); D.sort((a,b)=>SV[a.sev]-SV[b.sev]||hot.has(b)-hot.has(a)||SIG[a.sig].step-SIG[b.sig].step||b.n-a.n); D.forEach((d,i)=>d.id=i); for(const h of risk) h.s=h.s.map(({d,...s})=>({...s,d:d.id}));
@@ -541,7 +543,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
         const ag=(AGREE[d.sig]||[]).find(k=>(bySig.get(k)||[]).some(e=>e!==d&&!e.p.lo&&(src(e)&&src(e)===src(d)||e.sub===d.sub||[...d.convs].some(x=>e.convs.has(x))))); if(ag) up.unshift(['k.also',{sig:ag}]);
         const v=(d.p.cf||s.conf)+(up.length?1:0)-(dn.length?1:0); d.conf=v<=1?'c1':v===2?'c2':'cv';
         if(s.step===6&&d.conf==='cv') d.conf='c2'; // a behaviour is never proof
-      } else d.conf=dn.length?'c2':'c3'; }
+      } else d.conf=dn.length?'c2':'c3'; if(d.known) dn.push(knownWhy(d)); }
     prove(D,C,P);
 
     /* ---- capture quality ---- */
@@ -558,7 +560,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     if(oneway&&(!quiet.size||rich.filter(c=>!quiet.has(c.b)&&(!c.nrep||c.nrep===c.pk.length)).length>=3)) cn('cap-oneway'); if(dupCap>P.length*0.01) cn('cap-dup',{n:dupCap}); if(capLost>=5&&capLost>P.length*0.002||hole) cn('cap-lost',{n:capLost,...(hole?{gap:hole.g,at:hole.a,fl:hole.f}:{})});
     if(cap.trunc) cn('cap-cut',{n:P.length}); if(cap.snap>P.length*.02) cn('cap-snap',{n:cap.snap}); if(cap.back&&(cap.back.n>=3||cap.back.max>1)) cn('cap-time-back',{...cap.back,i:String(cap.back.i)}); if(cap.ng&&cap.ng.n) cn('cap-ng-meta',{n:cap.ng.n,how:Object.keys(cap.ng.k).map(k=>({k:'ng.'+k})),at:String(cap.ng.at[0])});
     if(leap) cn('cap-clock-jump',{n:leap.n,gap:leap.g,at:leap.a,i:leap.i}); if(tso.n>=3) cn('cap-tcp-offload',tso);
-    const notes=[]; if(still.length) notes.push(['note.hole',{n:still.length,g:still[0].g,at:still[0].a,f:still[0].f}]); if(sealed&&[...sealed.values()].some(o=>o.s==='open')){ const L=C.filter(c=>c.tk); notes.push(['bm.note',{n:L.filter(c=>c.tk.s==='open').length,m:L.length}]); } if(cap.cut) notes.push(['note.limit',{n:P.length}]); if(cap.skip) notes.push(['note.skip',{n:cap.skip}]); if(cap.dmg) notes.push(['note.dmg',{n:cap.dmg}]); if(cap.text) notes.push(['note.text']); if(cap.nots) notes.push(['note.nots']);
+    const notes=[]; if(known.nets.length||known.tools.length) notes.push(['kn.note',{n:known.nets.length,m:known.tools.length}]); if(still.length) notes.push(['note.hole',{n:still.length,g:still[0].g,at:still[0].a,f:still[0].f}]); if(sealed&&[...sealed.values()].some(o=>o.s==='open')){ const L=C.filter(c=>c.tk); notes.push(['bm.note',{n:L.filter(c=>c.tk.s==='open').length,m:L.length}]); } if(cap.cut) notes.push(['note.limit',{n:P.length}]); if(cap.skip) notes.push(['note.skip',{n:cap.skip}]); if(cap.dmg) notes.push(['note.dmg',{n:cap.dmg}]); if(cap.text) notes.push(['note.text']); if(cap.nots) notes.push(['note.nots']);
     const boxes=C.filter(c=>c.tk), {quality,partOf}=qualityOf({cap,C,D,tcp,rich,caps,feat,capLost,lost,still,n:P.length,opened:boxes.some(c=>c.tk.s==='open')&&{n:boxes.filter(c=>c.tk.s==='open').length,m:boxes.length}});
     const sigs=SIGS.map(s=>{ const h=bySig.get(s.id)||[], cp=caps.filter(x=>x.sig===s.id); return {...s,hits:h.map(d=>d.id),caps:cp,...(h.length||cp.length?{state:'hit'}:!feat.has(s.need)?{state:'na'}:blind[s.id]?{state:'na',why:blind[s.id]}:ABSENT.has(s.id)&&(oneway||dur<3)?{state:'na',why:oneway?'k.oneway':'k.short'}:{state:'clear'})}; }); for(const s of sigs) if(s.state!=='na'){ const w=partOf(s); if(w.length) s.part=w; }
 
@@ -598,6 +600,6 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
   const txt=(d,h)=>{ const s=I18N.sig(d.sig), p={...d.p}; if(p.dt&&/^tls-(exp|soon)$/.test(d.sig)) p.date=I18N.date(p.dt); if(d.sig==='host-risk') p.sigs=p.sigs.map(k=>I18N.sig(k).n).join('; '); const f=(t,q)=>I18N.fmt(t,p,q); return {t:f(s.t),w:f(s.w,h).trim(),c:s.c.map(x=>f(x,h)),x:s.x.map(x=>f(x)),n:s.n,
     up:(d.up||[]).map(sure),dn:(d.dn||[]).map(sure)}; };
 /*COMPARE*/
-  return {rca,priority,groupOf,episodesOf,EP,refOf,readKeys,reveal,filesOf,takeFiles,searchIn,needle,safeName,suiteName,bodyOf,masked,MAXPK,PHASES,least,most,sendPackets,takePackets,allPackets,RFIELDS:Object.keys(RF),ROPS:Object.keys(OPS),readLog,matchLog,readGeo,unpackGeo,readMmdb,readTable,geoTable,mergeGeo,normIp,scope,land,places,landAt,geoBase,geoSum,geoState,protoOf,SCOPES,certKey,graph,graphMore,graphPick,graphPlace,graphZones,zonePlace,graphPath,graphDiff,FATE,readRules,runRules,baseline,readBaseline,validate,criteria,mapOf,CRITERIA,points,packet,dissect,cut,anonymize,maskMap,fileOf,ifOf,hop,RCODE,attack,isPriv,readIoc,findIoc,kindOf,decode,analyze,info,svc,EV,SIGS,SIG,TYPES,text,txt,whyText,convName,profile,compare};
+  return {rca,readKnown,setHome,priority,groupOf,episodesOf,EP,refOf,readKeys,reveal,filesOf,takeFiles,searchIn,needle,safeName,suiteName,bodyOf,masked,MAXPK,PHASES,least,most,sendPackets,takePackets,allPackets,RFIELDS:Object.keys(RF),ROPS:Object.keys(OPS),readLog,matchLog,readGeo,unpackGeo,readMmdb,readTable,geoTable,mergeGeo,normIp,scope,land,places,landAt,geoBase,geoSum,geoState,protoOf,SCOPES,certKey,graph,graphMore,graphPick,graphPlace,graphZones,zonePlace,graphPath,graphDiff,FATE,readRules,runRules,baseline,readBaseline,validate,criteria,mapOf,CRITERIA,points,packet,dissect,cut,anonymize,maskMap,fileOf,ifOf,hop,RCODE,attack,isPriv,readIoc,findIoc,kindOf,decode,analyze,info,svc,EV,SIGS,SIG,TYPES,text,txt,whyText,convName,profile,compare};
 })();
 if(typeof module!=='undefined') module.exports=Engine;
