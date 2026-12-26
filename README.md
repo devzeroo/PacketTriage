@@ -123,8 +123,8 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
     <td width="50%"><img src="docs/media/reports.png" alt="Reports tab"></td>
   </tr>
   <tr>
-    <td><b>323 signatures.</b> What matched comes first, by severity. What did not occur and what could not be evaluated is one click away.</td>
-    <td><b>Evidence you can trace.</b> SHA-256, case data, notes, and reports in HTML, PDF, JSON, Markdown and CSV.</td>
+    <td><b>323 signatures.</b> What matched comes first, by severity. What did not occur, what was evaluated only in part and what could not be evaluated is one click away.</td>
+    <td><b>Evidence you can trace.</b> What the capture lets you conclude, SHA-256, case data, notes, and reports in HTML, PDF, JSON, Markdown and CSV.</td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/media/compare.png" alt="Compare tab"></td>
@@ -244,12 +244,15 @@ Below it, **performance**: round trip, connection setup, first byte and DNS at P
 
 - **Assets.** Every host that spoke, with name, card maker, likely system and role, services that answered, volume and findings. The guess of the system shows its signs and how strong they are.
 - **Hosts to investigate.** A careful intruder stays below every limit. Weak signs that mean little alone, such as uneven calls to a destination nobody else uses, a service account on a personal computer, a first remote control of a server, or a large read followed by an upload, are added up for each host, with the steps of an attack they resemble.
-- **Correlated incidents.** Signs of one host, close in time, that together resemble a known story: a login that worked and what followed, files collected and sent outside, files changed in bulk, an attacked server that calls outside. Each one opens in its own screen: what happened and whether the order is proven, the packets, what the story asks for and what was not seen, the machines involved, what to check first, and what else it can be, with a way to check. You can record your own decision, which goes to the reports apart from what the packets show. Signs that describe the same event count once. It is a hypothesis to check, never a verdict, and it does not change the findings.
+- **Correlated incidents.** Signs of one host, close in time, that together resemble a known story: a login that worked and what followed, files collected and sent outside, files changed in bulk, an attacked server that calls outside. Each one opens in its own screen: what happened and whether the order is proven, the packets, what the story asks for and what was not seen, the machines involved, what to check first, and what else it can be, with a way to check. You can record your own decision, which goes to the reports apart from what the packets show. Each packet it cites says whether it shows the fact, is one of many examples or is only context, and a clock that jumped or a damaged file lowers the confidence. Signs that describe the same event count once. It is a hypothesis to check, never a verdict, and it does not change the findings.
+- **Quality of the evidence.** What this capture lets you conclude, and what it does not, in seven points: the file, missing packets, the time, whether both sides were captured, readable content, TCP content put together, and origin. Each one says why. It is not a grade, and it does not say that the file is authentic. A signature that could see only part of its traffic is marked **In part**, so "nothing found" is not read as "nothing happened".
 - **Security and timeline.** Security events in order, with the evidence, the Wireshark filter and the MITRE ATT&CK techniques the behavior resembles. Add bookmarks and notes.
 - **Indicators.** Paste a list or open a CSV, JSON or STIX 2.1 file. Addresses, networks, domains, URLs and JA3 or JA4 fingerprints are compared inside the browser. The list never leaves it either.
 - **Outside contacts, regular contacts, another protocol on a known port, DNS names and TLS fingerprints**, to look for what no signature has caught. The country and the operator of each outside address come from a database that is part of the page.
 - **What other tools saw.** Open logs of Zeek or Suricata EVE of the same period: each record is matched to its conversation, and the alerts join the timeline. NetFlow v5, v9 and IPFIX found inside the capture are listed too.
-- **Evidence.** SHA-256 of the capture, case number, examiner, version and hash of the engine and rules, and a log of the activity. Export a full report in HTML or PDF, a manifest in JSON that carries its own hash, and tables in CSV.
+- **Evidence.** SHA-256 of the capture, case number, examiner, version and hash of the engine and rules, and a log of the activity. Export a full report in HTML or PDF, a manifest in JSON that carries its own hash, and tables in CSV. A manifest that was edited, or that has no hash, only comes back if you confirm it.
+
+<img src="docs/media/incident.png" alt="A correlated incident: what happened in order, what the story asks for and what to check first. Synthetic traffic">
 
 The case and the notes live only in the open page: export before you close it. Evidence mode improves traceability. It does not replace the formal procedures of chain of custody.
 
@@ -440,6 +443,7 @@ The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so
 | `src/analyze.js`, `src/finds.js` | TCP state machine, verdict of each conversation, detectors |
 | `src/signs.js` | Weak signs of an intrusion and the hosts to investigate |
 | `src/episodes.js`, `src/story.js` | Correlated incidents: which signs of one host make a story, what it asks for, the order and the machines |
+| `src/quality.js` | Quality of the evidence, and the signatures evaluated only in part |
 | `src/causes.js` | Why each root cause was chosen, what weakens it and where to capture next |
 | `src/intel.js` | Assets, performance, root cause, hunting, indicators and MITRE ATT&CK |
 | `src/graph.js`, `src/geo.js`, `src/world.js` | Investigation graph, network path, sums by country and operator, shapes of the countries ([Natural Earth](https://www.naturalearthdata.com/), made by `tools/world.py`) |
@@ -480,15 +484,17 @@ node tools/library.js --check   # the library of detections agrees with the app 
 node tests/intel.js        # assets, performance, root cause, hunting and indicators
 node tests/causes.js       # why each root cause was chosen, ties, causes ruled out and where to capture next
 node tests/incidents.js    # correlated incidents: which signs make a story and which do not
+node tests/quality.js      # quality of the evidence, and what is evaluated only in part
 node tests/readers.js      # packets, export, anonymizer, validation, two points, rules and logs
 node tests/map.js          # investigation graph, GeoIP databases and the sums of the map
 node tests/streams.js      # the same captures cut, repeated, out of order and damaged
 node tests/fuzz.js         # random damage
-node tests/real.js         # downloads 56 public captures and checks them
+node tests/real.js         # downloads 62 public captures and checks them
 python3 build.py --app && node tests/app.js   # installs a hosted copy in a browser (needs Playwright)
 node tests/boss.js         # Boss Mode: TLS made by OpenSSL, opened, damaged and with the wrong keys
 node tests/quic.js         # the same for QUIC and HTTP/3, made by aioquic (pip install aioquic)
 node tests/files.js        # files put together again, compared byte by byte with what was sent
+node tests/incidents-page.js && node tests/quality-page.js && node tests/causes-page.js   # incidents, quality and root cause in a browser (after build.py --app)
 node tests/files-page.js   # the Files tab in a browser (after build.py --app)
 node tests/content.js      # search, logins and e-mails, against conversations with a known answer
 node tests/content-page.js # the same in a browser: what a password never reaches (after build.py --app)
