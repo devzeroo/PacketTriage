@@ -1394,81 +1394,6 @@ h3.in2 {
   font-size: 12px;
   margin-bottom: 7px;
 }
-.tline {
-  list-style: none;
-  margin: 0;
-  padding: 0 17px 8px;
-}
-.tline li {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
-  gap: 26px;
-  position: relative;
-  padding-bottom: 20px;
-  font-size: 12px;
-}
-.tline time {
-  text-align: right;
-  font: 600 12px/1.6 var(--mono);
-}
-.tline time small {
-  display: block;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--mut);
-}
-.tline li::before {
-  content: '';
-  position: absolute;
-  left: 120px;
-  top: 6px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--c);
-  z-index: 1;
-}
-.tline li::after {
-  content: '';
-  position: absolute;
-  left: 124.5px;
-  top: 10px;
-  bottom: -8px;
-  width: 1px;
-  background: var(--l3);
-}
-.tline li:last-child::after {
-  display: none;
-}
-.tline b {
-  font-size: 13px;
-}
-.tline p {
-  color: var(--ink2);
-  margin-top: 3px;
-  overflow-wrap: anywhere;
-}
-.tline .hint {
-  color: var(--mut);
-}
-.tline .atts {
-  margin-top: 8px;
-}
-.tline .flt2 code {
-  font-size: 11px;
-  color: var(--mut);
-}
-.tline .acts {
-  margin-top: 8px;
-}
-.tline .acts button {
-  min-height: 28px;
-  font-size: 11px;
-  padding: 0 9px;
-}
-.tline textarea {
-  margin-top: 8px;
-}
 .nt {
   border-left: 3px solid var(--tcp);
   padding-left: 10px;
@@ -1533,24 +1458,6 @@ h3.in2 {
   overflow-wrap: anywhere;
 }
 @media (max-width: 600px) {
-  .tline li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
-    padding-left: 20px;
-  }
-  .tline time {
-    text-align: left;
-  }
-  .tline time small {
-    display: inline;
-    margin-left: 8px;
-  }
-  .tline li::before {
-    left: 0;
-  }
-  .tline li::after {
-    left: 4.5px;
-  }
   #pfs,
   .case {
     grid-template-columns: minmax(0, 1fr);
@@ -1874,10 +1781,6 @@ input[type='number'] {
   display: grid;
   gap: 5px;
   font-size: 12.5px;
-}
-.tline li.flash {
-  background: var(--sel);
-  border-radius: 6px;
 }
 #ruh {
   white-space: pre-line;
@@ -4461,24 +4364,6 @@ body.ov #bmdz {
   margin: 0;
   padding: 0;
 }
-.hiv ol li {
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
-  gap: 14px;
-  padding: 6px 0;
-  border-top: 1px solid var(--line);
-  font-size: 12px;
-}
-.hiv time {
-  font: 600 12px/1.5 var(--mono);
-}
-.hiv ol small {
-  display: block;
-  color: var(--mut);
-  font-weight: 400;
-  font-size: 11px;
-  overflow-wrap: anywhere;
-}
 .hiv .acts {
   margin-top: 8px;
 }
@@ -4494,11 +4379,6 @@ body.ov #bmdz {
   margin: 0;
   padding: 0 17px 10px;
   max-width: 760px;
-}
-.icw {
-  display: block;
-  color: var(--mut);
-  font-style: italic;
 }
 .icf {
   display: flex;
@@ -4593,22 +4473,6 @@ body.ov #bmdz {
 .iho {
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
 }
-.ibr {
-  display: block;
-  position: relative;
-  height: 4px;
-  margin: 5px 0 7px;
-  border-radius: 2px;
-  background: var(--line);
-}
-.ibr u {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  min-width: 4px;
-  border-radius: 2px;
-  background: var(--c);
-}
 .ior.start,
 .ior.clock,
 .ior.files {
@@ -4647,12 +4511,6 @@ body.ov #bmdz {
   .isp {
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
-  }
-}
-@media (max-width: 600px) {
-  .hiv ol li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
   }
 }
 /* a phone: the name, the language and the theme share one line, and the capture takes two */

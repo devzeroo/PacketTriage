@@ -90,6 +90,19 @@ const shots = process.argv[2];
         /while the previous sign was still going on/.test(text),
       'machines, checks and order',
     );
+    // the map of the time: one row for each step, each one not before the last, and a click goes to the step
+    const rows = await inc.locator('.tmr u').evaluateAll((l) => l.map((e) => e.getBoundingClientRect().left));
+    const steps = inc.locator('.tline > li');
+    ok(
+      rows.length > 2 && rows.length === (await steps.count()) && rows.every((x, i) => !i || x >= rows[i - 1] - 1),
+      'the map goes from left to right: ' + rows.map(Math.round),
+    );
+    ok((await inc.locator('.tline .tgap').count()) === rows.length - 1, 'the time between one step and the next');
+    await inc.locator('.tmr').last().click();
+    ok(
+      (await p.evaluate(() => document.activeElement.dataset.at)) === String(rows.length - 1),
+      'the map opens the step',
+    );
     await inc.locator('[data-rv=more]').click();
     ok(
       (await inc.locator('[data-rv=more]').getAttribute('aria-pressed')) === 'true' &&

@@ -737,3 +737,268 @@ div.ql {
     border: 0;
   }
 }
+
+/* ---------- time: a map with one axis, and the steps on a line ---------- */
+.iov {
+  border-top: 1px solid var(--line);
+  padding: 12px 0 16px;
+}
+.iov h4 {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+}
+.tmap {
+  --n: 232px;
+  position: relative;
+  padding-top: 24px;
+  overflow: hidden;
+}
+.tmap.pack {
+  --n: 0px;
+  margin: 6px 17px 20px;
+}
+/* the axis: its lines go down through every row */
+.tmx {
+  position: absolute;
+  inset: 0 0 0 var(--n);
+}
+.tmx span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--line);
+  padding-left: 5px;
+  font: 500 11px/16px var(--mono);
+  color: var(--mut);
+  white-space: nowrap;
+}
+.tmap button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+.tmap button:focus-visible {
+  outline: 2px solid var(--tcp);
+  outline-offset: -2px;
+  border-radius: 5px;
+}
+.tmap .tmr {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px calc(var(--n) - 24px) minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  min-height: 26px;
+  font-size: 12px;
+}
+.tmap .tmr:hover {
+  background: color-mix(in srgb, var(--sel) 55%, transparent);
+}
+.tmap .tmr span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 10px;
+}
+.tmap .tmr i {
+  position: relative;
+  height: 10px;
+}
+.tmap .tmr u {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 10px;
+  border-radius: 5px;
+  background: var(--c);
+}
+.tmap b,
+.tline .no {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--c);
+  color: var(--bg);
+  font: 700 10.5px/1 var(--mono);
+}
+.tmp {
+  position: relative;
+}
+.tmp button {
+  position: absolute;
+  height: 18px;
+  min-width: 18px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--c) 32%, var(--pan));
+}
+.tmp button:hover {
+  z-index: 1;
+  background: color-mix(in srgb, var(--c) 60%, var(--pan));
+}
+.tline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tline.all {
+  padding: 0 17px 12px;
+}
+.tline li {
+  display: grid;
+  grid-template-columns: 114px 18px minmax(0, 1fr);
+  gap: 0 14px;
+  position: relative;
+  font-size: 12.5px;
+  outline-offset: 3px;
+  border-radius: 6px;
+  transition: background 0.4s;
+}
+.tline li.flash {
+  background: var(--sel);
+}
+/* the line goes from one number to the next, through the time that passed */
+.tline li::before {
+  content: '';
+  position: absolute;
+  left: 136.5px;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--l3);
+}
+.tline li:first-child::before {
+  top: 9px;
+}
+.tline li:last-child::before {
+  display: none;
+}
+.tline li:last-child .tgap::before {
+  content: '';
+  position: absolute;
+  left: -23.5px;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--l3);
+}
+.tline .no {
+  position: relative;
+}
+.tline .dot {
+  width: 10px;
+  height: 10px;
+  margin: 4px;
+}
+.tline time {
+  text-align: right;
+  font: 600 12px/18px var(--mono);
+}
+.tline small {
+  display: block;
+  color: var(--mut);
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.tline time small {
+  white-space: nowrap;
+}
+.tline small b {
+  font-weight: 600;
+  color: var(--ink2);
+}
+.tline .lk {
+  text-align: left;
+  line-height: 18px;
+}
+.tline div > b {
+  font-size: 13px;
+  line-height: 18px;
+}
+.tline p {
+  color: var(--ink2);
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.tline .atts {
+  margin-top: 6px;
+}
+.tline .tgap {
+  grid-column: 3;
+  position: relative;
+  margin: 0;
+  min-height: calc(var(--h) + 20px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  padding-block: 5px;
+  font-size: 11.5px;
+  color: var(--mut);
+}
+.tline .tgap b {
+  font: 600 11.5px/18px var(--mono);
+  color: var(--ink2);
+}
+.tline .acts {
+  margin-top: 5px;
+  gap: 2px 16px;
+}
+.tline .acts .lk {
+  min-height: 24px;
+  font-size: 12px;
+}
+.tline textarea {
+  margin-top: 8px;
+}
+.mit {
+  margin: 0 17px 4px;
+}
+@media (max-width: 760px) {
+  .tmap .tmr {
+    grid-template-columns: 24px minmax(0, 1fr);
+    padding: 3px 0 5px;
+    row-gap: 4px;
+  }
+  .tmap {
+    --n: 0px;
+  }
+  .tmap .tmr i {
+    grid-column: 1 / -1;
+  }
+  .tmx span:nth-child(even) {
+    color: transparent;
+  }
+  .tline li {
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 0 12px;
+  }
+  .tline li::before {
+    left: 8.5px;
+  }
+  .tline .tgap {
+    grid-column: 2;
+  }
+  .tline li:last-child .tgap::before {
+    left: -21.5px;
+  }
+  .tline time {
+    grid-column: 2;
+    text-align: left;
+  }
+  .tline time small {
+    display: inline;
+    margin-left: 10px;
+  }
+  .tline .no {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .tline .tgap ~ .no {
+    grid-row: 2;
+  }
+  .tline li > div {
+    grid-column: 2;
+  }
+}

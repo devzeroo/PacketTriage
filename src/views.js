@@ -691,6 +691,67 @@ function events(all) {
   }
   return A.sort((a, b) => a.t - b.t || SO[a.sev] - SO[b.sev]);
 }
+/* What happened over time is drawn twice: a map with one axis, where a later sign is more to the right, and the steps below it on a line, with the
+   time that passed between them. The numbers tie one to the other, and a click on the map goes to the step. */
+const TICKS = [
+  ...[1e-3, 1e-2, 0.1].flatMap((x) => [x, 2 * x, 5 * x]),
+  ...[1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 14400, 21600, 43200, 86400],
+];
+// seconds -> "51 s", "4 min 19 s", "2 h 5 min"
+const lag = (s) => {
+  const x = Math.round(s);
+  if (x < 1) return ms(s);
+  const two = (n, a, b) =>
+    nf(Math.floor(x / n)) +
+    ' ' +
+    a +
+    (x < 100 * n && Math.floor((x % n) / (n / 60)) ? ' ' + Math.floor((x % n) / (n / 60)) + ' ' + b : '');
+  return x < 60 ? x + ' s' : x < 3600 ? two(60, 'min', 's') : two(3600, 'h', 'min');
+};
+// L: [{ t, te, c: class, name }] in order. pack: many signs share a row, and only their numbers show
+function timeMap(L, pack) {
+  const a = Engine.least(L.map((x) => x.t));
+  const b = Engine.most(L.map((x) => x.te));
+  const span = b - a || 1;
+  const t0 = a - span * 0.02;
+  const w = span * 1.06;
+  const at = (t) => ((t - t0) / w) * 100;
+  const step = TICKS.find((s) => span / s <= 6) || Math.ceil(span / 6 / 86400) * 86400;
+  const T = [];
+  for (let t = Math.ceil(a / step - 1e-6) * step; t <= b + step * 1e-6; t += step) T.push(t);
+  const wide = $('scb').clientWidth - 60; // less the names, which only fit beside the map on a wide screen
+  const room = wide - (pack || innerWidth <= 760 ? 0 : 232);
+  const bar = (x) =>
+    `left:min(${at(x.t).toFixed(2)}%, 100% - ${pack ? 18 : 10}px);width:${Math.max(0, at(x.te) - at(x.t)).toFixed(2)}%` +
+    (pack ? `;top:${x.row * 24 + 3}px` : '');
+  const tip = (x, i) => `${i + 1}. ${x.name}, ${sec(x.t)}${x.te - x.t > 1 ? ' – ' + sec(x.te) : ''}`;
+  let rows = 0;
+  if (pack) {
+    // each sign takes the first row that is free at that time
+    const need = (24 / Math.max(260, room)) * w;
+    const end = [];
+    for (const x of L) {
+      let r = end.findIndex((e) => e <= x.t);
+      if (r < 0) r = end.length < 12 ? end.length : end.indexOf(Engine.least(end));
+      end[r] = Math.max(x.te, x.t + need);
+      x.row = r;
+    }
+    rows = end.length;
+  }
+  return `<div class="tmap${pack ? ' pack' : ''}" role="group" aria-label="${esc(tr('tm.map'))}"><div class="tmx" aria-hidden="true">${T.map((t) => `<span style="left:${at(t).toFixed(2)}%">${((100 - at(t)) / 100) * room > 60 ? esc(sec(t)) : ''}</span>`).join('')}</div>${
+    pack
+      ? `<div class="tmp" style="height:${rows * 24 + 2}px">${L.map((x, i) => `<button class="${x.c}" data-jump="${i}" style="${bar(x)}" title="${esc(tip(x, i))}" aria-label="${esc(tip(x, i))}"><b>${i + 1}</b></button>`).join('')}</div>`
+      : L.map(
+          (x, i) =>
+            `<button class="tmr ${x.c}" data-jump="${i}" title="${esc(tip(x, i))}"><b>${i + 1}</b><span>${esc(x.name)}</span><i><u style="${bar(x)}"></u></i></button>`,
+        ).join('')
+  }</div>`;
+}
+// the time that passed since the sign before. A longer wait makes a longer line
+const waited = (s, more = '') =>
+  `<p class="tgap" style="--h:${Math.round(Math.min(46, 12 + 5 * Math.log2(1 + Math.max(0, s))))}px"><b>${esc(s < 0.001 ? tr('tm.same') : tr('tm.later', { x: lag(s) }))}</b>${more}</p>`;
+const clock = (t, te, n = 19) =>
+  `<time>${esc(sec(t))}${utc(t) ? `<small>${utc(t).slice(11, n)}</small>` : ''}${te - t > 1 ? `<small class="for">${esc(tr('tm.for', { x: lag(te - t) }))}</small>` : ''}</time>`;
 // one card for each host: the steps its signs suggest, and the signs in the order they happened
 // one incident is open at a time. The others show only what is needed to choose
 let iAt = 0;
@@ -704,22 +765,29 @@ function incOne(e) {
   const s = e.story;
   const on = e.id === iAt;
   const v = incRev(e);
-  const span = Math.max(...e.obs.map((o) => o.last)) - e.t0 || 1;
-  const bar = (o) => {
-    const a = Math.min(98, ((o.t - e.t0) / span) * 100);
-    return `<i class="ibr" aria-hidden="true"><u style="left:${a.toFixed(1)}%;width:${Math.max(2, Math.min(100 - a, ((o.last - o.t) / span) * 100)).toFixed(1)}%"></u></i>`;
-  };
   const sect = (k, b) => `<section><h4>${esc(tr(k))}</h4>${b}</section>`;
   const head = `<div class="hih"><h3>${esc(tr('ic.s.' + e.sc))} <small>${ipl(e.ip)} ${esc(hostName(e.ip))}</small></h3><b class="hil">${esc(tr(e.high ? 'ic.hi' : 'ic.lo'))}</b>${v && v.st ? `<b class="irv">${esc(tr('is.v.' + v.st))}</b>` : ''}<span class="mut">${esc(Report.incHead(e, sec))}. ${esc(tr(e.conf))}</span></div>
 <p class="hip">${Engine.PHASES.map((k) => `<span${e.steps.includes(k) ? ' class="on"' : ''}>${esc(tr('ph.' + k))}</span>`).join('')}</p>`;
   if (!on) {
     return `<li class="${e.high ? 'fail' : 'warn'}" data-inc="${e.id}">${head}<div class="acts"><button data-iop="${e.id}">${esc(tr('is.open'))}</button></div></li>`;
   }
+  const c = (d) => (R.D[d].sev === 'crit' ? 'fail' : R.D[d].sev);
+  const map = timeMap(e.obs.map((o) => ({ t: o.t, te: o.last, c: c(o.d), name: sigName(R.D[o.d]) })));
+  // the other steps are said by their number
+  const no = (d) => e.obs.findIndex((o) => o.d === d) + 1;
+  const ties = (i) => {
+    const l = e.links[i - 1];
+    const first = e.obs.findIndex((y) => y.g === e.obs[i].g);
+    return [
+      l && (l.k === 'rule' ? tr(no(l.a) === i ? 'tm.prev' : 'tm.rule', { t: lag(l.gap), n: no(l.a) }) : tr('tm.only')),
+      first < i && tr('tm.dep', { n: first + 1 }),
+    ].filter(Boolean);
+  };
   const line = e.obs
     .map((o, i) => {
       const x = R.D[o.d];
       const k = i && s.order[i - 1];
-      return `<li><time>${esc(sec(o.t))}${utc(o.t) ? `<small class="mono">${utc(o.t).slice(11, 19)}</small>` : ''}</time><div>${bar(o)}<button class="lk" data-dx="${o.d}">${esc(ttl(o.d))}</button><small>${esc(tr('ph.' + o.k))}. ${esc(Engine.txt(x).w)}</small>${i ? `<small class="icw">${esc(Report.linkOf(R, e, i).join('. '))}</small><small class="ior ${k}">${esc(Report.orderOf(e, i))}</small>` : ''}${Report.shows(
+      return `<li class="${c(o.d)}" data-at="${i}" tabindex="-1">${i ? waited(o.t - e.obs[i - 1].t, `<span class="ior ${k}">${esc(Report.orderOf(e, i))}</span>`) : ''}${clock(o.t, o.last)}<b class="no" aria-hidden="true">${i + 1}</b><div><button class="lk" data-dx="${o.d}">${esc(ttl(o.d))}</button><small><b>${esc(tr('ph.' + o.k))}.</b> ${esc(Engine.txt(x).w)}</small>${i && ties(i).length ? `<small>${esc(ties(i).join('. '))}.</small>` : ''}${Report.shows(
         e,
         o.d,
       )
@@ -730,7 +798,7 @@ function incOne(e) {
         .join('')}</div></li>`;
     })
     .join('');
-  return `<li class="${e.high ? 'fail' : 'warn'} open" data-inc="${e.id}">${head}<div class="isp"><section class="iln"><h4>${esc(tr('is.what'))}</h4><ol>${line}</ol></section><div class="isd">
+  return `<li class="${e.high ? 'fail' : 'warn'} open" data-inc="${e.id}">${head}<section class="iov"><h4>${esc(tr('is.what'))}</h4>${map}</section><div class="isp"><section class="iln"><h4>${esc(tr('tm.steps'))}</h4><ol class="tline">${line}</ol></section><div class="isd">
 ${sect(
   'is.need',
   `<ul class="ind">${s.needs
@@ -766,6 +834,14 @@ const incMark = (e, x) => {
   setMark(incKey(e), x, e.t0, tr('ic.s.' + e.sc) + ': ' + e.ip);
   log('lg.rev', { x: tr('ic.s.' + e.sc) + ': ' + e.ip, s: { k: 'is.v.' + (mark(incKey(e)).st || 'none') } });
 };
+// the signs of a host in order. They stay folded when an incident above already tells them
+function signsOf(h) {
+  const L = h.s.slice(0, 30);
+  const o = `<ol class="tline">${L.map((s, i) => `<li>${i ? waited(s.t - L[i - 1].t) : ''}${clock(s.t, s.t)}<b class="no dot" aria-hidden="true"></b><div><button class="lk" data-dx="${s.d}">${esc(ttl(s.d))}</button><small><b>${esc(tr('ph.' + s.k))}.</b> ${esc(Engine.txt(R.D[s.d]).w)}</small></div></li>`).join('')}</ol>`;
+  return R.incidents && R.incidents.list.some((e) => e.ip === h.ip)
+    ? `<details class="bmo"><summary>${esc(tr('tm.signs', { n: L.length }))}</summary>${o}</details>`
+    : o;
+}
 const riskV = () =>
   R.risk.length
     ? `<ol class="hiv">${R.risk
@@ -774,13 +850,7 @@ const riskV = () =>
           (
             h,
           ) => `<li class="${['', 'info', 'warn', 'fail'][h.lv]}"><div class="hih"><h3>${ipl(h.ip)} <small>${esc(hostName(h.ip))}</small></h3><b class="hil">${esc(tr('hi.lv' + h.lv))}</b><span class="mut">${esc(tr('hi.sum', { n: h.s.length, s: h.steps.length }))}</span></div>
-<p class="hip">${Engine.PHASES.map((k) => `<span${h.steps.includes(k) ? ' class="on"' : ''}>${esc(tr('ph.' + k))}</span>`).join('')}</p><ol>${h.s
-            .slice(0, 30)
-            .map((s) => {
-              const d = R.D[s.d];
-              return `<li><time>${esc(sec(s.t))}${utc(s.t) ? `<small class="mono">${utc(s.t).slice(11, 19)}</small>` : ''}</time><div><button class="lk" data-dx="${s.d}">${esc(ttl(s.d))}</button><small>${esc(tr('ph.' + s.k))}. ${esc(Engine.txt(d).w)}</small></div></li>`;
-            })
-            .join('')}</ol>
+<p class="hip">${Engine.PHASES.map((k) => `<span${h.steps.includes(k) ? ' class="on"' : ''}>${esc(tr('ph.' + k))}</span>`).join('')}</p>${signsOf(h)}
 <div class="acts"><button data-ext="${esc(h.ip)}">${esc(tr('x.see'))}</button><button data-host="${esc(h.ip)}">${esc(tr('hi.card'))}</button></div></li>`,
         )
         .join('')}</ol>` + more(R.risk.length, sN)
@@ -854,19 +924,26 @@ function security() {
     h = `<div class="acts"><div class="seg" role="group"><button data-all="" aria-pressed="${!tAll}">${esc(tr('tl.sec'))}</button><button data-all="1" aria-pressed="${tAll}">${esc(tr('tl.all'))}</button></div>${R.cap.t0 > 1e8 ? `<span class="mut">${esc(tr('tl.start', { t: utc(0) }))}</span>` : `<span class="mut">${esc(tr('note.nots'))}</span>`}</div>
 ${
   T.size
-    ? `<div class="mit"><h3>MITRE ATT&amp;CK</h3>${[...T.values()]
+    ? `<details class="bmo mit"><summary>MITRE ATT&amp;CK: ${esc(tr('tm.tech', { n: T.size }))}</summary><div>${[
+        ...T.values(),
+      ]
         .sort((a, b) => TACTICS.indexOf(a[0].tactics[0]) - TACTICS.indexOf(b[0].tactics[0]))
         .map(([t, n]) => mitreOne(t, n))
-        .join('')}<p class="hint">${esc(tr('tl.mitre'))}</p></div>`
+        .join('')}</div><p class="hint">${esc(tr('tl.mitre'))}</p></details>`
     : ''
 }${
       EVS.length
-        ? `<ol class="tline">${EVS.slice(0, sN)
+        ? timeMap(
+            EVS.slice(0, sN).map((e) => ({ t: e.t, te: e.te, c: e.sev === 'crit' ? 'fail' : e.sev, name: e.title })),
+            true,
+          ) +
+          `<ol class="tline all">${EVS.slice(0, sN)
             .map((e, i) => {
               const m = mark(e.k);
-              return `<li class="${e.sev === 'crit' ? 'fail' : e.sev}" data-e="${i}"><time>${esc(sec(e.t))}${utc(e.t) ? `<small class="mono">${utc(e.t).slice(11, 23)}</small>` : ''}</time><div><b>${esc(e.title)}</b><p>${esc(e.why)}</p>${e.te - e.t > 1 ? `<p class="hint">${esc(tr('d.whend', { a: sec(e.t), b: sec(e.te) }))}</p>` : ''}${e.att ? `<p class="atts">${e.att}</p>` : ''}${e.ws ? `<p class="flt2"><code>${esc(e.ws)}</code></p>` : ''}${noteAt === e.k ? `<textarea data-note rows="2" aria-label="${esc(tr('tl.note'))}" placeholder="${esc(tr('tl.noteph'))}">${esc(m.note)}</textarea>` : m.note ? `<p class="nt">${esc(m.note)}</p>` : ''}<div class="acts">${(e.d && e.d.convs.size) || e.io || e.ext || (e.log && e.log.conv >= 0) ? `<button data-a="see">${esc(tr('x.see'))}</button>` : ''}${e.d ? `<button data-a="dx">${esc(tr('g1.dx'))}</button>` : ''}${e.ws ? `<button data-a="ws">${esc(tr('tl.ws'))}</button>` : ''}<button data-a="star" aria-pressed="${!!m.star}">${m.star ? '★' : '☆'} ${esc(tr('tl.star'))}</button><button data-a="note">${esc(tr(noteAt === e.k ? 'tl.done' : 'tl.note'))}</button></div></div></li>`;
+              return `<li class="${e.sev === 'crit' ? 'fail' : e.sev}" data-e="${i}" data-at="${i}" tabindex="-1">${i ? waited(e.t - EVS[i - 1].t) : ''}${clock(e.t, e.te, 23)}<b class="no" aria-hidden="true">${i + 1}</b><div><b>${esc(e.title)}</b><p>${esc(e.why)}</p>${e.att ? `<p class="atts">${e.att}</p>` : ''}${noteAt === e.k ? `<textarea data-note rows="2" aria-label="${esc(tr('tl.note'))}" placeholder="${esc(tr('tl.noteph'))}">${esc(m.note)}</textarea>` : m.note ? `<p class="nt">${esc(m.note)}</p>` : ''}<div class="acts">${(e.d && e.d.convs.size) || e.io || e.ext || (e.log && e.log.conv >= 0) ? `<button class="lk" data-a="see">${esc(tr('x.see'))}</button>` : ''}${e.d ? `<button class="lk" data-a="dx">${esc(tr('g1.dx'))}</button>` : ''}${e.ws ? `<button class="lk" data-a="ws" title="${esc(e.ws)}">${esc(tr('tl.ws'))}</button>` : ''}<button class="lk" data-a="star" aria-pressed="${!!m.star}">${m.star ? '★' : '☆'} ${esc(tr('tl.star'))}</button><button class="lk" data-a="note">${esc(tr(noteAt === e.k ? 'tl.done' : 'tl.note'))}</button></div></div></li>`;
             })
-            .join('')}</ol>` + more(EVS.length, sN)
+            .join('')}</ol>` +
+          more(EVS.length, sN)
         : `<p class="sh mut">${esc(tr('tl.none'))}</p>`
     }`;
   } else if (sV === 'hi') h = incV() + riskV();
@@ -1014,6 +1091,13 @@ $('scb').onclick = (e) => {
   if (b.dataset.more !== undefined) {
     sN += 200;
     return security();
+  }
+  if (b.dataset.jump) {
+    const x = $('scb').querySelector(`[data-at="${b.dataset.jump}"]`);
+    x.scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' });
+    x.focus({ preventScroll: true });
+    x.classList.add('flash');
+    return setTimeout(() => x.classList.remove('flash'), 1800);
   }
   if (b.dataset.lad) return ladder(R.C[b.dataset.lad]);
   if (b.dataset.all !== undefined) {

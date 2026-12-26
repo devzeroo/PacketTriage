@@ -183,4 +183,28 @@ I18N.add({
   'bd.r.h.time': ['Events in order of time', 'Eventos em ordem de tempo', 'Eventos en orden de tiempo'],
   'bd.r.h.hosts': ['Machines of the capture', 'Máquinas da captura', 'Equipos de la captura'],
   'bd.r.h.ext': ['Outside addresses', 'Endereços externos', 'Direcciones externas'],
+  // time
+  'tm.map': ['Map of the time', 'Mapa do tempo', 'Mapa del tiempo'],
+  'tm.steps': ['Step by step', 'Passo a passo', 'Paso a paso'],
+  'tm.later': ['{x} later', '{x} depois', '{x} después'],
+  'tm.same': ['At the same moment', 'No mesmo instante', 'En el mismo instante'],
+  'tm.for': ['lasts {x}', 'dura {x}', 'dura {x}'],
+  'tm.rule': [
+    '{t} after step {n}, which often comes before it',
+    '{t} depois do passo {n}, que costuma vir antes',
+    '{t} después del paso {n}, que suele venir antes',
+  ],
+  'tm.prev': ['Step {n} often comes before it', 'O passo {n} costuma vir antes', 'El paso {n} suele venir antes'],
+  'tm.only': [
+    'Only the host and the time link it to the previous step',
+    'Só a máquina e o horário ligam este ao passo anterior',
+    'Solo el equipo y la hora lo vinculan al paso anterior',
+  ],
+  'tm.dep': [
+    'Counts with step {n} as one piece of evidence',
+    'Conta junto com o passo {n} como uma só evidência',
+    'Cuenta junto con el paso {n} como una sola evidencia',
+  ],
+  'tm.signs': ['{n#sign#signs} in order', '{n#sinal#sinais} em ordem', '{n#señal#señales} en orden'],
+  'tm.tech': ['{n#technique#techniques}', '{n#técnica#técnicas}', '{n#técnica#técnicas}'],
 });
