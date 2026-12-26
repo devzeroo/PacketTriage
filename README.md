@@ -103,34 +103,44 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
     <td><b>Triage of an intrusion.</b> Timeline with MITRE ATT&CK, indicators, outside contacts, DNS names and TLS fingerprints.</td>
   </tr>
   <tr>
-    <td><img src="docs/media/files.png" alt="Files tab"></td>
-    <td><img src="docs/media/signatures.png" alt="Signatures tab"></td>
+    <td width="50%"><img src="docs/media/files.png" alt="Files tab"></td>
+    <td width="50%"><img src="docs/media/search.png" alt="Search tab"></td>
   </tr>
   <tr>
-    <td><b>Files that crossed the network.</b> Real type, size and SHA-256 of each one, to download alone or in a .zip with a password.</td>
+    <td><b>Files that crossed the network.</b> Real type, size and SHA-256 of each one, with a preview of pictures, to download alone or in a .zip with a password.</td>
+    <td><b>Search inside the packets.</b> Text, patterns and bytes, even when they are cut between two packets, compressed or attached to an e-mail.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/emails.png" alt="E-mails tab"></td>
+    <td width="50%"><img src="docs/media/credentials.png" alt="Credentials tab"></td>
+  </tr>
+  <tr>
+    <td><b>Read the e-mails safely.</b> Plain text only: no link opens and nothing is loaded. Signs of a fake message are pointed out. Invented messages.</td>
+    <td><b>Logins in the clear.</b> Who, where and whether the server accepted. Passwords stay covered until you click. Invented users.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/signatures.png" alt="Signatures tab"></td>
+    <td width="50%"><img src="docs/media/reports.png" alt="Reports tab"></td>
+  </tr>
+  <tr>
     <td><b>313 signatures.</b> What matched comes first, by severity. What did not occur and what could not be evaluated is one click away.</td>
-  </tr>
-  <tr>
-    <td><img src="docs/media/reports.png" alt="Reports tab"></td>
-    <td><img src="docs/media/compare.png" alt="Compare tab"></td>
-  </tr>
-  <tr>
     <td><b>Evidence you can trace.</b> SHA-256, case data, notes, and reports in HTML, PDF, JSON, Markdown and CSV.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/compare.png" alt="Compare tab"></td>
+    <td width="50%"><img src="docs/media/path.png" alt="Investigation graph, network path"></td>
+  </tr>
+  <tr>
     <td><b>What did the change break?</b> Every integration, before and after, with a verdict against your limits.</td>
-  </tr>
-  <tr>
-    <td><img src="docs/media/path.png" alt="Investigation graph, network path"></td>
-    <td><img src="docs/media/packet.png" alt="A packet with its fields"></td>
-  </tr>
-  <tr>
     <td><b>The network path, from the packets.</b> Which router leads out, who shares the link of the capture, and how many hops away each network is.</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/media/packet.png" alt="A packet with its fields"></td>
+    <td width="50%"><img src="docs/media/points.png" alt="Two capture points"></td>
+  </tr>
+  <tr>
     <td><b>Down to the packet.</b> Fields, bytes and the Wireshark filter of each one, without leaving the page.</td>
-  </tr>
-  <tr>
-    <td colspan="2"><img src="docs/media/points.png" alt="Two capture points"></td>
-  </tr>
-  <tr>
-    <td colspan="2"><b>Where are packets lost?</b> The same traffic captured in two places: loss, delay and what was changed on the way.</td>
+    <td><b>Where are packets lost?</b> The same traffic captured in two places: loss, delay and what was changed on the way.</td>
   </tr>
 </table>
 

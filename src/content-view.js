@@ -17,7 +17,7 @@ function ctWait(id){
 function ctLine(){ const p=flJob?Math.round((flJob.p||0)*100):0; for(const e of document.querySelectorAll('.ctp')){ e.querySelector('p').textContent=tr('ct.run',{p}); const g=e.querySelector('.pg'); g.firstElementChild.style.width=p+'%'; g.setAttribute('aria-valuenow',p); } }
 function ctDraw(){
   if(ctFor.r!==R){ ctFor.r=R; crOpen.clear(); crN=mlN=srN=100; crF=mlF=mlAt=''; mlPlain=false; $('crq').value=$('mlq').value=''; if(srJob) srJob.stop(); srJob=srRes=srSay=null; for(const u of ctUrls.values()) URL.revokeObjectURL(u); ctUrls.clear(); }
-  const x=flGot.get(R); $('bL').textContent=x&&crRows(x).length||''; $('bL').className=x&&x.logins.some(l=>l.yes)?'hot':''; $('bM').textContent=x&&x.mails.length||''; if(tab==='logins') loginTab(); if(tab==='mail') mailTab(); if(tab==='search') searchTab();
+  const x=flGot.get(R); $('bCr').textContent=x&&crRows(x).length||''; $('bCr').className=x&&x.logins.some(l=>l.yes)?'hot':''; $('bMl').textContent=x&&x.mails.length||''; if(tab==='logins') loginTab(); if(tab==='mail') mailTab(); if(tab==='search') searchTab();
 }
 
 /* pictures */
