@@ -46,7 +46,7 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
 > [!WARNING]
 > **PacketTriage is in beta.**
 >
-> - Every signature has an automated test, but most of those tests use **synthetic traffic**, and only 56 public real captures. Real networks are messier. Expect some wrong or missing diagnoses, and please [report them](https://github.com/devzeroo/PacketTriage/issues/new/choose).
+> - Every signature has an automated test, but most of those tests use **synthetic traffic**, and only 62 public real captures. Real networks are messier. Expect some wrong or missing diagnoses, and please [report them](https://github.com/devzeroo/PacketTriage/issues/new/choose).
 > - A diagnosis is a **lead to confirm**, not forensic proof. Each case states how certain it is, what makes it more or less certain in this capture, and brings the filter to check it in Wireshark.
 > - Signs of attack are behaviors. Monitoring agents, updaters and CDNs can look the same.
 > - It does not capture live traffic. It reads a file you captured.
@@ -103,6 +103,14 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
     <td><b>Triage of an intrusion.</b> Timeline with MITRE ATT&CK, indicators, outside contacts, DNS names and TLS fingerprints.</td>
   </tr>
   <tr>
+    <td><img src="docs/media/files.png" alt="Files tab"></td>
+    <td><img src="docs/media/signatures.png" alt="Signatures tab"></td>
+  </tr>
+  <tr>
+    <td><b>Files that crossed the network.</b> Real type, size and SHA-256 of each one, to download alone or in a .zip with a password.</td>
+    <td><b>313 signatures.</b> What matched comes first, by severity. What did not occur and what could not be evaluated is one click away.</td>
+  </tr>
+  <tr>
     <td><img src="docs/media/reports.png" alt="Reports tab"></td>
     <td><img src="docs/media/compare.png" alt="Compare tab"></td>
   </tr>
@@ -112,19 +120,17 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
   </tr>
   <tr>
     <td><img src="docs/media/path.png" alt="Investigation graph, network path"></td>
-    <td><img src="docs/media/signatures.png" alt="Signatures tab"></td>
+    <td><img src="docs/media/packet.png" alt="A packet with its fields"></td>
   </tr>
   <tr>
     <td><b>The network path, from the packets.</b> Which router leads out, who shares the link of the capture, and how many hops away each network is.</td>
-    <td><b>All signatures.</b> What matched comes first, by severity. What did not occur and what could not be evaluated is one click away.</td>
-  </tr>
-  <tr>
-    <td><img src="docs/media/packet.png" alt="A packet with its fields"></td>
-    <td><img src="docs/media/points.png" alt="Two capture points"></td>
-  </tr>
-  <tr>
     <td><b>Down to the packet.</b> Fields, bytes and the Wireshark filter of each one, without leaving the page.</td>
-    <td><b>Where are packets lost?</b> The same traffic captured in two places: loss, delay and what was changed on the way.</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/media/points.png" alt="Two capture points"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><b>Where are packets lost?</b> The same traffic captured in two places: loss, delay and what was changed on the way.</td>
   </tr>
 </table>
 
@@ -205,6 +211,14 @@ The [releases](https://github.com/devzeroo/PacketTriage/releases) also bring thi
 | **Industrial networks** | 13 | Modbus, DNP3, S7, BACnet, EtherNet/IP, IEC 104, OPC UA and PROFINET errors, commands to equipment, exposure to the Internet |
 | **Security and forensics** | 79 | Scans, brute force, a login accepted after many refusals, a web attack that worked, reverse shell, NTLM relay, registry copied remotely, SSH server key that changed, Kerberoasting, copy of the directory (DCSync), remote services and tasks, password spraying, beaconing, DNS and ICMP tunnels, SMB to the Internet, files that are not what they say, ransomware on a share, large uploads, services open without a login, passwords in the clear |
 | **Capture quality** | 6 | One-way capture, duplicate or lost packets, truncated file |
+
+**On a Windows or Linux server**, these are good places to start:
+
+- **Was it attacked?** A web attack followed by a call to an address the server never used, a remote terminal in the clear, a login accepted after many refusals, an NTLM login passed on to another machine, a remote copy of the registry, an account created remotely.
+- **Is it exposed?** A screen or files without a password (VNC, X11, rsync), administration services without a login, SMB that accepts guests, passwords in the clear.
+- **What stops its work?** A domain controller that is not found, updates that fail, an SSH server key that changed, a certificate about to expire, a clock that is off.
+
+Some of them need to see inside the traffic. When it is encrypted, [Boss Mode](#boss-mode) opens what you have the keys for. In SSH and RDP the result of a login is always hidden, so a login after many refusals is only a clue there.
 
 The last group matters more than it looks: PacketTriage says when the capture itself is not good enough to support a conclusion.
 
