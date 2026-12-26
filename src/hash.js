@@ -26,5 +26,7 @@ const Hash=(()=>{
   }
   // SHA-256 of a File or Blob, read in parts, or of bytes and text
   async function file(src,say,over=()=>false){ if(src instanceof Uint8Array) return sha256().add(src).end(); const r=src.stream().getReader(), h=sha256(); let n=0; for(;;){ const x=await r.read(); if(x.done) break; if(over()){ r.cancel().catch(()=>{}); return ''; } h.add(x.value); n+=x.value.length; say&&say(n/src.size); } return h.end(); }
-  return {sha256,md5,file,text:s=>sha256().add(utf(s)).end(),bytes:b=>sha256().add(b).end()};
+  // a manifest carries the hash of its own text without the last field. -> ok, edited, or none when it has no hash. It tells an edit from a copy, and nothing about who wrote it
+  function sealed(o){ const {manifest_sha256:h,...m}=o; return h===undefined?'none':sha256().add(utf(JSON.stringify(m,null,2))).end()===h?'ok':'edited'; }
+  return {sha256,md5,sealed,file,text:s=>sha256().add(utf(s)).end(),bytes:b=>sha256().add(b).end()};
 })();

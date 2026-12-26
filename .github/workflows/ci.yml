@@ -35,6 +35,7 @@ jobs:
           node tests/boss-page.js
           node tests/files-page.js
           node tests/content-page.js
+          node tests/incidents-page.js
           node tests/screens.js
           node tests/look.js
       - name: Build

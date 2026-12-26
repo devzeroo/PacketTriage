@@ -1,7 +1,7 @@
 // node tests/incidents.js  (after python3 tests/plant.py)
 // The correlated incidents: which signs make a story, which do not, and that they change nothing else.
 // The captures are the planted ones, joined and moved in time.
-const fs=require('fs'),path=require('path'),{I18N,Engine,Job,open}=require('./load.js'),{packets,write}=require('./pcap.js'); let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.error('FAIL',m); } };
+const fs=require('fs'),path=require('path'),{I18N,Engine,Job,Hash,open}=require('./load.js'),{packets,write}=require('./pcap.js'); let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.error('FAIL',m); } };
 const S=path.join(__dirname,'..','src'), Report=new Function('I18N','Engine','Pdf',fs.readFileSync(path.join(S,'report.js'),'utf8')+'\nreturn Report;')(I18N,Engine,{blocks:()=>[]});
 const T0=1.79e9, cap=f=>packets(fs.readFileSync(path.join(__dirname,'captures',f+'.pcap'))), ip=s=>Buffer.from(s.split('.').map(Number));
 // the same packets from another address, with the checksum of the header made again
@@ -45,8 +45,37 @@ const C='192.168.10.21', W='10.20.0.80';
 
   // 5. what is not reliable lowers the confidence
   const ex=packets(fs.readFileSync(path.join(__dirname,'..','examples','intrusion-exercise.pcap'))), half=ex.a.length>>1, turned=await run(write(ex.h,ex.a.map((p,i)=>i>=half?{...p,t:p.t-5}:p))); ok(of(turned).length&&of(turned).every(e=>e.conf==='c1'&&e.lim.includes('time')),'a clock that went back: '+JSON.stringify(of(turned).map(e=>[e.conf,e.lim])));
-  const cut=await Engine.analyze(await Engine.decode(new Uint8Array(write(ex.h,ex.a)),null,true,{max:Math.round(ex.a.length*.8)})); ok(of(cut).every(e=>e.conf==='c1'&&e.lim.includes('cut')),'a capture read in part');
+  const cut=await Engine.analyze(await Engine.decode(new Uint8Array(write(ex.h,ex.a)),null,true,{max:Math.round(ex.a.length*.8)})); ok(of(cut).length&&of(cut).every(e=>e.conf==='c1'&&e.lim.includes('cut')),'a capture read in part');
   const parts=await run([write(ex.h,ex.a.slice(0,half)),write(ex.h,ex.a.slice(half))]), pe=of(parts)[0]; ok(pe&&pe.lim.includes('files')&&pe.refs.some(x=>x.file===1)&&pe.refs.every(x=>x.no>=1&&x.no<=half+1),'two files: each packet by its file and its number in it');
+
+  const damaged=Buffer.from(write(ex.h,ex.a)); { let o=24; for(let k=0;k<half;k++) o+=16+damaged.readUInt32LE(o+8); damaged.writeUInt32LE(0xfffffff0,o+8); } const dm=await run(damaged); ok(dm.cap.dmg&&of(dm).length&&of(dm).every(e=>e.conf==='c1'&&e.lim.includes('cut')),'a damaged file');
+  // another capture, whose clock jumps one minute, inside the exercise and before it
+  const jp=cap('cap-clock-jump').a, put=at=>write(ex.h,[...ex.a,...jp.map(p=>({...p,t:p.t-jp[0].t+ex.a[0].t+at}))].sort((p,q)=>p.t-q.t)), inside=await run(put(60)), before=await run(put(-300));
+  ok(inside.caps.some(c=>c.sig==='cap-clock-jump')&&of(inside).length&&of(inside).every(e=>e.conf==='c1'&&e.lim.includes('jump')),'a jump of the clock between the steps: '+say(inside)); ok(before.caps.some(c=>c.sig==='cap-clock-jump')&&of(before).length&&of(before).every(e=>e.conf==='c2'&&!e.lim.includes('jump')),'a jump before the first step changes nothing: '+say(before));
+
+  // 5b. the packets that are shown are the ones that hold the fact, and the start of a conversation is never given as proof
+  const saw=(r,sig)=>of(r).flatMap(e=>e.refs.filter(x=>r.D[x.d].sig===sig).map(x=>({k:x.k,p:r.P.at(x.i),x}))), exr=all[5];
+  for(const [r,sig,f] of [[wipe,'smb-admin',p=>p.app&&p.app.adm],[wipe,'smb-ransom',p=>p.app&&p.app.ren],[web,'web-hit',p=>p.app&&p.app.atk||p.fl===2],[web,'rev-shell',p=>p.pl>0],[log,'login-won',p=>p.app&&p.app.k==='smb'],[exr,'exe-http',p=>p.app&&p.app.k==='http'],[exr,'dns-dga',p=>p.app&&p.app.k==='dns'],[hr,'acct-odd',p=>p.app&&p.app.k==='smb'||p.app&&p.app.k==='krb']]){ const l=saw(r,sig); ok(l.length&&l.every(y=>y.k==='fact'&&f(y.p)),sig+': the packet that shows it: '+JSON.stringify(l.map(y=>[y.k,y.p.fl,y.p.app]))); }
+  for(const [r,sig] of [[exr,'beacon'],[exr,'lateral'],[exr,'exfil'],[hr,'stage-out'],[hr,'far-calls']]){ const l=saw(r,sig); ok(l.length&&l.every(y=>y.k==='many'),sig+' is in the whole, not in one packet'); } ok(saw(exr,'exfil').every(y=>y.p.pl>1000),'an upload is shown by its data');
+  { const l=saw(ssh,'login-won'); ok(l.length&&l.every(y=>y.k==='context'),'what was deduced from the duration has no packet that proves it'); }
+  for(const r of all) for(const e of of(r)) for(const x of e.refs){ const p=r.P.at(x.i); ok(p.i===x.no&&(x.k!=='fact'||!(p.fl===2)||r.D[x.d].sig==='web-hit'),'an opening is no proof: '+r.D[x.d].sig); ok(e.obs.some(o=>o.d===x.d&&(x.k==='context'||p.t>=o.t-1e-6)),'nothing before the start of the sign: '+r.D[x.d].sig); }
+  { const j=Report.incidentsJson(ssh).list[0].packets; ok(j.length&&j.every(x=>['the-fact','one-of-many','context-only'].includes(x.shows))&&j.some(x=>x.shows==='context-only'),'JSON says what each packet shows'); }
+
+  // 5c. the order is that of the facts, not that of the connections
+  { const a=cap('smb-admin'), r0=await run(write(a.h,a.a)), d=r0.D.find(d=>d.sig==='smb-admin'), c=r0.C[[...d.convs][0]], end=c.pk[c.pk.length-1], L=cap('login-won--smb').a;
+    const open1=(stay,again)=>write(a.h,[...a.a.map((p,i)=>port({...p,t:p.t-a.a[0].t+T0+(stay&&i===end?200:0)})),...(again?a.a.map(p=>({...p,t:p.t-a.a[0].t+T0+120})):[]),...L.map(p=>({...p,t:p.t-L[0].t+T0+50}))].sort((p,q)=>p.t-q.t));
+    const early=await run(open1(true,false)); ok(early.D.some(d=>d.sig==='login-won')&&early.D.some(d=>d.sig==='smb-admin')&&!of(early).some(e=>e.sc==='login'),'the share was open before the password was found: '+say(early));
+    const both=await run(open1(true,true)); ok(of(both).some(e=>e.sc==='login'),'open before, and used again after: '+say(both)); }
+  const made=(l,x={})=>{ const D=[],C=[]; l.forEach(([sig,k,t0,t1,conf='c2',p={}],i)=>{ C.push({id:i,a:'10.0.0.9',b:'203.0.113.'+i,t0,t1,pk:[i]}); D.push({id:i,sig,t:t0,on:t0,convs:new Set([i]),p,conf,...x[sig]}); }); return Engine.episodesOf({P:{at:i=>({i:i+1})},C,D,cap:{files:[]},stats:{},risk:[{ip:'10.0.0.9',s:D.map(d=>({d:d.id,k:l[d.id][1],w:2,t:d.on})).sort((p,q)=>p.t-q.t)}],rca:{links:[]},hosts:{list:[]}}).list; };
+  ok(!made([['exfil','out',0,900],['brute','cred',10,20],['stage-out','got',800,1200]]).some(e=>e.sc==='take'),'an upload that began before the files were read is not their exit'); ok(made([['brute','cred',10,20],['stage-out','got',800,1200],['exfil','out',900,1200]]).some(e=>e.sc==='take'),'and one that began after is');
+
+  // 5d. many weak signs do not add up to a strong one
+  { const three=c=>made([['raw-ip','entry',0,1,c],['arp-scan','recon',60,61,c],['odd-up','out',120,121,c]]), w=three('c1')[0], f=three('c2')[0]; ok(w&&w.conf==='c1'&&w.lim.includes('faint'),'three clues are still clues'); ok(f&&f.conf==='c2'&&!f.lim.includes('faint'),'three signs that fit are more');
+    const v=made([['raw-ip','entry',0,1],['arp-scan','recon',60,61],['odd-up','out',120,121]],{'raw-ip':{dn:[['k.clash']]}})[0]; ok(v&&v.conf==='c1'&&v.lim.includes('clash'),'a conversation with two versions'); }
+
+  // 5e. the manifest tells an edit from a copy
+  { const m={schema:'packettriage-manifest/1',case:{notes:'ação "x"\n'},findings:[{first_s:0.000001,first_utc:undefined}],marks:[]}, body=JSON.stringify(m,null,2), t=body.slice(0,-2)+',\n  "manifest_sha256": "'+Hash.text(body)+'"\n}\n', st=x=>Hash.sealed(JSON.parse(x));
+    ok(st(t)==='ok'&&st(JSON.stringify(JSON.parse(t)))==='ok','as exported, or only laid out in another way'); ok(st(t.replace('ação','acao'))==='edited'&&st(t.replace('"marks": []','"marks": [{"key":"x"}]'))==='edited'&&st(t.replace('"marks": []','"marks": [],"marks": [1]'))==='edited','edited'); ok(st(body)==='none','without a hash'); }
 
   // 6. the same input gives the same answer, in any language, and it survives the trip between threads
   { const b=join(['web-hit',0],['rev-shell',60]), x=JSON.stringify((await run(b)).incidents); I18N.lang='es'; const y=JSON.stringify((await run(b)).incidents); I18N.lang='en'; ok(x===y,'the language changes nothing'); const r=await run(b), take=Job.unpacker(); let z=null; for(const m of Job.pack(r)) z=take(structuredClone(m)); ok(JSON.stringify(z.incidents)===x,'the trip between threads'); }

@@ -65,14 +65,14 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     const landed=new Map(), dnsTx=[], echo=new Map(), arpReq=new Map(), dhcp=new Map(), icmpErr=[], alerts=[], http5=[];
 
     // who signed in from where. Accounts of computers end with $
-    const acct=(u,c)=>{ if(!u||u.endsWith('$')||u==='?') return; const k=c.a+'|'+u.toLowerCase(); let v=accts.get(k); if(!v){ if(accts.size>=1e5) return; accts.set(k,v={u,a:c.a,n:0,t:c.t0,c:[]}); } if(v.c[v.c.length-1]!==c){ v.n++; if(v.c.length<500) v.c.push(c); } };
+    const acct=(u,c,i)=>{ if(!u||u.endsWith('$')||u==='?') return; const k=c.a+'|'+u.toLowerCase(); let v=accts.get(k); if(!v){ if(accts.size>=1e5) return; accts.set(k,v={u,a:c.a,n:0,t:c.t0,c:[],i:[]}); } if(v.c[v.c.length-1]!==c){ v.n++; if(v.c.length<500){ v.c.push(c); v.i.push(i); } } };
     // protocols of proto.js: what each message changes in what is known about the conversation
     const know=(a,c,i,d,p)=>{ switch(a.k){
       case 'quic': { const q=c.q=c.q||{ini:0,sh:0,retry:0}; if(a.sh) q.sh++; else if(a.vn){ q.vn=a.vn; q.vi=i; } else if(a.ty==='Retry'){ if(++q.retry===2) q.ri=i; } else if(a.ty==='Initial'&&!d) q.ini++; if(a.v) c.qv=a.v; break; }
       case 'kafka': if(a.thr) kthr.push([a,c,i]); break;
       case 'nfs': if(a.call){ const k=c.id+'/'+a.x, o=rpc.get(k); if(o) o.n++; else rpc.set(k,{t:p.t,i,n:1,c}); } else rpc.delete(c.id+'/'+a.x); break;
-      case 'krb': if(a.cn&&a.m!=='err'&&a.m!=='asp') acct(a.cn,c); if(a.m==='asq') c.asq=a; else if(a.m==='asp'){ if(c.asq&&c.asq.cn&&!c.asq.pa) noPre.push([a,c,i]); } else if(a.m==='tgp'&&a.et===23&&a.sn&&!/^krbtgt|\$$/i.test(a.sn)) roast.push([a,c,i]); break;
-      case 'smb': if(a.user!==undefined){ c.nu=a.user; acct(a.user,c); if(a.v1) ntl.push([a,c,i]); } if(a.cl==='logon') c.nf=(c.nf||new Set()).add(c.nu||''); break;
+      case 'krb': if(a.cn&&a.m!=='err'&&a.m!=='asp') acct(a.cn,c,i); if(a.m==='asq') c.asq=a; else if(a.m==='asp'){ if(c.asq&&c.asq.cn&&!c.asq.pa) noPre.push([a,c,i]); } else if(a.m==='tgp'&&a.et===23&&a.sn&&!/^krbtgt|\$$/i.test(a.sn)) roast.push([a,c,i]); break;
+      case 'smb': if(a.user!==undefined){ c.nu=a.user; acct(a.user,c,i); if(a.v1) ntl.push([a,c,i]); } if(a.cl==='logon') c.nf=(c.nf||new Set()).add(c.nu||''); break;
       case 'snmp': c.snmp=a.v; if(a.cl) snmp.push([a,c,i]); break;
       case 'bgp': if(a.ty===1){ (c.bo=c.bo||[0,0])[d]++; if(a.as) (c.as=c.as||[])[d]=a.as; } else if(a.ty===2){ if(a.path&&a.up){ const me=c.as&&c.as[1-d]; if(me&&a.path.includes(me)&&c.as[d]!==me) B.loops.push([a,c,i,me]); const o=a.path[a.path.length-1]; for(const x of a.up){ const m=B.origin.get(x)||(B.origin.size<2e5?B.origin.set(x,new Map()).get(x):null); if(m){ for(const v of m.values()) if(v.from===p.src) v.on=0; m.set(o,{on:1,from:p.src,e:[a,c,i]}); } } } if(a.wd) for(const x of a.wd){ const m=B.origin.get(x); if(m) for(const v of m.values()) if(v.from===p.src) v.on=0; } } if(a.ty===2) for(const [l,w] of [[a.wd,1],[a.up,0]]) if(l) for(const x of l){ const r=routes.get(x)||{wd:0,up:0,c,i,t:p.t}; if(w){ if(!r.wd){ r.t=p.t; r.i=i; r.c=c; } r.wd++; } else r.up++; r.last=w; if(routes.size<2e5) routes.set(x,r); } break;
       case 'ike': { const k=c.a<c.b?c.a+'|'+c.b:c.b+'|'+c.a, r=ike.get(k)||{c:[],init:new Map(),auth:0,authR:0,quick:0,i}; if(!r.c.includes(c)) r.c.push(c); const s=r.init.get(a.spi)||{r:0,t:p.t}; if(a.x===34||a.x===2||a.x===4){ if(a.rsp&&(a.v===2||d)) s.r=1; } r.init.set(a.spi,s); if(a.x===35) a.rsp?r.authR++:r.auth++; if(a.x===32||a.x===36) r.quick++; ike.set(k,r); break; }
@@ -280,9 +280,9 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     const D=[], uc=a=>[...new Set(a)], uconv=a=>uc(a).filter(Boolean);
     const grp=(a,f)=>{const m=new Map();for(const x of a){const k=f(x);(m.get(k)||m.set(k,[]).get(k)).push(x)}return m}, byS=c=>c.b+'|'+c.port;
     const nm=ip=>names.has(ip)?names.get(ip)+' ('+ip+')':ip, sv=(ip,p)=>ip+(p?':'+p:'')+(svc(p)?' ('+svc(p)+')':'');
-    const F_=(id,convs,o={})=>{ const s=SIG[id], a=uconv(convs), c=a[0]||{}, {n,t,on,ws,sev,sub,...x}=o;
+    const F_=(id,convs,o={})=>{ const s=SIG[id], a=uconv(convs), c=a[0]||{}, {n,t,on,ws,sev,sub,proof,...x}=o;
       const p={svc:c.b?sv(c.b,c.port):'',srv:c.b?nm(c.b):'',ip:c.b,port:String(c.port||''),clients:uc(a.map(x=>x.a)),cl0:c.a,c:a.length,name:c.nm||names.get(c.b)||(c.b?sv(c.b,c.port):''),n:n??a.length,...x};
-      D.push({sig:id,sev:sev||s.sev,sub:sub??(c.b?byS(c):''),n:p.n,t:t??c.t0??0,on:Math.min(on??Infinity,t??c.t0??0),ws:ws&&c.proto==='UDP'&&/\bhttp\b/.test(ws)?'http3 && '+wip(c.b):ws||(c.port&&c.proto!=='ICMP'?wip(c.b)+' && '+c.proto.toLowerCase()+'.port == '+c.port:c.b?wip(c.b):'frame'),convs:new Set(a.map(c=>c.id)),p}); };
+      D.push({sig:id,sev:sev||s.sev,sub:sub??(c.b?byS(c):''),n:p.n,t:t??c.t0??0,on:Math.min(on??Infinity,t??c.t0??0),ws:ws&&c.proto==='UDP'&&/\bhttp\b/.test(ws)?'http3 && '+wip(c.b):ws||(c.port&&c.proto!=='ICMP'?wip(c.b)+' && '+c.proto.toLowerCase()+'.port == '+c.port:c.b?wip(c.b):'frame'),convs:new Set(a.map(c=>c.id)),p}); if(proof&&KIN.has(id)) Object.assign(D[D.length-1],proofOf(proof)); };
     const each=(a,f,g)=>{ for(const x of grp(a,f).values()) g(x,x[0]); };
     const alive=new Set(); for(const c of tcp) if(c.saT!==undefined||c.nrep>0) alive.add(c.b); for(const c of C) if(c.proto!=='TCP'&&c.pk.some(i=>P.at(i).dir===1&&P.at(i).src===c.b)) alive.add(c.b);
     const priv=ip=>/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|127\.)/.test(ip)||/^f[cde]/i.test(ip);
@@ -292,7 +292,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     for(const [src,a] of grp([...T.timeout,...T.refused,...tcp.filter(c=>c.kind==='icmp')],c=>c.a)){
       if(new Set(a.map(byS)).size<15) continue; scs.add(src); a.forEach(c=>scan.add(c));
       const hosts=uc(a.map(c=>c.b)).length,ports=uc(a.map(c=>c.port)),open=tcp.filter(c=>c.a===src&&c.saT!==undefined),h=hosts>=15&&ports.length<=3;
-      F_(h?'scan-host':'scan-port',a.concat(open),{sub:src,n:a.length,ports:h?ports:ports.length,hosts,re:a.length,names:uc(open.map(c=>sv(c.b,c.port))),ws:wip(src,'src')+' && tcp.flags.syn == 1 && tcp.flags.ack == 0'}); }
+      F_(h?'scan-host':'scan-port',a.concat(open),{proof:a.map(c=>c.pk[0]),sub:src,n:a.length,ports:h?ports:ports.length,hosts,re:a.length,names:uc(open.map(c=>sv(c.b,c.port))),ws:wip(src,'src')+' && tcp.flags.syn == 1 && tcp.flags.ack == 0'}); }
     T.half=T.half.filter(c=>!scs.has(c.a)); const tmo=T.timeout.filter(c=>!scan.has(c)&&!scs.has(c.a));
     each([...T.half,...tmo],byS,(a,c)=>{ const src=uc(a.map(c=>c.a)).length; if(src<20&&a.length<100) return; a.forEach(x=>x.fld=1); F_('syn-flood',a,{src,ws:wip(c.b)+' && tcp.flags.syn == 1'}); });
     // IPv6 fails and IPv4 works for the same name
@@ -369,7 +369,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     if(!cap.text&&cap.t0>1e8) each(certs,x=>x[0].b+'|'+x[0].cert[1],a=>{ const [c,i]=a[0],left=(c.cert[1]-cap.t0-P.at(i).t)/86400; if(left<=30) F_(left<0?'tls-exp':'tls-soon',a.map(x=>x[0]),{sub:c.nm||c.b,date:I18N.iso(c.cert[1]).slice(0,10),dt:c.cert[1],days:left<0?Math.ceil(-left):Math.floor(left),t:P.at(i).t,ws:'tls.handshake.certificate && '+wip(c.b)}); });
     each(certs.filter(x=>x[0].cert[2]),x=>x[0].nm||x[0].b,a=>F_('tls-self',a.map(x=>x[0]),{sub:a[0][0].nm||a[0][0].b,t:P.at(a[0][1]).t,ws:'tls.handshake.certificate && '+wip(a[0][0].b)}));
     // DNS
-    const Q=(id,a,o={})=>{ const x=a[0]; F_(id,a.map(y=>y.c),{sub:x.c.b,n:a.length,names:uc(a.map(y=>y.q)),name:x.q,t:x.t,ws:'dns && '+wip(x.c.b),...o}); }, sB=x=>x.c.b;
+    const Q=(id,a,o={})=>{ const x=a[0]; F_(id,a.map(y=>y.c),{proof:a.map(y=>y.i&&y.i[0]),sub:x.c.b,n:a.length,names:uc(a.map(y=>y.q)),name:x.q,t:x.t,ws:'dns && '+wip(x.c.b),...o}); }, sB=x=>x.c.b;
     each(dnsNo,sB,(a,x)=>Q('dns-none',a,{some:dnsTx.some(y=>y.r&&y.c.b===x.c.b)?1:0,ws:'dns && '+wip(x.c.b)+' && !dns.response_in'}));
     each(dns6,sB,a=>Q('dns-aaaa',a,{ws:'dns.qry.type == 28'}));
     each(dnsBad,x=>(x.rc===3||x.rc===2?x.rc:5)+'|'+x.c.b,(a,x)=>Q(x.rc===3?'dns-nx':x.rc===2?'dns-fail':'dns-refused',a,{ws:'dns.flags.rcode == '+x.rc}));
@@ -430,7 +430,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
       const o=ntp.filter(x=>x[0].tx>1e9&&x[0].st>0&&x[0].st<16&&Math.abs(x[0].tx-(cap.t0+x[1].t))>2); if(o.length&&!cap.text) F_('ntp-off',o.map(x=>C[x[1].c]),{sub:o[0][1].src,ip:o[0][1].src,n:o.length,max:Math.abs(o[0][0].tx-(cap.t0+o[0][1].t)),t:o[0][1].t,ws:'ntp'}); }
     // security and forensics
     { const L=new Set([21,22,23,3389,5900]); each(tcp.filter(c=>L.has(c.port)&&c.saT!==undefined&&c.t1-c.t0<15&&c.bytes<20000&&(c.closed||c.rst)),c=>c.a+'|'+byS(c),(a,c)=>{ if(a.length>=10) F_('brute',a,{sub:c.a+'|'+byS(c),dur:a[a.length-1].t1-c.t0,ws:wip(c.a)+' && '+wip(c.b)+' && tcp.port == '+c.port}); }); }
-    if(odd.length){ const [c,i]=odd[0]; F_('scan-flag',odd.map(x=>x[0]),{sub:P.at(i).src,n:odd.length,cl0:P.at(i).src,t:P.at(i).t,ws:'tcp.flags == 0 || (tcp.flags.syn == 1 && tcp.flags.fin == 1) || tcp.flags == 0x29'}); }
+    if(odd.length){ const [c,i]=odd[0]; F_('scan-flag',odd.map(x=>x[0]),{proof:odd.map(x=>x[1]),sub:P.at(i).src,n:odd.length,cl0:P.at(i).src,t:P.at(i).t,ws:'tcp.flags == 0 || (tcp.flags.syn == 1 && tcp.flags.fin == 1) || tcp.flags == 0x29'}); }
     each(tcp.filter(c=>!priv(c.b)&&priv(c.a)&&c.synT!==undefined&&c.st!=='fail'),c=>c.a+'|'+byS(c),(a,c)=>{ if(a.length<8) return; const t=a.map(x=>x.synT).sort((x,y)=>x-y),g=t.slice(1).map((x,i)=>x-t[i]),m=med(g); if(m<4) return; const dev=med(g.map(x=>Math.abs(x-m))); if(dev/m<.08&&g.filter(x=>Math.abs(x-m)<m*.25).length>=g.length*.8) F_('beacon',a,{sub:c.a+'|'+byS(c),gap:m,ws:wip(c.a)+' && '+wip(c.b)+' && tcp.flags.syn == 1'}); });
     // uploads are added up by name, because one service answers at many addresses. What has no name, or was too little by name, is added up by address
     { const done=new Set(), big=(a,c)=>{ const up=a.reduce((s,x)=>s+x.s[0].bytes,0), dn=a.reduce((s,x)=>s+x.s[1].bytes,0); if(up<1e7||up<dn*20) return; a.forEach(x=>done.add(x)); const ips=uc(a.map(x=>x.b)), n=(c.sni||c.nm||'').toLowerCase();
@@ -445,10 +445,10 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
           const v=[...S.values()], n=v.filter(z=>z>=1e6).length; if(n>=5&&all>=2e7&&Math.max(...v)<=all*.7&&(!w||all>w.all)) w={all,n,from:a[i].t0,to:x.t0}; }
         if(!w) return; const l=a.filter(x=>x.t0>=w.from&&x.t0<=w.to), nm=new Map(); for(const x of l) nm.set(base(x),(nm.get(base(x))||0)+x.s[0].bytes); const top=[...nm].sort((p,q)=>q[1]-p[1]).slice(0,6).map(z=>z[0]); F_('exfil',l,{sub:l[0].a+'|many',svc:top.join(', '),vol:w.all,rec:dn(l),many:w.n,sev:'info',lo:1,ws:wsOf(l)}); }); }
     { const L=new Set([135,139,445,3389,5985,5986]); each(tcp.filter(c=>L.has(c.port)&&c.saT!==undefined&&priv(c.b)),c=>c.a,(a,c)=>{ const h=uc(a.map(x=>x.b)); if(h.length>=5) F_('lateral',a,{sub:c.a,hosts:h.length,n:a.length,ports:uc(a.map(x=>x.port)),names:h,ws:wip(c.a,'src')+' && tcp.flags.syn == 1'}); }); }
-    each(tree,x=>x[1].a,a=>F_('smb-admin',a.map(x=>x[1]),{sub:a[0][1].a,srv:uc(a.map(x=>nm(x[1].b))),n:a.length,err:uc(a.map(x=>x[0].adm)),t:P.at(a[0][2]).t,ws:'smb2.tree || dcerpc'}));
-    each(C.filter(c=>c.exe),c=>c.b,(a,c)=>{ const q=asked(P.at(c.exe[0]),'exe'); F_('exe-http',a,{sub:c.b,n:a.reduce((s,x)=>s+x.exe.length,0),url:(q&&q.url||c.url||'').slice(0,80),t:P.at(c.exe[0]).t,ws:(c.proto==='UDP'?'http3':'http')+' && '+wip(c.b)}); });
+    each(tree,x=>x[1].a,a=>F_('smb-admin',a.map(x=>x[1]),{proof:a.map(x=>x[2]),sub:a[0][1].a,srv:uc(a.map(x=>nm(x[1].b))),n:a.length,err:uc(a.map(x=>x[0].adm)),t:P.at(a[0][2]).t,ws:'smb2.tree || dcerpc'}));
+    each(C.filter(c=>c.exe),c=>c.b,(a,c)=>{ const q=asked(P.at(c.exe[0]),'exe'); F_('exe-http',a,{proof:a.flatMap(x=>x.exe),sub:c.b,n:a.reduce((s,x)=>s+x.exe.length,0),url:(q&&q.url||c.url||'').slice(0,80),t:P.at(c.exe[0]).t,ws:(c.proto==='UDP'?'http3':'http')+' && '+wip(c.b)}); });
     each(C.filter(c=>c.atk),c=>c.a+'|'+c.b,(a,c)=>{ const p=P.at(c.atk[0]), q=asked(p,'atk'); F_('web-attack',a,{sub:c.a+'|'+c.b,n:a.reduce((s,x)=>s+x.atk.length,0),url:(q.me+' '+q.url).slice(0,90),t:p.t,ws:(c.proto==='UDP'?'http3.headers.method':'http.request')+' && '+wip(c.a)}); });
-    each(mine,x=>x[0].a,a=>F_('miner',a.map(x=>x[0]),{sub:a[0][0].a,n:a.length,t:P.at(a[0][1]).t}));
+    each(mine,x=>x[0].a,a=>F_('miner',a.map(x=>x[0]),{proof:a.map(x=>x[1]),sub:a[0][0].a,n:a.length,t:P.at(a[0][1]).t}));
     each(C.filter(c=>c.ec&&c.ec.length>=20&&c.pz>200&&!priv(c.b)),c=>c.b,(a,c)=>F_('icmp-tun',a,{sub:c.b,n:a.reduce((s,x)=>s+x.ec.length,0),size:most(a.map(x=>x.pz)),ws:'icmp && data.len > 200'}));
     { const a=tcp.filter(c=>c.basic!==undefined); if(a.length) F_('clear-auth',a,{sub:'',names:uc(a.map(c=>c.nm||c.b)),t:P.at(a[0].basic).t,ws:'http.authbasic'}); }
     // a token goes in every request, so one conversation is enough. The metadata of a cloud machine never leaves it
@@ -462,10 +462,10 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     if(llm>=3) F_('llmnr',C.filter(c=>c.port===5355),{sub:'',n:llm,ws:'llmnr'});
     { const weak=new Set(app.filter(x=>x[0].k==='snmp').map(x=>x[1].b)), a=C.filter(c=>(c.snmp==='1'||c.snmp==='2c')&&!weak.has(c.b)); if(a.length) F_('snmp-clear',a,{sub:'',names:uc(a.map(c=>c.b)),ver:a[0].snmp,ws:'snmp.version < 3'}); }
     // Active Directory, answers of DNS and industrial networks
-    each(roast,x=>x[1].a,a=>{ const s=uc(a.map(x=>x[0].sn)); if(s.length>=5) F_('krb-roast',a.map(x=>x[1]),{sub:a[0][1].a,n:s.length,names:s,user:a[0][0].cn||'?',t:P.at(a[0][2]).t,ws:'kerberos.msg_type == 13 && kerberos.etype == 23 && '+wip(a[0][1].a)}); });
-    each(noPre,x=>x[1].b,a=>F_('krb-asrep',a.map(x=>x[1]),{sub:a[0][1].b,n:uc(a.map(x=>x[0].cn)).length,names:uc(a.map(x=>x[1].asq.cn)),t:P.at(a[0][2]).t,ws:'kerberos.msg_type == 11'}));
-    each(app.filter(x=>x[0].k==='krb'&&[6,18,24].includes(x[0].code)),x=>x[1].a,a=>{ const u=uc(a.map(x=>x[1].asq&&x[1].asq.cn||'').filter(Boolean)); if(u.length>=8) F_('krb-spray',a.map(x=>x[1]),{sub:a[0][1].a,n:a.length,users:u.length,names:u,t:P.at(a[0][2]).t,ws:'kerberos.error_code in {6, 18, 24} && '+wip(a[0][1].a)}); });
-    each(app.filter(x=>x[0].k==='smb'&&x[0].cl==='logon'),x=>x[1].a,a=>{ const u=uc(a.flatMap(x=>[...(x[1].nf||[])]).filter(Boolean)); if(a.length>=10||u.length>=5) F_('ntlm-spray',a.map(x=>x[1]),{sub:a[0][1].a,n:a.length,users:u.length,names:u,t:P.at(a[0][2]).t,ws:'smb2.nt_status == 0xc000006d && '+wip(a[0][1].a)}); });
+    each(roast,x=>x[1].a,a=>{ const s=uc(a.map(x=>x[0].sn)); if(s.length>=5) F_('krb-roast',a.map(x=>x[1]),{proof:a.map(x=>x[2]),sub:a[0][1].a,n:s.length,names:s,user:a[0][0].cn||'?',t:P.at(a[0][2]).t,ws:'kerberos.msg_type == 13 && kerberos.etype == 23 && '+wip(a[0][1].a)}); });
+    each(noPre,x=>x[1].b,a=>F_('krb-asrep',a.map(x=>x[1]),{proof:a.map(x=>x[2]),sub:a[0][1].b,n:uc(a.map(x=>x[0].cn)).length,names:uc(a.map(x=>x[1].asq.cn)),t:P.at(a[0][2]).t,ws:'kerberos.msg_type == 11'}));
+    each(app.filter(x=>x[0].k==='krb'&&[6,18,24].includes(x[0].code)),x=>x[1].a,a=>{ const u=uc(a.map(x=>x[1].asq&&x[1].asq.cn||'').filter(Boolean)); if(u.length>=8) F_('krb-spray',a.map(x=>x[1]),{proof:a.map(x=>x[2]),sub:a[0][1].a,n:a.length,users:u.length,names:u,t:P.at(a[0][2]).t,ws:'kerberos.error_code in {6, 18, 24} && '+wip(a[0][1].a)}); });
+    each(app.filter(x=>x[0].k==='smb'&&x[0].cl==='logon'),x=>x[1].a,a=>{ const u=uc(a.flatMap(x=>[...(x[1].nf||[])]).filter(Boolean)); if(a.length>=10||u.length>=5) F_('ntlm-spray',a.map(x=>x[1]),{proof:a.map(x=>x[2]),sub:a[0][1].a,n:a.length,users:u.length,names:u,t:P.at(a[0][2]).t,ws:'smb2.nt_status == 0xc000006d && '+wip(a[0][1].a)}); });
     each(ntl,x=>x[1].a,a=>F_('ntlm-v1',a.map(x=>x[1]),{sub:a[0][1].a,n:a.length,user:a[0][0].user||'?',t:P.at(a[0][2]).t,ws:'ntlmssp.ntlmclientchallenge || ntlmssp.auth.ntresponse'}));
     each(copies,x=>x[2].b,a=>{ const [z,ans,c,i]=a[0]; F_('dns-poison',a.map(x=>x[2]),{sub:c.b,n:a.length,name:z.q,a:z.ans,b:ans,t:P.at(i).t,ws:'dns.flags.response == 1 && dns.qry.name == "'+z.q.replace(/[^\w.-]/g,'')+'"'}); });
     { const m=new Map(), none=ip=>/^(0\.|127\.)|^::1?$/.test(ip); for(const x of dnsTx) if(x.r&&!x.rc&&x.ans) for(const ip of x.ans) if(!none(ip)){ const y=m.get(x.q)||{in:new Set(),out:new Set(),x:[]}; (priv(ip)?y.in:y.out).add(ip); y.x.push(x); m.set(x.q,y); } const a=[...m].filter(([,y])=>y.in.size&&y.out.size); if(a.length) Q('dns-mixed',a.flatMap(([,y])=>y.x),{sub:a[0][0],n:a.length,name:a[0][0],a:[...a[0][1].in],b:[...a[0][1].out],ws:'dns.qry.name == "'+a[0][0].replace(/[^\w.-]/g,'')+'"'}); }
@@ -526,7 +526,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     for(const c of C){ for(const l of [c.tx,c.ec]) if(l) for(const x of l) x.c=null; if(c.s) c.s[0].recent=c.s[1].recent=null; } // the result holds no loops, so it can travel between threads
     if(cap.boss) delete cap.boss.at;
     const stats={dataSeg,retxSeg,dupCap,oneway,dur,n:P.length,bytes:P.bytes}, X={P,C,D,names,macs,hostMac,neigh,stats,lost:lost?capLost:0};
-    const hl=hosts(X), rc=rca(X), incidents=episodesOf({...X,cap,risk,rca:rc,hosts:hl});
+    const hl=hosts(X), rc=rca(X), incidents=episodesOf({...X,cap,leap,risk,rca:rc,hosts:hl});
     return {cap,P,C,D,names,notes,caps,svcs,sigs,feat,macs,neigh,hostHops,hostMac,onPath:[...new Set(icmpErr.filter(e=>e[0].app.m==='ttl').map(e=>e[0].src))],stats,risk,incidents,hosts:hl,perf:perf(X),rca:rc,hunt:hunt(X)};
   }
 

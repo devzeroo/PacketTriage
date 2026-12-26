@@ -34,7 +34,7 @@
     { const U=group([...accts.values()].filter(v=>SVCACC.test(v.u)),v=>v.u.toLowerCase()), people=new Set([...accts.values()].filter(v=>!SVCACC.test(v.u)).map(v=>v.a));
       for(const l of U.values()){ if(l.length>4) continue; const home=[...l].sort((p,q)=>serves(q.a)-serves(p.a)||q.n-p.n)[0];
         for(const v of l){ if(!priv(v.a)||serves(v.a)) continue; const moved=v!==home&&(serves(home.a)||home.n>v.n); if(!moved&&!people.has(v.a)) continue;
-          F_('acct-odd',v.c,{sub:v.a+'|'+v.u.toLowerCase(),cl0:v.a,user:v.u,home:moved?home.a:'',n:v.n,t:v.t,ws:wip(v.a)+' && (kerberos.CNameString == "'+v.u.replace(/["\\]/g,'')+'" || ntlmssp.auth.username == "'+v.u.replace(/["\\]/g,'')+'")'}); } } }
+          F_('acct-odd',v.c,{proof:v.i,sub:v.a+'|'+v.u.toLowerCase(),cl0:v.a,user:v.u,home:moved?home.a:'',n:v.n,t:v.t,ws:wip(v.a)+' && (kerberos.CNameString == "'+v.u.replace(/["\\]/g,'')+'" || ntlmssp.auth.username == "'+v.u.replace(/["\\]/g,'')+'")'}); } } }
 
     // a personal computer that opens remote control of a server for the first time well into the capture. Many targets are "lateral"
     if(dur>=3600){ const seen=new Map(); for(const c of tcp){ const t=seen.get(c.a); if(t===undefined||c.t0<t) seen.set(c.a,c.t0); }
