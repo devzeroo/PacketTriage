@@ -62,7 +62,7 @@ const Engine = (() => {
     const e2=ex.filter(x=>x!==0&&x!==16).map(h4).sort().join();
     r=[Hash.md5(raw),(q||'t')+ver+(sni?'d':'i')+nn(cs.length)+nn(ex.length)+a2+'_'+cut12(cs.map(h4).sort().join())+'_'+cut12(e2&&(sg.length?e2+'_'+sg.map(h4).join():e2))]; if(JAS.size>20000) JAS.clear(); JAS.set(key,r); return r;
   }
-  function parseTLS(b,o,end,cut){
+  function parseTLS(b,o,end,cut,quic){
     if(b[o+1]!==3||b[o+2]>4) return null;
     const t=b[o], rl=u16(b,o+3);
     if(t===21){ if(rl!==2||o+7>end) return null; return {k:'tls',m:'alert',lvl:b[o+5],a:ALERT[b[o+6]]||'code '+b[o+6]}; }
@@ -83,7 +83,7 @@ const Engine = (() => {
       if(et===0&&p+9<=end){ const nl=u16(b,p+7); if(p+9+nl<=end) r.sni=ascii(b,p+9,p+9+nl,255); }
       else if(et===10) gr=list(q+2,e); else if(et===11) pf=list(q+1,e,1); else if(et===13) sg=list(q+2,e); else if(et===43) sv=list(q+1,e); else if(et===16) for(let i=q+2;i<e&&al.length<20;i+=1+b[i]) al.push(ascii(b,i+1,Math.min(e,i+1+b[i]),20));
       p+=4+el; }
-    if(!cut&&end>=last){ const j=ja(u16(b,o+9),cs,ex,gr,pf,sv,ex.includes(0),al,sg); r.ja3=j[0]; r.ja4=j[1]; } if(al.length) r.al=al.join();
+    if(!cut&&end>=last){ const j=ja(u16(b,o+9),cs,ex,gr,pf,sv,ex.includes(0),al,sg,quic?'q':''); r.ja3=j[0]; r.ja4=j[1]; } if(al.length) r.al=al.join();
     return r;
   }
   const AGENTS=new Map(), keep1=s=>s&&once(AGENTS,s,()=>s);
@@ -173,6 +173,7 @@ const Engine = (() => {
       const d=o+8;
       if(pk.dp===4789&&d+22<=end&&(b[d]&8)){ const vni=(b[d+4]<<16)|(b[d+5]<<8)|b[d+6]; const inner={i:pk.i,t:pk.t,len:pk.len}; eth(inner,b,d+8,end); if(inner.src) return tunnel(inner,pk,vni); }
       if(pk.dp===6081&&d+22<=end&&!(b[d]>>6)){ const h=d+8+(b[d]&63)*4, inner={i:pk.i,t:pk.t,len:pk.len,o0:h}; if(u16(b,d+2)===0x6558) eth(inner,b,h,end); else if(h<end) etype(inner,b,h,end,u16(b,d+2)); delete inner.o0; if(inner.src) return tunnel(inner,pk,(b[d+4]<<16)|(b[d+5]<<8)|b[d+6]); }
+      LD=Math.min(d,end); LE=end;
       if(pk.sp===53||pk.dp===53||pk.sp===5353||pk.sp===5355||pk.dp===5355) pk.app=parseDNS(b,d,end,pk.sp===5353||pk.sp===5355);
       else if(pk.dp===67||pk.dp===68) pk.app=parseDHCP(b,d,end);
       else if((pk.sp===123||pk.dp===123)&&d+48<=end) pk.app={k:'ntp',li:b[d]>>6,mode:b[d]&7,st:b[d+1],ref:ascii(b,d+12,d+16,4),tx:u32(b,d+40)?u32(b,d+40)-2208988800+u32(b,d+44)/4294967296:0};
@@ -306,6 +307,7 @@ const Engine = (() => {
     cap.lts.add(lt);
     if(!pk||!pk.src){ cap.skip++; return true; }
     pk=cap.pkts.push(pk); if(pk.proto==='TCP'&&LE) try{ stream(cap,pk,u8,LD,LE); }catch(e){ if(STRICT) throw e; }
+    if(BOSS&&pk.proto==='UDP'&&LE) try{ quic(cap,pk,u8,LD,LE); }catch(e){ if(STRICT) throw e; }
     weigh(cap,pk);
     { const f=cap.files[cap.files.length-1]; if(!f.n) f.i0=no; const k=no-f.i0; f.n=k+1; cap.ifu.add(ifx); f.at=grow(f.at,k); f.ifp=grow(f.ifp,k); f.at[k]=pos; f.ifp[k]=ifx; }
     if(cap.more) slot(cap.more,ts,ol,0);

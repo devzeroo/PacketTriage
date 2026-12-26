@@ -71,10 +71,10 @@
     let q=o+5; if(st.hs){ const k=Math.min(st.hs,e-q); st.hs-=k; q+=k; }
     if(st.hm){ const m=st.hm, x=new Uint8Array(m.length+e-q); x.set(m); x.set(b.subarray(q,e),m.length); st.hm=null; pk=st.hp; b=x; q=5; e=x.length; }
     while(q+4<=e){ const t=b[q], l=u24(b,q+1); if(t>24||l>(t===11?1<<20:1<<18)) break;
-      if(q+4+l>e){ if((t===1||t===2||t===11)&&l<=MSG){ st.hm=b.slice(q-5,e); st.hp=pk; st.hn=n; } else { shake(b,q,e,pk,n,1); st.hs=q+4+l-e; } return; }
-      shake(b,q,q+4+l,pk,n); if(BOSS) hear(st,b,q,q+4+l,pk); q+=4+l; }
+      if(q+4+l>e){ if((t===1||t===2||t===11)&&l<=MSG){ st.hm=b.slice(q-5,e); st.hp=pk; st.hn=n; } else { shake(b,q,e,pk,n,1,st.quic); st.hs=q+4+l-e; } return; }
+      shake(b,q,q+4+l,pk,n,0,st.quic); if(BOSS) hear(st,b,q,q+4+l,pk); q+=4+l; }
   }
-  function shake(b,q,e,pk,n,cut){ const t=b[q]; if(t===1||t===2) give(pk,parseTLS(b,q-5,e,cut),n); else if(t===11&&!pk.cert){ const d=certDates(b,q,e); if(d){ pk.cert=d; const z=q+(b[q+11]===0x30&&b[q+12]===0x82?11:10), l=u24(b,z-3); if(!cut&&b[z]===0x30&&l>100&&z+l<=e) d.push(Hash.bytes(b.subarray(z,z+l))); } } } // [from, to, signed by itself, names, SHA-256 of the whole certificate when it is all there]
+  function shake(b,q,e,pk,n,cut,quic){ const t=b[q]; if(t===1||t===2) give(pk,parseTLS(b,q-5,e,cut,quic),n); else if(t===11&&!pk.cert){ const d=certDates(b,q,e); if(d){ pk.cert=d; const z=q+(b[q+11]===0x30&&b[q+12]===0x82?11:10), l=u24(b,z-3); if(!cut&&b[z]===0x30&&l>100&&z+l<=e) d.push(Hash.bytes(b.subarray(z,z+l))); } } } // [from, to, signed by itself, names, SHA-256 of the whole certificate when it is all there]
   function give(pk,a,n,st){ if(!a) return; if(st&&st.dec&&Object.keys(a).length>1) a.dec=1; if(n>1) pk.rs=n; if(!pk.app||pk.app.g) pk.app=a; else if(Object.keys(a).length>1){ const m=pk.more=pk.more||[]; if(m.length<32) m.push(a); } }
 
   const flow=(pk,sync)=>({sp:pk.sp,dp:pk.dp,proto:'TCP',nx:pk.seq,sync,first:1,skip:0,chunk:0,ln:0,rm:0,hs:0,hm:null,hp:null,hn:0,me:'',peer:null,b:null,bl:0,pk:null,n:0,h:null,hb:0});

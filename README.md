@@ -280,7 +280,7 @@ Most traffic is encrypted, and most captures only show who spoke with whom. If y
 
 | What you have | What it opens |
 |---|---|
-| **Key log** (`SSLKEYLOGFILE`), written by the browser or the application during the capture | TLS 1.2 and 1.3 |
+| **Key log** (`SSLKEYLOGFILE`), written by the browser or the application during the capture | TLS 1.2 and 1.3, and HTTP/3 (QUIC versions 1 and 2) |
 | **Private RSA key** of the server (PEM) | Only TLS 1.2 without forward secrecy, still common in old systems |
 | **A pcapng that carries its keys** | The same as a key log |
 
@@ -292,11 +292,11 @@ export SSLKEYLOGFILE=$HOME/keys.log   # Windows: set SSLKEYLOGFILE=%USERPROFILE%
 
 - **The keys stay in the memory of the page.** They are never saved or sent, and go away when you close it.
 - **Passwords, cookies and tokens are covered** in the contents, with a box to show them.
-- **It does not open** connections that started before the capture, TLS 1.0 and 1.1, QUIC (HTTP/3), DTLS, sessions with a pre-shared key alone, or private keys protected by a password.
+- **It does not open** connections that started before the capture, TLS 1.0 and 1.1, DTLS, sessions with a pre-shared key alone, or private keys protected by a password.
 - **Care with Flima AI.** What was encrypted can enter the summary sent to the provider. Read it before you send it.
 - **Use only keys and traffic you are allowed to open.** A key log opens every session in it, so delete it when you finish.
 
-To try it, open [`boss-mode-exercise.pcap`](examples/boss-mode-exercise.pcap) and [`boss-mode-exercise.keys`](examples/boss-mode-exercise.keys) together. Without the keys nothing is wrong in that capture. With them, there are 7 findings.
+To try it, open [`boss-mode-exercise.pcap`](examples/boss-mode-exercise.pcap) and [`boss-mode-exercise.keys`](examples/boss-mode-exercise.keys) together. Without the keys nothing is wrong in that capture. With them, there are 7 findings. For HTTP/3, open [`http3-exercise.pcap`](examples/http3-exercise.pcap) and [`http3-exercise.keys`](examples/http3-exercise.keys): from nothing to 6 findings.
 
 ## Packets, smaller captures and anonymized copies
 
@@ -417,6 +417,7 @@ They open in Wireshark too. All of them are invented and use private and documen
 | [`after-change.pcap`](examples/after-change.pcap) | Firewall replaced, ERP on a new server, three integrations broken |
 | [`intrusion-exercise.pcap`](examples/intrusion-exercise.pcap) | One compromised workstation, from the download to the exfiltration. The "executable" is plain text |
 | [`boss-mode-exercise.pcap`](examples/boss-mode-exercise.pcap) | Encrypted traffic that looks healthy, with 7 faults inside. Open it with its [keys](examples/boss-mode-exercise.keys) in [Boss Mode](#boss-mode) |
+| [`http3-exercise.pcap`](examples/http3-exercise.pcap) | The same idea over HTTP/3: UDP that looks healthy, with 6 faults inside. Open it with its [keys](examples/http3-exercise.keys) |
 
 ## Tests
 
@@ -432,6 +433,7 @@ node tests/fuzz.js         # random damage
 node tests/real.js         # downloads 42 public captures and checks them
 python3 build.py --app && node tests/app.js   # installs a hosted copy in a browser (needs Playwright)
 node tests/boss.js         # Boss Mode: TLS made by OpenSSL, opened, damaged and with the wrong keys
+node tests/quic.js         # the same for QUIC and HTTP/3, made by aioquic (pip install aioquic)
 node tests/vt.js           # lookup on VirusTotal, against a stand-in (after build.py --app)
 node tests/ai.js           # Flima AI, against stand-ins for the providers (after build.py --app)
 node tests/boss-page.js    # Boss Mode in a browser (after build.py)

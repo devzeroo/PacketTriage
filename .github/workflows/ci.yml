@@ -15,13 +15,13 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v7
         with: { node-version: "22" }
-      - run: pip install scapy cryptography
+      - run: pip install scapy cryptography aioquic==1.10.0
       - name: Plant the faults and the near misses
         run: python3 tests/plant.py
       - name: Test
         run: node tests/run.js && node tests/intel.js && node tests/readers.js && node tests/map.js
       - name: Cut, reordered and damaged captures
-        run: node tests/streams.js && node tests/fuzz.js 5000 && node tests/boss.js
+        run: node tests/streams.js && node tests/fuzz.js 5000 && node tests/boss.js && node tests/quic.js
       - name: Real captures from public test suites
         run: node tests/real.js
       - name: Build a hosted copy and install it in a browser

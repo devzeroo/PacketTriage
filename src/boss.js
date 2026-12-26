@@ -86,7 +86,7 @@
   SUITE[0x2f]=['rsa','cbc',16,'sha256','sha1']; SUITE[0x35]=['rsa','cbc',32,'sha256','sha1']; SUITE[0x3c]=['rsa','cbc',16,'sha256','sha256']; SUITE[0x3d]=['rsa','cbc',32,'sha256','sha256']; for(const c of [0x33,0xc009,0xc013]) SUITE[c]=['dh','cbc',16,'sha256','sha1']; for(const c of [0x39,0xc00a,0xc014]) SUITE[c]=['dh','cbc',32,'sha256','sha1']; for(const c of [0x67,0xc023,0xc027]) SUITE[c]=['dh','cbc',16,'sha256','sha256']; SUITE[0x6b]=['dh','cbc',32,'sha256','sha256']; for(const c of [0xc024,0xc028]) SUITE[c]=['dh','cbc',32,'sha384','sha384'];
 
   /* what the person gave. Text of a key log, or a private key in PEM. Answers {log: sessions, rsa: private keys, n, bad: what could not be used} */
-  const LAB={CLIENT_RANDOM:'ms',CLIENT_HANDSHAKE_TRAFFIC_SECRET:'ch',SERVER_HANDSHAKE_TRAFFIC_SECRET:'sh',CLIENT_TRAFFIC_SECRET_0:'c0',SERVER_TRAFFIC_SECRET_0:'s0'};
+  const LAB={CLIENT_RANDOM:'ms',CLIENT_HANDSHAKE_TRAFFIC_SECRET:'ch',SERVER_HANDSHAKE_TRAFFIC_SECRET:'sh',CLIENT_TRAFFIC_SECRET_0:'c0',SERVER_TRAFFIC_SECRET_0:'s0',CLIENT_EARLY_TRAFFIC_SECRET:'ce'};
   const suiteName=cs=>{ const s=SUITE[cs]; return s?s[1]==='cha'?'ChaCha20-Poly1305':'AES-'+s[2]*8+'-'+s[1].toUpperCase():'0x'+cs.toString(16).padStart(4,'0'); };
   function readKeys(s,K={log:new Map(),rsa:[],bad:[]}){
     const no=x=>{ if(!K.bad.includes(x)) K.bad.push(x); };
@@ -152,7 +152,7 @@
     return true;
   }
   const PLAIN={636:389,3269:389,993:143,995:110,465:25,853:53,8883:1883,5671:5672,5061:5060}; // what is inside the port that only takes TLS
-  function bossEnd(cap){ if(!BOSS) return; const L=[...BOSS.at.values()]; for(const o of L) { if(o.s==='open'&&!o.ok&&(o.bad||o.miss)) o.s='bad'; delete o.miss; } cap.boss={at:BOSS.at,keys:BOSS.log.size,rsa:BOSS.rsa.length,bad:BOSS.bad}; BOSS=null; }
+  function bossEnd(cap){ if(!BOSS) return; quicEnd(); const L=[...BOSS.at.values()]; for(const o of L) { if(o.s==='open'&&!o.ok&&(o.bad||o.miss)) o.s='bad'; delete o.miss; } cap.boss={at:BOSS.at,keys:BOSS.log.size,rsa:BOSS.rsa.length,bad:BOSS.bad}; BOSS=null; }
 
   /* ---------- what was said in one conversation ----------
      Nothing opened is kept: when the person asks to read a conversation, its packets are read again from the file and opened again.
@@ -160,8 +160,9 @@
   const SHOWN=262144;
   async function reveal(src,cap,want,boss){
     const at=new Map(), L=[]; for(const i of want.slice(0,30000)){ const k=fileOf(cap,i), f=cap.files[k]; if(!f||!(i-f.i0 in f.at)) continue; if(!at.has(k)) at.set(k,await bytes(srcOf(src,k),1<<20)); const r=await record(cap,f,i,at.get(k)); L.push([i,r.b.slice(),r.lt,r.ol]); }
-    const c=newCap('pcap'), S=[{p:[],n:0},{p:[],n:0}]; BOSS=bossOf({...boss,text:(boss.text||'')+(boss.own?'\n'+(cap.dsb||''):'')}); BOSS.cap=c; BOSS.tap=(d,x,pk)=>{ if(S[d].n<8<<20){ S[d].p.push([S[d].n,pk.i,x]); S[d].n+=x.length; } else S[d].cut=1; };
-    try{ for(const [i,b,lt,ol] of L){ LD=LE=0; const pk=frame({i,t:0,len:ol},b,0,b.length,lt); if(!pk||!pk.src) continue; const p=c.pkts.push(pk); if(p&&p.proto==='TCP'&&LE) stream(c,p,b,LD,LE); } drain(c); } finally{ BOSS=null; }
+    const c=newCap('pcap'), S=[{p:[],n:0},{p:[],n:0}]; BOSS=bossOf({...boss,text:(boss.text||'')+(boss.own?'\n'+(cap.dsb||''):'')}); BOSS.cap=c; BOSS.out=[]; let more; BOSS.tap=(d,x,pk)=>{ if(S[d].n<8<<20){ S[d].p.push([S[d].n,pk.i,x]); S[d].n+=x.length; } else S[d].cut=1; };
+    try{ for(const [i,b,lt,ol] of L){ LD=LE=0; const pk=frame({i,t:0,len:ol},b,0,b.length,lt); if(!pk||!pk.src) continue; const p=c.pkts.push(pk); if(p&&p.proto==='TCP'&&LE) stream(c,p,b,LD,LE); else if(p&&p.proto==='UDP'&&LE) quic(c,p,b,LD,LE); } drain(c); quicEnd(); more=BOSS.out; } finally{ BOSS=null; }
+    if(more.length){ for(const m of more){ m.body=cat(...m.parts).slice(0,SHOWN); delete m.parts; } return more.filter(m=>m.line||m.size).sort((a,b)=>a.i-b.i||a.d-b.d); }
     return talk(S.map(s=>({b:cat(...s.p.map(x=>x[2])),at:s.p,cut:s.cut})));
   }
   function talk(S){

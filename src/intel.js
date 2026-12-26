@@ -123,7 +123,7 @@ T1692.001|Unauthorized Message: Command Message|evasion,impair-process-control`.
       const k=c.port===443&&c.proto==='UDP'?'quic':svc(c.port)||c.proto.toLowerCase()+' '+c.port; let g=G.get(k); if(!g) G.set(k,g={k,port:c.port,proto:c.proto,n:0,fail:0,bytes:0,data:0,re:0,zw:0,wait:0,cl:new Set(),rtt:[],ttfb:[]});
       g.n++; g.bytes+=c.bytes; if(c.st==='fail') g.fail++; if(g.cl.size<5000) g.cl.add(c.a);
       if(c.tx) for(const q of c.tx) if(q.r){ g.ttfb.push(q.rt); g.wait+=q.rt; }
-      if(!c.s) continue;
+      if(!c.s){ if(c.proto==='UDP'&&c.think) for(const w of c.think){ ttfb.push(w); g.ttfb.push(w); g.wait+=w; } continue; }
       g.data+=c.s[0].data+c.s[1].data; g.re+=c.retx||0; if(c.zwDur){ g.zw+=c.zwDur; zw+=c.zwDur; }
       if(c.rttS!==undefined&&c.rttC!==undefined){ const r=c.rttS+c.rttC; rtt.push(r); g.rtt.push(r); est.push(c.saT-c.synT+c.rttC); R[bk(c.synT)].push(r); both++; if(c.rttC<c.rttS*.25) near++; else if(c.rttS<c.rttC*.25) far++; }
       for(const w of c.think){ ttfb.push(w); g.ttfb.push(w); g.wait+=w; }

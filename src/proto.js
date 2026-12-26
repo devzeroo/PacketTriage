@@ -70,6 +70,12 @@
   const H2E=['NO_ERROR','PROTOCOL_ERROR','INTERNAL_ERROR','FLOW_CONTROL_ERROR','SETTINGS_TIMEOUT','STREAM_CLOSED','FRAME_SIZE_ERROR','REFUSED_STREAM','CANCEL','COMPRESSION_ERROR','CONNECT_ERROR','ENHANCE_YOUR_CALM','INADEQUATE_SECURITY','HTTP_1_1_REQUIRED'];
   const GRPC=['OK','CANCELLED','UNKNOWN','INVALID_ARGUMENT','DEADLINE_EXCEEDED','NOT_FOUND','ALREADY_EXISTS','PERMISSION_DENIED','RESOURCE_EXHAUSTED','FAILED_PRECONDITION','ABORTED','OUT_OF_RANGE','UNIMPLEMENTED','INTERNAL','UNAVAILABLE','DATA_LOSS','UNAUTHENTICATED'];
   const h2=st=>st.h2||st.peer&&st.peer.h2;
+  // the headers h of HTTP/2 or HTTP/3 as a request, and as the answer to the request q. n: which of the two
+  function asks(h,n){ const u=h[':path']||'/'; return {k:'http',...n,me:h[':method'],url:clean(u),host:(h[':authority']||h.host||'').replace(/:\d+$/,''),basic:/^Basic /i.test(h.authorization||''),atk:ATTACK.test(u),grpc:/^application\/grpc/.test(h['content-type']||'')?1:0,ua:h['user-agent']||''}; }
+  function answers(h,n,q){
+    if(h['grpc-status']!==undefined){ const c=+h['grpc-status']||0; return {k:'grpc',st:c,url:q?q.url:'',...(c?{code:c,err:GRPC[c]||'code '+c,cl:c===16||c===7?'auth':c===14||c===4||c===8?'down':'err'}:{})}; }
+    if(h[':status']){ const s=+h[':status']; return q&&q.grpc&&s===200?{k:'grpc',st:0}:{k:'http',...n,st:s,txt:'',q:q||{},sv:h.server||''}; } return null;
+  }
   function parseH2(st,b,o,end){
     const t=b[o+3], fl=b[o+4], sid=u32(b,o+5)&0x7fffffff; let p=o+9;
     if(t===7&&p+8<=end){ const c=u32(b,p+4); return c?{k:'h2',m:'GOAWAY',cl:[1,3,4,5,6,9].includes(c)?'proto':'goaway',code:c,err:H2E[c]||'code '+c}:{k:'h2',m:'GOAWAY'}; }
@@ -80,11 +86,9 @@
     if(!(fl&4)){ if(e-p<65536) st.hf=b.slice(p,e); return {k:'h2'}; } st.hf=null;
     const hk=st.hk=st.hk||{t:[],z:0,m:4096,bad:0}; if(hk.bad) return {k:'h2'};
     const h=Object.fromEntries(hpack(hk,b,p,e).reverse()), S=st.h2s=st.h2s||new Map(); if(t===5) return {k:'h2'};
-    if(h[':method']){ const u=h[':path']||'/', q={k:'http',h2:1,me:h[':method'],url:clean(u),host:(h[':authority']||h.host||'').replace(/:\d+$/,''),basic:/^Basic /i.test(h.authorization||''),atk:ATTACK.test(u),grpc:/^application\/grpc/.test(h['content-type']||'')?1:0,ua:h['user-agent']||''}; if(S.size>5000) S.clear(); S.set(sid,q); return q; }
+    if(h[':method']){ const q=asks(h,{h2:1}); if(S.size>5000) S.clear(); S.set(sid,q); return q; }
     const R=st.peer&&st.peer.h2s, q=R&&R.get(sid); if(fl&1&&R) R.delete(sid);
-    if(h['grpc-status']!==undefined){ const c=+h['grpc-status']||0; return {k:'grpc',st:c,url:q?q.url:'',...(c?{code:c,err:GRPC[c]||'code '+c,cl:c===16||c===7?'auth':c===14||c===4||c===8?'down':'err'}:{})}; }
-    if(h[':status']){ const s=+h[':status']; return q&&q.grpc&&s===200?{k:'grpc',st:0}:{k:'http',h2:1,st:s,txt:'',q:q||{},sv:h.server||''}; }
-    return {k:'h2'};
+    return answers(h,{h2:1},q)||{k:'h2'};
   }
 
   /* NFS over RPC */
@@ -98,7 +102,7 @@
     if(q+8>end) return r; const s=u32(b,q+4), e=NFSE[s]; return e?{...r,cl:s>=10011&&s!==10018?'sess':s===10008?'':'err',code:s,err:'NFS4ERR_'.replace('4',s<10000?'':'4')+e}:r;
   }
 
-  /* QUIC: only what travels in the clear, version and packet type */
+  /* QUIC: only what travels in the clear, version and packet type. What is inside takes the keys of the person: quic.js */
   const QS={k:'quic',sh:1}, QT=['Initial','0-RTT','Handshake','Retry'];
   const qver=v=>v===1?'v1':v===0x6b3343cf?'v2':v>>>8===0xff0000?'draft-'+(v&255):v>>>24===0x51?ascii([v>>>24,v>>>16&255,v>>>8&255,v&255],0,4,4):'0x'+v.toString(16);
   function parseQUIC(b,o,end){

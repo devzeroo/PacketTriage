@@ -6,7 +6,7 @@ const bmCut=o=>o&&o.to?{from:o.from,to:o.to}:{}, bmSig=r=>new Set(r.D.map(d=>d.s
 function bmDone(at,src,r,opt){ if(at!=='main'&&at!=='boss') return; if(!opt.boss){ bmBase.set(src,{f:opt.from,t:opt.to,S:bmSig(r)}); return; } r.boss=opt.boss; } // called by read()
 const bmOld=()=>{ const b=bmBase.get(SRCS.get(R)); return b&&b.f===R.cap.from&&b.t===R.cap.to?b.S:null; };
 const bmTls=r=>r.C.filter(c=>c.tk), bmOpen=c=>!!(c.tk&&c.tk.s==='open'&&bmK);
-const bmVer=v=>({0x300:'SSL 3.0',0x301:'1.0',0x302:'1.1',0x303:'1.2',0x304:'1.3'})[v]||'', bmHow=o=>o.cs?Engine.suiteName(o.cs):'';
+const bmVer=v=>({0x300:'SSL 3.0',0x301:'1.0',0x302:'1.1',0x303:'1.2',0x304:'1.3'})[v]||'', bmHow=o=>[o.q?o.q==='?'?'QUIC':'QUIC '+o.q:'',o.cs?Engine.suiteName(o.cs):''].filter(Boolean).join(' · ');
 
 /* the keys */
 const bmText=()=>bmF.map(f=>f.text).concat($('bmi').value).join('\n');
@@ -49,11 +49,11 @@ $('bmnl').onclick=e=>{ const b=e.target.closest('[data-dx]'); if(b){ go('diagnos
 $('bmt').onclick=e=>{ if(e.target.closest('[data-more]')){ bmN+=200; bmTab(); return; } const r=e.target.closest('tr[data-c]'); if(!r) return; const c=R.C[r.dataset.c]; ladder(c); if(bmOpen(c)) bmShow(true); };
 
 /* one conversation: its packets or what was said */
-function bmLine(c){ const o=R.boss&&c.tk; bmLd=c; bmM=null; bmAt++; $('bmli').hidden=!o; $('bmc').hidden=true; $('lad').hidden=false; if(!o) return; const op=bmOpen(c); $('bmls').innerHTML=`<b class="${op?'ok':'na'}">TLS ${esc(bmVer(o.v))} · ${esc(tr('bm.s.'+o.s))}</b> ${esc(op?bmHow(o):tr('bm.w.'+o.s))}`; $('bmlv').hidden=!op; bmPress(false); }
+function bmLine(c){ const o=R.boss&&c.tk; bmLd=c; bmM=null; bmAt++; $('bmli').hidden=!o; $('bmc').hidden=true; $('lad').hidden=false; if(!o) return; const op=bmOpen(c); $('bmls').innerHTML=`<b class="${op?'ok':'na'}">${esc(o.v?'TLS '+bmVer(o.v):'QUIC')} · ${esc(tr('bm.s.'+o.s))}</b> ${esc(op?bmHow(o):tr('bm.w.'+o.s))}`; $('bmlv').hidden=!op; bmPress(false); }
 const bmPress=v=>{ for(const b of $('bmlv').children) b.setAttribute('aria-pressed',(b.dataset.v==='ct')===v); };
-async function bmShow(v){
+async function bmShow(v){ // a QUIC connection can change address on the way: all its packets are needed to read it
   bmPress(v); $('bmc').hidden=!v; $('lad').hidden=v; if(!v||bmM) return; const me=++bmAt, c=bmLd, r=R, k=bmK; $('bmc').innerHTML=`<p class="sh mut" role="status">${esc(tr('bm.wait'))}</p>`;
-  try{ const at=new Map(c.pk.map(i=>[r.P.at(i).i,i])), L=await Engine.reveal(SRCS.get(r),r.cap,[...at.keys()],k); for(const m of L){ m.at=at.get(m.i); m.x=await Engine.bodyOf(m); } if(me!==bmAt||R!==r||bmK!==k) return; bmM=L; bmPaint(100); }catch(e){ console.warn(e); if(me===bmAt) $('bmc').innerHTML=`<p class="sh errm fail">${esc(tr('bm.fail'))}</p>`; }
+  try{ const pk=c.tk.cn?r.C.filter(x=>x.tk&&x.tk.cn===c.tk.cn).flatMap(x=>x.pk).sort((a,b)=>a-b):c.pk, at=new Map(pk.map(i=>[r.P.at(i).i,i])), L=await Engine.reveal(SRCS.get(r),r.cap,[...at.keys()],k); for(const m of L){ m.at=at.get(m.i); m.x=await Engine.bodyOf(m); } if(me!==bmAt||R!==r||bmK!==k) return; bmM=L; bmPaint(100); }catch(e){ console.warn(e); if(me===bmAt) $('bmc').innerHTML=`<p class="sh errm fail">${esc(tr('bm.fail'))}</p>`; }
 }
 const bmHide=(s,n)=>bmSee?s:Engine.masked(s,n), bmNice=(m)=>{ const t=m.x.t; if(t.length<60000&&/^\s*[[{]/.test(t)) try{ return JSON.stringify(JSON.parse(t),null,2); }catch{} return t; };
 function bmPaint(n){
