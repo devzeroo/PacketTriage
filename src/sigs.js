@@ -311,6 +311,7 @@ upd-fail 5 netsvc warn ip 2 apperr
 tcp-conflict 6 sec warn tcpdata 3 malw
 clear-token 6 sec warn http 3 plain
 name-conflict-local 6 sec warn udp 2 malw
+cert-out 6 sec warn cert 1 malw
 cap-oneway 7 cap info tcp 2 capt
 cap-dup 7 cap info any 3 capt
 cap-lost 7 cap info tcp 3 capt

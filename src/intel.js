@@ -12,6 +12,7 @@ T1041|Exfiltration Over C2 Channel|exfiltration
 T1046|Network Service Discovery|discovery
 T1048|Exfiltration Over Alternative Protocol|exfiltration
 T1071|Application Layer Protocol|command-and-control
+T1573|Encrypted Channel|command-and-control
 T1071.004|Application Layer Protocol: DNS|command-and-control
 T1078|Valid Accounts|initial-access,evasion,persistence,privilege-escalation
 T1095|Non-Application Layer Protocol|command-and-control
@@ -57,7 +58,7 @@ T1059|Command and Scripting Interpreter|execution
 T1098.007|Account Manipulation: Additional Local or Domain Groups|persistence,privilege-escalation
 T1136|Create Account|persistence
 T1505.003|Server Software Component: Web Shell|persistence`.split('\n').map(l=>{ const [id,name,t]=l.split('|'); return [id,{id,name,tactics:t.split(',')}]; }));
-  const ATTACKS=Object.fromEntries('web-hit T1190 T1505.003|rev-shell T1059 T1095|login-won T1110 T1078|ntlm-relay T1557.001|reg-save T1003.002|acct-new T1136 T1098.007|ssh-hostkey T1557|desk-open T1021.005|arp-dup T1557.002|nd-dup T1557|ra-multi T1557|route-redir T1557|dhcp-rogue T1557.003|dns-poison T1557|arp-scan T1018|scan-port T1046|scan-host T1046|scan-flag T1046|syn-flood T1498.001|brute T1110|krb-spray T1110.003|ntlm-spray T1110.003|krb-roast T1558.003|krb-asrep T1558.004|llmnr T1557.001|wpad T1557.001|beacon T1071|dns-tun T1071.004 T1572|dns-dga T1568.002|icmp-tun T1095 T1572|exfil T1041 T1048|lateral T1021|smb-admin T1021.002|exe-http T1105|far-calls T1071|acct-odd T1078|admin-new T1021|stage-out T1039 T1567|web-attack T1190|miner T1496.001|ssh-odd T1571|clear-token T1040|name-conflict-local T1557.001|clear-auth T1040|clear-form T1040|clear-ldap T1040|clear-proto T1040|snmp-clear T1040|snmp-weak T1602.001|ot-write T1692.001|ot-public T0883|ad-dcsync T1003.006|wmi-exec T1047|win-svc T1543.003 T1569.002|win-task T1053.005|win-coerce T1187|zerologon T1210|winrm-ps T1021.006|adcs-web T1649|smb-ransom T1486|smb-guest T1078.001|smb-nosign T1557.001|smb-out T1105 T1187|web-scan T1595.003|web-brute T1110|web-leak T1552.001|clear-mail T1040|route-clear T1040|dns-amp T1498.002|dns-axfr T1590.002|ot-stop T0858 T0816|svc-open T1190|odd-up T1041 T1571|raw-ip T1105|agent-odd T1105|odd-file T1105|dns-doh T1071.004|vlan-hop T1599'.split('|').map(l=>{ const a=l.split(' '); return [a[0],a.slice(1).map(t=>TECH[t])]; }));
+  const ATTACKS=Object.fromEntries('web-hit T1190 T1505.003|rev-shell T1059 T1095|login-won T1110 T1078|ntlm-relay T1557.001|reg-save T1003.002|acct-new T1136 T1098.007|ssh-hostkey T1557|desk-open T1021.005|arp-dup T1557.002|nd-dup T1557|ra-multi T1557|route-redir T1557|dhcp-rogue T1557.003|dns-poison T1557|arp-scan T1018|scan-port T1046|scan-host T1046|scan-flag T1046|syn-flood T1498.001|brute T1110|krb-spray T1110.003|ntlm-spray T1110.003|krb-roast T1558.003|krb-asrep T1558.004|llmnr T1557.001|wpad T1557.001|beacon T1071|dns-tun T1071.004 T1572|dns-dga T1568.002|icmp-tun T1095 T1572|exfil T1041 T1048|lateral T1021|smb-admin T1021.002|exe-http T1105|far-calls T1071|cert-out T1573 T1071|acct-odd T1078|admin-new T1021|stage-out T1039 T1567|web-attack T1190|miner T1496.001|ssh-odd T1571|clear-token T1040|name-conflict-local T1557.001|clear-auth T1040|clear-form T1040|clear-ldap T1040|clear-proto T1040|snmp-clear T1040|snmp-weak T1602.001|ot-write T1692.001|ot-public T0883|ad-dcsync T1003.006|wmi-exec T1047|win-svc T1543.003 T1569.002|win-task T1053.005|win-coerce T1187|zerologon T1210|winrm-ps T1021.006|adcs-web T1649|smb-ransom T1486|smb-guest T1078.001|smb-nosign T1557.001|smb-out T1105 T1187|web-scan T1595.003|web-brute T1110|web-leak T1552.001|clear-mail T1040|route-clear T1040|dns-amp T1498.002|dns-axfr T1590.002|ot-stop T0858 T0816|svc-open T1190|odd-up T1041 T1571|raw-ip T1105|agent-odd T1105|odd-file T1105|dns-doh T1071.004|vlan-hop T1599'.split('|').map(l=>{ const a=l.split(' '); return [a[0],a.slice(1).map(t=>TECH[t])]; }));
   const attack=sig=>ATTACKS[sig]||[];
 
   const isPriv=ip=>/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|127\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip)||/^f[cde]/i.test(ip)||ip==='::1';
@@ -249,9 +250,9 @@ scan-host scan-port scan-flag > brute web-attack smb-admin lateral krb-spray ntl
 web-attack > exe-http beacon : dep
 arp-dup dhcp-rogue nd-dup llmnr wpad > ntlm dns-poison clear-auth : client host
 brute krb-spray ntlm-spray krb-roast krb-asrep acct-odd > admin-new stage-out lateral smb-admin exfil : client
-exe-http > far-calls acct-odd admin-new stage-out beacon dns-tun dns-dga miner exfil scan-host arp-scan smb-admin lateral : client
+exe-http > far-calls cert-out acct-odd admin-new stage-out beacon dns-tun dns-dga miner exfil scan-host arp-scan smb-admin lateral : client
 dns-dga > beacon exe-http : client
-beacon far-calls dns-tun icmp-tun > acct-odd admin-new stage-out exe-http exfil lateral smb-admin scan-host arp-scan : client
+beacon far-calls cert-out dns-tun icmp-tun > acct-odd admin-new stage-out exe-http exfil lateral smb-admin scan-host arp-scan : client
 lateral smb-admin admin-new > stage-out exfil : client
 stage-out > exfil : client
 web-scan > web-leak web-brute web-attack exe-http : client
@@ -260,10 +261,10 @@ zerologon win-coerce > ad-dcsync : client host
 win-coerce > adcs-web : client
 brute krb-spray ntlm-spray lateral smb-admin admin-new > win-svc win-task wmi-exec winrm-ps ad-dcsync smb-ransom : client
 agent-odd > exe-http odd-file raw-ip : client
-exe-http agent-odd odd-file raw-ip smb-out > beacon far-calls odd-up exfil clear-mail dns-tun scan-host arp-scan lateral win-svc win-task wmi-exec mail-fan smb-ransom ad-dcsync : client
+exe-http agent-odd odd-file raw-ip smb-out > beacon far-calls cert-out odd-up exfil clear-mail dns-tun scan-host arp-scan lateral win-svc win-task wmi-exec mail-fan smb-ransom ad-dcsync : client
 win-svc win-task wmi-exec > smb-ransom stage-out exfil ad-dcsync : client
 web-attack web-scan web-brute > web-hit : conv dep
-web-hit > rev-shell beacon exe-http scan-host scan-port lateral miner exfil raw-ip : client host
+web-hit > rev-shell beacon cert-out exe-http scan-host scan-port lateral miner exfil raw-ip : client host
 rev-shell > scan-host scan-port arp-scan lateral smb-admin exfil exe-http reg-save acct-new miner stage-out : client
 brute ntlm-spray > login-won : client conv
 login-won > win-svc win-task wmi-exec winrm-ps reg-save acct-new lateral smb-admin stage-out exfil : client

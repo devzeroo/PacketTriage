@@ -2,7 +2,7 @@
 
 # SEC · Security and forensics
 
-Behavior that resembles an attack, and doors left open. 82 detections. [Back to the library](README.md)
+Behavior that resembles an attack, and doors left open. 83 detections. [Back to the library](README.md)
 
 | Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
@@ -88,6 +88,7 @@ Behavior that resembles an attack, and doors left open. 82 detections. [Back to 
 | [PT-SEC-080](#pt-sec-080) | Same TCP data, two contents | The same bytes of a connection sent twice with different content | Attention | Certain |
 | [PT-SEC-081](#pt-sec-081) | Access token in plain HTTP | Bearer, API key or token in a request without encryption | Attention | Certain |
 | [PT-SEC-082](#pt-sec-082) | Two answers for a local name | LLMNR or NetBIOS name answered by two machines, or one machine that answers for every name | Attention | Likely |
+| [PT-SEC-083](#pt-sec-083) | Outside server with a self-signed certificate | A public address signs its own certificate, the host accepts it, and at least two other signs agree | Attention | Clue |
 
 ---
 
@@ -3787,3 +3788,53 @@ In Wireshark, this filter shows 2 packets:
 1. Find out who has the address and the MAC of each answer
 2. Look for logins (NTLM) sent to that address right after the answer
 3. Disable LLMNR and NetBIOS by policy
+
+---
+
+<a id="pt-sec-083"></a>
+
+### PT-SEC-083 · Outside server with a self-signed certificate
+
+`cert-out` · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: a visible certificate (TLS 1.2 or older) · [T1573](https://attack.mitre.org/techniques/T1573/) Encrypted Channel · [T1071](https://attack.mitre.org/techniques/T1071/) Application Layer Protocol
+
+**Looks for.** A public address signs its own certificate, the host accepts it, and at least two other signs agree.
+
+**How it works.** An inside host opens TLS to a public address, and the owner and the issuer of the certificate are the same. The host accepts it: after the handshake it goes on sending data. And two or more signs agree: the server is called by its address, or by a name that is not in the certificate; the port is not one of the usual ones for TLS; no other of five or more hosts uses that server; or the host comes back three times or more, for a minute or longer. With fewer signs, only tls-self is noted. In TLS 1.3 it needs Boss Mode.
+
+**Sampling.** Download [PT-SEC-083.pcap.gz](samples/PT-SEC-083.pcap.gz?raw=true) (108 packets, 6.7 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture between the workstations and the Internet, for some minutes, from before the connections start. A capture with five or more hosts judges better.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and tcp port 443'
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **192.168.10.21 accepted a certificate that 198.51.100.77:443 (https) signed for itself** The certificate says localhost. Nobody confirms who this server is, and 192.168.10.21 went on. It was called by its address, with no name. It came back: 4 connections in 2 min.
+
+In Wireshark, this filter shows 24 packets. The first 6:
+
+```text
+ip.addr == 192.168.10.21 && ip.addr == 198.51.100.77 && tcp.port == 443 && tls
+
+ 4  0.005  192.168.10.21:54032  >  198.51.100.77:443    PSH+ACK · 52 bytes · Client Hello
+ 6  0.020  198.51.100.77:443    >  192.168.10.21:54032  PSH+ACK · 491 bytes · Server Hello
+ 8  0.036  192.168.10.21:54032  >  198.51.100.77:443    PSH+ACK · 78 bytes
+10  0.051  198.51.100.77:443    >  192.168.10.21:54032  PSH+ACK · 54 bytes
+12  0.066  192.168.10.21:54032  >  198.51.100.77:443    PSH+ACK · 205 bytes
+14  0.082  198.51.100.77:443    >  192.168.10.21:54032  PSH+ACK · 305 bytes
+```
+
+- **It can also be:** Cameras and other equipment that talk to the cloud of their maker, and VPNs or servers of the company at another address.
+- The tests also have a healthy look-alike, on which it must stay quiet.
+
+**Usual causes**
+
+- Malware talking to its controller (C2)
+- Camera, recorder or other equipment that talks to the cloud of its maker
+- A VPN, a firewall or a server of the company at another address
+
+**What to do**
+
+1. Find out which program of 192.168.10.21 opened these connections
+2. Look for the address in the Security tab and in VirusTotal
+3. Ask the team if the server is known. If it is, give it a certificate that programs can check

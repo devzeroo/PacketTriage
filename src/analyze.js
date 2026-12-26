@@ -22,8 +22,9 @@ tcp-kadead tcp-idle
 tcp-rst-ttl tls-reset tcp-idle
 tls-reset tcp-rst-ttl
 dhcp-none apipa
-beacon dns-dga dns-tun exe-http exfil lateral smb-admin acct-odd
-far-calls acct-odd admin-new stage-out exfil lateral smb-admin krb-roast exe-http dns-dga
+beacon cert-out dns-dga dns-tun exe-http exfil lateral smb-admin acct-odd
+far-calls cert-out acct-odd admin-new stage-out exfil lateral smb-admin krb-roast exe-http dns-dga
+cert-out beacon far-calls exe-http odd-file agent-odd exfil dns-dga lateral smb-admin web-hit
 acct-odd far-calls beacon admin-new stage-out krb-roast brute
 admin-new acct-odd far-calls beacon stage-out exe-http
 stage-out far-calls acct-odd admin-new beacon peer-odd

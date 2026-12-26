@@ -335,6 +335,16 @@ def ask(hd='',url='/v1/orders',s=S,host='api.example.local'): # three requests o
 SEEN='Canary7Kq2vXw9TzR4' # tests/intel.js looks for this value in everything that the analysis returns
 ask('Authorization: Bearer %s\r\n'%SEEN); case('clear-token'); ask('X-Api-Key: %s\r\n'%SEEN); case('clear-token--api-key'); ask(url='/v1/orders?page=2&access_token='+SEEN); case('clear-token--in-the-address')
 ask('Authorization: Bearer ${TOKEN_OF_THE_API}\r\n'); near('clear-token--never-filled-in'); ask('X-Api-Key: \r\n'); near('clear-token--empty'); ask('X-Auth-Token: %s\r\n'%SEEN,'/latest/meta-data/',s='169.254.169.254',host='169.254.169.254'); near('clear-token--metadata-of-the-cloud'); ask(url='/list?page_token='+SEEN); near('clear-token--next-page')
+# a server of the Internet that signs its own certificate, and a client that goes on or stops there
+def own(cn): # TLS record with a certificate whose owner is its issuer
+    der=lambda t,b:bytes([t])+(bytes([len(b)]) if len(b)<128 else b'\x82'+P2(len(b)))+b; alg=der(0x30,b'\6\x09\x2a\x86\x48\x86\xf7\x0d\1\1\x0b\5\0'); who=der(0x30,der(0x31,der(0x30,b'\6\3\x55\4\3'+der(0x0c,cn))))
+    c=der(0x30,der(0x30,b'\xa0\3\2\1\2\2\1\7'+alg+who+b'\x30\x1e\x17\x0d250101000000Z\x17\x0d350101000000Z'+who+der(0x30,alg+der(3,b'\0'*140)))+alg+der(3,b'\0'*140)); b=P4(len(c)+3)[1:]+P4(len(c))[1:]+c; h=b'\x0b'+P4(len(b))[1:]+b; return b'\x16\3\3'+P2(len(h))+h
+def hel0(): b=b'\x03\x03'+random.randbytes(32)+b'\0\0\4\xc0\x2f\0\x35\1\0'; h=b'\1'+P4(len(b))[1:]+b; return b'\x16\3\1'+P2(len(h))+h # no name asked for
+def calls(n,cn,port=443,sni='',s=E1,c=C,gap=40,stop=0,t=1):
+    for k in range(n): conv(t+k*gap,port,[(0,hel0() if not sni else hel(sni)),(1,shello()+own(cn))]+([(0,b'\x15\3\3\0\2\2\x30')] if stop==1 else [(0,b'\x16\3\3\0\x46'+pad(70)),(1,b'\x14\3\3\0\1\1\x16\3\3\0\x28'+pad(40))]+([(0,b'\x15\3\3\0\x1a'+pad(26))] if stop else [(0,b'\x17\3\3\0\xc8'+pad(200)),(1,b'\x17\3\3\1\x2c'+pad(300))])),c=c,s=s)
+calls(4,b'localhost'); case('cert-out'); calls(1,b'example.org',4433,'cdn.example.net'); case('cert-out--name-that-is-not-there'); calls(4,b' '); case('cert-out--with-an-empty-name')
+calls(4,b'localhost',stop=1); near('cert-out--refused'); calls(4,b'localhost',stop=2); near('cert-out--goodbye-after-the-handshake'); calls(4,b'nas.example.net',sni='nas.example.net'); near('cert-out--known-by-its-name'); calls(4,b'localhost',s=S); near('cert-out--inside')
+
 # names of the local network
 from scapy.all import DNS,DNSQR,DNSRR
 def said(t,who,name,a,x,sport=50100,c=C): put(t,ip(who,c)/UDP(sport=5355,dport=sport)/DNS(id=x,qr=1,rd=0,ra=0,qd=DNSQR(qname=name),an=DNSRR(rrname=name,rdata=a,ttl=30)))

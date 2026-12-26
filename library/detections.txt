@@ -1124,6 +1124,11 @@ how: Two machines, with different IP and MAC, answer the same question of LLMNR 
 also: One machine with two network cards, or two machines with the same name.
 when: Capture on the same network as the workstations. These answers do not cross a router.
 
+PT-SEC-083 cert-out
+how: An inside host opens TLS to a public address, and the owner and the issuer of the certificate are the same. The host accepts it: after the handshake it goes on sending data. And two or more signs agree: the server is called by its address, or by a name that is not in the certificate; the port is not one of the usual ones for TLS; no other of five or more hosts uses that server; or the host comes back three times or more, for a minute or longer. With fewer signs, only tls-self is noted. In TLS 1.3 it needs Boss Mode.
+also: Cameras and other equipment that talk to the cloud of their maker, and VPNs or servers of the company at another address.
+when: Capture between the workstations and the Internet, for some minutes, from before the connections start. A capture with five or more hosts judges better.
+
 PT-CAP-001 dsr-on
 how: The same packets are seen again on the way from the balancer to the servers, and the virtual address never answers in this capture. The missing replies of that address are not reported as a failure.
 
