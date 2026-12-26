@@ -4,7 +4,7 @@
 
 What the database answers when it cannot serve: login, limits, locks and slow queries. 8 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Level | Certainty |
+| Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
 | [PT-DBS-001](#pt-dbs-001) | Database refuses the login | Authentication error from the database | Broken | Certain |
 | [PT-DBS-002](#pt-dbs-002) | Database out of capacity | Connection or memory limit reached | Broken | Certain |
@@ -21,7 +21,7 @@ What the database answers when it cannot serve: login, limits, locks and slow qu
 
 ### PT-DBS-001 · Database refuses the login
 
-`db-auth` · **Broken** · **Certain** · needs database traffic
+`db-auth` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Authentication error from the database.
 
@@ -69,7 +69,7 @@ ip.addr == 10.20.0.80 && tcp.port == 5432
 
 ### PT-DBS-002 · Database out of capacity
 
-`db-full` · **Broken** · **Certain** · needs database traffic
+`db-full` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Connection or memory limit reached.
 
@@ -116,7 +116,7 @@ ip.addr == 10.20.0.80 && tcp.port == 3306
 
 ### PT-DBS-003 · Deadlock
 
-`db-dead` · **Attention** · **Certain** · needs database traffic
+`db-dead` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Deadlock error from the database.
 
@@ -162,7 +162,7 @@ ip.addr == 10.20.0.80 && tcp.port == 5432
 
 ### PT-DBS-004 · Lock or query timeout
 
-`db-lock` · **Attention** · **Certain** · needs database traffic
+`db-lock` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Wait or query cancelled by timeout.
 
@@ -209,7 +209,7 @@ ip.addr == 10.20.0.80 && tcp.port == 3306
 
 ### PT-DBS-005 · Write on a read-only database
 
-`db-ro` · **Broken** · **Certain** · needs database traffic
+`db-ro` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Write refused by a replica.
 
@@ -255,7 +255,7 @@ ip.addr == 10.20.0.80 && tcp.port == 6379
 
 ### PT-DBS-006 · Database or service does not exist
 
-`db-list` · **Broken** · **Certain** · needs database traffic
+`db-list` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Listener or server does not know the requested database.
 
@@ -301,7 +301,7 @@ ip.addr == 10.20.0.80 && tcp.port == 1521
 
 ### PT-DBS-007 · Slow query
 
-`db-slow` · **Attention** · **Certain** · needs database traffic
+`db-slow` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Database takes over 1 s to reply.
 
@@ -325,7 +325,7 @@ ip.addr == 10.20.0.80 && tcp.port == 1433 && tcp.time_delta > 1
 5  2.425  10.20.0.80:1433  >  192.168.10.21:61144  PSH+ACK · 300 bytes · MSSQL
 ```
 
-- What this sample shows changes the level from Attention to **Note**.
+- What this sample shows changes the severity from Attention to **Note**.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
 - The tests also have a healthy look-alike, on which it must stay quiet.
 
@@ -345,7 +345,7 @@ ip.addr == 10.20.0.80 && tcp.port == 1433 && tcp.time_delta > 1
 
 ### PT-DBS-008 · Database error
 
-`db-err` · **Note** · **Certain** · needs database traffic
+`db-err` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: database traffic
 
 **Looks for.** Other errors returned by the database.
 

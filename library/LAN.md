@@ -4,7 +4,7 @@
 
 ARP, IPv6 neighbors, spanning tree, VLAN, LACP and loops. 17 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Level | Certainty |
+| Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
 | [PT-LAN-001](#pt-lan-001) | Two machines with the same IP | Two or more MACs announcing the same IP | Broken | Likely |
 | [PT-LAN-002](#pt-lan-002) | One MAC answers for several IPs | Same MAC announcing several IPs | Attention | Clue |
@@ -30,7 +30,7 @@ ARP, IPv6 neighbors, spanning tree, VLAN, LACP and loops. 17 detections. [Back t
 
 ### PT-LAN-001 · Two machines with the same IP
 
-`arp-dup` · **Broken** · **Likely** · needs ARP · [T1557.002](https://attack.mitre.org/techniques/T1557/002/) Adversary-in-the-Middle: ARP Cache Poisoning
+`arp-dup` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: ARP · [T1557.002](https://attack.mitre.org/techniques/T1557/002/) Adversary-in-the-Middle: ARP Cache Poisoning
 
 **Looks for.** Two or more MACs announcing the same IP.
 
@@ -78,7 +78,7 @@ arp.src.proto_ipv4 == 192.168.10.7
 
 ### PT-LAN-002 · One MAC answers for several IPs
 
-`arp-multi` · **Attention** · **Clue** · needs ARP
+`arp-multi` · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: ARP
 
 **Looks for.** Same MAC announcing several IPs.
 
@@ -121,7 +121,7 @@ arp.src.hw_mac == 02:00:00:00:00:0c
 
 ### PT-LAN-003 · Nobody has this IP
 
-`arp-none` · **Attention** · **Likely** · needs ARP
+`arp-none` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: ARP
 
 **Looks for.** Three or more ARP requests without reply.
 
@@ -167,7 +167,7 @@ arp.dst.proto_ipv4 == 192.168.10.9
 
 ### PT-LAN-004 · Broadcast storm
 
-`l2-storm` · **Broken** · **Certain** · needs layer 2 frames
+`l2-storm` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: layer 2 frames
 
 **Looks for.** More than 500 broadcast frames per second.
 
@@ -214,7 +214,7 @@ eth.dst.ig == 1
 
 ### PT-LAN-005 · Switching loop
 
-`l2-loop` · **Broken** · **Likely** · needs layer 2 frames
+`l2-loop` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: layer 2 frames
 
 **Looks for.** Same broadcast frame repeated within half a second.
 
@@ -260,7 +260,7 @@ eth.dst.ig == 1
 
 ### PT-LAN-006 · Spanning tree recalculated
 
-`stp-tc` · **Attention** · **Certain** · needs spanning tree
+`stp-tc` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: spanning tree
 
 **Looks for.** Topology change BPDU.
 
@@ -302,7 +302,7 @@ stp.flags.tc == 1 || stp.type == 0x80
 
 ### PT-LAN-007 · Spanning tree root changed
 
-`stp-root` · **Broken** · **Certain** · needs spanning tree
+`stp-root` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: spanning tree
 
 **Looks for.** More than one root bridge.
 
@@ -344,7 +344,7 @@ stp.root.hw
 
 ### PT-LAN-008 · Active gateway changed
 
-`fhrp` · **Attention** · **Certain** · needs VRRP or HSRP
+`fhrp` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: VRRP or HSRP
 
 **Looks for.** VRRP or HSRP with more than one active device.
 
@@ -388,7 +388,7 @@ vrrp
 
 ### PT-LAN-009 · More than one IPv6 router announcing
 
-`ra-multi` · **Attention** · **Likely** · needs IPv6 router advertisements · [T1557](https://attack.mitre.org/techniques/T1557/) Adversary-in-the-Middle
+`ra-multi` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IPv6 router advertisements · [T1557](https://attack.mitre.org/techniques/T1557/) Adversary-in-the-Middle
 
 **Looks for.** Router advertisements from different sources.
 
@@ -428,7 +428,7 @@ icmpv6.type == 134
 
 ### PT-LAN-010 · IPv6 neighbor does not answer
 
-`nd-none` · **Attention** · **Likely** · needs IPv6 neighbor discovery
+`nd-none` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IPv6 neighbor discovery
 
 **Looks for.** Neighbor solicitations without advertisement.
 
@@ -475,7 +475,7 @@ icmpv6.nd.ns.target_address == 2001:db8::77
 
 ### PT-LAN-011 · IPv6 address on two machines
 
-`nd-dup` · **Broken** · **Likely** · needs IPv6 neighbor discovery · [T1557](https://attack.mitre.org/techniques/T1557/) Adversary-in-the-Middle
+`nd-dup` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: IPv6 neighbor discovery · [T1557](https://attack.mitre.org/techniques/T1557/) Adversary-in-the-Middle
 
 **Looks for.** The same address announced by different MACs.
 
@@ -518,7 +518,7 @@ icmpv6.nd.na.target_address == 2001:db8::77
 
 ### PT-LAN-012 · Server answers ARP for the virtual address
 
-`dsr-arp` · **Broken** · **Likely** · needs ARP
+`dsr-arp` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: ARP
 
 **Looks for.** The balancer and a real server say that the virtual address is theirs.
 
@@ -566,7 +566,7 @@ arp.src.proto_ipv4 == 192.168.10.80
 
 ### PT-LAN-013 · Bundle of links does not form
 
-`lacp-down` · **Broken** · **Certain** · needs LACP
+`lacp-down` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: LACP
 
 **Looks for.** LACP that does not reach the state of passing traffic.
 
@@ -613,7 +613,7 @@ lacp.actor.sysid == 02:aa:00:00:00:10
 
 ### PT-LAN-014 · Bundle connected to two switches
 
-`lacp-split` · **Broken** · **Certain** · needs LACP
+`lacp-split` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: LACP
 
 **Looks for.** Ports of the same bundle with different neighbors.
 
@@ -660,7 +660,7 @@ lacp.actor.sysid == 02:aa:00:00:00:10
 
 ### PT-LAN-015 · Different native VLAN
 
-`vlan-native` · **Attention** · **Certain** · needs any traffic
+`vlan-native` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: any traffic
 
 **Looks for.** The two ends of a trunk with different native VLANs.
 
@@ -702,7 +702,7 @@ cdp.native_vlan
 
 ### PT-LAN-016 · Two VLANs joined
 
-`vlan-leak` · **Broken** · **Likely** · needs ARP
+`vlan-leak` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: ARP
 
 **Looks for.** The same ARP broadcast in two VLANs at the same time.
 
@@ -749,7 +749,7 @@ arp && vlan.id in {10, 20}
 
 ### PT-LAN-017 · Half duplex
 
-`link-duplex` · **Attention** · **Certain** · needs CDP or LLDP
+`link-duplex` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: CDP or LLDP
 
 **Looks for.** CDP says that the port is in half duplex.
 
@@ -773,7 +773,7 @@ cdp.duplex == 0
 2  1.000  02:22:00:00:00:01  >  01:00:0c:cc:cc:cc  SW2 GigabitEthernet0/1
 ```
 
-- What this sample shows changes the level from Attention to **Broken**.
+- What this sample shows changes the severity from Attention to **Broken**.
 - The tests also have a healthy look-alike, on which it must stay quiet.
 
 **Usual causes**

@@ -4,7 +4,7 @@
 
 The services that every network needs, and that nobody remembers until they fail. 15 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Level | Certainty |
+| Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
 | [PT-SVC-001](#pt-svc-001) | DHCP does not offer an address | Discover without Offer | Broken | Likely |
 | [PT-SVC-002](#pt-svc-002) | DHCP denies the address | NAK reply | Attention | Certain |
@@ -28,7 +28,7 @@ The services that every network needs, and that nobody remembers until they fail
 
 ### PT-SVC-001 · DHCP does not offer an address
 
-`dhcp-none` · **Broken** · **Likely** · needs DHCP
+`dhcp-none` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DHCP
 
 **Looks for.** Discover without Offer.
 
@@ -72,7 +72,7 @@ dhcp
 
 ### PT-SVC-002 · DHCP denies the address
 
-`dhcp-nak` · **Attention** · **Certain** · needs DHCP
+`dhcp-nak` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DHCP
 
 **Looks for.** NAK reply.
 
@@ -110,7 +110,7 @@ dhcp.option.dhcp == 6
 
 ### PT-SVC-003 · More than one DHCP server
 
-`dhcp-rogue` · **Attention** · **Likely** · needs DHCP · [T1557.003](https://attack.mitre.org/techniques/T1557/003/) Adversary-in-the-Middle: DHCP Spoofing
+`dhcp-rogue` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: DHCP · [T1557.003](https://attack.mitre.org/techniques/T1557/003/) Adversary-in-the-Middle: DHCP Spoofing
 
 **Looks for.** Offers from different servers.
 
@@ -153,7 +153,7 @@ dhcp.option.dhcp == 2
 
 ### PT-SVC-004 · Offered IP already in use
 
-`dhcp-dec` · **Attention** · **Certain** · needs DHCP
+`dhcp-dec` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DHCP
 
 **Looks for.** DHCP Decline.
 
@@ -191,7 +191,7 @@ dhcp.option.dhcp == 4
 
 ### PT-SVC-005 · Host without a valid address
 
-`apipa` · **Attention** · **Certain** · needs IP
+`apipa` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: IP
 
 **Looks for.** 169.254 address.
 
@@ -229,7 +229,7 @@ ip.src == 169.254.0.0/16
 
 ### PT-SVC-006 · Time server out of sync
 
-`ntp-bad` · **Attention** · **Certain** · needs NTP
+`ntp-bad` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: NTP
 
 **Looks for.** Stratum 0 or 16, or clock alarm.
 
@@ -270,7 +270,7 @@ ntp.stratum == 0 || ntp.stratum == 16
 
 ### PT-SVC-007 · Clocks do not match
 
-`ntp-off` · **Attention** · **Likely** · needs NTP
+`ntp-off` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: NTP
 
 **Looks for.** NTP over 2 s away from the capture clock.
 
@@ -312,7 +312,7 @@ ntp
 
 ### PT-SVC-008 · SNMP query refused
 
-`snmp-err` · **Note** · **Certain** · needs SNMP
+`snmp-err` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: SNMP
 
 **Looks for.** Error in the answer of the device.
 
@@ -354,7 +354,7 @@ snmp.error_status != 0
 
 ### PT-SVC-009 · SNMPv3 login refused
 
-`snmp-auth` · **Attention** · **Certain** · needs SNMP
+`snmp-auth` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SNMP
 
 **Looks for.** Report of unknown user or wrong key.
 
@@ -395,7 +395,7 @@ snmp.report_element || snmp.data == 8
 
 ### PT-SVC-010 · Firewall pair with only one alive
 
-`fw-ha` · **Attention** · **Likely** · needs firewalls in a pair
+`fw-ha` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: firewalls in a pair
 
 **Looks for.** Heartbeat of a cluster coming from only one of the two.
 
@@ -446,7 +446,7 @@ eth.type == 0x8890 || eth.type == 0x8891
 
 ### PT-SVC-011 · Device reports an error
 
-`syslog-err` · **Note** · **Certain** · needs syslog
+`syslog-err` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: syslog
 
 **Looks for.** Syslog message of level error or worse.
 
@@ -487,7 +487,7 @@ syslog.level <= 3 && ip.addr == 192.168.10.2
 
 ### PT-SVC-012 · Multicast without a querier
 
-`igmp-none` · **Attention** · **Likely** · needs IGMP
+`igmp-none` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IGMP
 
 **Looks for.** Hosts join groups and nobody asks who is there.
 
@@ -534,7 +534,7 @@ igmp
 
 ### PT-SVC-013 · Two IGMP queriers
 
-`igmp-multi` · **Attention** · **Likely** · needs IGMP
+`igmp-multi` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IGMP
 
 **Looks for.** Two routers that ask at the same time.
 
@@ -581,7 +581,7 @@ igmp.type == 0x11 && igmp.maddr == 0.0.0.0
 
 ### PT-SVC-014 · Access point without a controller
 
-`capwap-none` · **Broken** · **Likely** · needs CAPWAP
+`capwap-none` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: CAPWAP
 
 **Looks for.** Searches for the controller with no reply.
 
@@ -627,7 +627,7 @@ capwap.control.header.message_type == 1
 
 ### PT-SVC-015 · System cannot update itself
 
-`upd-fail` · **Attention** · **Likely** · needs IP
+`upd-fail` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IP
 
 **Looks for.** Repeated failures with the update servers of Linux or Windows.
 

@@ -4,7 +4,7 @@
 
 Names that do not resolve, resolve slowly or resolve differently. 18 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Level | Certainty |
+| Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
 | [PT-DNS-001](#pt-dns-001) | DNS does not answer | Queries without reply | Broken | Likely |
 | [PT-DNS-002](#pt-dns-002) | Name does not exist | NXDOMAIN reply | Note | Certain |
@@ -31,7 +31,7 @@ Names that do not resolve, resolve slowly or resolve differently. 18 detections.
 
 ### PT-DNS-001 · DNS does not answer
 
-`dns-none` · **Broken** · **Likely** · needs DNS
+`dns-none` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DNS
 
 **Looks for.** Queries without reply.
 
@@ -77,7 +77,7 @@ dns && ip.addr == 192.168.10.3 && !dns.response_in
 
 ### PT-DNS-002 · Name does not exist
 
-`dns-nx` · **Note** · **Certain** · needs DNS
+`dns-nx` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: DNS
 
 **Looks for.** NXDOMAIN reply.
 
@@ -118,7 +118,7 @@ dns.flags.rcode == 3
 
 ### PT-DNS-003 · DNS cannot resolve
 
-`dns-fail` · **Attention** · **Certain** · needs DNS
+`dns-fail` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DNS
 
 **Looks for.** SERVFAIL reply.
 
@@ -157,7 +157,7 @@ dns.flags.rcode == 2
 
 ### PT-DNS-004 · DNS refuses the query
 
-`dns-refused` · **Attention** · **Certain** · needs DNS
+`dns-refused` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DNS
 
 **Looks for.** REFUSED reply or other error.
 
@@ -197,7 +197,7 @@ dns.flags.rcode == 5
 
 ### PT-DNS-005 · Slow DNS
 
-`dns-slow` · **Attention** · **Certain** · needs DNS
+`dns-slow` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DNS
 
 **Looks for.** Reply in more than 500 ms.
 
@@ -237,7 +237,7 @@ dns.time > 0.5
 
 ### PT-DNS-006 · Empty DNS reply
 
-`dns-empty` · **Note** · **Certain** · needs DNS
+`dns-empty` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: DNS
 
 **Looks for.** Three or more A queries with no address.
 
@@ -282,7 +282,7 @@ dns.flags.rcode == 0 && dns.count.answers == 0
 
 ### PT-DNS-007 · Truncated reply not retried
 
-`dns-trunc` · **Attention** · **Likely** · needs DNS
+`dns-trunc` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: DNS
 
 **Looks for.** TC bit set and no DNS over TCP afterwards.
 
@@ -321,7 +321,7 @@ dns.flags.truncated == 1
 
 ### PT-DNS-008 · DNS servers disagree
 
-`dns-split` · **Attention** · **Certain** · needs DNS
+`dns-split` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DNS
 
 **Looks for.** One resolves the name, another says it does not exist.
 
@@ -366,7 +366,7 @@ dns.qry.name == "s.example.local"
 
 ### PT-DNS-009 · Search suffix added to names
 
-`dns-search` · **Note** · **Likely** · needs DNS
+`dns-search` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: DNS
 
 **Looks for.** Name fails with a suffix and works without it.
 
@@ -407,7 +407,7 @@ dns.flags.rcode == 3
 
 ### PT-DNS-010 · IPv6 query without reply
 
-`dns-aaaa` · **Attention** · **Likely** · needs DNS
+`dns-aaaa` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: DNS
 
 **Looks for.** AAAA without reply and A fine.
 
@@ -448,7 +448,7 @@ dns.qry.type == 28
 
 ### PT-DNS-011 · Public DNS in the internal network
 
-`dns-public` · **Note** · **Certain** · needs DNS
+`dns-public` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: DNS
 
 **Looks for.** Internal client asking an external DNS.
 
@@ -491,7 +491,7 @@ dns && ip.addr == 8.8.8.8
 
 ### PT-DNS-012 · Alias that leads nowhere
 
-`dns-cname` · **Attention** · **Certain** · needs DNS
+`dns-cname` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DNS
 
 **Looks for.** CNAME to a name that does not exist.
 
@@ -534,7 +534,7 @@ dns.qry.name == "old.example.com"
 
 ### PT-DNS-013 · Answer that is not kept
 
-`dns-ttl` · **Note** · **Certain** · needs DNS
+`dns-ttl` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: DNS
 
 **Looks for.** Life of zero or one second, and the same question many times.
 
@@ -581,7 +581,7 @@ dns.qry.name == "app.example.local" && dns.resp.ttl <= 1
 
 ### PT-DNS-014 · DNS server does not accept EDNS
 
-`dns-edns` · **Attention** · **Likely** · needs DNS
+`dns-edns` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: DNS
 
 **Looks for.** Fails with EDNS and works without it.
 
@@ -625,7 +625,7 @@ dns.resp.type == 41 && ip.addr == 192.168.10.2
 
 ### PT-DNS-015 · DNSSEC does not validate
 
-`dns-dnssec` · **Broken** · **Certain** · needs DNS
+`dns-dnssec` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: DNS
 
 **Looks for.** Error of validation, or it only works without checking.
 
@@ -669,7 +669,7 @@ dns.qry.name == "bank.example.com"
 
 ### PT-DNS-016 · Name blocked by DNS
 
-`dns-block` · **Note** · **Likely** · needs DNS
+`dns-block` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: DNS
 
 **Looks for.** Answer 0.0.0.0, or an error that says "blocked".
 
@@ -710,7 +710,7 @@ dns.a == 0.0.0.0 || dns.aaaa == :: || dns.opt.ext_error.info_code in {4, 15, 16,
 
 ### PT-DNS-017 · DNS update refused
 
-`dns-upd` · **Attention** · **Certain** · needs DNS
+`dns-upd` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DNS
 
 **Looks for.** Dynamic update refused, with no later success.
 
@@ -754,7 +754,7 @@ dns.flags.opcode == 5 && dns.flags.rcode != 0
 
 ### PT-DNS-018 · DNS servers ask each other
 
-`dns-loop` · **Broken** · **Likely** · needs DNS
+`dns-loop` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DNS
 
 **Looks for.** Two servers that send the same question to one another.
 

@@ -4,7 +4,7 @@
 
 Packets that are larger than the path accepts. 5 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Level | Certainty |
+| Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
 | [PT-MTU-001](#pt-mtu-001) | Packet larger than the path allows | ICMP saying fragmentation was needed | Broken | Certain |
 | [PT-MTU-002](#pt-mtu-002) | MTU black hole | Only full-size segments vanish, with no ICMP warning | Broken | Likely |
@@ -18,7 +18,7 @@ Packets that are larger than the path accepts. 5 detections. [Back to the librar
 
 ### PT-MTU-001 · Packet larger than the path allows
 
-`mtu-icmp` · **Broken** · **Certain** · needs IP
+`mtu-icmp` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: IP
 
 **Looks for.** ICMP saying fragmentation was needed.
 
@@ -60,7 +60,7 @@ icmp.type == 3 && icmp.code == 4 || icmpv6.type == 2
 
 ### PT-MTU-002 · MTU black hole
 
-`mtu-hole` · **Broken** · **Likely** · needs TCP
+`mtu-hole` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** Only full-size segments vanish, with no ICMP warning.
 
@@ -105,7 +105,7 @@ ip.addr == 10.20.0.80 && tcp.port == 9098 && tcp.analysis.retransmission
 
 ### PT-MTU-003 · Reduced MSS
 
-`mss-low` · **Note** · **Likely** · needs TCP
+`mss-low` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** MSS below 1300 bytes.
 
@@ -147,7 +147,7 @@ tcp.options.mss_val < 1300
 
 ### PT-MTU-004 · IP fragmentation
 
-`ip-frag` · **Note** · **Certain** · needs IP
+`ip-frag` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: IP
 
 **Looks for.** Relevant volume of fragments.
 
@@ -194,7 +194,7 @@ ip.flags.mf == 1 || ip.frag_offset > 0
 
 ### PT-MTU-005 · IPv6 fragments that do not arrive
 
-`v6-frag` · **Attention** · **Likely** · needs IPv6
+`v6-frag` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IPv6
 
 **Looks for.** Fragmented packets with pieces missing.
 

@@ -4,7 +4,7 @@
 
 HTTP/1.1, HTTP/2, HTTP/3, WebSocket and proxies: errors, delays and refusals. 25 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Level | Certainty |
+| Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
 | [PT-WEB-001](#pt-web-001) | Server takes long to reply | More than 1 s from request to first byte | Attention | Certain |
 | [PT-WEB-002](#pt-web-002) | Request without reply | Server takes the request and never replies | Attention | Likely |
@@ -38,7 +38,7 @@ HTTP/1.1, HTTP/2, HTTP/3, WebSocket and proxies: errors, delays and refusals. 25
 
 ### PT-WEB-001 · Server takes long to reply
 
-`app-slow` · **Attention** · **Certain** · needs TCP with data
+`app-slow` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP with data
 
 **Looks for.** More than 1 s from request to first byte.
 
@@ -62,7 +62,7 @@ ip.addr == 10.20.0.80 && tcp.port == 9101 && tcp.time_delta > 1
 5  2.524  10.20.0.80:9101  >  192.168.10.21:52341  PSH+ACK · 300 bytes
 ```
 
-- What this sample shows changes the level from Attention to **Note**.
+- What this sample shows changes the severity from Attention to **Note**.
 - **It can also be:** A request that is slow by nature, such as a report or a long poll, or a push channel that waits for news.
 - The tests also have a healthy look-alike, on which it must stay quiet.
 
@@ -83,7 +83,7 @@ ip.addr == 10.20.0.80 && tcp.port == 9101 && tcp.time_delta > 1
 
 ### PT-WEB-002 · Request without reply
 
-`app-none` · **Attention** · **Likely** · needs TCP with data
+`app-none` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP with data
 
 **Looks for.** Server takes the request and never replies.
 
@@ -132,7 +132,7 @@ ip.addr == 10.20.0.80 && tcp.port == 9102
 
 ### PT-WEB-003 · HTTP 500
 
-`http-500` · **Attention** · **Certain** · needs unencrypted HTTP
+`http-500` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Internal error in the application.
 
@@ -174,7 +174,7 @@ http.response.code == 500 && ip.addr == 10.20.0.80
 
 ### PT-WEB-004 · HTTP 502 or 504
 
-`http-gw` · **Broken** · **Certain** · needs unencrypted HTTP
+`http-gw` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Proxy could not get a reply from the server behind it.
 
@@ -216,7 +216,7 @@ http.response.code == 504 && ip.addr == 10.20.0.80
 
 ### PT-WEB-005 · HTTP 503
 
-`http-503` · **Broken** · **Certain** · needs unencrypted HTTP
+`http-503` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Service unavailable.
 
@@ -257,7 +257,7 @@ http.response.code == 503 && ip.addr == 10.20.0.80
 
 ### PT-WEB-006 · HTTP 401 or 403
 
-`http-auth` · **Attention** · **Certain** · needs unencrypted HTTP
+`http-auth` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Access denied by the application.
 
@@ -301,7 +301,7 @@ http.response.code == 401 && ip.addr == 10.20.0.80
 
 ### PT-WEB-007 · Repeated HTTP 404
 
-`http-404` · **Note** · **Certain** · needs unencrypted HTTP
+`http-404` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Three or more 404 replies.
 
@@ -347,7 +347,7 @@ http.response.code == 404 && ip.addr == 10.20.0.80
 
 ### PT-WEB-008 · HTTP 400
 
-`http-400` · **Attention** · **Certain** · needs unencrypted HTTP
+`http-400` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Request the server did not understand.
 
@@ -389,7 +389,7 @@ http.response.code == 400 && ip.addr == 10.20.0.80
 
 ### PT-WEB-009 · HTTP 429
 
-`http-429` · **Attention** · **Certain** · needs unencrypted HTTP
+`http-429` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Request limit reached.
 
@@ -430,7 +430,7 @@ http.response.code == 429 && ip.addr == 10.20.0.80
 
 ### PT-WEB-010 · Request too large
 
-`http-big` · **Attention** · **Certain** · needs unencrypted HTTP
+`http-big` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** HTTP 413, 414 or 431.
 
@@ -471,7 +471,7 @@ http.response.code == 413 && ip.addr == 10.20.0.80
 
 ### PT-WEB-011 · Method not accepted
 
-`http-method` · **Attention** · **Certain** · needs unencrypted HTTP
+`http-method` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** HTTP 405, 406 or 415.
 
@@ -512,7 +512,7 @@ http.response.code == 405 && ip.addr == 10.20.0.80
 
 ### PT-WEB-012 · HTTP 408
 
-`http-timeout` · **Attention** · **Certain** · needs unencrypted HTTP
+`http-timeout` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Server gave up waiting for the client.
 
@@ -553,7 +553,7 @@ http.response.code == 408 && ip.addr == 10.20.0.80
 
 ### PT-WEB-013 · Browser blocked by CORS
 
-`http-cors` · **Attention** · **Certain** · needs unencrypted HTTP
+`http-cors` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** OPTIONS request answered with an error.
 
@@ -595,7 +595,7 @@ http.response.code == 403 && ip.addr == 10.20.0.80
 
 ### PT-WEB-014 · Endless redirect
 
-`http-loop` · **Attention** · **Certain** · needs unencrypted HTTP
+`http-loop` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Five or more 30x replies in a row.
 
@@ -643,7 +643,7 @@ http.response.code >= 300 && http.response.code < 400 && ip.addr == 10.20.0.80
 
 ### PT-WEB-015 · WebSocket refused
 
-`ws-fail` · **Attention** · **Certain** · needs unencrypted HTTP
+`ws-fail` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Upgrade request without a 101 reply.
 
@@ -684,7 +684,7 @@ http.response.code == 400 && ip.addr == 10.20.0.80
 
 ### PT-WEB-016 · Proxy refuses the destination
 
-`proxy-deny` · **Attention** · **Certain** · needs unencrypted HTTP
+`proxy-deny` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** CONNECT answered with an error.
 
@@ -725,7 +725,7 @@ http.response.code == 403 && ip.addr == 10.20.0.80
 
 ### PT-WEB-017 · One connection per request
 
-`http-noka` · **Note** · **Likely** · needs unencrypted HTTP
+`http-noka` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Twenty or more connections with a single request.
 
@@ -772,7 +772,7 @@ ip.addr == 10.20.0.80 && tcp.port == 80
 
 ### PT-WEB-018 · HTTP and HTTPS swapped
 
-`tls-mix` · **Attention** · **Certain** · needs TCP with data
+`tls-mix` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP with data
 
 **Looks for.** Plain HTTP on a TLS port, or TLS on an HTTP port.
 
@@ -816,7 +816,7 @@ ip.addr == 10.20.0.80 && tcp.port == 8443
 
 ### PT-WEB-019 · HTTP/2 connection closed by the other side
 
-`h2-goaway` · **Attention** · **Certain** · needs HTTP/2 without TLS
+`h2-goaway` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: HTTP/2 without TLS
 
 **Looks for.** GOAWAY with an error code.
 
@@ -859,7 +859,7 @@ http2.goaway.error != 0
 
 ### PT-WEB-020 · HTTP/2 requests aborted
 
-`h2-rst` · **Attention** · **Certain** · needs HTTP/2 without TLS
+`h2-rst` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: HTTP/2 without TLS
 
 **Looks for.** RST\_STREAM with an error other than cancel.
 
@@ -902,7 +902,7 @@ http2.rst_stream.error != 0
 
 ### PT-WEB-021 · HTTP/2 protocol error
 
-`h2-proto` · **Attention** · **Certain** · needs HTTP/2 without TLS
+`h2-proto` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: HTTP/2 without TLS
 
 **Looks for.** PROTOCOL\_ERROR, FLOW\_CONTROL\_ERROR and similar.
 
@@ -946,7 +946,7 @@ http2.goaway.error != 0
 
 ### PT-WEB-022 · QUIC version not accepted
 
-`quic-ver` · **Note** · **Certain** · needs QUIC
+`quic-ver` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: QUIC
 
 **Looks for.** Version Negotiation packet.
 
@@ -970,7 +970,7 @@ quic.version == 0
 2  0.020  198.51.100.7:443  >  192.168.10.21:50123  QUIC
 ```
 
-- What this sample shows changes the level from Note to **Attention**.
+- What this sample shows changes the severity from Note to **Attention**.
 - **It can also be:** A browser that is newer than the server. It chooses another version and goes on.
 - The tests also have a healthy look-alike, on which it must stay quiet.
 
@@ -989,7 +989,7 @@ quic.version == 0
 
 ### PT-WEB-023 · QUIC asks to start again more than once
 
-`quic-retry` · **Attention** · **Likely** · needs QUIC
+`quic-retry` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: QUIC
 
 **Looks for.** Two or more Retry packets in the same conversation.
 
@@ -1032,7 +1032,7 @@ quic.long.packet_type == 3
 
 ### PT-WEB-024 · QUIC does not finish opening
 
-`quic-fail` · **Attention** · **Likely** · needs QUIC
+`quic-fail` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: QUIC
 
 **Looks for.** Handshake with answers, and no data after it.
 
@@ -1082,7 +1082,7 @@ quic && ip.addr == 198.51.100.7
 
 ### PT-WEB-025 · Blocked by an application firewall
 
-`waf-block` · **Attention** · **Certain** · needs unencrypted HTTP
+`waf-block` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP
 
 **Looks for.** Block page of a known firewall in the reply.
 

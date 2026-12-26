@@ -4,7 +4,7 @@
 
 Certificates, versions, ciphers and greetings that do not finish. 14 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Level | Certainty |
+| Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
 | [PT-TLS-001](#pt-tls-001) | Certificate rejected | Fatal alert about the certificate | Broken | Certain |
 | [PT-TLS-002](#pt-tls-002) | TLS negotiation fails | Fatal alert on version, cipher or name | Broken | Certain |
@@ -27,7 +27,7 @@ Certificates, versions, ciphers and greetings that do not finish. 14 detections.
 
 ### PT-TLS-001 · Certificate rejected
 
-`tls-cert` · **Broken** · **Certain** · needs TLS
+`tls-cert` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TLS
 
 **Looks for.** Fatal alert about the certificate.
 
@@ -69,7 +69,7 @@ tls.alert_message.level == 2 && ip.addr == 10.20.0.80
 
 ### PT-TLS-002 · TLS negotiation fails
 
-`tls-hs` · **Broken** · **Certain** · needs TLS
+`tls-hs` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TLS
 
 **Looks for.** Fatal alert on version, cipher or name.
 
@@ -111,7 +111,7 @@ tls.alert_message.level == 2 && ip.addr == 10.20.0.80
 
 ### PT-TLS-003 · Client certificate required
 
-`tls-mtls` · **Attention** · **Likely** · needs TLS
+`tls-mtls` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TLS
 
 **Looks for.** Server alert about the client certificate.
 
@@ -149,7 +149,7 @@ tls.alert_message.level == 2 && ip.addr == 10.20.0.80
 
 ### PT-TLS-004 · TLS does not advance
 
-`tls-mute` · **Attention** · **Likely** · needs TLS
+`tls-mute` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TLS
 
 **Looks for.** Client Hello without Server Hello.
 
@@ -192,7 +192,7 @@ ip.addr == 10.20.0.80 && tls.handshake
 
 ### PT-TLS-005 · TLS cut at the greeting
 
-`tls-reset` · **Attention** · **Likely** · needs TLS
+`tls-reset` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TLS
 
 **Looks for.** RST right after the Client Hello.
 
@@ -239,7 +239,7 @@ ip.addr == 10.20.0.80 && tcp.port == 443
 
 ### PT-TLS-006 · Expired certificate
 
-`tls-exp` · **Broken** · **Certain** · needs a visible certificate (TLS 1.2 or older)
+`tls-exp` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: a visible certificate (TLS 1.2 or older)
 
 **Looks for.** Validity ended before the capture date.
 
@@ -279,7 +279,7 @@ tls.handshake.certificate && ip.addr == 10.20.0.80
 
 ### PT-TLS-007 · Certificate about to expire
 
-`tls-soon` · **Attention** · **Certain** · needs a visible certificate (TLS 1.2 or older)
+`tls-soon` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: a visible certificate (TLS 1.2 or older)
 
 **Looks for.** Validity ends within 30 days.
 
@@ -319,7 +319,7 @@ tls.handshake.certificate && ip.addr == 10.20.0.80
 
 ### PT-TLS-008 · Self-signed certificate
 
-`tls-self` · **Note** · **Certain** · needs a visible certificate (TLS 1.2 or older)
+`tls-self` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: a visible certificate (TLS 1.2 or older)
 
 **Looks for.** Issuer equal to the owner.
 
@@ -361,7 +361,7 @@ tls.handshake.certificate && ip.addr == 10.20.0.80
 
 ### PT-TLS-009 · Old TLS version
 
-`tls-old` · **Note** · **Certain** · needs TLS
+`tls-old` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TLS
 
 **Looks for.** SSL 3.0, TLS 1.0 or 1.1.
 
@@ -402,7 +402,7 @@ tls.handshake.version < 0x0303
 
 ### PT-TLS-010 · Weak cipher
 
-`tls-weak` · **Attention** · **Certain** · needs TLS
+`tls-weak` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TLS
 
 **Looks for.** RC4, 3DES, NULL or export cipher chosen.
 
@@ -443,7 +443,7 @@ tls.handshake.ciphersuite && ip.addr == 10.20.0.80
 
 ### PT-TLS-011 · Protocol not agreed in TLS (ALPN)
 
-`tls-alpn` · **Broken** · **Certain** · needs TLS
+`tls-alpn` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TLS
 
 **Looks for.** Alert no\_application\_protocol, or an answer the client did not offer.
 
@@ -482,7 +482,7 @@ tls.alert_message.level == 2 && ip.addr == 10.20.0.80
 
 ### PT-TLS-012 · Server does not know the name asked
 
-`tls-sni` · **Attention** · **Certain** · needs TLS
+`tls-sni` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TLS
 
 **Looks for.** Alert unrecognized\_name.
 
@@ -521,7 +521,7 @@ tls.alert_message.level == 2 && ip.addr == 10.20.0.80
 
 ### PT-TLS-013 · Certificate of another name
 
-`tls-name` · **Broken** · **Certain** · needs a visible certificate (TLS 1.2 or older)
+`tls-name` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: a visible certificate (TLS 1.2 or older)
 
 **Looks for.** None of the names in the certificate is the one requested.
 
@@ -561,7 +561,7 @@ tls.handshake.certificate && ip.addr == 10.20.0.80
 
 ### PT-TLS-014 · TLS opened on the way
 
-`tls-inspect` · **Note** · **Certain** · needs TLS
+`tls-inspect` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TLS
 
 **Looks for.** Certificate of the site signed by a firewall, proxy or antivirus.
 

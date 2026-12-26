@@ -4,7 +4,7 @@
 
 Modbus, DNP3, S7comm, BACnet, EtherNet/IP, IEC 104, OPC UA and PROFINET. 13 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Level | Certainty |
+| Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
 | [PT-OTN-001](#pt-otn-001) | Modbus device returns an exception | Exception code in the answer | Attention | Certain |
 | [PT-OTN-002](#pt-otn-002) | DNP3 device reports a problem | Error bits (IIN) in the answer | Attention | Certain |
@@ -26,7 +26,7 @@ Modbus, DNP3, S7comm, BACnet, EtherNet/IP, IEC 104, OPC UA and PROFINET. 13 dete
 
 ### PT-OTN-001 · Modbus device returns an exception
 
-`ot-modbus` · **Attention** · **Certain** · needs Modbus
+`ot-modbus` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: Modbus
 
 **Looks for.** Exception code in the answer.
 
@@ -69,7 +69,7 @@ modbus.exception_code
 
 ### PT-OTN-002 · DNP3 device reports a problem
 
-`ot-dnp3` · **Attention** · **Certain** · needs DNP3
+`ot-dnp3` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: DNP3
 
 **Looks for.** Error bits (IIN) in the answer.
 
@@ -110,7 +110,7 @@ dnp3.al.iin != 0
 
 ### PT-OTN-003 · Siemens PLC returns an error
 
-`ot-s7` · **Attention** · **Certain** · needs S7comm
+`ot-s7` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: S7comm
 
 **Looks for.** Error class in S7comm.
 
@@ -151,7 +151,7 @@ s7comm.param.errcod != 0 || s7comm.header.errcls != 0
 
 ### PT-OTN-004 · BACnet device returns an error
 
-`ot-bacnet` · **Attention** · **Certain** · needs BACnet
+`ot-bacnet` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: BACnet
 
 **Looks for.** Error, Reject or Abort.
 
@@ -192,7 +192,7 @@ bacapp.type >= 5
 
 ### PT-OTN-005 · Commands that change industrial equipment
 
-`ot-write` · **Note** · **Likely** · needs industrial protocols · [T1692.001](https://attack.mitre.org/techniques/T1692/001/) Unauthorized Message: Command Message
+`ot-write` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: industrial protocols · [T1692.001](https://attack.mitre.org/techniques/T1692/001/) Unauthorized Message: Command Message
 
 **Looks for.** Write, stop or restart by Modbus, S7, DNP3 or BACnet.
 
@@ -235,7 +235,7 @@ ip.src == 192.168.10.21 && modbus.func_code in {5, 6, 15, 16, 22, 23}
 
 ### PT-OTN-006 · Industrial protocol on the Internet
 
-`ot-public` · **Broken** · **Certain** · needs industrial protocols · [T0883](https://attack.mitre.org/techniques/T0883/) Internet Accessible Device
+`ot-public` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: industrial protocols · [T0883](https://attack.mitre.org/techniques/T0883/) Internet Accessible Device
 
 **Looks for.** Modbus, S7, DNP3 or BACnet with a public address.
 
@@ -282,7 +282,7 @@ ip.addr == 10.20.0.80 && tcp.port == 502
 
 ### PT-OTN-007 · EtherNet/IP error
 
-`ot-enip` · **Attention** · **Certain** · needs EtherNet/IP
+`ot-enip` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: EtherNet/IP
 
 **Looks for.** CIP or encapsulation status different from zero.
 
@@ -325,7 +325,7 @@ enip.status != 0 || cip.genstat != 0
 
 ### PT-OTN-008 · IEC 104 command refused
 
-`ot-iec104` · **Attention** · **Certain** · needs IEC 104
+`ot-iec104` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: IEC 104
 
 **Looks for.** Negative confirmation, or unknown type, cause or address.
 
@@ -367,7 +367,7 @@ iec60870_asdu.causetx in {44, 45, 46, 47} || iec60870_asdu.nega == 1
 
 ### PT-OTN-009 · OPC UA error
 
-`ot-opcua` · **Attention** · **Certain** · needs OPC UA
+`ot-opcua` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: OPC UA
 
 **Looks for.** Error message or service fault.
 
@@ -414,7 +414,7 @@ opcua
 
 ### PT-OTN-010 · OPC UA without security
 
-`opcua-none` · **Attention** · **Certain** · needs OPC UA
+`opcua-none` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: OPC UA
 
 **Looks for.** Session opened with the policy None.
 
@@ -457,7 +457,7 @@ opcua.security.spu contains "None" && ip.addr == 10.20.0.80
 
 ### PT-OTN-011 · Two PROFINET devices with the same name
 
-`pn-name` · **Broken** · **Certain** · needs PROFINET
+`pn-name` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: PROFINET
 
 **Looks for.** Same name answered by different MACs.
 
@@ -499,7 +499,7 @@ pn_dcp.suboption_device_nameofstation == "conveyor-1"
 
 ### PT-OTN-012 · PROFINET device stopped or with a problem
 
-`pn-stop` · **Broken** · **Certain** · needs PROFINET
+`pn-stop` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: PROFINET
 
 **Looks for.** Data status says stop or problem.
 
@@ -547,7 +547,7 @@ pn_rt.ds_operate == 0 || pn_rt.ds_ok == 0
 
 ### PT-OTN-013 · Command to stop or restart
 
-`ot-stop` · **Broken** · **Certain** · needs industrial protocols · [T0858](https://attack.mitre.org/techniques/T0858/) Change Operating Mode · [T0816](https://attack.mitre.org/techniques/T0816/) Device Restart/Shutdown
+`ot-stop` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: industrial protocols · [T0858](https://attack.mitre.org/techniques/T0858/) Change Operating Mode · [T0816](https://attack.mitre.org/techniques/T0816/) Device Restart/Shutdown
 
 **Looks for.** Command that stops or restarts industrial equipment.
 

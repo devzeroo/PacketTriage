@@ -34,13 +34,13 @@ It follows the main branch, which is what runs on [the site](https://packettriag
 
 `PT-TCP-001` is PacketTriage, the type `TCP` (TCP connection) and the number `001` inside the type. **A code never changes and is never used again**, so you can write it in a ticket, in a report or in a runbook. The id beside it, such as `tcp-timeout`, is the name of the same detection in the source code, in the command line and in the JSON of the reports.
 
-| Level | What it says |
+| Severity | What it says |
 |---|---|
 | **Broken** | Something does not work, or a serious sign of attack |
 | **Attention** | It works badly, or deserves a look |
 | **Note** | Good to know. Alone, it is not a problem |
 
-| Certainty | What it says |
+| Confidence Level | What it says |
 |---|---|
 | **Certain** | The fact is written in the packets |
 | **Likely** | It fits what the packets show |

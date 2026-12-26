@@ -4,7 +4,7 @@
 
 SMTP, IMAP, POP3, AMQP, MQTT and Kafka. 9 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Level | Certainty |
+| Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
 | [PT-MSG-001](#pt-msg-001) | Mail refused | SMTP 5xx reply | Attention | Certain |
 | [PT-MSG-002](#pt-msg-002) | Mail postponed | SMTP 4xx reply | Note | Certain |
@@ -22,7 +22,7 @@ SMTP, IMAP, POP3, AMQP, MQTT and Kafka. 9 detections. [Back to the library](READ
 
 ### PT-MSG-001 · Mail refused
 
-`smtp-rej` · **Attention** · **Certain** · needs SMTP
+`smtp-rej` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SMTP
 
 **Looks for.** SMTP 5xx reply.
 
@@ -70,7 +70,7 @@ ip.addr == 10.20.0.80 && tcp.port == 25
 
 ### PT-MSG-002 · Mail postponed
 
-`smtp-temp` · **Note** · **Certain** · needs SMTP
+`smtp-temp` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: SMTP
 
 **Looks for.** SMTP 4xx reply.
 
@@ -118,7 +118,7 @@ ip.addr == 10.20.0.80 && tcp.port == 25
 
 ### PT-MSG-003 · Mailbox refuses the login
 
-`mail-login` · **Attention** · **Certain** · needs IMAP or POP3
+`mail-login` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: IMAP or POP3
 
 **Looks for.** IMAP or POP3 login error.
 
@@ -165,7 +165,7 @@ ip.addr == 10.20.0.80 && tcp.port == 143
 
 ### PT-MSG-004 · Message queue closes the connection
 
-`amqp-close` · **Attention** · **Certain** · needs AMQP
+`amqp-close` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: AMQP
 
 **Looks for.** AMQP close with an error code.
 
@@ -211,7 +211,7 @@ ip.addr == 10.20.0.80 && tcp.port == 5672
 
 ### PT-MSG-005 · MQTT refuses the connection
 
-`mqtt-ref` · **Attention** · **Certain** · needs MQTT
+`mqtt-ref` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: MQTT
 
 **Looks for.** CONNACK with an error.
 
@@ -258,7 +258,7 @@ ip.addr == 10.20.0.80 && tcp.port == 1883
 
 ### PT-MSG-006 · Kafka refuses the login or the permission
 
-`kafka-auth` · **Broken** · **Certain** · needs Kafka without TLS
+`kafka-auth` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: Kafka without TLS
 
 **Looks for.** SASL or authorization error.
 
@@ -301,7 +301,7 @@ kafka.error > 0
 
 ### PT-MSG-007 · Kafka without leader or broker
 
-`kafka-broker` · **Broken** · **Certain** · needs Kafka without TLS
+`kafka-broker` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: Kafka without TLS
 
 **Looks for.** LEADER\_NOT\_AVAILABLE, NOT\_LEADER, NOT\_ENOUGH\_REPLICAS and similar.
 
@@ -346,7 +346,7 @@ kafka.error > 0
 
 ### PT-MSG-008 · Kafka slows the client down
 
-`kafka-throttle` · **Attention** · **Certain** · needs Kafka without TLS
+`kafka-throttle` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: Kafka without TLS
 
 **Looks for.** throttle\_time\_ms greater than zero.
 
@@ -389,7 +389,7 @@ kafka.throttle_time > 0
 
 ### PT-MSG-009 · Kafka returns errors
 
-`kafka-err` · **Attention** · **Certain** · needs Kafka without TLS
+`kafka-err` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: Kafka without TLS
 
 **Looks for.** Other protocol error codes.
 

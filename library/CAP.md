@@ -4,7 +4,7 @@
 
 What the capture itself cannot prove, because of how it was made. 6 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Level | Certainty |
+| Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
 | [PT-CAP-001](#pt-cap-001) | Direct return in use | Requests pass through the balancer and the replies do not | Note | Certain |
 | [PT-CAP-002](#pt-cap-002) | Only one direction captured | Most connections appear in one direction | Note | Likely |
@@ -19,7 +19,7 @@ What the capture itself cannot prove, because of how it was made. 6 detections. 
 
 ### PT-CAP-001 · Direct return in use
 
-`dsr-on` · **Note** · **Certain** · needs any traffic
+`dsr-on` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
 
 **Looks for.** Requests pass through the balancer and the replies do not.
 
@@ -65,7 +65,7 @@ ip.dst == 192.168.10.80
 
 ### PT-CAP-002 · Only one direction captured
 
-`cap-oneway` · **Note** · **Likely** · needs TCP
+`cap-oneway` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** Most connections appear in one direction.
 
@@ -99,7 +99,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 ### PT-CAP-003 · Duplicate packets from the capture
 
-`cap-dup` · **Note** · **Certain** · needs any traffic
+`cap-dup` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
 
 **Looks for.** Same packet seen twice.
 
@@ -132,7 +132,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 ### PT-CAP-004 · The capture lost packets
 
-`cap-lost` · **Note** · **Certain** · needs TCP
+`cap-lost` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** ACK of data that is not in the file.
 
@@ -162,7 +162,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 ### PT-CAP-005 · Incomplete file
 
-`cap-cut` · **Note** · **Certain** · needs any traffic
+`cap-cut` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
 
 **Looks for.** File ends in the middle of a packet.
 
@@ -193,7 +193,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 ### PT-CAP-006 · Packets saved in part
 
-`cap-snap` · **Note** · **Certain** · needs any traffic
+`cap-snap` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: any traffic
 
 **Looks for.** Short snaplen.
 

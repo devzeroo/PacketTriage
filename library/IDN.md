@@ -4,7 +4,7 @@
 
 LDAP, Kerberos, RADIUS, TACACS+, 802.1X, RDP and SSH: who cannot get in, and why. 14 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Level | Certainty |
+| Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
 | [PT-IDN-001](#pt-idn-001) | LDAP refuses the login | Bind answered with an error | Broken | Certain |
 | [PT-IDN-002](#pt-idn-002) | Clock too far off for Kerberos | KRB-ERROR 37 | Broken | Certain |
@@ -27,7 +27,7 @@ LDAP, Kerberos, RADIUS, TACACS+, 802.1X, RDP and SSH: who cannot get in, and why
 
 ### PT-IDN-001 · LDAP refuses the login
 
-`ldap-auth` · **Broken** · **Certain** · needs LDAP
+`ldap-auth` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: LDAP
 
 **Looks for.** Bind answered with an error.
 
@@ -68,7 +68,7 @@ ldap.resultCode != 0
 
 ### PT-IDN-002 · Clock too far off for Kerberos
 
-`krb-skew` · **Broken** · **Certain** · needs Kerberos
+`krb-skew` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: Kerberos
 
 **Looks for.** KRB-ERROR 37.
 
@@ -108,7 +108,7 @@ kerberos.error_code
 
 ### PT-IDN-003 · Kerberos refuses the password
 
-`krb-pass` · **Attention** · **Certain** · needs Kerberos
+`krb-pass` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: Kerberos
 
 **Looks for.** KRB-ERROR 18, 23 or 24.
 
@@ -150,7 +150,7 @@ kerberos.error_code
 
 ### PT-IDN-004 · Kerberos does not know the service
 
-`krb-spn` · **Attention** · **Certain** · needs Kerberos
+`krb-spn` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: Kerberos
 
 **Looks for.** KRB-ERROR 7.
 
@@ -189,7 +189,7 @@ kerberos.error_code
 
 ### PT-IDN-005 · Kerberos cipher not supported
 
-`krb-enc` · **Attention** · **Certain** · needs Kerberos
+`krb-enc` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: Kerberos
 
 **Looks for.** KRB-ERROR 14.
 
@@ -227,7 +227,7 @@ kerberos.error_code
 
 ### PT-IDN-006 · Other Kerberos errors
 
-`krb-err` · **Note** · **Certain** · needs Kerberos
+`krb-err` · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: Kerberos
 
 **Looks for.** Remaining KRB-ERROR codes.
 
@@ -268,7 +268,7 @@ kerberos.error_code
 
 ### PT-IDN-007 · RADIUS denies access
 
-`radius-rej` · **Attention** · **Certain** · needs RADIUS
+`radius-rej` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: RADIUS
 
 **Looks for.** Access-Reject reply.
 
@@ -307,7 +307,7 @@ radius.code == 3
 
 ### PT-IDN-008 · RDP negotiation fails
 
-`rdp-nego` · **Attention** · **Certain** · needs RDP
+`rdp-nego` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: RDP
 
 **Looks for.** RDP negotiation failure.
 
@@ -353,7 +353,7 @@ ip.addr == 10.20.0.80 && tcp.port == 3389
 
 ### PT-IDN-009 · SSH without a common algorithm
 
-`ssh-alg` · **Broken** · **Certain** · needs SSH
+`ssh-alg` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: SSH
 
 **Looks for.** The lists of the two sides have nothing in common.
 
@@ -396,7 +396,7 @@ ssh.message_code == 20 && ip.addr == 10.20.0.80
 
 ### PT-IDN-010 · SSH closes before saying hello
 
-`ssh-drop` · **Attention** · **Likely** · needs TCP
+`ssh-drop` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** TCP opens and the server closes without sending its banner.
 
@@ -445,7 +445,7 @@ ip.addr == 10.20.0.80 && tcp.port == 22 && (tcp.flags.fin == 1 || tcp.flags.rese
 
 ### PT-IDN-011 · TACACS+ hangs up
 
-`tacacs-drop` · **Broken** · **Likely** · needs TACACS+
+`tacacs-drop` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TACACS+
 
 **Looks for.** The server closes the connection without answering.
 
@@ -488,7 +488,7 @@ tacplus && ip.addr == 10.20.0.80
 
 ### PT-IDN-012 · 802.1X refuses the device
 
-`dot1x-fail` · **Broken** · **Certain** · needs 802.1X
+`dot1x-fail` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: 802.1X
 
 **Looks for.** EAP failure with no success after it.
 
@@ -532,7 +532,7 @@ eap.code == 4
 
 ### PT-IDN-013 · 802.1X without the other side
 
-`dot1x-none` · **Attention** · **Likely** · needs 802.1X
+`dot1x-none` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: 802.1X
 
 **Looks for.** Requests of 802.1X with no reply.
 
@@ -577,7 +577,7 @@ eap.code == 1
 
 ### PT-IDN-014 · Server cannot find the domain controller
 
-`dc-none` · **Broken** · **Likely** · needs DNS
+`dc-none` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: DNS
 
 **Looks for.** Search for the domain without a useful answer.
 
@@ -606,7 +606,7 @@ dns.qry.name contains "_msdcs" && ip.addr == 192.168.10.21
 6  4.004  192.168.10.2:53      >  192.168.10.21:63210  answer SRV _ldap._tcp.dc._msdcs.corp.example.local → NXDOMAIN
 ```
 
-- What this sample shows changes the level from Broken to **Attention**.
+- What this sample shows changes the severity from Broken to **Attention**.
 - **It can also be:** A computer outside of the company network, such as at home without the VPN.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
 - The tests also have a healthy look-alike, on which it must stay quiet.

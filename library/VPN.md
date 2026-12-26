@@ -4,7 +4,7 @@
 
 IKE and IPsec. 4 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Level | Certainty |
+| Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
 | [PT-VPN-001](#pt-vpn-001) | VPN peer does not answer | IKE without any reply | Broken | Likely |
 | [PT-VPN-002](#pt-vpn-002) | VPN refused in the negotiation | Error notification in the clear, such as NO\_PROPOSAL\_CHOSEN | Broken | Certain |
@@ -17,7 +17,7 @@ IKE and IPsec. 4 detections. [Back to the library](README.md)
 
 ### PT-VPN-001 · VPN peer does not answer
 
-`ike-none` · **Broken** · **Likely** · needs IKE
+`ike-none` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: IKE
 
 **Looks for.** IKE without any reply.
 
@@ -63,7 +63,7 @@ isakmp && ip.addr == 203.0.113.2
 
 ### PT-VPN-002 · VPN refused in the negotiation
 
-`ike-prop` · **Broken** · **Certain** · needs IKE
+`ike-prop` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: IKE
 
 **Looks for.** Error notification in the clear, such as NO\_PROPOSAL\_CHOSEN.
 
@@ -105,7 +105,7 @@ isakmp.notify.msgtype
 
 ### PT-VPN-003 · VPN negotiates and does not come up
 
-`ike-auth` · **Broken** · **Likely** · needs IKE
+`ike-auth` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: IKE
 
 **Looks for.** IKE that starts again and again, with no tunnel afterwards.
 
@@ -155,7 +155,7 @@ isakmp && ip.addr == 203.0.113.2
 
 ### PT-VPN-004 · VPN with traffic in one direction
 
-`esp-oneway` · **Broken** · **Likely** · needs IPsec
+`esp-oneway` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: IPsec
 
 **Looks for.** ESP going and nothing coming back.
 

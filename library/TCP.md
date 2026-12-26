@@ -4,7 +4,7 @@
 
 Connections that do not open, are refused, or fall. 17 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Level | Certainty |
+| Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
 | [PT-TCP-001](#pt-tcp-001) | Port does not answer | Repeated SYN with no SYN-ACK and no RST | Broken | Likely |
 | [PT-TCP-002](#pt-tcp-002) | Whole host is silent | Two or more ports of the same host with no answer at all | Broken | Likely |
@@ -30,7 +30,7 @@ Connections that do not open, are refused, or fall. 17 detections. [Back to the 
 
 ### PT-TCP-001 · Port does not answer
 
-`tcp-timeout` · **Broken** · **Likely** · needs TCP
+`tcp-timeout` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** Repeated SYN with no SYN-ACK and no RST.
 
@@ -76,7 +76,7 @@ ip.addr == 10.20.0.80 && tcp.port == 5432
 
 ### PT-TCP-002 · Whole host is silent
 
-`tcp-host` · **Broken** · **Likely** · needs TCP
+`tcp-host` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** Two or more ports of the same host with no answer at all.
 
@@ -125,7 +125,7 @@ ip.addr == 10.20.0.80 && tcp.flags.syn == 1
 
 ### PT-TCP-003 · Port answers only sometimes
 
-`tcp-interm` · **Broken** · **Certain** · needs TCP
+`tcp-interm` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** Same port: some connections open, others get no answer.
 
@@ -175,7 +175,7 @@ ip.addr == 10.20.0.80 && tcp.port == 8000
 
 ### PT-TCP-004 · Connection opens only after retries
 
-`tcp-synretry` · **Attention** · **Certain** · needs TCP
+`tcp-synretry` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** SYN has to be repeated before the SYN-ACK arrives.
 
@@ -217,7 +217,7 @@ ip.addr == 10.20.0.80 && tcp.port == 9200 && tcp.analysis.retransmission
 
 ### PT-TCP-005 · Connection refused
 
-`tcp-refused` · **Broken** · **Certain** · needs TCP
+`tcp-refused` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** RST right after the SYN.
 
@@ -260,7 +260,7 @@ ip.addr == 10.20.0.80 && tcp.port == 81 && tcp.flags.reset == 1
 
 ### PT-TCP-006 · Handshake never completes
 
-`tcp-half` · **Attention** · **Likely** · needs TCP
+`tcp-half` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** Server sends SYN-ACK and the client never confirms.
 
@@ -307,7 +307,7 @@ ip.addr == 10.20.0.80 && tcp.port == 82
 
 ### PT-TCP-007 · Server drops the connection mid-request
 
-`tcp-reset` · **Attention** · **Certain** · needs TCP
+`tcp-reset` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** Server RST after a request with no reply.
 
@@ -349,7 +349,7 @@ ip.addr == 10.20.0.80 && tcp.port == 83 && tcp.flags.reset == 1
 
 ### PT-TCP-008 · RST not sent by the server
 
-`tcp-rst-ttl` · **Attention** · **Likely** · needs TCP
+`tcp-rst-ttl` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** RST with a hop count that differs from the server's other packets.
 
@@ -390,7 +390,7 @@ ip.addr == 10.20.0.80 && tcp.flags.reset == 1
 
 ### PT-TCP-009 · Session dies after being idle
 
-`tcp-idle` · **Attention** · **Likely** · needs TCP
+`tcp-idle` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** Over 60 s of silence, then only retransmissions or RST.
 
@@ -438,7 +438,7 @@ ip.addr == 10.20.0.80 && tcp.port == 1521
 
 ### PT-TCP-010 · Keep-alive without reply
 
-`tcp-kadead` · **Attention** · **Likely** · needs TCP
+`tcp-kadead` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** Three or more keep-alives in a row without reply.
 
@@ -483,7 +483,7 @@ tcp.analysis.keep_alive && ip.addr == 10.20.0.80
 
 ### PT-TCP-011 · Connections with no data
 
-`tcp-empty` · **Note** · **Clue** · needs TCP
+`tcp-empty` · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: TCP
 
 **Looks for.** Five or more connections that open and close empty.
 
@@ -530,7 +530,7 @@ ip.addr == 10.20.0.80 && tcp.port == 86
 
 ### PT-TCP-012 · IPv6 fails before IPv4 works
 
-`v6-fallback` · **Attention** · **Likely** · needs IPv6
+`v6-fallback` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: IPv6
 
 **Looks for.** IPv6 connection without answer and IPv4 fine for the same name.
 
@@ -573,7 +573,7 @@ ipv6.addr == 2001:db8:1::80 && tcp.port == 443
 
 ### PT-TCP-013 · Reset with its reason
 
-`rst-why` · **Attention** · **Certain** · needs TCP
+`rst-why` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** RST that carries a text with the reason.
 
@@ -614,7 +614,7 @@ tcp.flags.reset == 1 && tcp.len > 0
 
 ### PT-TCP-014 · Port reused too soon
 
-`tcp-reuse` · **Attention** · **Certain** · needs TCP
+`tcp-reuse` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** SYN answered by a plain ACK, and not by a SYN-ACK.
 
@@ -658,7 +658,7 @@ ip.addr == 10.20.0.80 && tcp.port == 8080 && tcp.flags.syn == 1
 
 ### PT-TCP-015 · Accept queue full
 
-`tcp-backlog` · **Broken** · **Likely** · needs TCP
+`tcp-backlog` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** The server repeats the SYN-ACK although the client already confirmed it.
 
@@ -706,7 +706,7 @@ ip.addr == 10.20.0.80 && tcp.flags == 0x012 && tcp.analysis.retransmission
 
 ### PT-TCP-016 · Answer from the wrong address
 
-`dsr-src` · **Broken** · **Certain** · needs TCP
+`dsr-src` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP
 
 **Looks for.** The reply comes from an address that the client did not call.
 
@@ -755,7 +755,7 @@ tcp.port == 8443 && (ip.addr == 10.20.0.80 || ip.addr == 10.20.0.81)
 
 ### PT-TCP-017 · Health check always fails
 
-`lb-probe` · **Attention** · **Likely** · needs TCP
+`lb-probe` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP
 
 **Looks for.** The same small check at an even pace, and always with an error.
 

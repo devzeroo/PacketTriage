@@ -4,7 +4,7 @@
 
 Calls that fail, and voice that arrives with holes. 4 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Level | Certainty |
+| Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
 | [PT-VOC-001](#pt-voc-001) | SIP call with error | SIP 4xx, 5xx or 6xx reply | Attention | Certain |
 | [PT-VOC-002](#pt-voc-002) | Voice packets lost | More than 1% of RTP lost | Attention | Certain |
@@ -17,7 +17,7 @@ Calls that fail, and voice that arrives with holes. 4 detections. [Back to the l
 
 ### PT-VOC-001 · SIP call with error
 
-`sip-err` · **Attention** · **Certain** · needs SIP
+`sip-err` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SIP
 
 **Looks for.** SIP 4xx, 5xx or 6xx reply.
 
@@ -59,7 +59,7 @@ sip.Status-Code >= 400
 
 ### PT-VOC-002 · Voice packets lost
 
-`voip-loss` · **Attention** · **Certain** · needs voice (RTP)
+`voip-loss` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: voice (RTP)
 
 **Looks for.** More than 1% of RTP lost.
 
@@ -108,7 +108,7 @@ rtp && ip.addr == 192.168.10.21
 
 ### PT-VOC-003 · One-way audio
 
-`voip-oneway` · **Broken** · **Likely** · needs voice (RTP)
+`voip-oneway` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: voice (RTP)
 
 **Looks for.** Voice going in only one direction.
 
@@ -158,7 +158,7 @@ rtp && ip.addr == 192.168.10.21
 
 ### PT-VOC-004 · Irregular voice
 
-`voip-jit` · **Attention** · **Certain** · needs voice (RTP)
+`voip-jit` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: voice (RTP)
 
 **Looks for.** Jitter above 30 ms.
 

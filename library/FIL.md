@@ -4,7 +4,7 @@
 
 SMB, NFS, iSCSI, FTP and TFTP. 12 detections. [Back to the library](README.md)
 
-| Code | Detection | Looks for | Level | Certainty |
+| Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
 | [PT-FIL-001](#pt-fil-001) | File share refuses the login | SMB logon error | Broken | Certain |
 | [PT-FIL-002](#pt-fil-002) | No permission on the share | SMB access denied | Attention | Certain |
@@ -25,7 +25,7 @@ SMB, NFS, iSCSI, FTP and TFTP. 12 detections. [Back to the library](README.md)
 
 ### PT-FIL-001 · File share refuses the login
 
-`smb-logon` · **Broken** · **Certain** · needs SMB
+`smb-logon` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: SMB
 
 **Looks for.** SMB logon error.
 
@@ -66,7 +66,7 @@ smb2.nt_status != 0
 
 ### PT-FIL-002 · No permission on the share
 
-`smb-denied` · **Attention** · **Certain** · needs SMB
+`smb-denied` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SMB
 
 **Looks for.** SMB access denied.
 
@@ -108,7 +108,7 @@ smb2.nt_status != 0
 
 ### PT-FIL-003 · Share not found
 
-`smb-path` · **Attention** · **Certain** · needs SMB
+`smb-path` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: SMB
 
 **Looks for.** SMB bad network name.
 
@@ -149,7 +149,7 @@ smb2.nt_status != 0
 
 ### PT-FIL-004 · iSCSI refuses the login
 
-`iscsi-login` · **Broken** · **Certain** · needs iSCSI
+`iscsi-login` · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: iSCSI
 
 **Looks for.** iSCSI login with error status.
 
@@ -193,7 +193,7 @@ ip.addr == 10.20.0.80 && tcp.port == 3260
 
 ### PT-FIL-005 · FTP refuses the login
 
-`ftp-login` · **Attention** · **Certain** · needs FTP
+`ftp-login` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: FTP
 
 **Looks for.** Reply 530.
 
@@ -238,7 +238,7 @@ ip.addr == 10.20.0.80 && tcp.port == 21
 
 ### PT-FIL-006 · FTP data channel fails
 
-`ftp-data` · **Attention** · **Certain** · needs FTP
+`ftp-data` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: FTP
 
 **Looks for.** Reply 425 or 426.
 
@@ -284,7 +284,7 @@ ip.addr == 10.20.0.80 && tcp.port == 21
 
 ### PT-FIL-007 · NFS returns errors
 
-`nfs-err` · **Attention** · **Certain** · needs NFS
+`nfs-err` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: NFS
 
 **Looks for.** Permission, disk full, stale handle and similar.
 
@@ -329,7 +329,7 @@ nfs.status != 0
 
 ### PT-FIL-008 · NFS session lost
 
-`nfs-sess` · **Attention** · **Certain** · needs NFS
+`nfs-sess` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: NFS
 
 **Looks for.** Expired lease, invalid session or state.
 
@@ -373,7 +373,7 @@ nfs.status != 0
 
 ### PT-FIL-009 · NFS does not answer
 
-`nfs-none` · **Broken** · **Likely** · needs NFS
+`nfs-none` · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: NFS
 
 **Looks for.** Calls without a reply on a live connection.
 
@@ -418,7 +418,7 @@ rpc.msgtyp == 0 && !rpc.repframe && ip.addr == 10.20.0.80
 
 ### PT-FIL-010 · TFTP refuses the file
 
-`tftp-err` · **Attention** · **Certain** · needs TFTP
+`tftp-err` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: TFTP
 
 **Looks for.** TFTP answered with an error.
 
@@ -459,7 +459,7 @@ tftp.opcode == 5
 
 ### PT-FIL-011 · RPC service not registered
 
-`rpc-port` · **Attention** · **Certain** · needs the port map or the mount service of NFS
+`rpc-port` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: the port map or the mount service of NFS
 
 **Looks for.** The port map answers with port zero.
 
@@ -501,7 +501,7 @@ portmap
 
 ### PT-FIL-012 · NFS refuses to mount
 
-`nfs-mount` · **Attention** · **Certain** · needs the port map or the mount service of NFS
+`nfs-mount` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: the port map or the mount service of NFS
 
 **Looks for.** The mount service answered with an error.
 
