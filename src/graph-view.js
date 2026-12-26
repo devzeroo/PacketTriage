@@ -821,6 +821,96 @@ const Inv = (() => {
   let pipes = [];
   const lineC = (l, sel) =>
     l.st ? (l.st === 'same' ? colr.dim : colr[FC[l.st]]) : bad(l.sev) || (sel || l.plain ? colr.acc : colr.dim);
+  /**  */
+  function drawBlocks({ g, lit, on }) {
+    for (const u of V.Z.units.values()) {
+      const p = L.at.get(u.key);
+      const yes = on(u);
+      const me = u.key === S.grp || (!!S.sel && u.ids.includes(S.sel));
+      const ns = M.diff && one(u) ? nodeOf(u).st : '';
+      const c =
+        ns === 'gone'
+          ? colr.out
+          : ns === 'new'
+            ? colr.ok
+            : u.job === 'mute'
+              ? colr.dim
+              : u.k === 'ext'
+                ? colr.tcp
+                : colr.icmp;
+      const calmU = S.view === 'path';
+      const rim = me ? colr.ink : calmU ? null : bad(u.sev) || (ns && ns !== 'same' ? colr[FC[ns]] : null);
+      const y = p.y + 6;
+      g.globalAlpha = yes ? 1 : 0.22;
+      Iso.floor(g, p.x, y, c, {
+        rim,
+        sel: me,
+        big: !one(u),
+        glow: yes && (me || (!calmU && u.sev === 'crit')),
+        stage: colr.pan,
+        shade: Iso.mix(colr.stage, '#000000', 0.25),
+      });
+      Iso.thing(g, kindOf(u), p.x, y, c);
+      if (!one(u) && u.ids.length > 1) {
+        g.font = '700 10.5px ' + css.getPropertyValue('--mono');
+        const t = nf(u.ids.length);
+        const tw = Math.max(18, g.measureText(t).width + 10);
+        g.fillStyle = colr.pan;
+        g.strokeStyle = (!calmU && bad(u.sev)) || c;
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.roundRect(p.x + 17, y - 34, tw, 17, 8.5);
+        g.fill();
+        g.stroke();
+        g.fillStyle = colr.ink;
+        g.textAlign = 'center';
+        g.fillText(t, p.x + 17 + tw / 2, y - 25);
+      }
+      if (u.ids.some((id) => starred(M.N.get(id)))) {
+        g.fillStyle = colr.udp;
+        g.font = fontOf(700, 14);
+        g.textAlign = 'center';
+        g.fillText('★', p.x - 28, y - 24);
+      }
+      // the chosen address inside a closed block takes its place in the text
+      const inn =
+        !one(u) &&
+        !V.Z.lines &&
+        (S.sel && u.ids.includes(S.sel) ? [S.sel] : lit ? u.ids.filter((id) => lit.has(id)) : []);
+      const few = inn && inn.length && inn.length < u.ids.length;
+      const [s2, c2] = subZ(u);
+      const fit = (t, f) => {
+        g.font = f;
+        if (g.measureText(t).width <= p.w - 8) return t;
+        while (t.length > 4 && g.measureText(t + '…').width > p.w - 8) t = t.slice(0, -1);
+        return t + '…';
+      };
+      const rowsT =
+        few && yes
+          ? [
+              [
+                inn.length === 1 ? label(M.N.get(inn[0])) : tr('gz.of', { a: inn.length, n: u.ids.length }),
+                colr.ink,
+                fontOf(650, 11),
+              ],
+              [jobN(u.job, u.ids.length), colr.mut, fontOf(450, 10)],
+            ]
+          : [
+              [one(u) || u.net || u.t !== undefined ? uName(u) : tr('gz.s.' + u.job), colr.ink, fontOf(650, 11)],
+              [s2, c2, fontOf(550, 10)],
+            ];
+      g.textAlign = 'center';
+      g.lineWidth = 3.5;
+      g.strokeStyle = Iso.mix(u.k === 'ext' ? colr.tcp : colr.icmp, colr.pan, 0.94);
+      rowsT.forEach(([t, c, f], i) => {
+        t = fit(t, f);
+        g.strokeText(t, p.x, y + 31 + i * 12.5);
+        g.fillStyle = c;
+        g.fillText(t, p.x, y + 31 + i * 12.5);
+      });
+    }
+  }
+
   function drawZ(g, w, h, v) {
     if (!L || L.of !== V.Z) return;
     $('grcv').style.touchAction = P.touched ? '' : 'pan-y';
@@ -959,92 +1049,7 @@ const Inv = (() => {
       }
     }
     // blocks
-    for (const u of V.Z.units.values()) {
-      const p = L.at.get(u.key);
-      const yes = on(u);
-      const me = u.key === S.grp || (!!S.sel && u.ids.includes(S.sel));
-      const ns = M.diff && one(u) ? nodeOf(u).st : '';
-      const c =
-        ns === 'gone'
-          ? colr.out
-          : ns === 'new'
-            ? colr.ok
-            : u.job === 'mute'
-              ? colr.dim
-              : u.k === 'ext'
-                ? colr.tcp
-                : colr.icmp;
-      const calmU = S.view === 'path';
-      const rim = me ? colr.ink : calmU ? null : bad(u.sev) || (ns && ns !== 'same' ? colr[FC[ns]] : null);
-      const y = p.y + 6;
-      g.globalAlpha = yes ? 1 : 0.22;
-      Iso.floor(g, p.x, y, c, {
-        rim,
-        sel: me,
-        big: !one(u),
-        glow: yes && (me || (!calmU && u.sev === 'crit')),
-        stage: colr.pan,
-        shade: Iso.mix(colr.stage, '#000000', 0.25),
-      });
-      Iso.thing(g, kindOf(u), p.x, y, c);
-      if (!one(u) && u.ids.length > 1) {
-        g.font = '700 10.5px ' + css.getPropertyValue('--mono');
-        const t = nf(u.ids.length);
-        const tw = Math.max(18, g.measureText(t).width + 10);
-        g.fillStyle = colr.pan;
-        g.strokeStyle = (!calmU && bad(u.sev)) || c;
-        g.lineWidth = 1.4;
-        g.beginPath();
-        g.roundRect(p.x + 17, y - 34, tw, 17, 8.5);
-        g.fill();
-        g.stroke();
-        g.fillStyle = colr.ink;
-        g.textAlign = 'center';
-        g.fillText(t, p.x + 17 + tw / 2, y - 25);
-      }
-      if (u.ids.some((id) => starred(M.N.get(id)))) {
-        g.fillStyle = colr.udp;
-        g.font = fontOf(700, 14);
-        g.textAlign = 'center';
-        g.fillText('★', p.x - 28, y - 24);
-      }
-      // the chosen address inside a closed block takes its place in the text
-      const inn =
-        !one(u) &&
-        !V.Z.lines &&
-        (S.sel && u.ids.includes(S.sel) ? [S.sel] : lit ? u.ids.filter((id) => lit.has(id)) : []);
-      const few = inn && inn.length && inn.length < u.ids.length;
-      const [s2, c2] = subZ(u);
-      const fit = (t, f) => {
-        g.font = f;
-        if (g.measureText(t).width <= p.w - 8) return t;
-        while (t.length > 4 && g.measureText(t + '…').width > p.w - 8) t = t.slice(0, -1);
-        return t + '…';
-      };
-      const rowsT =
-        few && yes
-          ? [
-              [
-                inn.length === 1 ? label(M.N.get(inn[0])) : tr('gz.of', { a: inn.length, n: u.ids.length }),
-                colr.ink,
-                fontOf(650, 11),
-              ],
-              [jobN(u.job, u.ids.length), colr.mut, fontOf(450, 10)],
-            ]
-          : [
-              [one(u) || u.net || u.t !== undefined ? uName(u) : tr('gz.s.' + u.job), colr.ink, fontOf(650, 11)],
-              [s2, c2, fontOf(550, 10)],
-            ];
-      g.textAlign = 'center';
-      g.lineWidth = 3.5;
-      g.strokeStyle = Iso.mix(u.k === 'ext' ? colr.tcp : colr.icmp, colr.pan, 0.94);
-      rowsT.forEach(([t, c, f], i) => {
-        t = fit(t, f);
-        g.strokeText(t, p.x, y + 31 + i * 12.5);
-        g.fillStyle = c;
-        g.fillText(t, p.x, y + 31 + i * 12.5);
-      });
-    }
+    drawBlocks({ g, lit, on });
     // what runs on each line, next to the end that is not shared with the others
     g.globalAlpha = 1;
     const at2 = new Map();

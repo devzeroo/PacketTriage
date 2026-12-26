@@ -8,59 +8,71 @@ const SVCACC =
   /^(svc|srv|service|servico|servicio|sa|backup|bkp|sql|task|job|cron|bot)[-_.]|[-_.](svc|srv|service|servico|servicio|backup|bkp|sql)$/i;
 const net24 = (ip) => (ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip.replace(/\.\d+$/, ''));
 
-function signs(x) {
-  const { tcp, accts, F_, priv, uc, dur, D } = x;
-  const group = (a, f) => {
-    const m = new Map();
-    for (const v of a) {
-      const k = f(v);
-      const l = m.get(k);
-      if (l) {
-        l.push(v);
-      } else {
-        m.set(k, [v]);
-      }
-    }
+/** Does what no similar host does: the personal computers of one network compared with each other. */
+function unlikeOthers({ F_, priv, group, open, serves }) {
+  const M = new Map();
+  const at = (ip) => {
+    let m = M.get(ip);
+    if (!m) M.set(ip, (m = { ip, out: 0, got: 0, adm: new Set(), c: { out: [], got: [], adm: [] } }));
     return m;
   };
-  const sum = (a, f) => a.reduce((s, v) => s + f(v), 0);
-  const open = tcp.filter((c) => c.s && c.saT !== undefined && priv(c.a) && !isGroup(c.b));
-  const out = open.filter((c) => !priv(c.b));
-  const inn = open.filter((c) => priv(c.b) && c.a !== c.b);
-  const asked = new Map();
-  for (const c of inn) {
-    const s = asked.get(c.b);
-    if (s) {
-      s.add(c.a);
+  for (const c of open) {
+    if (serves(c.a)) continue;
+    const m = at(c.a);
+    if (!priv(c.b)) {
+      m.out += c.s[0].bytes;
+      m.c.out.push(c);
     } else {
-      asked.set(c.b, new Set([c.a]));
-    }
-  }
-  const serves = (ip) => (asked.get(ip) || []).size >= 2; // two hosts depend on it: not a personal computer
-  const dest = (c) => (c.sni || c.nm || c.b).toLowerCase();
-  const ipsOf = (a) => uc(a.map((c) => c.b));
-  const any = (a, b) =>
-    wip(a) +
-    ' && (' +
-    ipsOf(b)
-      .slice(0, 8)
-      .map((i) => wip(i))
-      .join(' || ') +
-    ')';
-
-  // the same small conversation, again and again, with a destination that nobody else on the network uses. The interval may vary
-  const talkers = new Set(out.map((c) => c.a)).size;
-  const who = new Map();
-  for (const c of out) {
-    for (const k of [dest(c), c.b]) {
-      const s = who.get(k);
-      if (s) {
-        s.add(c.a);
-      } else {
-        who.set(k, new Set([c.a]));
+      if (FILES.has(c.port)) {
+        m.got += c.s[1].bytes;
+        m.c.got.push(c);
+      }
+      if (REMOTE.has(c.port)) {
+        m.adm.add(c.b);
+        m.c.adm.push(c);
       }
     }
   }
+  const FLOOR = { out: 2e7, got: 5e7, adm: 2 };
+  const val = (m, k) => (k === 'adm' ? m.adm.size : m[k]);
+  for (const l of group([...M.values()], (m) => net24(m.ip)).values()) {
+    if (l.length < 8) continue;
+    const P = {};
+    const S = {};
+    for (const k in FLOOR) {
+      const s = l.map((m) => val(m, k)).sort((p, q) => p - q);
+      S[k] = s;
+      P[k] = s[s.length >> 1];
+    }
+    for (const m of l) {
+      const odd = Object.keys(FLOOR).filter((k) => {
+        const v = val(m, k);
+        const s = S[k];
+        const rest = s[Math.floor((s.length - 1) * 0.9) - (v <= s[Math.floor((s.length - 1) * 0.9)] ? 1 : 0)];
+        return v >= FLOOR[k] && v >= rest * 4;
+      });
+      if (!odd.length) continue;
+      const cs = odd.flatMap((k) => m.c[k]);
+      F_('peer-odd', cs, {
+        sub: m.ip,
+        cl0: m.ip,
+        n: odd.length,
+        peers: l.length - 1,
+        ...Object.fromEntries(
+          ['out', 'got', 'adm'].flatMap((k) => [
+            [k, odd.includes(k) ? val(m, k) : 0],
+            [k + 'm', P[k]],
+          ]),
+        ),
+        t: cs.reduce((p, c) => (c.bytes > p.bytes ? c : p)).t0,
+        ws: wip(m.ip),
+      });
+    }
+  }
+}
+
+/**  */
+function suspiciousContacts({ F_, D, group, out, dest, ipsOf, any, talkers, who }) {
   const clock = new Set(D.filter((d) => d.sig === 'beacon').flatMap((d) => [...d.convs]));
   if (talkers >= 5) {
     for (const a of group(out, (c) => c.a + '|' + dest(c) + '|' + c.port).values()) {
@@ -128,6 +140,62 @@ function signs(x) {
       ws: any(c.a, a) + ' && tcp.flags.syn == 1',
     });
   }
+}
+
+function signs(x) {
+  const { tcp, accts, F_, priv, uc, dur, D } = x;
+  const group = (a, f) => {
+    const m = new Map();
+    for (const v of a) {
+      const k = f(v);
+      const l = m.get(k);
+      if (l) {
+        l.push(v);
+      } else {
+        m.set(k, [v]);
+      }
+    }
+    return m;
+  };
+  const sum = (a, f) => a.reduce((s, v) => s + f(v), 0);
+  const open = tcp.filter((c) => c.s && c.saT !== undefined && priv(c.a) && !isGroup(c.b));
+  const out = open.filter((c) => !priv(c.b));
+  const inn = open.filter((c) => priv(c.b) && c.a !== c.b);
+  const asked = new Map();
+  for (const c of inn) {
+    const s = asked.get(c.b);
+    if (s) {
+      s.add(c.a);
+    } else {
+      asked.set(c.b, new Set([c.a]));
+    }
+  }
+  const serves = (ip) => (asked.get(ip) || []).size >= 2; // two hosts depend on it: not a personal computer
+  const dest = (c) => (c.sni || c.nm || c.b).toLowerCase();
+  const ipsOf = (a) => uc(a.map((c) => c.b));
+  const any = (a, b) =>
+    wip(a) +
+    ' && (' +
+    ipsOf(b)
+      .slice(0, 8)
+      .map((i) => wip(i))
+      .join(' || ') +
+    ')';
+
+  // the same small conversation, again and again, with a destination that nobody else on the network uses. The interval may vary
+  const talkers = new Set(out.map((c) => c.a)).size;
+  const who = new Map();
+  for (const c of out) {
+    for (const k of [dest(c), c.b]) {
+      const s = who.get(k);
+      if (s) {
+        s.add(c.a);
+      } else {
+        who.set(k, new Set([c.a]));
+      }
+    }
+  }
+  suspiciousContacts({ F_, D, group, out, dest, ipsOf, any, talkers, who });
 
   // an account made for a program, used on the computer of a person
   {
@@ -237,68 +305,7 @@ function signs(x) {
     }
   }
 
-  // does what no similar host does: the personal computers of one network compared with each other
-  {
-    const M = new Map();
-    const at = (ip) => {
-      let m = M.get(ip);
-      if (!m) M.set(ip, (m = { ip, out: 0, got: 0, adm: new Set(), c: { out: [], got: [], adm: [] } }));
-      return m;
-    };
-    for (const c of open) {
-      if (serves(c.a)) continue;
-      const m = at(c.a);
-      if (!priv(c.b)) {
-        m.out += c.s[0].bytes;
-        m.c.out.push(c);
-      } else {
-        if (FILES.has(c.port)) {
-          m.got += c.s[1].bytes;
-          m.c.got.push(c);
-        }
-        if (REMOTE.has(c.port)) {
-          m.adm.add(c.b);
-          m.c.adm.push(c);
-        }
-      }
-    }
-    const FLOOR = { out: 2e7, got: 5e7, adm: 2 };
-    const val = (m, k) => (k === 'adm' ? m.adm.size : m[k]);
-    for (const l of group([...M.values()], (m) => net24(m.ip)).values()) {
-      if (l.length < 8) continue;
-      const P = {};
-      const S = {};
-      for (const k in FLOOR) {
-        const s = l.map((m) => val(m, k)).sort((p, q) => p - q);
-        S[k] = s;
-        P[k] = s[s.length >> 1];
-      }
-      for (const m of l) {
-        const odd = Object.keys(FLOOR).filter((k) => {
-          const v = val(m, k);
-          const s = S[k];
-          const rest = s[Math.floor((s.length - 1) * 0.9) - (v <= s[Math.floor((s.length - 1) * 0.9)] ? 1 : 0)];
-          return v >= FLOOR[k] && v >= rest * 4;
-        });
-        if (!odd.length) continue;
-        const cs = odd.flatMap((k) => m.c[k]);
-        F_('peer-odd', cs, {
-          sub: m.ip,
-          cl0: m.ip,
-          n: odd.length,
-          peers: l.length - 1,
-          ...Object.fromEntries(
-            ['out', 'got', 'adm'].flatMap((k) => [
-              [k, odd.includes(k) ? val(m, k) : 0],
-              [k + 'm', P[k]],
-            ]),
-          ),
-          t: cs.reduce((p, c) => (c.bytes > p.bytes ? c : p)).t0,
-          ws: wip(m.ip),
-        });
-      }
-    }
-  }
+  unlikeOthers({ F_, priv, group, open, serves });
 }
 
 /* The steps of an attack, and the findings that suggest each one, with the weight each carries alone */

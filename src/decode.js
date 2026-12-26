@@ -683,63 +683,11 @@ const utf16 = (b, o, end, n) => {
   }
   return s;
 };
-function parseMisc(pk, b, d, end) {
+/** What a database says when it refuses, by its port. */
+function parseDb(pk, b, d, end) {
   const n = end - d;
   const sp = pk.sp;
   const dp = pk.dp;
-  if (b[d] === 83 && b[d + 1] === 83 && b[d + 2] === 72 && b[d + 3] === 45) {
-    return { k: 'ssh', ban: ascii(b, d, end, 50) };
-  }
-  if (
-    b[d] === 123 &&
-    (find(b, d, end, '"mining.subscribe"', 200) >= 0 ||
-      find(b, d, end, '"mining.authorize"', 300) >= 0 ||
-      find(b, d, end, '"mining.notify"', 200) >= 0)
-  ) {
-    return { k: 'mine' };
-  }
-  if (
-    (sp === 445 || sp === 139 || dp === 445 || dp === 139) &&
-    n >= 20 &&
-    b[d + 5] === 0x53 &&
-    b[d + 6] === 0x4d &&
-    b[d + 7] === 0x42
-  ) {
-    if (b[d + 4] === 0xff) return { k: 'smb', v: 1, neg: b[d + 8] === 0x72 ? 1 : 0 };
-    if (b[d + 4] === 0xfd) return { k: 'smb', v: 3, enc: 1 };
-    if (b[d + 4] === 0xfe) {
-      const cmd = b[d + 16] | (b[d + 17] << 8);
-      const rsp = b[d + 20] & 1;
-      const st = (b[d + 12] | (b[d + 13] << 8) | (b[d + 14] << 16) | (b[d + 15] << 24)) >>> 0;
-      const r = { k: 'smb', v: 2, cmd };
-      smbMore(pk, b, d + 4, end, cmd, rsp, st, r);
-      smbFiles(pk, b, d + 4, end, r);
-      if (rsp && NTS[st]) {
-        r.cl = NTS[st][0];
-        r.err = NTS[st][1];
-      }
-      if (!rsp && cmd === 1 && find(b, d + 68, end, 'NTLMSSP', 400) >= 0) {
-        r.ntlm = 1;
-        const z = ntlmssp(b, d + 68, end);
-        if (z && !z.anon) {
-          r.v1 = z.v1;
-          r.user = z.user;
-        }
-      }
-      if (!rsp && cmd === 3 && d + 76 < end) {
-        const o2 = b[d + 4 + 64 + 4] | (b[d + 4 + 64 + 5] << 8);
-        const l = b[d + 4 + 64 + 6] | (b[d + 4 + 64 + 7] << 8);
-        const p = utf16(b, d + 4 + o2, Math.min(end, d + 4 + o2 + l), 120);
-        if (p) r.path = p;
-        if (/\\(ADMIN\$|[A-Z]\$)$/i.test(p)) r.adm = p.split('\\').pop();
-      }
-      if (!rsp && cmd === 5 && d + 124 < end) {
-        const p = utf16(b, d + 4 + 64 + 56, end, 40);
-        if (/svcctl|PSEXESVC|atsvc/i.test(p)) r.adm = /svcctl|PSEXESVC|atsvc/i.exec(p)[0];
-      }
-      return r;
-    }
-  }
   if (sp === 5432 || dp === 5432) {
     if (sp === 5432 && b[d] === 69 && n > 12 && b[d + 5] === 83) {
       const f = {};
@@ -853,6 +801,67 @@ function parseMisc(pk, b, d, end) {
     }
     return { k: 'db' };
   }
+  return null;
+}
+function parseMisc(pk, b, d, end) {
+  const n = end - d;
+  const sp = pk.sp;
+  const dp = pk.dp;
+  if (b[d] === 83 && b[d + 1] === 83 && b[d + 2] === 72 && b[d + 3] === 45) {
+    return { k: 'ssh', ban: ascii(b, d, end, 50) };
+  }
+  if (
+    b[d] === 123 &&
+    (find(b, d, end, '"mining.subscribe"', 200) >= 0 ||
+      find(b, d, end, '"mining.authorize"', 300) >= 0 ||
+      find(b, d, end, '"mining.notify"', 200) >= 0)
+  ) {
+    return { k: 'mine' };
+  }
+  if (
+    (sp === 445 || sp === 139 || dp === 445 || dp === 139) &&
+    n >= 20 &&
+    b[d + 5] === 0x53 &&
+    b[d + 6] === 0x4d &&
+    b[d + 7] === 0x42
+  ) {
+    if (b[d + 4] === 0xff) return { k: 'smb', v: 1, neg: b[d + 8] === 0x72 ? 1 : 0 };
+    if (b[d + 4] === 0xfd) return { k: 'smb', v: 3, enc: 1 };
+    if (b[d + 4] === 0xfe) {
+      const cmd = b[d + 16] | (b[d + 17] << 8);
+      const rsp = b[d + 20] & 1;
+      const st = (b[d + 12] | (b[d + 13] << 8) | (b[d + 14] << 16) | (b[d + 15] << 24)) >>> 0;
+      const r = { k: 'smb', v: 2, cmd };
+      smbMore(pk, b, d + 4, end, cmd, rsp, st, r);
+      smbFiles(pk, b, d + 4, end, r);
+      if (rsp && NTS[st]) {
+        r.cl = NTS[st][0];
+        r.err = NTS[st][1];
+      }
+      if (!rsp && cmd === 1 && find(b, d + 68, end, 'NTLMSSP', 400) >= 0) {
+        r.ntlm = 1;
+        const z = ntlmssp(b, d + 68, end);
+        if (z && !z.anon) {
+          r.v1 = z.v1;
+          r.user = z.user;
+        }
+      }
+      if (!rsp && cmd === 3 && d + 76 < end) {
+        const o2 = b[d + 4 + 64 + 4] | (b[d + 4 + 64 + 5] << 8);
+        const l = b[d + 4 + 64 + 6] | (b[d + 4 + 64 + 7] << 8);
+        const p = utf16(b, d + 4 + o2, Math.min(end, d + 4 + o2 + l), 120);
+        if (p) r.path = p;
+        if (/\\(ADMIN\$|[A-Z]\$)$/i.test(p)) r.adm = p.split('\\').pop();
+      }
+      if (!rsp && cmd === 5 && d + 124 < end) {
+        const p = utf16(b, d + 4 + 64 + 56, end, 40);
+        if (/svcctl|PSEXESVC|atsvc/i.test(p)) r.adm = /svcctl|PSEXESVC|atsvc/i.exec(p)[0];
+      }
+      return r;
+    }
+  }
+  const db = parseDb(pk, b, d, end);
+  if (db) return db;
   if ((dp === 25 || dp === 587) && /^AUTH (LOGIN|PLAIN)\b/i.test(ascii(b, d, end, 14))) return { k: 'mail', pw: 1 };
   if (
     (dp === 110 && /^PASS ./i.test(ascii(b, d, end, 8))) ||

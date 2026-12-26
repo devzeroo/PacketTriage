@@ -990,6 +990,174 @@ const Run = (() => {
           });
         }
       };
+      /** The drone that follows, until it meets the edge of a panel. */
+      function drawDrone({ t, dt, rx, ry, u, sc, sx, sy, hx, hy }) {
+        if (t > A + 850 && !bang && spans.boom) {
+          if (!drone) drone = { x: rx - W / S, y: H * 0.1 };
+          const rush = clamp((t - (spans.boom - 420)) / 420, 0, 1);
+          const gx = rx - lerp(tall * 2.1, -0.1 * tall, rush * rush);
+          const gy = lerp(clamp(ry - tall * 1.9, H * 0.02, H), ry - tall * 0.35, rush * rush) + Math.sin(t * 0.006) * 9;
+          drone.x += (gx - drone.x) * (1 - Math.exp(-dt * 0.008)) + (X(t) - X(t - dt)) * 0.75;
+          drone.y += (gy - drone.y) * (1 - Math.exp(-dt * 0.007));
+          const dx = sx(drone.x);
+          const dy = sy(drone.y);
+          const z = u * S * 1.15;
+          const an = Math.atan2(hy - dy, hx - dx);
+          g.globalCompositeOperation = 'lighter';
+          const q = g.createRadialGradient(dx, dy, 4, dx, dy, tall * 2.4 * sc);
+          q.addColorStop(0, RED + '99');
+          q.addColorStop(1, RED + '00');
+          g.fillStyle = q;
+          g.globalAlpha = 0.55;
+          g.beginPath();
+          g.moveTo(dx, dy);
+          g.arc(dx, dy, tall * 2.4 * sc, an - 0.24, an + 0.24);
+          g.fill();
+          g.globalCompositeOperation = 'source-over';
+          g.globalAlpha = 1;
+          if (!rush && t > (drone.n || A + 1450)) {
+            drone.n = t + rnd(420, 760);
+            const f = { x: rx - rnd(0.15, 0.7) * tall, y: ry, t, ax: drone.x, ay: drone.y };
+            shots.push(f);
+            spark(f.x, f.y, 9, [RED, '#fff', YEL]);
+          }
+          g.save();
+          g.translate(dx, dy);
+          g.rotate(0.12 + Math.sin(t * 0.005) * 0.08);
+          g.scale(z, z);
+          g.fillStyle = '#1a1630';
+          g.strokeStyle = '#7d72b8';
+          g.lineWidth = 1;
+          g.beginPath();
+          g.moveTo(-17, -3);
+          g.lineTo(-7, -9);
+          g.lineTo(9, -9);
+          g.lineTo(18, -1);
+          g.lineTo(9, 7);
+          g.lineTo(-10, 7);
+          g.closePath();
+          g.fill();
+          g.stroke();
+          g.fillStyle = '#0b0915';
+          for (const i of [-18, 16]) {
+            g.fillRect(i - 1, -15, 3, 9);
+            g.fillStyle = '#9fb4ff66';
+            g.fillRect(i - 11, -16, 23, 1.6);
+            g.fillStyle = '#0b0915';
+          }
+          g.fillStyle = RED;
+          g.shadowColor = RED;
+          g.shadowBlur = 16;
+          g.beginPath();
+          g.arc(8, -1, 4.2, 0, 7);
+          g.fill();
+          g.restore();
+          if (t >= spans.boom) {
+            bang = { t, x: drone.x, y: drone.y };
+            for (let i = 0; i < 4; i++) spark(bang.x, bang.y, 22, [RED, YEL, '#fff', CYA], 2.1);
+          }
+        }
+      }
+
+      /** The person: drawn apart, so that the outline and the trail come from the same drawing. */
+      function drawRunner({ t, rx, spin, Bd, u, hipY, sc, sx, sy, hx, hy, gone }) {
+        if (t >= FALL && gone < 1) {
+          sg.setTransform(1, 0, 0, 1, 0, 0);
+          sg.clearRect(0, 0, Z, Z);
+          const px = u * sc * DPR2;
+          sg.translate(Z / 2, Z / 2);
+          if (spin) {
+            const m = Bd.neck[1] * 0.45 * px;
+            sg.translate(0, m);
+            sg.rotate(spin);
+            sg.translate(0, -m);
+          }
+          sg.scale(px, px);
+          figure(sg, Bd, t);
+          const w = Z / DPR2;
+          const at = (c, x, y) => g.drawImage(c, x - w / 2, y - w / 2, w, w);
+          const grow = clamp((t - FALL) / 60, 0, 1);
+          tint(tintC, CYA);
+          tint(tintM, MAG);
+          if (t - gt > 38 && t < B + 300) {
+            gt = t;
+            const q = ghosts[gi++ % ghosts.length];
+            q.t = t;
+            q.x = rx;
+            q.y = hipY;
+            const c = q.c.getContext('2d');
+            c.clearRect(0, 0, Z, Z);
+            c.drawImage(gi % 2 ? tintC : tintM, 0, 0);
+          }
+          for (const q of ghosts) {
+            const a = 1 - (t - q.t) / 230;
+            if (a > 0) {
+              g.globalAlpha = a * 0.34;
+              at(q.c, sx(q.x), sy(q.y));
+            }
+          }
+          // scarf of light
+          if (!scarf) scarf = Array.from({ length: 11 }, (_, i) => [rx - i * 2, hipY]);
+          const wx = rx + Bd.neck[0] * u;
+          const wy = hipY + (Bd.neck[1] + 2) * u;
+          scarf[0] = [wx, wy];
+          for (let i = 1; i < scarf.length; i++) {
+            const p = scarf[i];
+            const q = scarf[i - 1];
+            p[1] += Math.sin(t * 0.018 - i * 0.8) * 0.9 + 0.25;
+            const dx = p[0] - q[0] - 0.6;
+            const dy = p[1] - q[1];
+            const d = Math.hypot(dx, dy) || 1;
+            const m = tall * 0.075;
+            p[0] = q[0] + (dx / d) * m;
+            p[1] = q[1] + (dy / d) * m;
+          }
+          if (!gone) {
+            for (const [c, z, o] of [
+              [MAG, 12, 0.25],
+              [MAG, 5.5, 0.9],
+              ['#ffd1e0', 1.6, 0.9],
+            ]) {
+              g.strokeStyle = c;
+              g.lineCap = g.lineJoin = 'round';
+              for (let i = 1; i < scarf.length; i++) {
+                g.globalAlpha = o * (1 - i / (scarf.length + 1));
+                g.lineWidth = z * sc * (1 - i / 16);
+                g.beginPath();
+                g.moveTo(sx(scarf[i - 1][0]), sy(scarf[i - 1][1]));
+                g.lineTo(sx(scarf[i][0]), sy(scarf[i][1]));
+                g.stroke();
+              }
+            }
+          }
+          g.globalCompositeOperation = 'source-over';
+          if (!gone) {
+            g.globalAlpha = grow;
+            g.save();
+            g.shadowColor = CYA;
+            g.shadowBlur = 20 * DPR2;
+            at(tintC, hx - 1.6, hy);
+            g.restore();
+            at(tintM, hx + 1.6, hy + 0.4);
+            at(spr, hx, hy);
+          } else {
+            // it breaks into strips of light
+            const n = 26;
+            const h = w / n;
+            for (let i = 0; i < n; i++) {
+              const o = (i % 2 ? 1 : -1) * gone * gone * W * 0.5 * ((((i * 7) % 5) + 2) / 6);
+              g.globalAlpha = 1 - gone;
+              const c = i % 3 === 0 ? tintC : i % 3 === 1 ? spr : tintM;
+              g.drawImage(c, 0, (i * Z) / n, Z, Z / n, hx - w / 2 + o, hy - w / 2 + i * h, w, h + 0.5);
+            }
+            if (!dead) {
+              dead = 1;
+              spark(rx, hipY, 40, [CYA, MAG, YEL], 1.6);
+            }
+          }
+        }
+      }
+
       const draw = (now) => {
         if (over) return;
         const t = now - started;
@@ -1130,72 +1298,7 @@ const Run = (() => {
         const hx = sx(rx);
         const hy = sy(hipY);
         const gone = t > TIME - 720 ? clamp((t - (TIME - 720)) / 520, 0, 1) : 0;
-        // the drone that follows, until it meets the edge of a panel
-        if (t > A + 850 && !bang && spans.boom) {
-          if (!drone) drone = { x: rx - W / S, y: H * 0.1 };
-          const rush = clamp((t - (spans.boom - 420)) / 420, 0, 1);
-          const gx = rx - lerp(tall * 2.1, -0.1 * tall, rush * rush);
-          const gy = lerp(clamp(ry - tall * 1.9, H * 0.02, H), ry - tall * 0.35, rush * rush) + Math.sin(t * 0.006) * 9;
-          drone.x += (gx - drone.x) * (1 - Math.exp(-dt * 0.008)) + (X(t) - X(t - dt)) * 0.75;
-          drone.y += (gy - drone.y) * (1 - Math.exp(-dt * 0.007));
-          const dx = sx(drone.x);
-          const dy = sy(drone.y);
-          const z = u * S * 1.15;
-          const an = Math.atan2(hy - dy, hx - dx);
-          g.globalCompositeOperation = 'lighter';
-          const q = g.createRadialGradient(dx, dy, 4, dx, dy, tall * 2.4 * sc);
-          q.addColorStop(0, RED + '99');
-          q.addColorStop(1, RED + '00');
-          g.fillStyle = q;
-          g.globalAlpha = 0.55;
-          g.beginPath();
-          g.moveTo(dx, dy);
-          g.arc(dx, dy, tall * 2.4 * sc, an - 0.24, an + 0.24);
-          g.fill();
-          g.globalCompositeOperation = 'source-over';
-          g.globalAlpha = 1;
-          if (!rush && t > (drone.n || A + 1450)) {
-            drone.n = t + rnd(420, 760);
-            const f = { x: rx - rnd(0.15, 0.7) * tall, y: ry, t, ax: drone.x, ay: drone.y };
-            shots.push(f);
-            spark(f.x, f.y, 9, [RED, '#fff', YEL]);
-          }
-          g.save();
-          g.translate(dx, dy);
-          g.rotate(0.12 + Math.sin(t * 0.005) * 0.08);
-          g.scale(z, z);
-          g.fillStyle = '#1a1630';
-          g.strokeStyle = '#7d72b8';
-          g.lineWidth = 1;
-          g.beginPath();
-          g.moveTo(-17, -3);
-          g.lineTo(-7, -9);
-          g.lineTo(9, -9);
-          g.lineTo(18, -1);
-          g.lineTo(9, 7);
-          g.lineTo(-10, 7);
-          g.closePath();
-          g.fill();
-          g.stroke();
-          g.fillStyle = '#0b0915';
-          for (const i of [-18, 16]) {
-            g.fillRect(i - 1, -15, 3, 9);
-            g.fillStyle = '#9fb4ff66';
-            g.fillRect(i - 11, -16, 23, 1.6);
-            g.fillStyle = '#0b0915';
-          }
-          g.fillStyle = RED;
-          g.shadowColor = RED;
-          g.shadowBlur = 16;
-          g.beginPath();
-          g.arc(8, -1, 4.2, 0, 7);
-          g.fill();
-          g.restore();
-          if (t >= spans.boom) {
-            bang = { t, x: drone.x, y: drone.y };
-            for (let i = 0; i < 4; i++) spark(bang.x, bang.y, 22, [RED, YEL, '#fff', CYA], 2.1);
-          }
-        }
+        drawDrone({ t, dt, rx, ry, u, sc, sx, sy, hx, hy });
         g.globalCompositeOperation = 'lighter';
         shots = shots.filter((f) => t - f.t < 170);
         for (const f of shots) {
@@ -1230,102 +1333,7 @@ const Run = (() => {
           if (s.k === 'jump') spark(rx, ry, 8, [CYA, MAG]);
           foot = s;
         }
-        // the person: drawn apart, so that the outline and the trail come from the same drawing
-        if (t >= FALL && gone < 1) {
-          sg.setTransform(1, 0, 0, 1, 0, 0);
-          sg.clearRect(0, 0, Z, Z);
-          const px = u * sc * DPR2;
-          sg.translate(Z / 2, Z / 2);
-          if (spin) {
-            const m = Bd.neck[1] * 0.45 * px;
-            sg.translate(0, m);
-            sg.rotate(spin);
-            sg.translate(0, -m);
-          }
-          sg.scale(px, px);
-          figure(sg, Bd, t);
-          const w = Z / DPR2;
-          const at = (c, x, y) => g.drawImage(c, x - w / 2, y - w / 2, w, w);
-          const grow = clamp((t - FALL) / 60, 0, 1);
-          tint(tintC, CYA);
-          tint(tintM, MAG);
-          if (t - gt > 38 && t < B + 300) {
-            gt = t;
-            const q = ghosts[gi++ % ghosts.length];
-            q.t = t;
-            q.x = rx;
-            q.y = hipY;
-            const c = q.c.getContext('2d');
-            c.clearRect(0, 0, Z, Z);
-            c.drawImage(gi % 2 ? tintC : tintM, 0, 0);
-          }
-          for (const q of ghosts) {
-            const a = 1 - (t - q.t) / 230;
-            if (a > 0) {
-              g.globalAlpha = a * 0.34;
-              at(q.c, sx(q.x), sy(q.y));
-            }
-          }
-          // scarf of light
-          if (!scarf) scarf = Array.from({ length: 11 }, (_, i) => [rx - i * 2, hipY]);
-          const wx = rx + Bd.neck[0] * u;
-          const wy = hipY + (Bd.neck[1] + 2) * u;
-          scarf[0] = [wx, wy];
-          for (let i = 1; i < scarf.length; i++) {
-            const p = scarf[i];
-            const q = scarf[i - 1];
-            p[1] += Math.sin(t * 0.018 - i * 0.8) * 0.9 + 0.25;
-            const dx = p[0] - q[0] - 0.6;
-            const dy = p[1] - q[1];
-            const d = Math.hypot(dx, dy) || 1;
-            const m = tall * 0.075;
-            p[0] = q[0] + (dx / d) * m;
-            p[1] = q[1] + (dy / d) * m;
-          }
-          if (!gone) {
-            for (const [c, z, o] of [
-              [MAG, 12, 0.25],
-              [MAG, 5.5, 0.9],
-              ['#ffd1e0', 1.6, 0.9],
-            ]) {
-              g.strokeStyle = c;
-              g.lineCap = g.lineJoin = 'round';
-              for (let i = 1; i < scarf.length; i++) {
-                g.globalAlpha = o * (1 - i / (scarf.length + 1));
-                g.lineWidth = z * sc * (1 - i / 16);
-                g.beginPath();
-                g.moveTo(sx(scarf[i - 1][0]), sy(scarf[i - 1][1]));
-                g.lineTo(sx(scarf[i][0]), sy(scarf[i][1]));
-                g.stroke();
-              }
-            }
-          }
-          g.globalCompositeOperation = 'source-over';
-          if (!gone) {
-            g.globalAlpha = grow;
-            g.save();
-            g.shadowColor = CYA;
-            g.shadowBlur = 20 * DPR2;
-            at(tintC, hx - 1.6, hy);
-            g.restore();
-            at(tintM, hx + 1.6, hy + 0.4);
-            at(spr, hx, hy);
-          } else {
-            // it breaks into strips of light
-            const n = 26;
-            const h = w / n;
-            for (let i = 0; i < n; i++) {
-              const o = (i % 2 ? 1 : -1) * gone * gone * W * 0.5 * ((((i * 7) % 5) + 2) / 6);
-              g.globalAlpha = 1 - gone;
-              const c = i % 3 === 0 ? tintC : i % 3 === 1 ? spr : tintM;
-              g.drawImage(c, 0, (i * Z) / n, Z, Z / n, hx - w / 2 + o, hy - w / 2 + i * h, w, h + 0.5);
-            }
-            if (!dead) {
-              dead = 1;
-              spark(rx, hipY, 40, [CYA, MAG, YEL], 1.6);
-            }
-          }
-        }
+        drawRunner({ t, rx, spin, Bd, u, hipY, sc, sx, sy, hx, hy, gone });
         g.globalCompositeOperation = 'lighter';
         dust = dust.filter((p) => (p.a += dt) < p.l);
         for (const p of dust) {

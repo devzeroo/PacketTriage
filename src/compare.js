@@ -199,6 +199,62 @@ function judge(A, B) {
   }
   return ['same', []];
 }
+/**  */
+function explainCards({ B, rows, cards, U }) {
+  const common = rows.filter((x) => x.a && x.b).length;
+  const good = cards.filter((c) => c.B && ['same', 'better', 'worse'].includes(c.st) && c.B.bad < 0.1);
+  // explanation of each integration and link to the diagnosis of the "after" capture
+  for (const c of cards) {
+    c.under = U.filter((x) => x.ip === c.ip || (x.ips && x.ips.includes(c.ip)));
+    const S = c.B;
+    if (S) {
+      const d = B.D.filter((d) => SIG[d.sig].step < 7 && [...S.ids].some((i) => d.convs.has(i)));
+      c.D = d.map((x) => x.id);
+    }
+    const t = S && S.top ? S.top[0] : '';
+    const oth = good.find((y) => y.ip === c.ip && y.port !== c.port);
+    c.x =
+      c.st === 'broke' || c.st === 'newfail'
+        ? /synno|udpno/.test(t)
+          ? oth
+            ? ['h.fw', { port: String(c.port), other: String(oth.port) }]
+            : ['h.gone']
+          : t === 'w.refused'
+            ? ['h.listen', { port: String(c.port) }]
+            : /mtu|stuck/.test(t)
+              ? ['h.mtu']
+              : /dns/.test(t)
+                ? ['h.dns']
+                : t === 'w.icmp'
+                  ? ['h.icmp']
+                  : /tls/.test(t)
+                    ? ['h.tls']
+                    : ['h.app']
+        : c.st === 'worse'
+          ? [c.w[0] === 'rtt' ? 'h.rtt' : c.w[0] === 'think' ? 'h.think' : 'h.loss']
+          : c.st === 'gone'
+            ? ['h.absent']
+            : c.st === 'new'
+              ? ['h.new']
+              : c.st === 'better'
+                ? ['h.better']
+                : ['h.same'];
+  }
+  // consequence: the failing server also lost one of its own dependencies
+  for (const c of cards) {
+    if (['broke', 'newfail', 'gone'].includes(c.st)) {
+      const d = cards.find(
+        (o) =>
+          o !== c &&
+          (o.st === 'broke' || o.st === 'newfail') &&
+          (c.st === 'gone' ? o.cl.some((x) => c.cl.includes(x)) : o.cl.includes(c.ip)),
+      );
+      if (d) c.due = { ip: d.ip, port: d.port };
+    }
+  }
+  return { common, good };
+}
+
 function compare(ra, rb, level, map = new Map()) {
   let lv = level || 'int';
   let A = profile(ra, lv);
@@ -348,57 +404,7 @@ function compare(ra, rb, level, map = new Map()) {
       if (c.A.cert && c.B.cert && c.A.cert !== c.B.cert) u('cert', c.ip, c.A.cert, c.B.cert);
     }
   }
-  const common = rows.filter((x) => x.a && x.b).length;
-  const good = cards.filter((c) => c.B && ['same', 'better', 'worse'].includes(c.st) && c.B.bad < 0.1);
-  // explanation of each integration and link to the diagnosis of the "after" capture
-  for (const c of cards) {
-    c.under = U.filter((x) => x.ip === c.ip || (x.ips && x.ips.includes(c.ip)));
-    const S = c.B;
-    if (S) {
-      const d = B.D.filter((d) => SIG[d.sig].step < 7 && [...S.ids].some((i) => d.convs.has(i)));
-      c.D = d.map((x) => x.id);
-    }
-    const t = S && S.top ? S.top[0] : '';
-    const oth = good.find((y) => y.ip === c.ip && y.port !== c.port);
-    c.x =
-      c.st === 'broke' || c.st === 'newfail'
-        ? /synno|udpno/.test(t)
-          ? oth
-            ? ['h.fw', { port: String(c.port), other: String(oth.port) }]
-            : ['h.gone']
-          : t === 'w.refused'
-            ? ['h.listen', { port: String(c.port) }]
-            : /mtu|stuck/.test(t)
-              ? ['h.mtu']
-              : /dns/.test(t)
-                ? ['h.dns']
-                : t === 'w.icmp'
-                  ? ['h.icmp']
-                  : /tls/.test(t)
-                    ? ['h.tls']
-                    : ['h.app']
-        : c.st === 'worse'
-          ? [c.w[0] === 'rtt' ? 'h.rtt' : c.w[0] === 'think' ? 'h.think' : 'h.loss']
-          : c.st === 'gone'
-            ? ['h.absent']
-            : c.st === 'new'
-              ? ['h.new']
-              : c.st === 'better'
-                ? ['h.better']
-                : ['h.same'];
-  }
-  // consequence: the failing server also lost one of its own dependencies
-  for (const c of cards) {
-    if (['broke', 'newfail', 'gone'].includes(c.st)) {
-      const d = cards.find(
-        (o) =>
-          o !== c &&
-          (o.st === 'broke' || o.st === 'newfail') &&
-          (c.st === 'gone' ? o.cl.some((x) => c.cl.includes(x)) : o.cl.includes(c.ip)),
-      );
-      if (d) c.due = { ip: d.ip, port: d.port };
-    }
-  }
+  const { common, good } = explainCards({ B, rows, cards, U });
   // what the broken ones share and the good ones do not
   let shared = null;
   const br = cards.filter((c) => c.st === 'broke' || c.st === 'newfail');

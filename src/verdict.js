@@ -45,13 +45,13 @@ function judgeTcp(x) {
   }
   const ONEW = new Set([514, 601, 6514, 2055, 9092, 5044, 9100, 4317, 20]);
   const GREET = new Set([21, 22, 25, 110, 143, 587, 3306, 5900]);
-  for (const c of tcp) {
+  const judge = (c) => {
     const total = c.s[0].data + c.s[1].data;
     if (c.rttS !== undefined) c.rtt = c.rttS + (c.rttC || 0);
     if (c.ic && c.saT === undefined && c.ic.some((i) => P.at(i).app.m === 'unreach')) {
       fail(c, 'w.icmp', { x: { k: P.at(c.ic.find((i) => P.at(i).app.m === 'unreach')).app.txt } });
       c.kind = 'icmp';
-      continue;
+      return;
     }
     if (c.synT !== undefined && c.nrep === 0) {
       if (c.cliAck || oneway) {
@@ -66,14 +66,14 @@ function judgeTcp(x) {
         for (const i of c.pk) if (P.at(i).fl & F.SYN) P.at(i).ev = 'drop';
         T.timeout.push(c);
       }
-      continue;
+      return;
     }
     if (c.rstEarly && c.rstBy === 1) {
       fail(c, 'w.refused');
       c.kind = 'refused';
       P.at(c.rstI).ev = 'rst';
       T.refused.push(c);
-      continue;
+      return;
     }
     if (c.syns > 1 && c.saT !== undefined) {
       c.openT = c.saT - c.synT;
@@ -235,7 +235,8 @@ function judgeTcp(x) {
       warn(c, 'w.tlsmute');
       T.tls.push(c);
     }
-  }
+  };
+  for (const c of tcp) judge(c);
   return { T };
 }
 

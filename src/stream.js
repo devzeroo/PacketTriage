@@ -53,108 +53,112 @@ const latin = (b, o, end) => {
 // Size of the message at o. N: total bytes, 0 when the format is unknown, -1 when more bytes are needed to tell. W: bytes worth reading.
 let N = 0;
 let W = 0;
+// more bytes are needed to tell the size
+const tooFew = () => {
+  N = -1;
+};
+// t: the size, w: how much of it is worth reading
+const sized = (t, w) => {
+  N = t;
+  W = Math.min(t, w);
+};
 function measure(st, b, o, end) {
   const n = end - o;
   const c = b[o];
   const sp = st.sp;
   const dp = st.dp;
   N = W = 0;
-  const more = () => {
-    N = -1;
-  };
-  const is = (t, w) => {
-    N = t;
-    W = Math.min(t, w);
-  };
   if (st.chunk) {
     const e = nl(b, o, Math.min(end, o + 200));
     if (e < 0) {
-      if (n < 200) return more();
+      if (n < 200) return tooFew();
       st.chunk = 0;
     } else {
       const m = /^([0-9a-f]{1,8})\s*(;.*)?\r?\n$/i.exec(latin(b, o, e));
       if (m) {
         const l = parseInt(m[1], 16);
         if (!l) st.chunk = 0;
-        return is(e - o + l + 2, 0);
+        return sized(e - o + l + 2, 0);
       }
       st.chunk = 0;
     }
   }
   if (h2(st) && st.sync && !(st.first && c === 80)) {
-    if (n < 9) return more();
+    if (n < 9) return tooFew();
     const l = u24(b, o);
     const t = b[o + 3];
     if (t > 32) return;
-    return is(9 + l, t === 1 || t === 5 || t === 9 ? 9 + l : t === 3 || t === 7 ? 9 + Math.min(l, 64) : 0);
+    return sized(9 + l, t === 1 || t === 5 || t === 9 ? 9 + l : t === 3 || t === 7 ? 9 + Math.min(l, 64) : 0);
   }
   if (c === 80 && b[o + 1] === 82) {
-    if (n < 24) return more();
+    if (n < 24) return tooFew();
     if (latin(b, o, o + 14) === 'PRI * HTTP/2.0') {
       st.h2 = 1;
-      return is(24, 0);
+      return sized(24, 0);
     }
   }
   // recognized by their first bytes, even when the capture starts in the middle
   if (c >= 20 && c <= 24) {
     if (n < 5) {
-      if (n < 2 || b[o + 1] === 3) return more();
+      if (n < 2 || b[o + 1] === 3) return tooFew();
     } else if (b[o + 1] === 3 && b[o + 2] <= 4) {
       const l = u16(b, o + 3);
-      if (l <= 18432) return is(5 + l, c === 22 || c === 21 || BOSS ? 5 + l : 0);
+      if (l <= 18432) return sized(5 + l, c === 22 || c === 21 || BOSS ? 5 + l : 0);
     }
   }
   if (c >= 65 && c <= 90) {
     const h = latin(b, o, Math.min(end, o + 8));
     const m = METH.find((x) => h.startsWith(x) || x.startsWith(h));
     if (m) {
-      if (n < m.length) return more();
+      if (n < m.length) return tooFew();
       return http(st, b, o, end, m);
     }
   }
   if (c === 255 && (sp === 179 || dp === 179)) {
-    if (n < 19) return more();
+    if (n < 19) return tooFew();
     const l = u16(b, o + 16);
-    return b[o + 15] === 255 && l >= 19 && l <= 4096 ? is(l, l) : 0;
+    return b[o + 15] === 255 && l >= 19 && l <= 4096 ? sized(l, l) : 0;
   }
   if (sp === 445 || dp === 445 || sp === 139 || dp === 139) {
     if (c === 0) {
-      if (n < 8) return more();
-      if (b[o + 5] === 83 && b[o + 6] === 77 && b[o + 7] === 66) is(4 + u24(b, o + 1), b[o + 4] === 0xfd ? 24 : 1200);
+      if (n < 8) return tooFew();
+      if (b[o + 5] === 83 && b[o + 6] === 77 && b[o + 7] === 66) {
+        sized(4 + u24(b, o + 1), b[o + 4] === 0xfd ? 24 : 1200);
+      }
     } else if (c >= 0x81 && c <= 0x85) {
-      if (n < 4) return more();
-      is(4 + u24(b, o + 1), 0);
+      if (n < 4) return tooFew();
+      sized(4 + u24(b, o + 1), 0);
     }
     return;
   }
-  if (c === 83 && n <= 4 && (sp === 22 || dp === 22) && 'SSH-'.startsWith(latin(b, o, end))) return more();
+  if (c === 83 && n <= 4 && (sp === 22 || dp === 22) && 'SSH-'.startsWith(latin(b, o, end))) return tooFew();
   if (c === 83 && n > 4 && b[o + 1] === 83 && b[o + 2] === 72 && b[o + 3] === 45) {
     const e = nl(b, o, Math.min(end, o + 300));
-    if (e < 0) return n < 300 ? more() : 0;
+    if (e < 0) return n < 300 ? tooFew() : 0;
     st.ssh = 1;
-    return is(e - o, e - o);
+    return sized(e - o, e - o);
   }
   if (st.ssh && !st.kx) {
-    if (n < 6) return more();
+    if (n < 6) return tooFew();
     const l = u32(b, o);
     if (b[o + 5] === 20 && l < 35000) {
       if (n >= 4 + l) st.kx = 1;
-      return is(4 + l, 4 + l);
+      return sized(4 + l, 4 + l);
     }
   }
   if (st.ssh && st.kx && !st.hkd) {
-    if (n < 6) return more();
+    if (n < 6) return tooFew();
     const l = u32(b, o);
     const t = b[o + 5];
     if ((t === 31 || t === 33) && l < 35000) {
       if (n >= 4 + l && (t === 33 || isKey(b, o + 6))) st.hkd = 1;
-      return is(4 + l, 4 + l);
+      return sized(4 + l, 4 + l);
     }
     st.hkd = 1;
   } // the key of the server travels in the clear, once
   {
     const r = desk(st, b, o, end, n, c);
-    if (r) return r < 0 ? more() : is(r, Math.min(r, n));
+    if (r) return r < 0 ? tooFew() : sized(r, Math.min(r, n));
   } // it keeps where it is, so each message is measured once
   if (
     c === 5 &&
@@ -164,62 +168,70 @@ function measure(st, b, o, end) {
     (n < 3 || b[o + 2] < 20) &&
     (n < 5 || b[o + 4] === 0x10)
   ) {
-    return more();
+    return tooFew();
   } // DCE/RPC, on any port
   if (c === 5 && isDCE(b, o, end)) {
     const l = le16(b, o + 8);
     const t = b[o + 2];
-    if (!t && n < 24 && l >= 24) return more();
-    return is(l, t === 11 || t === 14 ? 600 : !t && (b[o + 22] === 12 || b[o + 22] === 50) ? 200 : 28);
+    if (!t && n < 24 && l >= 24) return tooFew();
+    return sized(l, t === 11 || t === 14 ? 600 : !t && (b[o + 22] === 12 || b[o + 22] === 50) ? 200 : 28);
   }
-  if ((sp === 4840 || dp === 4840) && n < 8 && st.sync) return more();
+  if ((sp === 4840 || dp === 4840) && n < 8 && st.sync) return tooFew();
   if ((sp === 4840 || dp === 4840) && /^(HEL|ACK|ERR|OPN|MSG|CLO)[FCA]$/.test(latin(b, o, o + 4))) {
     const l = le32(b, o + 4);
-    if (l >= 8 && l < 2 ** 26) return is(l, 300);
+    if (l >= 8 && l < 2 ** 26) return sized(l, 300);
   }
-  if ((sp === 2404 || dp === 2404) && c === 0x68 && n < 2) return more();
-  if ((sp === 2404 || dp === 2404) && c === 0x68 && b[o + 1] >= 4) return is(2 + b[o + 1], 2 + b[o + 1]);
-  if ((sp === 44818 || dp === 44818) && n < 24 && st.sync) return more();
-  if ((sp === 44818 || dp === 44818) && n >= 24 && le16(b, o) < 0x200) return is(24 + le16(b, o + 2), 200);
+  if ((sp === 2404 || dp === 2404) && c === 0x68 && n < 2) return tooFew();
+  if ((sp === 2404 || dp === 2404) && c === 0x68 && b[o + 1] >= 4) return sized(2 + b[o + 1], 2 + b[o + 1]);
+  if ((sp === 44818 || dp === 44818) && n < 24 && st.sync) return tooFew();
+  if ((sp === 44818 || dp === 44818) && n >= 24 && le16(b, o) < 0x200) return sized(24 + le16(b, o + 2), 200);
   // recognized by position: only while the stream has been followed since the start
   if (!st.sync) {
     if (fits(sp, dp, b, o, n)) st.sync = 1;
     else return;
   }
+  measurePort(st, b, o, end);
+}
+/** The same for the protocols that are told by the port, in a stream followed since its start. */
+function measurePort(st, b, o, end) {
+  const n = end - o;
+  const c = b[o];
+  const sp = st.sp;
+  const dp = st.dp;
   if (sp === 5432) {
-    if (st.first && n === 1) return is(1, 0);
+    if (st.first && n === 1) return sized(1, 0);
     if (!/[A-Zc-v1-3]/.test(String.fromCharCode(c))) return;
-    if (n < 5) return more();
+    if (n < 5) return tooFew();
     const l = u32(b, o + 1);
-    if (l >= 4 && l < 2 ** 30) is(1 + l, c === 69 ? 1000 : 0);
+    if (l >= 4 && l < 2 ** 30) sized(1 + l, c === 69 ? 1000 : 0);
   } else if (sp === 3306) {
-    if (n < 5) return more();
-    is(4 + le24(b, o), b[o + 4] === 255 ? 400 : 0);
+    if (n < 5) return tooFew();
+    sized(4 + le24(b, o), b[o + 4] === 255 ? 400 : 0);
   } else if (sp === 1433) {
-    if (n < 8) return more();
+    if (n < 8) return tooFew();
     const l = u16(b, o + 2);
-    if ((c === 4 || c === 18) && l >= 8) is(l, c === 4 ? 1000 : 0);
+    if ((c === 4 || c === 18) && l >= 8) sized(l, c === 4 ? 1000 : 0);
   } else if (sp === 1521) {
-    if (n < 8) return more();
+    if (n < 8) return tooFew();
     const l = u16(b, o) || u32(b, o);
-    if (b[o + 4] > 0 && b[o + 4] < 20 && l >= 8 && l < 2 ** 24) is(l, 1400);
+    if (b[o + 4] > 0 && b[o + 4] < 20 && l >= 8 && l < 2 ** 24) sized(l, 1400);
   } else if (sp === 6379) {
     if (!/[+\-:*$]/.test(String.fromCharCode(c))) return;
     const e = nl(b, o, Math.min(end, o + 600));
-    if (e < 0) return n < 600 ? more() : 0;
+    if (e < 0) return n < 600 ? tooFew() : 0;
     const l = c === 36 ? parseInt(latin(b, o + 1, e)) : -1;
-    is(e - o + (l >= 0 ? l + 2 : 0), c === 45 || (!st.ok1 && (st.ok1 = 1)) ? 600 : 0);
+    sized(e - o + (l >= 0 ? l + 2 : 0), c === 45 || (!st.ok1 && (st.ok1 = 1)) ? 600 : 0);
   } else if (sp === 27017) {
-    if (n < 16) return more();
+    if (n < 16) return tooFew();
     const l = le32(b, o);
-    if (l >= 16 && l < 5e7) is(l, 2000);
+    if (l >= 16 && l < 5e7) sized(l, 2000);
   } else if (sp === 88 || dp === 88) {
-    if (n < 4) return more();
+    if (n < 4) return tooFew();
     const l = u32(b, o);
-    if (l > 0 && l < 1e6) is(4 + l, 4096);
+    if (l > 0 && l < 1e6) sized(4 + l, 4096);
   } else if (sp === 389 || dp === 389) {
     if (c !== 0x30) return;
-    if (n < 6) return more();
+    if (n < 6) return tooFew();
     const x = b[o + 1];
     const k = x & 127;
     let l = x;
@@ -228,27 +240,27 @@ function measure(st, b, o, end) {
       l = 0;
       for (let i = 0; i < k; i++) l = l * 256 + b[o + 2 + i];
     }
-    if (l < 2 ** 28) is(2 + (x & 128 ? k : 0) + l, 600);
+    if (l < 2 ** 28) sized(2 + (x & 128 ? k : 0) + l, 600);
   } else if (c === 123) {
     const e = nl(b, o, Math.min(end, o + 1000));
-    if (e < 0) return n < 1000 ? more() : 0;
-    is(e - o, 1000);
+    if (e < 0) return n < 1000 ? tooFew() : 0;
+    sized(e - o, 1000);
   } // JSON, one object per line
   else if (sp === 5672 || dp === 5672) {
-    if (n < 8) return more();
-    if (c === 65) is(8, 8);
-    else if (c === 1 || c === 2 || c === 3 || c === 8) is(8 + u32(b, o + 3), c === 1 ? 300 : 0);
+    if (n < 8) return tooFew();
+    if (c === 65) sized(8, 8);
+    else if (c === 1 || c === 2 || c === 3 || c === 8) sized(8 + u32(b, o + 3), c === 1 ? 300 : 0);
   } else if (sp === 3260) {
-    if (n < 48) return more();
+    if (n < 48) return tooFew();
     const op = c & 63;
-    if (op >= 32) is(48 + b[o + 4] * 4 + ((u24(b, o + 5) + 3) & ~3), op === 0x23 ? 48 : 0);
+    if (op >= 32) sized(48 + b[o + 4] * 4 + ((u24(b, o + 5) + 3) & ~3), op === 0x23 ? 48 : 0);
   } else if (sp === 25 || sp === 587 || sp === 21) {
     let q = o;
     for (;;) {
       const e = nl(b, q, end);
-      if (e < 0) return end - o < 8192 ? more() : 0;
+      if (e < 0) return end - o < 8192 ? tooFew() : 0;
       if (!/^\d{3}[ -]?/.test(latin(b, q, Math.min(e, q + 4)))) return;
-      if (b[q + 3] !== 45) return is(e - o, 1000);
+      if (b[q + 3] !== 45) return sized(e - o, 1000);
       q = e;
     }
   } else if (sp === 143 || sp === 110) {
@@ -256,18 +268,18 @@ function measure(st, b, o, end) {
     const e = nl(b, o, end);
     if (e < 0) {
       st.ln--;
-      return n < 2000 ? more() : 0;
+      return n < 2000 ? tooFew() : 0;
     }
-    is(e - o, 300);
+    sized(e - o, 300);
   } // the sign-in is at the start; after that come the messages
   else if (dp === 25 || dp === 587 || dp === 110 || dp === 143) {
     if (++st.ln > 16) return;
     const e = nl(b, o, end);
     if (e < 0) {
       st.ln--;
-      return n < 600 ? more() : 0;
+      return n < 600 ? tooFew() : 0;
     }
-    is(e - o, 300);
+    sized(e - o, 300);
   } // only the sign-in, never the messages
   else if (dp === 6379) {
     if (c !== 42 || ++st.ln > 40) return;
@@ -275,55 +287,55 @@ function measure(st, b, o, end) {
     let k = q < 0 ? -1 : parseInt(latin(b, o + 1, q));
     if (q < 0 || k < 1 || k > 16) {
       st.ln--;
-      return q < 0 && n < 20 ? more() : 0;
+      return q < 0 && n < 20 ? tooFew() : 0;
     }
     for (; k--;) {
       if (q >= end) {
         st.ln--;
-        return more();
+        return tooFew();
       }
       const e = b[q] === 36 ? nl(b, q, Math.min(end, q + 20)) : 0;
       if (!e) return;
       if (e < 0) {
         st.ln--;
-        return end - q < 20 ? more() : 0;
+        return end - q < 20 ? tooFew() : 0;
       }
       q = e + parseInt(latin(b, q + 1, e)) + 2;
       if (!(q - o < 1200)) return;
     }
-    is(q - o, q - o);
+    sized(q - o, q - o);
   } else if (sp === 3389 || dp === 3389) {
     if (c !== 3) return;
-    if (n < 4) return more();
+    if (n < 4) return tooFew();
     const l = u16(b, o + 2);
-    if (b[o + 1] === 0 && l >= 7) is(l, 19);
+    if (b[o + 1] === 0 && l >= 7) sized(l, 19);
   } else if (sp === 9092 || dp === 9092 || sp === 9094 || dp === 9094) {
-    if (n < 4) return more();
+    if (n < 4) return tooFew();
     const l = u32(b, o);
-    if (l >= 4 && l < 2 ** 28) is(4 + l, 1400);
+    if (l >= 4 && l < 2 ** 28) sized(4 + l, 1400);
   } else if (sp === 2049 || dp === 2049) {
-    if (n < 4) return more();
+    if (n < 4) return tooFew();
     const l = u32(b, o);
     const z = st.rm;
     st.rm = l >>> 31 ? 0 : 1;
-    is(4 + (l & 0x7fffffff), z ? 0 : 400);
+    sized(4 + (l & 0x7fffffff), z ? 0 : 400);
   } else if (sp === 502 || dp === 502) {
-    if (n < 6) return more();
+    if (n < 6) return tooFew();
     const l = u16(b, o + 4);
-    if (!u16(b, o + 2) && l > 1 && l < 261) is(6 + l, 9);
+    if (!u16(b, o + 2) && l > 1 && l < 261) sized(6 + l, 9);
   } else if (sp === 102 || dp === 102) {
-    if (n < 4) return more();
+    if (n < 4) return tooFew();
     const l = u16(b, o + 2);
-    if (c === 3 && l >= 7) is(l, 64);
+    if (c === 3 && l >= 7) sized(l, 64);
   } else if (sp === 20000 || dp === 20000) {
-    if (n < 10) return more();
+    if (n < 10) return tooFew();
     const l = b[o + 2] - 5;
-    if (c === 5 && b[o + 1] === 0x64 && l >= 0) is(10 + l + 2 * Math.ceil(l / 16), 40);
+    if (c === 5 && b[o + 1] === 0x64 && l >= 0) sized(10 + l + 2 * Math.ceil(l / 16), 40);
   } else if (sp === 53 || dp === 53) {
-    if (n < 2) return more();
+    if (n < 2) return tooFew();
     if (c > 31 && c < 127 && b[o + 1] > 31 && b[o + 1] < 127) return; // text, not DNS
     const l = u16(b, o);
-    if (l >= 12) is(2 + l, 4096);
+    if (l >= 12) sized(2 + l, 4096);
   }
 }
 const isKey = (b, p) => /^(ssh-|ecdsa|rsa-|sk-|x509)/.test(latin(b, p + 4, p + 9));
