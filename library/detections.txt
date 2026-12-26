@@ -1,0 +1,1136 @@
+# The source of the library: one block for each detection. node tools/library.js joins it with the catalog of the app
+# and with the samples, and writes the pages of this folder.
+#
+#   PT-TCP-001 tcp-timeout     the permanent code, and the id in src/sigs.js
+#   how:  how it decides, with the limits that are in the code
+#   also: what else can look the same, when there is something (optional)
+#   when: how long to capture, or what to do meanwhile (optional)
+#
+# A code is never changed and never used again. A new detection takes the next number of its type.
+# When a detection leaves the app, its block stays here with the line "retired: reason".
+# The limits come from src/analyze.js, src/finds.js and src/signs.js. Change both together.
+
+PT-TCP-001 tcp-timeout
+how: The client sends a SYN and nothing comes back from that address and port: no SYN-ACK, no RST and no ICMP error. It takes a repeated SYN, or 1.5 s of capture after the only one. Scans, floods and silent hosts are taken out first, because they have their own signature.
+
+PT-TCP-002 tcp-host
+how: Connections to two or more ports of the same address get no answer, and that address sends no reply of any kind in the whole capture, not even ARP.
+
+PT-TCP-003 tcp-interm
+how: Some connections to a port get no answer, and at least one other connection to the same address and port opens.
+also: A server that is restarting, or a balancer with one sick member.
+when: Capture at least a few dozen connections, good and bad.
+
+PT-TCP-004 tcp-synretry
+how: The SYN goes out two or more times before the SYN-ACK arrives. The case shows the longest wait.
+
+PT-TCP-005 tcp-refused
+how: The server answers the SYN with an RST. Refusals that belong to a port scan go to the scan.
+
+PT-TCP-006 tcp-half
+how: The server sends the SYN-ACK, the client sends neither the ACK nor an RST, and the capture goes on for more than 3 s.
+also: A client that was switched off, or the start of a flood. Look at how many clients do it.
+
+PT-TCP-007 tcp-reset
+how: The server sends an RST on an open connection while a request of the client is still waiting for its answer, with no FIN before it.
+
+PT-TCP-008 tcp-rst-ttl
+how: The TTL of each packet tells how many routers it crossed. The RST comes with a count that differs from the first packet of the same server in that connection, which suggests that a device in the middle sent it.
+also: A server with two network paths, or a balancer that answers by itself on purpose.
+
+PT-TCP-009 tcp-idle
+how: After more than 60 s with no packets, only one side speaks: two or more data packets with no reply, or an RST in return.
+also: A client that was turned off, or lost its network, during the silence.
+when: Start before the session opens and wait longer than the pause that makes it fall.
+
+PT-TCP-010 tcp-kadead
+how: Three or more keep-alive probes in a row from the same side, with nothing from the other side between them.
+when: Wait for a session to stay idle for as long as it does when it fails.
+
+PT-TCP-011 tcp-empty
+how: Five or more connections to the same address and port open and close without a single byte of data. Clients already caught scanning are left out.
+also: Health checks of balancers and monitoring do exactly this, all day long.
+when: A few minutes are enough.
+
+PT-TCP-012 v6-fallback
+how: A connection over IPv6 gets no answer, and a connection over IPv4 to the same name opens. The names come from DNS, TLS and HTTP.
+
+PT-TCP-013 rst-why
+how: The RST carries a readable text, as F5 and other balancers do. The text is shown.
+
+PT-TCP-014 tcp-reuse
+how: The server answers a SYN with a plain ACK that does not match it. The server still holds the old connection of the same port.
+
+PT-TCP-015 tcp-backlog
+how: In three or more connections to the same port, the server repeats the SYN-ACK after the client confirmed it, the client resends its data, and the server never sends any.
+also: The capture lost the confirmations of the client.
+
+PT-TCP-016 dsr-src
+how: A SYN to one address gets no answer, and a SYN-ACK for the same client port, confirming the number of that SYN, comes from another address. It works in UDP too.
+
+PT-TCP-017 lb-probe
+how: Five or more small connections from one client to the same address and port, at an even interval between 1 and 120 s, and at least 90% of them fail: no answer, refused, ICMP or an HTTP code of 400 or above.
+also: A server that was taken out on purpose, for maintenance.
+
+PT-PRF-001 tcp-loss
+how: At least 3 retransmitted segments, and more than 1% of the data segments of the conversation. Copies made by the capture, segments that only arrived late and resends that were not needed do not count. The level is Broken above 3% and Attention below.
+
+PT-PRF-002 tcp-stuck
+how: The same segment is sent again three or more times and never confirmed. When it is a full-size segment and other data was sent too, the finding is "MTU black hole" instead.
+
+PT-PRF-003 tcp-ooo
+how: At least 5 segments, and more than 1% of the data segments, fill a gap sooner than one round trip. That is too fast for a retransmission, so they only came out of order.
+
+PT-PRF-004 tcp-spur
+how: Five or more retransmissions of data that the other side had already confirmed, and more than 30% of all retransmissions of that conversation.
+also: A path that got slower for a moment. A few of these are harmless.
+
+PT-PRF-005 tcp-zero
+how: One side announces a receive window of zero. The case says which side, how many times and for how long.
+
+PT-PRF-006 tcp-dack
+how: Five or more times in a conversation: data goes out, a bare ACK comes 40 ms or 200 ms later, and the next data leaves less than 5 ms after it.
+also: A program that sends small pieces and waits. The network is fine.
+
+PT-PRF-007 tcp-nows
+how: More than 1 MB transferred with a round trip above 20 ms, and the SYN of at least one side came without the Window Scale option.
+also: An old device in the middle that removes the option, and not the server.
+
+PT-PRF-008 rtt-high
+how: The round trip of the handshake is above 200 ms. It adds SYN to SYN-ACK and SYN-ACK to ACK, so it is right at any point of capture.
+also: Two sites that are really far apart, or a satellite link.
+
+PT-PRF-009 rtt-jit
+how: With five or more connections measured to the same address and port, at least one has a round trip above 5 times the median and above 100 ms.
+when: Capture at least five connections, in a good and in a bad moment.
+
+PT-MTU-001 mtu-icmp
+how: A router sends ICMP "fragmentation needed" (type 3, code 4) or ICMPv6 "packet too big". The size that fits is read from the message.
+
+PT-MTU-002 mtu-hole
+how: A segment of 1,200 bytes or more is resent three or more times and never confirmed, while the same side also sent other data, and no ICMP message about size arrived.
+
+PT-MTU-003 mss-low
+how: The SYN-ACK of the server announces an MSS below 1,300 bytes.
+also: VPN and PPPoE links lower the MSS on purpose. It is only a problem if it is lower than the path needs.
+
+PT-MTU-004 ip-frag
+how: At least 20 fragments, and more than 1% of all packets.
+also: Large UDP messages, such as NFS or DNS with DNSSEC, travel in fragments by design.
+
+PT-MTU-005 v6-frag
+how: Three or more IPv6 packets whose fragments did not all arrive. It stays quiet when the capture itself lost packets.
+
+PT-WEB-001 app-slow
+how: More than 1 s between the last data of the client and the first data of the server in the same connection. The time of the network is shown beside it, to separate the two. The level is Note up to 3 s and Attention above. Database ports go to "Slow query".
+also: A request that is slow by nature, such as a report or a long poll, or a push channel that waits for news.
+
+PT-WEB-002 app-none
+how: The connection is open and the server never answers the last request: the client gives up after 3 s or more or, in HTTP, more than 8 s pass until the end of the capture. Services that only receive, such as syslog and printers, are left out.
+also: A channel that waits for news, such as long polling, closed by the client.
+
+PT-WEB-003 http-500
+how: Reply with a 5xx code other than 502, 503 and 504.
+
+PT-WEB-004 http-gw
+how: Reply with code 502 or 504, which a proxy or balancer gives when the server behind it fails.
+
+PT-WEB-005 http-503
+how: Reply with code 503.
+
+PT-WEB-006 http-auth
+how: Reply with code 401 or 403. A 401 that is followed by success at the same address is how signing in starts, and does not count.
+also: A person who is not signed in yet.
+
+PT-WEB-007 http-404
+how: Three or more replies with code 404 from the same address and port. When one client looks for dozens of pages, the finding is "Search for hidden pages" instead.
+also: A page that asks for an icon or a picture that does not exist.
+
+PT-WEB-008 http-400
+how: Reply with code 400, or any other 4xx that has no signature of its own.
+
+PT-WEB-009 http-429
+how: Reply with code 429.
+also: The limit doing its job against a client that asks too much.
+
+PT-WEB-010 http-big
+how: Reply with code 413 (content), 414 (address) or 431 (headers).
+
+PT-WEB-011 http-method
+how: Reply with code 405, 406 or 415.
+
+PT-WEB-012 http-timeout
+how: Reply with code 408.
+
+PT-WEB-013 http-cors
+how: An `OPTIONS` request, the one that the browser sends before the real one, gets a code of 400 or above.
+
+PT-WEB-014 http-loop
+how: Five or more redirects (3xx other than 304) between the same client and server, with no success after them.
+
+PT-WEB-015 ws-fail
+how: A request with `Upgrade: websocket` gets a final code other than 101.
+
+PT-WEB-016 proxy-deny
+how: A `CONNECT` gets a code of 300 or above, or a 407 never ends in success.
+
+PT-WEB-017 http-noka
+how: Twenty or more connections from one client to the same address and port, each one opened, used for a single request and closed.
+also: A client that was made this way on purpose. The cost only shows when the round trip is long.
+
+PT-WEB-018 tls-mix
+how: An HTTP request goes to a TLS port, such as 443, or the server answers a TLS greeting with plain HTTP.
+
+PT-WEB-019 h2-goaway
+how: A `GOAWAY` frame with an error code that is not a protocol error. It needs HTTP/2 without TLS, or Boss Mode.
+
+PT-WEB-020 h2-rst
+how: A `RST_STREAM` frame with an error code, except CANCEL and the protocol errors. It needs HTTP/2 without TLS, or Boss Mode.
+
+PT-WEB-021 h2-proto
+how: A `GOAWAY` or `RST_STREAM` frame that blames the protocol: PROTOCOL_ERROR, FLOW_CONTROL_ERROR, SETTINGS_TIMEOUT, STREAM_CLOSED, FRAME_SIZE_ERROR or COMPRESSION_ERROR. It needs HTTP/2 without TLS, or Boss Mode.
+
+PT-WEB-022 quic-ver
+how: The server answers with a Version Negotiation packet, with the versions it accepts. The level is Note when the conversation goes on after that, and Attention when it does not.
+also: A browser that is newer than the server. It chooses another version and goes on.
+
+PT-WEB-023 quic-retry
+how: The server sends two or more Retry packets in the same conversation.
+
+PT-WEB-024 quic-fail
+how: The client sends three or more Initial packets, the server answers, and no packet of data appears afterwards.
+also: The network lost the confirmation, or a firewall lets only the first packets pass.
+
+PT-WEB-025 waf-block
+how: The reply has the known text of a block page of F5, Cloudflare, Imperva, Akamai, FortiGate, Palo Alto or ModSecurity. Other brands count only when the reply is an error and says that it blocked. The number for the support team is shown.
+also: An innocent request that looks like an attack. The number of the block page helps to release it.
+
+PT-DBS-001 db-auth
+how: Reads the error code of the database. PostgreSQL class 28, MySQL 1044, 1045 and 1130, SQL Server 18452 and 18456, ORA-01017, ORA-28000 and ORA-28001, MongoDB authentication errors, Redis `NOAUTH`, `WRONGPASS` and `NOPERM`.
+
+PT-DBS-002 db-full
+how: Reads the error code of the database. PostgreSQL class 53, MySQL 1040, 1203 and 1226, SQL Server 17809, ORA-00018, 00020, 12516, 12519 and 12520, Redis with too many clients or out of memory.
+
+PT-DBS-003 db-dead
+how: Reads the error code of the database: PostgreSQL 40P01, MySQL 1213, SQL Server 1205, ORA-00060.
+
+PT-DBS-004 db-lock
+how: Reads the error code of the database: PostgreSQL 55P03 and 57014, MySQL 1205 and 3024, SQL Server 1222, ORA-00054 and ORA-30006, MongoDB lock or time limit.
+
+PT-DBS-005 db-ro
+how: Reads the error code of the database: PostgreSQL 25006, MySQL 1290 and 1836, SQL Server 3906, ORA-16000, MongoDB not primary, Redis `READONLY`.
+
+PT-DBS-006 db-list
+how: Reads the error code of the database: PostgreSQL 3D000, MySQL 1049, SQL Server 4060, ORA-01034, 12505, 12514, 12528 and 12541.
+
+PT-DBS-007 db-slow
+how: More than 1 s between the last data of the client and the first data of the server, on the ports of PostgreSQL, MySQL, SQL Server, Oracle, MongoDB and Redis. The level is Note up to 3 s and Attention above.
+
+PT-DBS-008 db-err
+how: Any other error code sent by the database.
+also: A typing mistake in a query made by hand.
+
+PT-IDN-001 ldap-auth
+how: The answer to an LDAP bind has a result other than success or "login in progress". The detail of Active Directory, such as 52e or 775, is translated.
+
+PT-IDN-002 krb-skew
+how: `KRB-ERROR` with code 37.
+
+PT-IDN-003 krb-pass
+how: `KRB-ERROR` with code 18 (account blocked), 23 (password expired) or 24 (wrong password).
+also: One person who typed the wrong password.
+
+PT-IDN-004 krb-spn
+how: `KRB-ERROR` with code 7.
+
+PT-IDN-005 krb-enc
+how: `KRB-ERROR` with code 14.
+
+PT-IDN-006 krb-err
+how: Any other `KRB-ERROR`, except code 25, which is how a normal login starts.
+also: Some of these codes are part of the normal conversation of a domain.
+
+PT-IDN-007 radius-rej
+how: The RADIUS server answers with Access-Reject (code 3).
+
+PT-IDN-008 rdp-nego
+how: The RDP server answers the first request with a negotiation failure and its code.
+
+PT-IDN-009 ssh-alg
+how: Both sides send their lists of algorithms before the encryption. For key exchange, host key, cipher or MAC, no name is on both lists.
+
+PT-IDN-010 ssh-drop
+how: In two or more connections to port 22, the server closes without sending a byte.
+also: The server limits connections on purpose, by address or by number.
+
+PT-IDN-011 tacacs-drop
+how: In two or more connections to port 49, the client sends its request and the server closes without a byte of reply. This is what happens with a wrong key or a device that is not registered.
+
+PT-IDN-012 dot1x-fail
+how: The switch sends EAP Failure to the device, and no EAP Success comes after it.
+when: Start the capture and connect the cable again.
+
+PT-IDN-013 dot1x-none
+how: The device sends three or more starts and no switch asks who it is, or the switch asks three or more times and no device answers.
+also: A port without 802.1X, with a computer that asks for it by default.
+when: Start the capture and connect the cable again.
+
+PT-IDN-014 dc-none
+how: The host asks DNS for the controllers of the domain (`_msdcs`) two or more times and gets no useful answer. Or it gets the list, and every attempt by LDAP or Kerberos is refused or gets no answer.
+also: A computer outside of the company network, such as at home without the VPN.
+when: Start the capture and run `nltest /dsgetdc:DOMAIN` on Windows, or `realm discover DOMAIN` on Linux.
+
+PT-FIL-001 smb-logon
+how: The SMB 2 or 3 server refuses the login: wrong password, unknown user, or account locked, disabled, restricted or expired. Read from the status of the reply.
+
+PT-FIL-002 smb-denied
+how: The SMB 2 or 3 server answers with `STATUS_ACCESS_DENIED`.
+also: Programs test a permission, are refused and go on. Nobody notices.
+
+PT-FIL-003 smb-path
+how: The SMB 2 or 3 server answers with `STATUS_BAD_NETWORK_NAME`.
+
+PT-FIL-004 iscsi-login
+how: The iSCSI login response has a status class other than success.
+
+PT-FIL-005 ftp-login
+how: The FTP server answers with 530.
+
+PT-FIL-006 ftp-data
+how: The FTP server answers with 425 or 426.
+
+PT-FIL-007 nfs-err
+how: The reply has an NFS or RPC error, such as ACCES, NOSPC or STALE. DELAY, which only asks to wait, does not count.
+also: A program that tests a permission or a file.
+
+PT-FIL-008 nfs-sess
+how: The reply has an NFS 4 error of lease, state or session, such as EXPIRED, BAD_STATEID or BADSESSION.
+
+PT-FIL-009 nfs-none
+how: Calls get no reply for more than 2 s, on a connection where the server did answer something.
+
+PT-FIL-010 tftp-err
+how: The TFTP server answers with an error. The name of the file is taken from the request.
+
+PT-FIL-011 rpc-port
+how: The client asks the port map (port 111) where a service is, and the answer is port zero.
+also: A client that asks for an optional service, and goes on without it.
+
+PT-FIL-012 nfs-mount
+how: The mount service answers with an error code, such as access denied.
+
+PT-MSG-001 smtp-rej
+how: The mail server, on port 25 or 587, answers with a 5xx code. The text of the server is shown.
+
+PT-MSG-002 smtp-temp
+how: The mail server, on port 25 or 587, answers with a 4xx code.
+also: Greylisting: the server asks the sender to try later, on purpose.
+
+PT-MSG-003 mail-login
+how: IMAP answers `NO`, or POP3 answers `-ERR`, with a text about login, password or access.
+
+PT-MSG-004 amqp-close
+how: The server or the client closes the AMQP connection or channel with a code of 300 or above.
+
+PT-MSG-005 mqtt-ref
+how: The broker answers the connection (CONNACK) with a code other than zero.
+
+PT-MSG-006 kafka-auth
+how: The answer of the broker has a code of login or permission: 29, 30, 31, 33, 34, 53 or 58. It reads ports 9092 and 9094 without TLS.
+
+PT-MSG-007 kafka-broker
+how: The answer of the broker has a code of leader, replica or coordinator: 5, 6, 7, 8, 9, 13, 15, 19, 20 or 56.
+also: A broker that was restarted. The clients try again and go on.
+
+PT-MSG-008 kafka-throttle
+how: The answer of the broker has `throttle_time_ms` above zero.
+
+PT-MSG-009 kafka-err
+how: The answer of the broker has any other error code. The one used to agree on versions does not count.
+
+PT-VOC-001 sip-err
+how: SIP answer of 400 or above, except 401 and 407, which only ask for the password, and 487, a call that was cancelled.
+also: The other side is busy (486) or does not exist (404).
+
+PT-VOC-002 voip-loss
+how: Counts the gaps in the sequence numbers of RTP, in each direction. At least 3 packets and more than 1% lost, in a stream of 20 packets or more.
+
+PT-VOC-003 voip-oneway
+how: One direction has 100 or more voice packets and the other direction, between the same two hosts, has none.
+also: A call on hold, or a phone with the microphone off that sends no silence.
+
+PT-VOC-004 voip-jit
+how: Compares the time each voice packet arrived with the time it was made, with the formula of RFC 3550. The peak goes above 30 ms.
+
+PT-TLS-001 tls-cert
+how: The client ends the greeting with a fatal alert about the certificate, such as `certificate_expired` or `unknown_ca`.
+
+PT-TLS-002 tls-hs
+how: A fatal alert that is not about a certificate, such as `handshake_failure` or `protocol_version`.
+
+PT-TLS-003 tls-mtls
+how: The server is the one who sends the fatal alert about a certificate, so it refused the one of the client, or did not get any.
+
+PT-TLS-004 tls-mute
+how: The server receives the Client Hello and sends no data in more than 3 s, with no alert and no reset.
+
+PT-TLS-005 tls-reset
+how: The server sends an RST after the Client Hello, before its first byte of data.
+also: A firewall that blocks the site by its name, on purpose.
+
+PT-TLS-006 tls-exp
+how: The end date in the certificate is before the date of the capture. The certificate is visible up to TLS 1.2. In TLS 1.3 it needs Boss Mode.
+
+PT-TLS-007 tls-soon
+how: The certificate ends within 30 days of the date of the capture. In TLS 1.3 it needs Boss Mode.
+
+PT-TLS-008 tls-self
+how: The issuer and the owner of the certificate are the same. In TLS 1.3 it needs Boss Mode.
+also: Equipment and internal services are born with a certificate like this.
+
+PT-TLS-009 tls-old
+how: The version chosen by the server is SSL 3.0, TLS 1.0 or TLS 1.1.
+also: Old equipment that nobody can update.
+
+PT-TLS-010 tls-weak
+how: The cipher chosen by the server uses RC4, 3DES, DES, NULL or an export key.
+
+PT-TLS-011 tls-alpn
+how: A fatal alert `no_application_protocol`, or a server that picks a protocol the client did not offer.
+
+PT-TLS-012 tls-sni
+how: An alert `unrecognized_name`. When the server only warns and goes on, the level is Note.
+
+PT-TLS-013 tls-name
+how: None of the names in the certificate matches the name the client asked for (SNI). `*` stands for one label only. In TLS 1.3 it needs Boss Mode.
+
+PT-TLS-014 tls-inspect
+how: The certificate of the site was signed by the name of a firewall, proxy or antivirus, such as Fortinet, Zscaler or Kaspersky. Tools that intercept, such as mitmproxy, raise the level to Attention. In TLS 1.3 it needs Boss Mode.
+also: A policy of the company, or the antivirus of the computer.
+
+PT-DNS-001 dns-none
+how: A query gets no reply, and the capture goes on for more than 2 s after it. Repeated queries count as one.
+
+PT-DNS-002 dns-nx
+how: Reply with code 3, NXDOMAIN.
+also: A typing mistake, or browsers that test random names when they open.
+
+PT-DNS-003 dns-fail
+how: Reply with code 2, SERVFAIL.
+
+PT-DNS-004 dns-refused
+how: Reply with any other error code, such as REFUSED. Dynamic updates have their own signature.
+
+PT-DNS-005 dns-slow
+how: More than 500 ms between the query and its reply.
+
+PT-DNS-006 dns-empty
+how: Three or more A queries to the same server are answered with success and no record.
+also: A name that exists only in IPv6, or only for mail.
+
+PT-DNS-007 dns-trunc
+how: The reply says that it was cut (TC bit), and the same client does not ask the same server again over TCP.
+
+PT-DNS-008 dns-split
+how: For the same name, one server gives an address and another one answers NXDOMAIN.
+also: An internal and an external DNS that are different on purpose.
+
+PT-DNS-009 dns-search
+how: Two or more names answered with NXDOMAIN whose beginning the same client can resolve, as in `site.example.com.corp.local` and `site.example.com`.
+also: The normal effect of a list of suffixes. It only costs time.
+
+PT-DNS-010 dns-aaaa
+how: The AAAA query gets no reply, and the same server answers the A query for the same name.
+
+PT-DNS-011 dns-public
+how: A private address asks the public DNS of Google, Cloudflare, Quad9 or OpenDNS.
+also: A choice of the administrator.
+
+PT-DNS-012 dns-cname
+how: The answer brings an alias (CNAME) and no address, or says that the name at the end of the alias does not exist.
+
+PT-DNS-013 dns-ttl
+how: The answer has a life of zero or one second, and the same client asks for the same name ten or more times.
+also: Services that move an address quickly on purpose.
+
+PT-DNS-014 dns-edns
+how: A query with EDNS gets an error or silence, and later the same server answers the same name without EDNS. No query with EDNS works on that server.
+also: A firewall that drops large or unknown DNS messages, and not the server.
+
+PT-DNS-015 dns-dnssec
+how: The answer brings an extended error of DNSSEC (codes 6 to 12), or the name gives SERVFAIL and works when the client asks not to check it.
+
+PT-DNS-016 dns-block
+how: Every address in the answer is `0.0.0.0` or `::`, or the answer brings an extended error that says blocked, filtered or censored.
+also: Protection by DNS doing its job.
+
+PT-DNS-017 dns-upd
+how: The server refuses a dynamic update, and the same client has no accepted update for that name in the capture.
+also: The first attempt without a ticket is refused, and the next one, signed, is accepted.
+
+PT-DNS-018 dns-loop
+how: The same question goes from one server to the other and comes back within 2 s, again and again: six or more queries.
+when: A few seconds are enough.
+
+PT-RTG-001 icmp-filter
+how: ICMP "administratively prohibited" (type 3, codes 9, 10 and 13, or ICMPv6 type 1, code 1). It says which device blocked and what it blocked.
+also: The firewall doing its job. The question is whether this traffic should pass.
+
+PT-RTG-002 icmp-unreach
+how: ICMP "destination unreachable" for a network, a host or a protocol. The original packet that comes inside tells which conversation failed.
+
+PT-RTG-003 icmp-port
+how: ICMP "port unreachable". The level drops to Note when the port is a temporary one, because then it is a late reply.
+also: A test of whether the service exists, or a reply that arrived after the program closed.
+
+PT-RTG-004 route-loop
+how: The same packet is seen three or more times with the TTL going down, or one or two routers say that the TTL of packets to the same destination ran out.
+
+PT-RTG-005 route-trace
+how: Three or more different routers say that the TTL ran out for the same destination.
+also: Somebody ran traceroute, or a monitoring tool does it by itself.
+
+PT-RTG-006 route-redir
+how: A router sends an ICMP Redirect (type 5).
+
+PT-RTG-007 route-change
+how: In the middle of a TCP conversation, the packets of the server start to arrive with another count of routers. RST packets do not count.
+also: A route that failed over as planned, or a balanced path.
+
+PT-RTG-008 ip-ecn
+how: Ten or more packets carry the mark "congestion experienced".
+
+PT-RTG-009 ip-sum
+how: Three or more IPv4 headers whose checksum does not match. A checksum of zero is ignored, because the network card fills it later.
+also: A capture made on the machine that sends, where the network card still has to fill in the checksum.
+
+PT-RTG-010 ping-dead
+how: No request to that address gets a reply, with more than 2 s of capture after them. A sweep of many addresses goes to "Host sweep".
+also: The host is alive and only ignores ping. Try a connection to a port.
+
+PT-RTG-011 ping-loss
+how: Some requests get a reply and others do not.
+
+PT-RTG-012 udp-none
+how: A client speaks to a UDP service that should answer (TFTP, NTP, SNMP, RADIUS or SIP) and gets nothing in 2 s, not even an ICMP error.
+
+PT-RTG-013 quic-none
+how: A client sends to UDP 443 and nothing comes back in 2 s. Browsers then use TCP, so the user usually only feels a delay.
+also: A firewall that blocks QUIC on purpose, so that browsers use TCP.
+
+PT-RTG-014 ospf-mis
+how: Compares the last hello of the routers of each segment. The area, the hello time or the dead time is not the same.
+
+PT-RTG-015 bfd-down
+how: A BFD packet carries the state Down.
+
+PT-RTG-016 bgp
+how: One of the routers sends a BGP NOTIFICATION, with the code of the reason.
+
+PT-RTG-017 bgp-flap
+how: Three or more connections between the same two routers in which both sides sent OPEN.
+also: Maintenance of a router.
+when: Capture for as long as the session takes to fall three times.
+
+PT-RTG-018 bgp-wd
+how: Follows each prefix in the UPDATE messages. It was withdrawn and did not come back, or it was withdrawn and announced two or more times each. The level rises to Attention with 10 prefixes gone or with any that comes and goes.
+also: A normal change of route, or maintenance.
+when: Start before the change, and keep going until the routes settle.
+
+PT-RTG-019 fw-log
+how: Reads the syslog of FortiGate, Cisco ASA and IOS, Palo Alto, Check Point, pfSense and iptables, and takes from each refusal the source, the destination, the port and the rule. The level rises to Broken when the same conversation also fails in the capture.
+
+PT-RTG-020 fw-id
+how: Puts together what the firewall says about itself: heartbeat of the pair, format of the log, block page, certificate from the factory, or the name in LLDP and CDP.
+
+PT-RTG-021 fhrp-mis
+how: Routers of the same VRRP or HSRP group, in the same network, announce different virtual addresses.
+
+PT-RTG-022 ospf-mtu
+how: In the exchange of the database, the routers of the segment announce different MTUs.
+
+PT-RTG-023 ospf-rid
+how: Two routers of the same network, with different addresses and MACs, use the same router ID.
+
+PT-RTG-024 ospf-auth
+how: The routers of the segment use a different type of authentication, or a different plain password. Passwords are compared by a hash and never shown.
+
+PT-RTG-025 ospf-oneway
+how: Area and times match, both routers have sent three or more hellos since the two are there, and the last hello of one does not list the other.
+
+PT-RTG-026 ospf-flap
+how: A neighbor disappears from the hello list of a router two or more times.
+also: Maintenance of a router.
+when: Capture for as long as the neighbor takes to fall twice.
+
+PT-RTG-027 eigrp-mis
+how: The hellos of two routers have different K values, or no autonomous system in common. The hello that says goodbye does not count.
+
+PT-RTG-028 eigrp-sia
+how: A router sends an SIA-Query (opcode 10).
+
+PT-RTG-029 isis-mis
+how: Two routers have no level in common, or have only level 1 in common and no area in common.
+
+PT-RTG-030 isis-mtu
+how: Hellos padded to the size of the link differ by more than 8 bytes between two routers.
+
+PT-RTG-031 isis-auth
+how: The hellos of two routers use different types of authentication.
+
+PT-RTG-032 isis-oneway
+how: After three or more hellos of each side, one router already lists the other and is not listed by it.
+
+PT-RTG-033 isis-dup
+how: Two routers, with different MACs and addresses, use the same system ID.
+
+PT-RTG-034 isis-over
+how: The database of IS-IS (LSP) of a router has the overload bit on.
+also: Routers do this by themselves for a few minutes after they start, on purpose.
+
+PT-RTG-035 bgp-md5
+how: The SYN of one router has the option of TCP MD5 or TCP-AO and the other does not, or only one side speaks, with that option and three or more SYNs. No session opened between them.
+when: Capture for a minute or more. Routers try again slowly.
+
+PT-RTG-036 bgp-loop
+how: The path of a received route has the AS of the router that receives it, so that router throws the route away.
+
+PT-RTG-037 bgp-origin
+how: The same prefix is announced by two neighbors at the same time, and the last AS of the path is different.
+also: An address announced from two places on purpose (anycast).
+
+PT-LAN-001 arp-dup
+how: ARP shows the same IP address with two or more MAC addresses. The level is Broken when they alternate and Attention when it changed only once, as in a swap of equipment. A server behind DSR has its own signature.
+also: A pair of servers in high availability that moved the address, or a swap of equipment.
+
+PT-LAN-002 arp-multi
+how: The same MAC address announces two or more IP addresses in ARP. Routers and virtual machines do it too.
+also: Routers, virtual machines, containers and proxy ARP.
+
+PT-LAN-003 arp-none
+how: Three or more ARP requests from the same host for an address, with no reply.
+also: A host that was turned off, or an old address in a configuration.
+
+PT-LAN-004 l2-storm
+how: More than 500 broadcast or multicast frames within the same second.
+also: A large network with many devices that turn on at the same time.
+when: A few seconds are enough, and the file grows very fast.
+
+PT-LAN-005 l2-loop
+how: The same broadcast frame, with the same number and size, is seen five or more times in half a second.
+when: A few seconds are enough, and the file grows very fast.
+
+PT-LAN-006 stp-tc
+how: A BPDU of topology change, or a BPDU with the topology change flag.
+also: A computer that was turned on in a port without PortFast.
+
+PT-LAN-007 stp-root
+how: In the same tree (or the same VLAN), the BPDUs name more than one root.
+
+PT-LAN-008 fhrp
+how: Two or more routers of the same VRRP or HSRP group announce themselves as active.
+also: A planned change of the active router.
+
+PT-LAN-009 ra-multi
+how: Router advertisements of IPv6 come from two or more addresses.
+
+PT-LAN-010 nd-none
+how: Three or more neighbor solicitations for an IPv6 address, with no advertisement.
+also: A host that is off, or an old address in a configuration.
+
+PT-LAN-011 nd-dup
+how: Two MAC addresses advertise the same IPv6 address, or a host checks if the address is free and another one answers within 2 s.
+
+PT-LAN-012 dsr-arp
+how: The virtual address is announced by two MAC addresses, and one of them is recognized as a real server: the balancer forwards packets to it, or it also owns another address.
+also: The address moved from one machine to the other on purpose.
+
+PT-LAN-013 lacp-down
+how: After three or more LACP messages in at least 1 s, the last three still do not have the port in sync, collecting and distributing.
+
+PT-LAN-014 lacp-split
+how: Two ports of the same bundle see different systems on the other side.
+
+PT-LAN-015 vlan-native
+how: The PVST+ message says one VLAN and arrives with the tag of another, or the two ends of the link announce different native VLANs by CDP or PVST+.
+
+PT-LAN-016 vlan-leak
+how: The same ARP broadcast is seen in two VLANs less than 10 ms apart, three or more times and from two or more hosts.
+
+PT-LAN-017 link-duplex
+how: CDP says that the port is in half duplex. The level rises to Broken when the other end says full duplex.
+
+PT-SVC-001 dhcp-none
+how: A Discover gets no Offer, with more than 2 s of capture after it.
+when: Start the capture and ask for an address again: `ipconfig /renew` or `dhclient -v`.
+
+PT-SVC-002 dhcp-nak
+how: The DHCP server sends a NAK.
+when: Start the capture and ask for an address again: `ipconfig /renew` or `dhclient -v`.
+
+PT-SVC-003 dhcp-rogue
+how: The same Discover gets offers from two or more servers. It can also be a redundant pair.
+also: Two servers that share the job on purpose.
+when: Start the capture and ask for an address again: `ipconfig /renew` or `dhclient -v`.
+
+PT-SVC-004 dhcp-dec
+how: The client sends a Decline, because it found somebody using the address that was offered.
+
+PT-SVC-005 apipa
+how: A host speaks with an address of 169.254.0.0/16, which it gives to itself when DHCP fails.
+when: Start the capture and ask for an address again: `ipconfig /renew` or `dhclient -v`.
+
+PT-SVC-006 ntp-bad
+how: The answer of the time server has stratum 0, stratum 16 or above, or the alarm of a clock that was not set.
+
+PT-SVC-007 ntp-off
+how: The time in the answer of the server is more than 2 s away from the clock of the capture. One of the two is wrong.
+also: The clock of the machine that captured is the wrong one.
+
+PT-SVC-008 snmp-err
+how: The device answers version 1 or 2c with an error other than `noSuchName`.
+also: Monitoring that asks for information that the equipment does not have.
+
+PT-SVC-009 snmp-auth
+how: The device answers version 3 with a report: unknown user, wrong key, unsupported security level or decryption error.
+
+PT-SVC-010 fw-ha
+how: Ten or more heartbeats of a FortiGate, Check Point or Cisco ASA pair in 5 s or more, all from the same machine.
+also: The capture point sees only one of the two links.
+when: Capture for 10 s or more.
+
+PT-SVC-011 syslog-err
+how: A syslog message without encryption, with level emergency, alert, critical or error. The first three raise the level to Attention. Passwords in the text are hidden.
+
+PT-SVC-012 igmp-none
+how: Hosts ask to join multicast groups three or more times in a capture of five minutes or more, and nobody sends a query. The reserved groups do not count.
+also: A network without IGMP snooping works without a querier.
+when: Capture for five minutes or more. Queries come every one or two minutes.
+
+PT-SVC-013 igmp-multi
+how: Two addresses send general queries, two or more times each, in the same period. Only one should win.
+when: Capture for a few minutes. Queries come every one or two minutes.
+
+PT-SVC-014 capwap-none
+how: An access point sends three or more discovery requests in 2 s or more, and no controller answers in the capture.
+when: Start the capture and restart the access point.
+
+PT-SVC-015 upd-fail
+how: Three or more failures of one host with the update servers of Linux distributions, Microsoft or WSUS, and no success after them. The failure can be in DNS, connection, TLS or HTTP, and the case says which.
+also: A server that is not supposed to leave the network. Then it needs a local mirror.
+when: Start the capture and run the update by hand: `apt update`, `dnf check-update` or Windows Update.
+
+PT-CLD-001 k8s-dns
+how: A name that ends in `.svc.cluster.local` fails or gets no answer. The normal attempts that Kubernetes makes with outside names do not count.
+also: A service that is being created or removed at that moment.
+when: Capture inside the node or in the pod of the DNS, with the name being asked.
+
+PT-CLD-002 pod-none
+how: A connection inside VXLAN or Geneve gets no answer. The case says if anything came back through the same tunnel.
+
+PT-CLD-003 vni-mix
+how: The packets of one conversation carry two different numbers of virtual network (VNI).
+also: Two virtual networks that are routed to each other in the hosts, by design.
+
+PT-CLD-004 vxlan-mtu
+how: Three or more packets of the tunnel, VXLAN or Geneve, travel in fragments.
+
+PT-CLD-005 grpc-down
+how: `grpc-status` 14 (UNAVAILABLE), 4 (DEADLINE_EXCEEDED) or 8 (RESOURCE_EXHAUSTED). It needs HTTP/2 without TLS, or Boss Mode.
+
+PT-CLD-006 grpc-auth
+how: `grpc-status` 16 (UNAUTHENTICATED) or 7 (PERMISSION_DENIED). It needs HTTP/2 without TLS, or Boss Mode.
+
+PT-CLD-007 grpc-err
+how: Any other `grpc-status` that is not zero. It needs HTTP/2 without TLS, or Boss Mode.
+
+PT-VPN-001 ike-none
+how: A client sends IKE to port 500 or 4500 and gets nothing back in 2 s.
+
+PT-VPN-002 ike-prop
+how: The negotiation carries an error notification without encryption, such as NO_PROPOSAL_CHOSEN or AUTHENTICATION_FAILED.
+also: Scanners on the Internet try VPNs with old proposals.
+
+PT-VPN-003 ike-auth
+how: Three or more negotiations answered, or three or more authentication attempts, with no answer to the authentication and no encrypted traffic (ESP) between the two ends.
+also: A tunnel that nobody uses, and that closes by itself.
+
+PT-VPN-004 esp-oneway
+how: Twenty or more ESP packets in one direction and none in the other.
+also: The capture point sees only one of the two paths.
+
+PT-OTN-001 ot-modbus
+how: The device answers with an exception code. Code 5, which only says that the work is in progress, does not count.
+
+PT-OTN-002 ot-dnp3
+how: The answer has an error bit on: function not supported, unknown object, parameter error, full buffer, corrupt configuration or device trouble.
+
+PT-OTN-003 ot-s7
+how: The answer of the PLC has an error class other than zero.
+
+PT-OTN-004 ot-bacnet
+how: The device answers with Error, Reject or Abort.
+
+PT-OTN-005 ot-write
+how: A request with a function that writes, operates, stops or restarts, in Modbus, S7comm, DNP3, BACnet, EtherNet/IP or IEC 104. In a plant this is also the daily work, so the question is who sends it.
+also: The supervisory system and the engineering station write all the time. What matters is an address that does not belong there.
+
+PT-OTN-006 ot-public
+how: An industrial conversation in which one of the ends has a public address of another network.
+
+PT-OTN-007 ot-enip
+how: The status of the encapsulation, or of the CIP service inside it, is other than zero.
+
+PT-OTN-008 ot-iec104
+how: The answer has the cause unknown type, unknown cause, unknown address, or a negative confirmation.
+
+PT-OTN-009 ot-opcua
+how: An error message, or a service fault with its code. The fault can only be read on a channel without encryption.
+
+PT-OTN-010 opcua-none
+how: A session is requested in a channel opened with the policy `None`.
+also: A test server, or an isolated network.
+
+PT-OTN-011 pn-name
+how: Two or more MAC addresses answer the identification request with the same station name.
+
+PT-OTN-012 pn-stop
+how: Three or more cyclic frames whose status says that the device is not running, or that it has a problem.
+also: A device that is starting, or planned maintenance.
+
+PT-OTN-013 ot-stop
+how: A request to stop or restart: S7 PLC Stop, DNP3 restart or stop, BACnet ReinitializeDevice or DeviceCommunicationControl, CIP Reset or Stop, or IEC 104 reset.
+also: Planned maintenance.
+
+PT-SEC-001 arp-scan
+how: One host asks for 20 or more addresses, and at least half of them do not answer.
+also: An inventory or monitoring tool.
+
+PT-SEC-002 scan-port
+how: Attempts of one client fail on 15 or more combinations of address and port: no answer, refused or blocked by ICMP. The ports that did open are listed.
+also: A vulnerability scanner or an inventory that belongs to the company.
+
+PT-SEC-003 scan-host
+how: Attempts of one client fail on 15 or more hosts, on at most three ports. Or it pings 30 or more hosts, up to four times each, with no reply.
+also: Monitoring that tests hosts that are off.
+
+PT-SEC-004 scan-flag
+how: TCP packets with no flags (NULL), with FIN, PSH and URG (XMAS), or with SYN and FIN together.
+
+PT-SEC-005 syn-flood
+how: Connections to one port that never complete, from 20 or more sources or 100 or more in total.
+also: A server that is down while many clients insist, or a busy moment.
+
+PT-SEC-006 brute
+how: Ten or more connections from one client to the same SSH, RDP, Telnet, FTP or VNC server, each one shorter than 15 s and smaller than 20 kB.
+also: Backup, automation and monitoring by SSH open many short sessions with success.
+
+PT-SEC-007 beacon
+how: Eight or more connections from an internal host to the same external address and port, typically 4 s or more apart. The typical deviation is below 8% of the interval, and 80% of the intervals are within 25% of it. Updaters and monitoring do the same.
+also: Updaters, antivirus, monitoring agents and chat programs call home at an even pace.
+when: Capture at least eight intervals. For a call every 30 minutes, that is four hours.
+
+PT-SEC-008 dns-tun
+how: Thirty or more different names under the same domain, each with 25 or more characters before it.
+also: CDNs, antivirus and reputation services that carry data in the name.
+
+PT-SEC-009 dns-dga
+how: One client gets NXDOMAIN for 20 or more domains with names that look random: 8 or more characters, with few vowels or with digits.
+also: Browsers and some network tests ask for random names. Look at how many domains and for how long.
+
+PT-SEC-010 icmp-tun
+how: Twenty or more pings to an external address, with more than 200 bytes of content.
+also: A person who tests the MTU with large pings, or monitoring.
+
+PT-SEC-011 exfil
+how: 10 MB or more sent from an internal host to one external name or address, and at least 20 times more than what came back. Backups do the same.
+also: Backup in the cloud, a video call or a large file sent to a customer.
+
+PT-SEC-012 lateral
+how: One host opens connections to five or more internal hosts on the ports of SMB, RPC, RDP or WinRM.
+also: A management server, a vulnerability scanner, or a domain controller.
+
+PT-SEC-013 smb-admin
+how: One host connects to `ADMIN$` or to the root of a drive, such as `C$`, or opens the pipe that controls services or tasks (`svcctl`, `atsvc`, PsExec). SMB 3 with encryption hides it.
+also: The work of an administrator, software distribution and backup.
+
+PT-SEC-014 far-calls
+how: Twelve or more small connections (100 kB or less) in one hour or more to a destination that no other host uses, with a typical interval of a minute or more that may vary up to 3 times. The capture needs at least five hosts that go to the Internet.
+also: A program that only one person uses.
+when: Capture one hour or more, with at least five hosts. A whole working day is better.
+
+PT-SEC-015 acct-odd
+how: Accounts are read from Kerberos and NTLM. One with the name of a service, such as `svc_backup`, appears on a computer that is not a server, and that computer also has accounts of people, or the account usually works from another host.
+also: An administrator who tests the account by hand.
+when: Capture the time when people sign in, such as the start of the day.
+
+PT-SEC-016 admin-new
+how: In a capture of one hour or more, a computer that is not a server opens RDP or WinRM for the first time 30 minutes or more after it first appeared, on fewer than five servers.
+also: An administrator with a task that is done once in a while.
+when: Capture one hour or more. A whole working day is better.
+
+PT-SEC-017 stage-out
+how: A host reads 20 MB or more from an internal file or database server, and then sends 10 MB or more to one external destination. The volume sent is between 20% and 3 times the volume read.
+also: A person who prepares files for a customer, or a backup.
+when: Capture long enough to see both the read and the upload. A working day is a good size.
+
+PT-SEC-018 peer-odd
+how: Compares the personal computers of the same network, when there are eight or more. One of them is at least 4 times above almost all others in volume sent outside (from 20 MB), volume read from internal servers (from 50 MB) or computers controlled remotely (from 2).
+also: The computer of the network team, or of a person who works with video.
+when: Capture a working day, with eight or more computers of the same network.
+
+PT-SEC-019 host-risk
+how: Each finding of security stands for one step of an attack: entry, discovery, control, credentials, movement, collection, exit or damage. It appears when three or more different steps are on the same internal host. The findings that add up are listed.
+also: The computer of an administrator, or a server that manages others, can gather several signs.
+when: The longer the better: each step may come hours after the one before.
+
+PT-SEC-020 exe-http
+how: The content of the reply starts with the mark of a Windows program (`MZ`), or a script or program is requested by its extension and delivered. An address that ends in `.exe` or `.dll` and returns text or a picture does not count.
+also: Installers and updates that are still delivered without TLS, usually signed.
+
+PT-SEC-021 web-attack
+how: The request has a known pattern: `union select`, `or 1=1`, `../../`, `${jndi:`, `/etc/passwd`, `cmd.exe`, `<script`, `xp_cmdshell`, `/.env`, `/.git/`, `;wget` and others. It is an attempt. If it worked, the finding is "Web attack that worked".
+also: Scanners cross the Internet all day. An attempt that was refused does no harm.
+
+PT-SEC-022 miner
+how: JSON messages of the Stratum protocol (`mining.subscribe`, `mining.authorize`, `mining.notify`), on any port.
+
+PT-SEC-023 clear-auth
+how: A request with `Authorization: Basic` travels without TLS. The password is never shown.
+
+PT-SEC-024 clear-form
+how: A `POST` without TLS has a field with the name of a password, in English, Portuguese or Spanish. The value is never shown.
+
+PT-SEC-025 clear-ldap
+how: An LDAP bind of the simple type, with a user and a password, on port 389 without TLS.
+
+PT-SEC-026 clear-proto
+how: A connection to port 23 (Telnet) or 21 (FTP) opens.
+also: FTP that starts in the clear and then asks for TLS.
+
+PT-SEC-027 smb1
+how: SMB version 1 messages are in use. A client that only offers the version, and does not use it, does not count.
+
+PT-SEC-028 ntlm
+how: An NTLM login message appears in SMB or HTTP.
+also: Access by IP address, and equipment that does not know Kerberos.
+
+PT-SEC-029 snmp-weak
+how: SNMP version 1 or 2c with the community `public` or `private`.
+
+PT-SEC-030 llmnr
+how: Three or more packets of LLMNR (UDP 5355).
+also: The default of Windows. It is only a weak point for whoever is already inside the network.
+
+PT-SEC-031 wpad
+how: A name query for `wpad`, alone or with a domain.
+
+PT-SEC-032 ssh-odd
+how: A server sends the SSH banner on a port other than 22.
+also: A choice of the administrator to avoid scans.
+
+PT-SEC-033 krb-roast
+how: The same client receives tickets with RC4 for five or more services. Accounts of computers and the ticket of the domain itself do not count.
+also: An old service that still needs RC4, or a monitoring tool that signs in to many services.
+
+PT-SEC-034 krb-asrep
+how: The domain controller gives a ticket to a request that did not carry the proof of the password.
+also: An account with the old setting "do not require preauthentication".
+
+PT-SEC-035 krb-spray
+how: The same host gets Kerberos errors 6, 18 or 24 for eight or more users.
+also: A shared server, such as a terminal server or a portal, where many people sign in.
+
+PT-SEC-036 ntlm-spray
+how: The same host gets 10 or more login refusals by SMB, or refusals for five or more users.
+also: A shared computer, or a service with an old password.
+
+PT-SEC-037 ntlm-v1
+how: The answer of the client in the NTLM login of SMB has 24 bytes, the size of version 1.
+
+PT-SEC-038 dns-poison
+how: Within 5 s, a second reply arrives with the same number and the same question, and none of its addresses is in the first one. The client had not repeated the query.
+also: Two DNS servers behind the same address, or a balancer that changes the answer.
+
+PT-SEC-039 dns-mixed
+how: The same name is answered with private and with public addresses in the same capture. With an internal and an external DNS this is on purpose.
+also: An internal and an external DNS that are different on purpose.
+
+PT-SEC-040 snmp-clear
+how: SNMP version 1 or 2c with any community that is not `public` or `private`.
+
+PT-SEC-041 lb-cookie
+how: The reply sets a `BIGipServer` cookie in the format that is not encrypted. The number is turned back into the address and port of the internal server.
+
+PT-SEC-042 web-scan
+how: One client gets 400, 403 or 404 for 30 or more different addresses of a site, and that is at least 70% of its requests.
+also: A site with many broken links, or a search engine.
+
+PT-SEC-043 web-brute
+how: Ten or more logins refused (401, or 403 on a `POST`) from one client at the same address. The level rises to Broken when a later one is accepted.
+also: A program with an old password that insists.
+
+PT-SEC-044 web-leak
+how: A reply with code 200, that is not a web page, starts with the content of `/etc/passwd`, a private key, `.env`, `.git/config`, AWS credentials or `wp-config.php`. The content is never shown.
+
+PT-SEC-045 ssh-weak
+how: From the two lists, the algorithm that will be used is one of the retired: CBC ciphers, 3DES, RC4, DSA keys, HMAC-MD5 or the oldest key exchanges with SHA-1.
+
+PT-SEC-046 clear-mail
+how: A login in SMTP, POP3 or IMAP without TLS. The level rises to Broken when the mail server is external. The password is never shown.
+
+PT-SEC-047 svc-open
+how: Docker, Elasticsearch, etcd or the kubelet answers with success a request that had no credentials. Health checks do not count. Redis counts when one of the ends is external, or when the client changes its settings.
+also: A test environment, or a service that only listens to its own network.
+
+PT-SEC-048 smb-guest
+how: The server accepts the login with the guest flag on.
+also: A public folder, open on purpose.
+
+PT-SEC-049 smb-nosign
+how: The server says that signing is not required, and an NTLM login happens in the same conversation.
+
+PT-SEC-050 ad-dcsync
+how: The function that copies the directory (DRSUAPI, GetNCChanges) is called by a host that is not a domain controller in this capture, meaning that it does not answer Kerberos or LDAP.
+also: Azure AD Connect and other programs that synchronize the directory, and a controller that did not speak in this capture.
+
+PT-SEC-051 wmi-exec
+how: A call to run a method of WMI on another computer (IWbemServices, functions 24 and 25).
+also: Inventory and monitoring tools.
+
+PT-SEC-052 win-svc
+how: A call that creates a service on another computer (functions 12, 24, 44, 45 and 60 of the service manager).
+also: Software distribution, backup agents and administrators.
+
+PT-SEC-053 win-task
+how: A call that creates a scheduled task on another computer, in the new or in the old interface.
+also: Software distribution and administrators.
+
+PT-SEC-054 win-coerce
+how: A call known for making a server sign in to whoever asks: EFSRPC (PetitPotam), DFSNM (DFSCoerce), FSRVP (ShadowCoerce), or the print spooler of a domain controller (PrinterBug).
+also: Some backup and management tools use the same calls.
+
+PT-SEC-055 zerologon
+how: Fifty or more Netlogon authentication calls from one host to the same server.
+also: A server that lost its trust with the domain and insists.
+
+PT-SEC-056 winrm-ps
+how: A `POST` to `/wsman?PSVersion=`, the address of a remote PowerShell session, accepted by the server.
+also: Administrators and automation, such as Ansible.
+
+PT-SEC-057 adcs-web
+how: Requests to `/certsrv/` without TLS. The case says if a certificate was issued.
+
+PT-SEC-058 smb-ransom
+how: One host renames 20 or more files to the same unusual extension, or creates eight or more ransom notes with the same name in different folders. SMB 3 with encryption hides it.
+also: A program that converts many files, or a change of names made by hand.
+when: Capture on the file server.
+
+PT-SEC-059 smb-out
+how: A connection from an internal host to port 445 or 139 of an external address opens.
+also: Azure Files and other storage in the cloud that is used by SMB.
+
+PT-SEC-060 odd-file
+how: A reply from outside says it is an image, PDF or archive, or the address ends as one, and the first bytes do not belong to any known format.
+also: A format that is new or rare.
+
+PT-SEC-061 odd-up
+how: 100 kB to 10 MB sent to an external address, at least 5 times what came back, on a port above 1023 with no known service, with no name and no TLS.
+also: Games, video calls and programs that connect two people directly.
+
+PT-SEC-062 raw-ip
+how: An HTTP request made by the number of an external address, not by a name, that brings 50 kB or more.
+also: Equipment and updates that use a fixed address.
+
+PT-SEC-063 agent-odd
+how: The program that asks for something outside by HTTP says it is PowerShell, CertUtil or Windows Script Host.
+also: Scripts of the administrator, and installers.
+
+PT-SEC-064 mail-fan
+how: One host connects to eight or more external mail servers, and it is not a mail server itself.
+also: A scanner, a printer or an application that sends mail by itself.
+
+PT-SEC-065 dns-doh
+how: An internal host opens TLS to the name of a public DNS service, such as `dns.google`, or uses port 853 to the outside.
+also: The default of some browsers.
+
+PT-SEC-066 dns-axfr
+how: A zone transfer (AXFR) is answered with records.
+also: The secondary DNS server, which copies the zone by design.
+
+PT-SEC-067 dns-amp
+how: Thirty or more answers of ANY, TXT, DNSKEY or RRSIG to the same address, about at most three names, each at least 10 times larger than the question.
+
+PT-SEC-068 dns-port
+how: 40 or more queries from one host to three or more external servers, about ten or more names, always from the same source port.
+also: An old DNS server, or a NAT that always uses the same port.
+
+PT-SEC-069 vlan-hop
+how: A few frames with two VLAN tags (less than 5% of the capture) come from a MAC address that also sends ordinary frames and receives none with two tags.
+also: A provider link, or a trunk with QinQ on purpose.
+
+PT-SEC-070 dtp-on
+how: A DTP message with the port in "dynamic auto" or "dynamic desirable".
+also: The default of many switches.
+
+PT-SEC-071 route-clear
+how: OSPF, IS-IS, VRRP or HSRP uses plain text authentication. When it is only the factory password of HSRP, the level is Note. The password is never shown.
+
+PT-SEC-072 web-hit
+how: After a request with an attack, the server gives itself away in one of four ways: it prints the output of a command, calls the address written in the attack, calls the attacker for the first time, or calls an external address for the first time in the capture within 10 s. The last one alone gives only Attention. It needs open traffic or Boss Mode.
+also: A server that calls that same address as part of its work. Check if the destination is known.
+
+PT-SEC-073 rev-shell
+how: In a text conversation that is not Telnet or SSH, one side sends the banner of a command interpreter, the output of `id`, or a prompt two or more times. The level is Broken when the side that opened the connection is the one that gives the terminal, and Attention otherwise. A terminal inside TLS needs Boss Mode.
+also: An administration tool or an old equipment that gives a terminal without Telnet.
+
+PT-SEC-074 login-won
+how: In SMB, ten or more refusals and then a login accepted for the same client. In SSH, RDP and VNC, ten short connections in 15 minutes and then one that lasts 30 s or carries 30 kB: the result of the login is encrypted there, so it is only a clue.
+also: A person who missed the password and then got it right, or an automation that was fixed.
+when: Do not filter only the refusals. The session that stays is what matters.
+
+PT-SEC-075 ntlm-relay
+how: Each NTLM login has its own random number, the challenge. Here the same challenge appears in two connections, and the server of one is the client of the other. It reads SMB, HTTP and LDAP.
+also: A proxy that carries the login on purpose.
+
+PT-SEC-076 reg-save
+how: A remote call that saves a part of the registry to a file (winreg, functions 20 and 31). SMB 3 with encryption hides it.
+also: A backup program that copies the registry.
+
+PT-SEC-077 acct-new
+how: A remote call that creates an account or adds a member to a group (SAMR). A computer that joins the domain does not count. SMB 3 with encryption hides it.
+also: The work of the administrator. Compare with the list of changes.
+
+PT-SEC-078 ssh-hostkey
+how: The key of the server is read from the start of each SSH connection, as a SHA-256 fingerprint. The same address and port shows two different keys of the same type.
+also: The server was reinstalled, or two servers answer at the same address behind a balancer.
+when: Capture two or more connections, before and after the change.
+
+PT-SEC-079 desk-open
+how: Follows the opening of the session: VNC with the security type "None", X11 that accepts a client with no key, or an internal rsync server that gives a module without asking for a password. The level rises to Broken with an external address.
+also: A demonstration or a kiosk, in an isolated network.
+
+PT-CAP-001 dsr-on
+how: The same packets are seen again on the way from the balancer to the servers, and the virtual address never answers in this capture. The missing replies of that address are not reported as a failure.
+
+PT-CAP-002 cap-oneway
+how: More than 60% of the TCP conversations, with at least three of them, show only one side. The signatures that depend on a missing reply stay quiet.
+also: A server behind DSR, whose replies really go by another path.
+when: Any capture. This one judges the file, not the network.
+
+PT-CAP-003 cap-dup
+how: More than 1% of the packets are copies: same IP number, sequence and size within 5 ms.
+also: Nothing is wrong in the network. The copies are not counted as loss.
+when: Any capture. This one judges the file, not the network.
+
+PT-CAP-004 cap-lost
+how: One side confirms data that is not in the file, five or more times and in more than 0.2% of the packets. So the network delivered it and the capture lost it.
+when: Any capture. This one judges the file, not the network.
+
+PT-CAP-005 cap-cut
+how: The file ends in the middle of a packet.
+when: Any capture. This one judges the file, not the network.
+
+PT-CAP-006 cap-snap
+how: More than 2% of the packets were saved with less content than they had.
+when: Any capture. Use `-s 0` to save whole packets.

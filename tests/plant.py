@@ -12,9 +12,13 @@ def okc(t,port=8000,s=S,c=C,rtt=.004,n=1,**k):
     f=Tcp(t,c,s,port,rtt,**k).open()
     for _ in range(n): f.req(pad(200),pad(300),.01)
     f.close()
+REASON={400:'Bad Request',405:'Method Not Allowed',408:'Request Timeout',413:'Content Too Large',302:'Found',401:'Unauthorized',404:'Not Found',429:'Too Many Requests',500:'Internal Server Error',503:'Service Unavailable',504:'Gateway Timeout'}
 def http(t,st,url='/a',hdr='',c=C,s=S,port=80,close=True):
-    f=Tcp(t,c,s,port,.004).open(); f.send(0,('GET %s HTTP/1.1\r\nHost: app.example.local\r\n%s\r\n'%(url,hdr)).encode()); f.t+=.02; f.send(1,('HTTP/1.1 %s X\r\nLocation: /x\r\n\r\n'%st).encode()); f.t+=.001; f.ackit(0); f.close()
+    f=Tcp(t,c,s,port,.004).open(); f.send(0,('GET %s HTTP/1.1\r\nHost: app.example.local\r\n%s\r\n'%(url,hdr)).encode()); f.t+=.02; f.send(1,('HTTP/1.1 %s %s\r\n%sContent-Length: 0\r\n\r\n'%(st,REASON.get(st,'OK'),'Location: /x\r\n' if 300<=st<400 else '')).encode()); f.t+=.001; f.ackit(0); f.close()
+def whole(b): # the reply says its size, as real servers do. Without it, Wireshark only shows the reply when the connection closes
+    h,x,body=b.partition(b'\r\n\r\n'); return b if not x or not re.match(rb'HTTP/1\.[01] [2-5]',b) or re.search(rb'(?i)content-length|transfer-encoding',h) else h+b'\r\nContent-Length: %d'%len(body)+x+body
 def srv(t,port,cd,sd):
+    sd=whole(sd)
     f=Tcp(t,C,S,port,.004).open(); f.send(0,cd); f.t+=.01; f.send(1,sd); f.t+=.001; f.ackit(0); f.close()
 # connection
 f=Tcp(1,C,S,5432); [f.raw(0,'S',t=1+d) for d in(0,1,3)]; okc(2,22); case('tcp-timeout')
@@ -80,7 +84,7 @@ pg=lambda c,m:b'E'+struct.pack('>I',4+len(b'SFATAL\0C'+c+b'\0M'+m+b'\0\0'))+b'SF
 srv(1,5432,b'\0\0\0\x20\0\x03\0\0user\0app\0\0',pg(b'28P01',b'password authentication failed for user "app"')); case('db-auth')
 srv(1,3306,b'x'*30,b'\x17\0\0\0\xff\x10\x04Too many connections'); case('db-full')
 srv(1,5432,b'Q\0\0\0\x0dselect\0',pg(b'42P01',b'relation "x" does not exist')); case('db-err')
-def smb2(st,resp=1): return b'\0\0\0\x44\xfeSMB@\0\0\0'+struct.pack('<I',st)+b'\x01\0\x01\0'+struct.pack('<I',resp)+b'\0'*44
+def smb2(st,resp=1,cmd=1): b=b'\xfeSMB@\0\0\0'+struct.pack('<I',st)+bytes([cmd,0,1,0])+struct.pack('<I',resp)+b'\0'*44+(b'\x19\0\0\1'+b'\0'*8+b'\x58\0\0\0'+b'\0'*8 if not resp else b'\x09\0\0\0\x48\0\0\0' if st in(0,0xc0000016) else b'\x09'+b'\0'*8); return b'\0'+struct.pack('>I',len(b))[1:]+b
 srv(1,445,smb2(0,0),smb2(0xc000006d)); case('smb-logon')
 srv(1,445,b'\0\0\0\x23\xffSMBr'+b'\0'*30,b'\0\0\0\x23\xffSMBr'+b'\0'*30); case('smb1')
 srv(1,389,b'\x30\x1a\x02\x01\x01\x60\x15\x02\x01\x03\x04\x08cn=admin\x80\x06segred',b'\x30\x0c\x02\x01\x01\x61\x07\x0a\x01\x31\x04\0\x04\0'); case('ldap-auth')
@@ -181,7 +185,7 @@ dnsa(1,'duplo.example.com',V6S,'AAAA'); dnsa(1.1,'duplo.example.com',S,'A')
 for d in(0,1,3): put(1.2+d,Ether()/IPv6(src=V6C,dst=V6S)/TCP(sport=50500,dport=443,flags='S',seq=5,options=OPT))
 okc(5,443); case('v6-fallback')
 def web(t,req,resp,port=80,s=S):
-    f=Tcp(t,C,s,port,.004).open(); f.send(0,req); f.t+=.02; f.send(1,resp); f.t+=.001; f.ackit(0); f.close()
+    f=Tcp(t,C,s,port,.004).open(); f.send(0,req); f.t+=.02; f.send(1,whole(resp)); f.t+=.001; f.ackit(0); f.close()
 for st,k in((400,'http-400'),(413,'http-big'),(405,'http-method'),(408,'http-timeout')): http(1,st); case(k)
 web(1,b'OPTIONS /api HTTP/1.1\r\nHost: api.example.com\r\nOrigin: https://x\r\n\r\n',b'HTTP/1.1 403 Forbidden\r\n\r\n'); case('http-cors')
 web(1,b'GET /ws HTTP/1.1\r\nHost: api.example.com\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n',b'HTTP/1.1 400 Bad Request\r\n\r\n'); case('ws-fail')
@@ -199,7 +203,7 @@ def krb(c): put(1,ip(C,S)/UDP(sport=50001,dport=88)/Raw(b'\x6a'+b'\0'*60)); put(
 for c,k in((24,'krb-pass'),(7,'krb-spn'),(14,'krb-enc'),(32,'krb-err')): krb(c); case(k)
 put(1,ip(C,S)/UDP(sport=50100,dport=1812)/Raw(b'\1\1\0\x30'+b'\0'*44)); put(1.02,ip(S,C)/UDP(sport=1812,dport=50100)/Raw(b'\3\1\0\x14'+b'\0'*16)); case('radius-rej')
 srv(1,3389,b'\3\0\0\x13\x0e\xe0\0\0\0\0\0\1\0\x08\0\0\0\0\0',b'\3\0\0\x13\x0e\xd0\0\0\x12\x34\0\3\0\x08\0\5\0\0\0'); case('rdp-nego')
-srv(1,445,smb2(0,0),smb2(0xc0000022)); case('smb-denied'); srv(1,445,smb2(0,0),smb2(0xc00000cc)); case('smb-path')
+srv(1,445,smb2(0,0),smb2(0xc0000022,1,3)); case('smb-denied'); srv(1,445,smb2(0,0),smb2(0xc00000cc,1,3)); case('smb-path')
 srv(1,3260,b'\x43\x87'+b'\0'*60,b'\x23\x87'+b'\0'*34+b'\x02\x01'+b'\0'*10); case('iscsi-login')
 srv(1,21,b'PASS x\r\n',b'530 Login incorrect.\r\n'); case('ftp-login'); srv(1,21,b'LIST\r\n',b'425 Can\'t open data connection.\r\n'); case('ftp-data')
 srv(1,25,b'RCPT TO:<b@example.com>\r\n',b'451 4.7.1 Greylisted, try again later\r\n'); case('smtp-temp'); srv(1,143,b'a1 LOGIN u p\r\n',b'a1 NO [AUTHENTICATIONFAILED] Authentication failed.\r\n'); case('mail-login')
@@ -230,19 +234,19 @@ for k in range(12): f=Tcp(1+k*30+random.uniform(-.5,.5),C,E1,443,.03).open(); f.
 case('beacon',fin=380)
 [dns(1+k*.2,C,N1,''.join(random.choice('bcdfghjklmnpqrstvwxz0123456789') for _ in range(13))+'.com',rc=3) for k in range(30)]; case('dns-dga')
 for k in range(30): put(1+k*.5,ip(C,E1)/ICMP(type=8,id=9,seq=k)/Raw(b'z'*900)); put(1.03+k*.5,ip(E1,C)/ICMP(type=0,id=9,seq=k)/Raw(b'z'*900))
-case('icmp-tun')
+case('icmp-tun',snap=1500)
 f=Tcp(1,C,E1,443,.02).open(); f.send(0,hello('drop.example.net')); f.t+=.02; f.send(1,shello()); f.t+=.001; f.ackit(0)
 for k in range(200): f.send(0,b'\x17\3\3'+b'q'*61000); f.t+=.02; f.ackit(1)
 f.close(); case('exfil')
 for k in range(6): f=Tcp(1+k,C,'10.20.0.%d'%(10+k),445).open(); f.req(pad(100),pad(100)); f.close()
 case('lateral')
-p='\\\\10.20.0.80\\ADMIN$'.encode('utf-16le'); tr=b'\xfeSMB@\0\0\0\0\0\0\0\3\0\x01\0'+b'\0'*44+b'\x09\0\0\0'+struct.pack('<HH',72,len(p))+p; srv(1,445,b'\0'+struct.pack('>I',len(tr))[1:]+tr,smb2(0)); case('smb-admin')
+p='\\\\10.20.0.80\\ADMIN$'.encode('utf-16le'); tr=b'\xfeSMB@\0\0\0\0\0\0\0\3\0\x01\0'+b'\0'*48+b'\x09\0\0\0'+struct.pack('<HH',72,len(p))+p; srv(1,445,b'\0'+struct.pack('>I',len(tr))[1:]+tr,smb2(0)); case('smb-admin')
 web(1,b'GET /upd/setup.exe HTTP/1.1\r\nHost: arquivos.example.net\r\n\r\n',b'HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\n\r\nMZ\x90\0'+b'\0'*100); case('exe-http')
 web(1,b"GET /p?id=1%20UNION%20SELECT%20senha HTTP/1.1\r\nHost: loja.example.com\r\n\r\n",b'HTTP/1.1 403 Forbidden\r\n\r\n'); case('web-attack')
 srv(1,3333,b'{"id":1,"method":"mining.subscribe","params":["x/1.0"]}\n',b'{"id":1,"result":[]}\n'); case('miner')
 web(1,b'POST /login HTTP/1.1\r\nHost: antigo.example.com\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 23\r\n\r\nuser=a&password=segredo',b'HTTP/1.1 302 Found\r\n\r\n'); case('clear-form')
 srv(1,389,b'\x30\x1a\x02\x01\x01\x60\x15\x02\x01\x03\x04\x08cn=admin\x80\x06segred',b'\x30\x0c\x02\x01\x01\x61\x07\x0a\x01\0\x04\0\x04\0'); case('clear-ldap')
-b=b'\xfeSMB@\0\0\0\0\0\0\0\1\0\x01\0'+b'\0'*44+b'\x19\0\0\1'+b'\0'*8+struct.pack('<HH',88,40)+b'\0'*8+b'NTLMSSP\0\1\0\0\0'+b'\0'*28; srv(1,445,b'\0'+struct.pack('>I',len(b))[1:]+b,smb2(0)); case('ntlm')
+b=b'\xfeSMB@\0\0\0\0\0\0\0\1\0\x01\0'+b'\0'*48+b'\x19\0\0\1'+b'\0'*8+struct.pack('<HH',88,40)+b'\0'*8+b'NTLMSSP\0\1\0\0\0'+b'\0'*28; srv(1,445,b'\0'+struct.pack('>I',len(b))[1:]+b,smb2(0)); case('ntlm')
 sn=lambda c:b'\x30'+bytes([len(c)+20])+b'\2\1\1\4'+bytes([len(c)])+c+b'\xa0\x0d'+b'\0'*13; put(1,ip(C,S)/UDP(sport=50200,dport=161)/Raw(sn(b'public'))); put(1.01,ip(S,C)/UDP(sport=161,dport=50200)/Raw(sn(b'public'))); case('snmp-weak')
 dns(1,C,N1,'wpad.example.local','10.1.1.1'); case('wpad')
 srv(1,2222,b'SSH-2.0-OpenSSH_9\r\n',b'SSH-2.0-OpenSSH_8\r\n'); case('ssh-odd')
@@ -329,7 +333,7 @@ def up(n,m,d=E1):
 up(100,0); near('exfil--six-megabytes'); up(200,60); near('exfil--both-ways'); up(200,0,S); near('exfil--internal-backup')
 for k in range(4): f=Tcp(1+k,C,'10.20.0.%d'%(10+k),445).open(); f.req(pad(100),pad(100)); f.close()
 near('lateral--four-servers')
-p='\\\\10.20.0.80\\ADMINISTRATIVO'.encode('utf-16le'); tr=b'\xfeSMB@\0\0\0\0\0\0\0\3\0\x01\0'+b'\0'*44+b'\x09\0\0\0'+struct.pack('<HH',72,len(p))+p; srv(1,445,b'\0'+struct.pack('>I',len(tr))[1:]+tr,smb2(0)); near('smb-admin--ordinary-share')
+p='\\\\10.20.0.80\\ADMINISTRATIVO'.encode('utf-16le'); tr=b'\xfeSMB@\0\0\0\0\0\0\0\3\0\x01\0'+b'\0'*48+b'\x09\0\0\0'+struct.pack('<HH',72,len(p))+p; srv(1,445,b'\0'+struct.pack('>I',len(tr))[1:]+tr,smb2(0)); near('smb-admin--ordinary-share')
 web(1,b'GET /upd/setup.exe HTTP/1.1\r\nHost: files.example.net\r\n\r\n',b'HTTP/1.1 404 Not Found\r\nContent-Type: text/html\r\n\r\n<html>MZ</html>'); near('exe-http--not-found'); web(1,b'GET /s?q=union+station+select+hotel HTTP/1.1\r\nHost: travel.example.com\r\n\r\n',b'HTTP/1.1 200 OK\r\n\r\n'); near('web-attack--search-for-a-hotel')
 srv(1,8332,b'{"id":1,"method":"system.listMethods","params":[]}\n',b'{"id":1,"result":[]}\n'); near('miner--other-json-rpc')
 web(1,b'POST /search HTTP/1.1\r\nHost: a.example.com\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: 25\r\n\r\nq=how+to+reset+a+password',b'HTTP/1.1 200 OK\r\n\r\n'); near('clear-form--word-in-a-search')
@@ -385,7 +389,8 @@ udp(1,C,E2,50126,443,QI); udp(1.02,E2,C,443,50126,RT); udp(1.03,C,E2,50126,443,Q
 # Kafka
 ks=lambda s:P2(len(s))+s.encode(); km=lambda b:P4(len(b))+b
 kq=lambda key,ver,cor,b=b'':km(P2(key)+P2(ver)+P4(cor)+ks('app')+b); kr=lambda cor,b:km(P4(cor)+b)
-def kafka(key,ver,b,n=1): conv(1,9092,[x for k in range(n) for x in((0,kq(key,ver,k+1)),(1,kr(k+1,b)))])
+KQ={36:P4(8)+b'\0app\0pw1',0:b'\xff\xff'+P2(1)+P4(30000)+P4(1)+ks('orders')+P4(1)+P4(0)+P4(69)+b'\0'*8+P4(57)+P4(0)+b'\2'+b'\0'*4+b'\0'*2+b'\0'*4+b'\0'*16+b'\xff'*14+P4(1)+b'\x0e\0\0\0\1\2x\0'}
+def kafka(key,ver,b,n=1): conv(1,9092,[x for k in range(n) for x in((0,kq(key,ver,k+1,KQ[key])),(1,kr(k+1,b)))])
 prod=lambda err,thr:P4(1)+ks('orders')+P4(1)+P4(0)+P2(err)+b'\0'*8+b'\xff'*8+P4(thr)
 kafka(36,0,P2(58)+ks('Authentication failed')+P4(0)); case('kafka-auth'); kafka(0,3,prod(6,0)); case('kafka-broker'); kafka(0,3,prod(0,2500),3); case('kafka-throttle'); kafka(0,3,prod(10,0)); case('kafka-err')
 conv(1,9092,[(0,kq(18,3,1)),(1,kr(1,P2(35)+P4(0))),(0,kq(18,0,2)),(1,kr(2,P2(0)+P4(1)+P2(0)+P2(0)+P2(9))),(0,kq(0,3,3)),(1,kr(3,prod(0,0)))]); near('kafka-auth+kafka-broker+kafka-throttle+kafka-err--versions-agreed')
@@ -469,7 +474,7 @@ K=[(1,'krb')]; SP=['MSSQLSvc/db%d.example.local'%k for k in range(7)]
 [kdc(1+k*.2,'ana',s,23) for k,s in enumerate(SP)]; case('krb-roast',snap=900); [kdc(1+k*.2,'ana',s,18) for k,s in enumerate(SP)]; [kdc(4+k*.2,'ana',s,23) for k,s in enumerate(SP[:3])]; near('krb-roast--aes-and-three-old-ones',snap=900)
 kdc(1,'svc-old',pa=False,et=23); case('krb-asrep',snap=900); kdc(1,'ana',pa=False,err=25); kdc(1.1,'ana'); near('krb-asrep--proof-asked-and-given',snap=900)
 [kdc(1+k*.5,'user%02d'%k,err=24) for k in range(12)]; case('krb-spray',snap=900); [kdc(1+k*.5,'ana',err=24) for k in range(9)]; near('krb-spray--one-person-insisting',snap=900)
-def nt3(user,l): u=user.encode('utf-16le'); m=b'NTLMSSP\0\3\0\0\0'+struct.pack('<HHI',24,24,88+len(u))+struct.pack('<HHI',l,l,112+len(u))+struct.pack('<HHI',0,0,88)+struct.pack('<HHI',len(u),len(u),88)+struct.pack('<HHI',0,0,88)+struct.pack('<HHI',0,0,88)+b'\1\2\x88\xa2'+b'\0'*24+u+b'\x5a'*24+b'\x5a'*l; b=b'\xfeSMB@\0\0\0\0\0\0\0\1\0\x01\0'+b'\0'*44+b'\x19\0\0\1'+b'\0'*8+struct.pack('<HH',88,len(m))+b'\0'*8+m; return b'\0'+P4(len(b))[1:]+b
+def nt3(user,l): u=user.encode('utf-16le'); m=b'NTLMSSP\0\3\0\0\0'+struct.pack('<HHI',24,24,88+len(u))+struct.pack('<HHI',l,l,112+len(u))+struct.pack('<HHI',0,0,88)+struct.pack('<HHI',len(u),len(u),88)+struct.pack('<HHI',0,0,88)+struct.pack('<HHI',0,0,88)+b'\1\2\x88\xa2'+b'\0'*24+u+b'\x5a'*24+b'\x5a'*l; b=b'\xfeSMB@\0\0\0\0\0\0\0\1\0\x01\0'+b'\0'*48+b'\x19\0\0\1'+b'\0'*8+struct.pack('<HH',88,len(m))+b'\0'*8+m; return b'\0'+P4(len(b))[1:]+b
 [conv(1+k*.5,445,[(0,nt3('user%d'%k,150)),(1,smb2(0xc000006d))]) for k in range(7)]; case('ntlm-spray',snap=900); [conv(1+k*.5,445,[(0,nt3('ana',150)),(1,smb2(0xc000006d))]) for k in range(4)]; near('ntlm-spray+ntlm-v1--four-tries-of-one-user',snap=900)
 conv(1,445,[(0,nt3('ana',24)),(1,smb2(0))]); case('ntlm-v1',snap=900)
 # DNS answers
@@ -503,7 +508,7 @@ def day(sites=True):
     for k in range(3): files(600+k*2*H,BK,30*10**6,sign='svc-backup'); talk(900+k*2*H,BK,'backup.example.net','203.0.113.113',28*10**6,20000)
     rdp(1+H//2,PC[3],ERP); rdp(900+H//2,'10.20.0.12',ERP) # works on this server every day
     for k in range(7): rdp(5000+k*60,OPS,'10.20.0.%d'%(20+k)) # support team
-    p='\\\\10.20.0.20\\C$'.encode('utf-16le'); f=Tcp(5100,OPS,'10.20.0.20',445,.002).open(); f.send(0,nt3('user1',150)); f.t+=.01; f.send(1,smb2(0)); f.t+=.01; q=b'\xfeSMB@\0\0\0\0\0\0\0\3\0\x01\0'+b'\0'*44+b'\x09\0\0\0'+struct.pack('<HH',72,len(p))+p; f.send(0,b'\0'+struct.pack('>I',len(q))[1:]+q); f.t+=.01; f.send(1,smb2(0)); f.t+=.01; f.close()
+    p='\\\\10.20.0.20\\C$'.encode('utf-16le'); f=Tcp(5100,OPS,'10.20.0.20',445,.002).open(); f.send(0,nt3('user1',150)); f.t+=.01; f.send(1,smb2(0)); f.t+=.01; q=b'\xfeSMB@\0\0\0\0\0\0\0\3\0\x01\0'+b'\0'*48+b'\x09\0\0\0'+struct.pack('<HH',72,len(p))+p; f.send(0,b'\0'+struct.pack('>I',len(q))[1:]+q); f.t+=.01; f.send(1,smb2(0)); f.t+=.01; f.close()
     for k in range(60): talk(30+k*300,PC[8],'agent.example.org','198.51.100.138',300,300) # monitoring agent, every five minutes
     talk(5*H,PC[4],'share.example.net','203.0.113.104',18*10**6,30000) # a person sends a video to a customer
 def calls():

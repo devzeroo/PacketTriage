@@ -19,7 +19,7 @@ jobs:
       - name: Plant the faults and the near misses
         run: python3 tests/plant.py
       - name: Test
-        run: node tests/run.js && node tests/intel.js && node tests/readers.js && node tests/map.js
+        run: node tests/run.js && node tools/library.js --check && node tests/intel.js && node tests/readers.js && node tests/map.js
       - name: Cut, reordered and damaged captures
         run: node tests/streams.js && node tests/fuzz.js 5000 && node tests/boss.js && node tests/quic.js && node tests/files.js
       - name: Real captures from public test suites

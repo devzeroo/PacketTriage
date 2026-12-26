@@ -58,9 +58,20 @@ Suppose you want `dns-foo`.
 
 4. **`tests/plant.py`** or **`tests/plant_net.py`**: build a small capture with the fault and finish with `case('dns-foo')`. Then build the closest healthy situation you can think of and finish with `near('dns-foo--why-it-is-healthy')`.
 
+5. **`library/detections.txt`**: the entry in the [library](library/README.md), with the next free number of its type. A code never changes and is never used again: a signature that leaves the app keeps its entry, with `retired: reason`.
+
+   ```
+   PT-DNS-019 dns-foo
+   how: How it decides, with the limits that are in the code.
+   also: What innocent thing can look the same. Optional.
+   when: How long to capture, and what to do meanwhile. Optional.
+   ```
+
+   Then `node tools/library.js --samples` takes the samples from the planted captures (it needs `tshark`) and writes the pages. If you only changed a text, `node tools/library.js` is enough.
+
 Lists that complete the picture, in `src/analyze.js`: `ABSENT`, if the signature rests on something missing, and `AGREE`, if another signature on the same host supports it. In `src/intel.js`: `ATTACKS`, if the behavior resembles a MITRE ATT&CK technique, and `STEPS` or `LINKS`, if the fault can cause another one.
 
-Run the tests. They fail if the signature does not fire, if it fires on the near miss, if a language is missing, or if the clean capture starts to raise alarms.
+Run the tests. They fail if the signature does not fire, if it fires on the near miss, if a language is missing, if the library is out of date, or if the clean capture starts to raise alarms.
 
 ## What makes a good signature
 

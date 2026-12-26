@@ -188,29 +188,29 @@ The [releases](https://github.com/devzeroo/PacketTriage/releases) also bring thi
 
 ## What it finds
 
-313 signatures in 19 groups. A few from each:
+313 signatures in 19 groups. The **[library of detections](library/README.md)** has all of them, each with a permanent code, how it works, a sample to download and what to expect. A few from each group:
 
 | Group | | Examples |
 |---|---:|---|
-| **TCP connection** | 17 | Port does not answer, connection refused, session dies after being idle, RST not sent by the server, a reset that says why, a server behind DSR that answers with its own address |
-| **TCP performance** | 9 | Packet loss, receiver is full, high or unstable latency |
-| **Packet size (MTU)** | 5 | Packet larger than the path allows, MTU black hole |
-| **Web and API** | 25 | HTTP 4xx and 5xx, slow replies, redirect loops, CORS, WebSocket, proxy, page of a firewall in place of the answer, HTTP/2 and QUIC |
-| **Databases** | 8 | Login refused, out of connections, deadlock, lock timeout, read-only (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Redis) |
-| **Identity and login** | 14 | A server that does not find the domain controller, LDAP, Kerberos clock and SPN, RADIUS, TACACS+, 802.1X, RDP negotiation, SSH that does not agree on the algorithms |
-| **Files and storage** | 12 | SMB, NFS and its mount, iSCSI, FTP, TFTP |
-| **Mail and messaging** | 9 | SMTP, IMAP, AMQP, MQTT, Kafka |
-| **Voice** | 4 | SIP errors, lost voice packets, one-way audio |
-| **TLS and certificates** | 14 | Expired or rejected certificate, name that does not match, mutual TLS, old versions, weak ciphers, a firewall that opens the traffic |
-| **DNS** | 18 | Silent or slow server, SERVFAIL, servers that disagree, broken alias, DNSSEC, EDNS, server that asks itself, IPv6 queries ignored |
-| **Routing and IP** | 37 | Routing loop, blocked by ICMP, OSPF, IS-IS, EIGRP, BGP, HSRP and VRRP that do not agree, BFD down, routes that come and go |
-| **Local network** | 17 | Duplicate IP, IPv6 neighbors and routers, broadcast storm, switching loop, spanning tree, LACP, native VLAN, duplex, gateway changes |
-| **DHCP, time and SNMP** | 15 | No DHCP offer, more than one DHCP server, clocks that do not match, SNMP refused, multicast without IGMP, errors sent by syslog, firewall cluster, system that cannot update itself |
-| **Cloud and containers** | 7 | Kubernetes DNS, pod without an answer, gRPC errors, VXLAN and Geneve |
-| **VPN** | 4 | IKE without an answer or refused, IPsec in one direction |
-| **Industrial networks** | 13 | Modbus, DNP3, S7, BACnet, EtherNet/IP, IEC 104, OPC UA and PROFINET errors, commands to equipment, exposure to the Internet |
-| **Security and forensics** | 79 | Scans, brute force, a login accepted after many refusals, a web attack that worked, reverse shell, NTLM relay, registry copied remotely, SSH server key that changed, Kerberoasting, copy of the directory (DCSync), remote services and tasks, password spraying, beaconing, DNS and ICMP tunnels, SMB to the Internet, files that are not what they say, ransomware on a share, large uploads, services open without a login, passwords in the clear |
-| **Capture quality** | 6 | One-way capture, duplicate or lost packets, truncated file |
+| **[TCP connection](library/TCP.md)** | 17 | Port does not answer, connection refused, session dies after being idle, RST not sent by the server, a reset that says why, a server behind DSR that answers with its own address |
+| **[TCP performance](library/PRF.md)** | 9 | Packet loss, receiver is full, high or unstable latency |
+| **[Packet size (MTU)](library/MTU.md)** | 5 | Packet larger than the path allows, MTU black hole |
+| **[Web and API](library/WEB.md)** | 25 | HTTP 4xx and 5xx, slow replies, redirect loops, CORS, WebSocket, proxy, page of a firewall in place of the answer, HTTP/2 and QUIC |
+| **[Databases](library/DBS.md)** | 8 | Login refused, out of connections, deadlock, lock timeout, read-only (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Redis) |
+| **[Identity and login](library/IDN.md)** | 14 | A server that does not find the domain controller, LDAP, Kerberos clock and SPN, RADIUS, TACACS+, 802.1X, RDP negotiation, SSH that does not agree on the algorithms |
+| **[Files and storage](library/FIL.md)** | 12 | SMB, NFS and its mount, iSCSI, FTP, TFTP |
+| **[Mail and messaging](library/MSG.md)** | 9 | SMTP, IMAP, AMQP, MQTT, Kafka |
+| **[Voice](library/VOC.md)** | 4 | SIP errors, lost voice packets, one-way audio |
+| **[TLS and certificates](library/TLS.md)** | 14 | Expired or rejected certificate, name that does not match, mutual TLS, old versions, weak ciphers, a firewall that opens the traffic |
+| **[DNS](library/DNS.md)** | 18 | Silent or slow server, SERVFAIL, servers that disagree, broken alias, DNSSEC, EDNS, server that asks itself, IPv6 queries ignored |
+| **[Routing and IP](library/RTG.md)** | 37 | Routing loop, blocked by ICMP, OSPF, IS-IS, EIGRP, BGP, HSRP and VRRP that do not agree, BFD down, routes that come and go |
+| **[Local network](library/LAN.md)** | 17 | Duplicate IP, IPv6 neighbors and routers, broadcast storm, switching loop, spanning tree, LACP, native VLAN, duplex, gateway changes |
+| **[DHCP, time and SNMP](library/SVC.md)** | 15 | No DHCP offer, more than one DHCP server, clocks that do not match, SNMP refused, multicast without IGMP, errors sent by syslog, firewall cluster, system that cannot update itself |
+| **[Cloud and containers](library/CLD.md)** | 7 | Kubernetes DNS, pod without an answer, gRPC errors, VXLAN and Geneve |
+| **[VPN](library/VPN.md)** | 4 | IKE without an answer or refused, IPsec in one direction |
+| **[Industrial networks](library/OTN.md)** | 13 | Modbus, DNP3, S7, BACnet, EtherNet/IP, IEC 104, OPC UA and PROFINET errors, commands to equipment, exposure to the Internet |
+| **[Security and forensics](library/SEC.md)** | 79 | Scans, brute force, a login accepted after many refusals, a web attack that worked, reverse shell, NTLM relay, registry copied remotely, SSH server key that changed, Kerberoasting, copy of the directory (DCSync), remote services and tasks, password spraying, beaconing, DNS and ICMP tunnels, SMB to the Internet, files that are not what they say, ransomware on a share, large uploads, services open without a login, passwords in the clear |
+| **[Capture quality](library/CAP.md)** | 6 | One-way capture, duplicate or lost packets, truncated file |
 
 **On a Windows or Linux server**, these are good places to start:
 
@@ -429,6 +429,7 @@ The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so
 | `src/app.js`, `src/views.js`, `src/tools.js`, `src/graph-view.js`, `src/graph-iso.js`, `src/geo-view.js`, `src/pane.js`, `src/vt.js`, `src/ai.js`, `src/files-view.js`, `src/page.html`, `src/skin.css` | The page |
 | `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.js`, `src/ui-map.js`, `src/ui-vt.js`, `src/ui-ai.js`, `src/ui-files.js` | The texts of the page |
 | `examples/` | The four example captures and the scripts that generate them |
+| `library/`, `tools/library.js` | The [library of detections](library/README.md): codes, how each one works, samples and what to expect, and the script that writes its pages |
 | `tests/` | Planted faults, near misses, damaged files, real captures and the runners |
 
 ## Example captures
@@ -451,6 +452,7 @@ They open in Wireshark too. All of them are invented and use private and documen
 pip install scapy cryptography
 python3 tests/plant.py     # generates the faults and the near misses
 node tests/run.js          # every signature fires on its fault and stays quiet on the near misses
+node tools/library.js --check   # the library of detections agrees with the app and its samples
 node tests/intel.js        # assets, performance, root cause, hunting and indicators
 node tests/readers.js      # packets, export, anonymizer, validation, two points, rules and logs
 node tests/map.js          # investigation graph, GeoIP databases and the sums of the map
@@ -490,12 +492,13 @@ Pull requests need the [Contributor License Agreement](CLA.md): you keep the own
 
 ### Add a signature
 
-Four small edits, explained step by step in [CONTRIBUTING.md](CONTRIBUTING.md):
+Five small edits, explained step by step in [CONTRIBUTING.md](CONTRIBUTING.md):
 
 1. One line in `src/sigs.js`.
 2. One detector in `src/analyze.js` or `src/finds.js`.
 3. One line in each catalog: `en.txt`, `pt.txt` and `es.txt`.
 4. One planted capture in `tests/plant.py` or `tests/plant_net.py`.
+5. One entry in `library/detections.txt`, with its permanent code, and `node tools/library.js --samples`.
 
 ### Add or fix a translation
 
