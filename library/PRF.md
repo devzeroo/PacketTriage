@@ -2,7 +2,7 @@
 
 # PRF · TCP performance
 
-Connections that work, but slowly: loss, delay and full receivers. 9 detections. [Back to the library](README.md)
+Connections that work, but slowly: loss, delay and full receivers. 10 detections. [Back to the library](README.md)
 
 | Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
@@ -15,6 +15,7 @@ Connections that work, but slowly: loss, delay and full receivers. 9 detections.
 | [PT-PRF-007](#pt-prf-007) | Transfer without window scaling | Over 1 MB with high RTT and no Window Scale | Note | Certain |
 | [PT-PRF-008](#pt-prf-008) | High latency | Handshake RTT above 200 ms | Attention | Certain |
 | [PT-PRF-009](#pt-prf-009) | Unstable latency | Worst RTT over 5 times the typical one | Attention | Certain |
+| [PT-PRF-010](#pt-prf-010) | Receive window that shrinks | A receiver takes back, three times or more, room that it had already offered | Note | Likely |
 
 ---
 
@@ -26,7 +27,7 @@ Connections that work, but slowly: loss, delay and full receivers. 9 detections.
 
 **Looks for.** More than 1% of segments retransmitted in a conversation.
 
-**How it works.** At least 3 retransmitted segments, and more than 1% of the data segments of the conversation. Copies made by the capture, segments that only arrived late and resends that were not needed do not count. The level is Broken above 3% and Attention below.
+**How it works.** At least 3 retransmitted segments, and more than 1% of the data segments of the conversation. Copies made by the capture, segments that only arrived late and resends that were not needed do not count. The level is Broken above 3% and Attention below. It also tells how many times the sender had to stop until its timer ran out: 200 ms or more without sending, with no sign of a missing piece from the other side.
 
 **Sampling.** Download [PT-PRF-001.pcap.gz](samples/PT-PRF-001.pcap.gz?raw=true) (398 packets, 34 kB) and open it in PacketTriage or Wireshark. To make your own: on the client and, if you can, on the server at the same time. Comparing the two files shows where the packets stop. Start before the connection opens, repeat what fails, and wait a few seconds before you stop.
 
@@ -422,3 +423,51 @@ ip.addr == 10.20.0.80 && tcp.port == 9096
 **What to do**
 
 1. Compare the peak times with link usage
+
+---
+
+<a id="pt-prf-010"></a>
+
+### PT-PRF-010 · Receive window that shrinks
+
+`tcp-win-shrink` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: TCP with data
+
+**Looks for.** A receiver takes back, three times or more, room that it had already offered.
+
+**How it works.** The room that a receiver offers ends at its confirmation plus its window. That end may stand still, and must not come back. Three or more times it came back by more than one segment, and the next packet of the same side agreed. Packets out of order do not count. It needs the start of the connection, where the scale of the window is agreed.
+
+**Sampling.** Download [PT-PRF-010.pcap.gz](samples/PT-PRF-010.pcap.gz?raw=true) (62 packets, 5.2 kB) and open it in PacketTriage or Wireshark. To make your own: on the server, or on a mirror port (SPAN) next to it. Capture from before the connection opens, on the side of the receiver if possible.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and tcp port PORT'
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **192.168.10.21 takes back room it had offered for data** It happened 4 times, by up to 71.3 kB. The sender may already have sent data for that room, and then it is dropped and sent again.
+
+In Wireshark, this filter shows 14 packets. The first 6:
+
+```text
+tcp.window_size && ip.src == 192.168.10.21 && tcp.port == 8088
+
+ 1  0.000  192.168.10.21:49373  >  10.20.0.80:8088  SYN
+ 3  0.013  192.168.10.21:49373  >  10.20.0.80:8088  ACK
+ 5  0.024  192.168.10.21:49373  >  10.20.0.80:8088  ACK
+ 7  0.084  192.168.10.21:49373  >  10.20.0.80:8088  ACK
+ 9  0.144  192.168.10.21:49373  >  10.20.0.80:8088  ACK
+11  0.204  192.168.10.21:49373  >  10.20.0.80:8088  ACK
+```
+
+- **It can also be:** A Linux host with the option that lets the window shrink turned on, or a proxy that answers for the server.
+- The tests also have a healthy look-alike, on which it must stay quiet.
+
+**Usual causes**
+
+- 192.168.10.21 is short of memory for the connections
+- A firewall, proxy or load balancer on the way rewrites the window
+
+**What to do**
+
+1. Check the memory and the limits of TCP buffers on 192.168.10.21
+2. Capture on 192.168.10.21 and compare the window with this capture, to see if something on the way changes it

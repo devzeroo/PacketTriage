@@ -16,6 +16,7 @@ tcp-loss 3 perf crit tcp 3 loss
 tcp-stuck 3 perf crit tcp 3 loss
 tcp-ooo 3 perf warn tcp 3 loss
 tcp-spur 3 perf info tcp 3 loss
+tcp-win-shrink 4 perf info tcpdata 2 zerow
 tcp-zero 4 perf warn tcp 3 zerow
 tcp-dack 5 perf info tcp 2 delay
 tcp-nows 4 perf info tcp 3 delay
@@ -312,11 +313,14 @@ tcp-conflict 6 sec warn tcpdata 3 malw
 clear-token 6 sec warn http 3 plain
 name-conflict-local 6 sec warn udp 2 malw
 cert-out 6 sec warn cert 1 malw
+smb-mass-write 6 sec warn smb 1 malw
 cap-oneway 7 cap info tcp 2 capt
 cap-dup 7 cap info any 3 capt
 cap-lost 7 cap info tcp 3 capt
 cap-cut 7 cap info any 3 capt
 cap-snap 7 cap info any 3 capt
 cap-time-back 7 cap info any 3 capt
-cap-ng-meta 7 cap info any 3 capt`.split('\n').map(l=>{const x=l.split(' ');return {id:x[0],step:+x[1],cat:x[2],sev:x[3],need:x[4],conf:+x[5],grp:x[6]}});
+cap-ng-meta 7 cap info any 3 capt
+cap-clock-jump 7 cap warn any 2 capt
+cap-tcp-offload 7 cap info tcpdata 2 capt`.split('\n').map(l=>{const x=l.split(' ');return {id:x[0],step:+x[1],cat:x[2],sev:x[3],need:x[4],conf:+x[5],grp:x[6]}});
   const SIG=Object.fromEntries(SIGS.map(s=>[s.id,s]));

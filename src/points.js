@@ -37,7 +37,11 @@
     for(const o of conv) for(const d of [0,1]) (o.w[d]>0?F:G).push(...o.dir[d].dl); // F: from A to B. G: from B to A
     // 4. clocks: the fastest packet of each way took about the same time
     const fa=F.length?min(F):null, ga=G.length?-G.reduce((m,v)=>v>m?v:m,-Infinity):null, two=fa!=null&&ga!=null, off=two?(fa-ga)/2:fa!=null?fa:-ga, base=two?Math.max(0,(fa+ga)/2):null;
-    // drift: the difference between the clocks at the end, against the start
+    // drift: one clock that runs faster than the other pulls the two ways apart by the same amount, in opposite directions. A queue or another path changes only one way, or both to the same side
+    const drift=(()=>{ if(!two) return null; const S=[[],[]]; for(const o of conv) for(const d of [0,1]) for(const [p,q] of o.dir[d].hit) S[o.w[d]>0?0:1].push([p.t,T(rb,q)-T(ra,p)]);
+      const line=L=>{ if(L.length<30) return null; L.sort((x,y)=>x[0]-y[0]); const a=L[0][0], span=L[L.length-1][0]-a; if(span<60) return null; const n=Math.min(12,Math.floor(L.length/8)), B=Array.from({length:n},()=>[]); for(const v of L) B[Math.min(n-1,Math.floor((v[0]-a)/span*n))].push(v);
+        const m=B.filter(b=>b.length>=3).map(b=>[md(b.map(v=>v[0])),md(b.map(v=>v[1]))]); if(m.length<3) return null; const s=[], part=[[],[]]; for(let i=0;i<m.length;i++) for(let j=i+1;j<m.length;j++){ const v=(m[j][1]-m[i][1])/(m[j][0]-m[i][0]); s.push(v); if(j<=m.length>>1) part[0].push(v); if(i>=(m.length-1)>>1) part[1].push(v); } return {s:md(s),h:part.map(p=>p.length?md(p):NaN),n:L.length,span}; };
+      const f=line(S[0]), g=line(S[1]); if(!f||!g) return null; const v=(f.s+g.s)/2, err=Math.abs(f.s-g.s)/2; if(Math.abs(v)<1e-4||err>Math.abs(v)*.3||[...f.h,...g.h].some(h=>!(Math.abs(h-v)<=Math.abs(v)*.5))) return null; return {ppm:Math.round(v*1e6),err:Math.max(1,Math.round(err*1e6)),n:f.n+g.n,span:Math.min(f.span,g.span)}; })();
     // 5. loss, only inside the time when both points were capturing
     const ea=[ra.cap.t0,ra.cap.t0+ra.stats.dur], eb=[rb.cap.t0-off,rb.cap.t0+rb.stats.dur-off], pad=Math.max(.05,(base||0)*2), t0=Math.max(ea[0],eb[0])+(eb[0]>ea[0]+.001?pad:0), t1=Math.min(ea[1],eb[1])-(eb[1]<ea[1]-.001?pad:0), inT=t=>t>=t0-1e-6&&t<=t1+1e-6;
     const tot={ab:{n:0,lost:0,odd:0,d:[]},ba:{n:0,lost:0,odd:0,d:[]}}, rows=[];
@@ -57,5 +61,5 @@
     // where the time goes, for the connections that open inside both captures: before A, between the points, after B
     const seg=[]; for(const o of conv){ if(o.a.rttS===undefined||o.b.rttS===undefined) continue; const f=o.w[0]>0; const near=f?o.a:o.b, far=f?o.b:o.a; seg.push([near.rttC??null,Math.max(0,near.rttS-far.rttS),far.rttS]); } const sg=i=>{ const a=seg.map(s=>s[i]).filter(v=>v!=null); return a.length?md(a):null; };
     rows.sort((x,y)=>y.lost[0]+y.lost[1]-x.lost[0]-x.lost[1]||((y.d[0]||y.d[1]||{}).p95||0)-((x.d[0]||x.d[1]||{}).p95||0));
-    return {ok:true,byTtl,off,two,base,win:[t0-ra.cap.t0,t1-ra.cap.t0],ab:st(tot.ab),ba:st(tot.ba),rows,ch:[...CH.values()].sort((x,y)=>y.n-x.n),onlyA:oa.map(x=>x.c.id),onlyB:ob.map(x=>x.c.id),convs:[conv.length,A.length,B.length],nat:conv.filter(o=>o.nat).length,seg:seg.length?{n:seg.length,near:sg(0),mid:sg(1),far:sg(2)}:null,fwd:known.length?known.reduce((s,o)=>s+o.w[0],0)>=0:conv[0].w[0]>0};
+    return {ok:true,byTtl,drift,off,two,base,win:[t0-ra.cap.t0,t1-ra.cap.t0],ab:st(tot.ab),ba:st(tot.ba),rows,ch:[...CH.values()].sort((x,y)=>y.n-x.n),onlyA:oa.map(x=>x.c.id),onlyB:ob.map(x=>x.c.id),convs:[conv.length,A.length,B.length],nat:conv.filter(o=>o.nat).length,seg:seg.length?{n:seg.length,near:sg(0),mid:sg(1),far:sg(2)}:null,fwd:known.length?known.reduce((s,o)=>s+o.w[0],0)>=0:conv[0].w[0]>0};
   }

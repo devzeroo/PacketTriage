@@ -43,6 +43,7 @@ T1053.005|Scheduled Task/Job: Scheduled Task|execution,persistence,privilege-esc
 T1078.001|Valid Accounts: Default Accounts|initial-access,evasion,persistence,privilege-escalation
 T1187|Forced Authentication|credential-access
 T1210|Exploitation of Remote Services|lateral-movement
+T1485|Data Destruction|impact
 T1486|Data Encrypted for Impact|impact
 T1498.002|Network Denial of Service: Reflection Amplification|impact
 T1543.003|Create or Modify System Process: Windows Service|persistence,privilege-escalation
@@ -58,7 +59,7 @@ T1059|Command and Scripting Interpreter|execution
 T1098.007|Account Manipulation: Additional Local or Domain Groups|persistence,privilege-escalation
 T1136|Create Account|persistence
 T1505.003|Server Software Component: Web Shell|persistence`.split('\n').map(l=>{ const [id,name,t]=l.split('|'); return [id,{id,name,tactics:t.split(',')}]; }));
-  const ATTACKS=Object.fromEntries('web-hit T1190 T1505.003|rev-shell T1059 T1095|login-won T1110 T1078|ntlm-relay T1557.001|reg-save T1003.002|acct-new T1136 T1098.007|ssh-hostkey T1557|desk-open T1021.005|arp-dup T1557.002|nd-dup T1557|ra-multi T1557|route-redir T1557|dhcp-rogue T1557.003|dns-poison T1557|arp-scan T1018|scan-port T1046|scan-host T1046|scan-flag T1046|syn-flood T1498.001|brute T1110|krb-spray T1110.003|ntlm-spray T1110.003|krb-roast T1558.003|krb-asrep T1558.004|llmnr T1557.001|wpad T1557.001|beacon T1071|dns-tun T1071.004 T1572|dns-dga T1568.002|icmp-tun T1095 T1572|exfil T1041 T1048|lateral T1021|smb-admin T1021.002|exe-http T1105|far-calls T1071|cert-out T1573 T1071|acct-odd T1078|admin-new T1021|stage-out T1039 T1567|web-attack T1190|miner T1496.001|ssh-odd T1571|clear-token T1040|name-conflict-local T1557.001|clear-auth T1040|clear-form T1040|clear-ldap T1040|clear-proto T1040|snmp-clear T1040|snmp-weak T1602.001|ot-write T1692.001|ot-public T0883|ad-dcsync T1003.006|wmi-exec T1047|win-svc T1543.003 T1569.002|win-task T1053.005|win-coerce T1187|zerologon T1210|winrm-ps T1021.006|adcs-web T1649|smb-ransom T1486|smb-guest T1078.001|smb-nosign T1557.001|smb-out T1105 T1187|web-scan T1595.003|web-brute T1110|web-leak T1552.001|clear-mail T1040|route-clear T1040|dns-amp T1498.002|dns-axfr T1590.002|ot-stop T0858 T0816|svc-open T1190|odd-up T1041 T1571|raw-ip T1105|agent-odd T1105|odd-file T1105|dns-doh T1071.004|vlan-hop T1599'.split('|').map(l=>{ const a=l.split(' '); return [a[0],a.slice(1).map(t=>TECH[t])]; }));
+  const ATTACKS=Object.fromEntries('web-hit T1190 T1505.003|rev-shell T1059 T1095|login-won T1110 T1078|ntlm-relay T1557.001|reg-save T1003.002|acct-new T1136 T1098.007|ssh-hostkey T1557|desk-open T1021.005|arp-dup T1557.002|nd-dup T1557|ra-multi T1557|route-redir T1557|dhcp-rogue T1557.003|dns-poison T1557|arp-scan T1018|scan-port T1046|scan-host T1046|scan-flag T1046|syn-flood T1498.001|brute T1110|krb-spray T1110.003|ntlm-spray T1110.003|krb-roast T1558.003|krb-asrep T1558.004|llmnr T1557.001|wpad T1557.001|beacon T1071|dns-tun T1071.004 T1572|dns-dga T1568.002|icmp-tun T1095 T1572|exfil T1041 T1048|lateral T1021|smb-admin T1021.002|exe-http T1105|far-calls T1071|cert-out T1573 T1071|acct-odd T1078|admin-new T1021|stage-out T1039 T1567|web-attack T1190|miner T1496.001|ssh-odd T1571|clear-token T1040|name-conflict-local T1557.001|clear-auth T1040|clear-form T1040|clear-ldap T1040|clear-proto T1040|snmp-clear T1040|snmp-weak T1602.001|ot-write T1692.001|ot-public T0883|ad-dcsync T1003.006|wmi-exec T1047|win-svc T1543.003 T1569.002|win-task T1053.005|win-coerce T1187|zerologon T1210|winrm-ps T1021.006|adcs-web T1649|smb-ransom T1486|smb-mass-write T1485|smb-guest T1078.001|smb-nosign T1557.001|smb-out T1105 T1187|web-scan T1595.003|web-brute T1110|web-leak T1552.001|clear-mail T1040|route-clear T1040|dns-amp T1498.002|dns-axfr T1590.002|ot-stop T0858 T0816|svc-open T1190|odd-up T1041 T1571|raw-ip T1105|agent-odd T1105|odd-file T1105|dns-doh T1071.004|vlan-hop T1599'.split('|').map(l=>{ const a=l.split(' '); return [a[0],a.slice(1).map(t=>TECH[t])]; }));
   const attack=sig=>ATTACKS[sig]||[];
 
   const isPriv=ip=>/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|127\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip)||/^f[cde]/i.test(ip)||ip==='::1';
@@ -141,10 +142,28 @@ T1505.003|Server Software Component: Web Shell|persistence`.split('\n').map(l=>{
   }
 
   /* ---------- performance ---------- */
+  /* Does the delay grow when the network is busy? The time between each piece of data and its confirmation, for the same two machines, in the
+     quiet seconds against the busy ones. The confirmation comes from the system and not from the program, so a slow server does not count. */
+  class Queue{
+    constructor(dur){ this.step=Math.max(1,dur/3600); this.B=new Float64Array(Math.min(3601,Math.ceil(dur/this.step)+1)); this.open=new Map(); this.M=new Map(); }
+    at(t){ return Math.min(this.B.length-1,Math.max(0,Math.floor(t/this.step))); }
+    see(p){
+      this.B[this.at(p.t)]+=p.len; if(p.proto!=='TCP'||p.c===undefined||p.fl&7) return; const k=p.c*2+(p.dir||0);
+      if(p.pl>0){ const o=this.open.get(k); if(p.ev) this.open.delete(k); else if(!o) this.open.set(k,[(p.seq+p.pl)>>>0,p.t]); } // one piece at a time in each direction, and never one that was sent again
+      const o=this.open.get(k^1); if(!o||!(p.fl&16)||((p.ack-o[0])|0)<0) return; this.open.delete(k^1); if(p.ev&&p.ev!=='slow') return;
+      const g=p.src+'|'+p.dst; let l=this.M.get(g); if(!l){ if(this.M.size>=5000) return; this.M.set(g,l=[]); } if(l.length<20000) l.push(p.t,p.t-o[1]);
+    }
+    end(){
+      const s=[...this.B].filter(v=>v>0).sort((a,b)=>a-b), top=s.length?s[Math.floor((s.length-1)*.98)]:0, out=[]; if(s.length<10||top<5e4*this.step) return out;
+      for(const [g,l] of this.M){ if(l.length<80) continue; const q=[], b=[], sq=new Set(), sb=new Set(); for(let i=0;i<l.length;i+=2){ const n=this.at(l[i]), v=this.B[n]; if(v<=top*.15){ q.push(l[i+1]); sq.add(n); } else if(v>=top*.6){ b.push(l[i+1]); sb.add(n); } }
+        if(q.length<20||b.length<20||sq.size<5||sb.size<5) continue; q.sort((x,y)=>x-y); b.sort((x,y)=>x-y); const a=mid(q), z=mid(b); if(z<a*3||z-a<.02||b[b.length>>2]<=q[Math.floor(q.length*.75)]) continue; const [to,from]=g.split('|'); out.push({a:from,b:to,q:a,l:z,nq:q.length,nb:b.length}); }
+      return out.sort((x,y)=>y.nb-x.nb).slice(0,5);
+    }
+  }
   function perf(x){
     const {P,C,stats}=x, dur=Math.max(stats.dur,1e-6), N=60, rtt=[], est=[], ttfb=[], dns=[], G=new Map(), big=[]; let near=0,far=0,both=0,zw=0;
-    const S={step:dur/N,bytes:new Array(N).fill(0),re:new Array(N).fill(0),fail:new Array(N).fill(0),rtt:[],ttfb:[]}, bk=t=>Math.max(0,Math.min(N-1,Math.floor(t/dur*N)||0)), R=Array.from({length:N},()=>[]), W=Array.from({length:N},()=>[]);
-    for(const p of P){ if(p.ev==='cdup') continue; const i=bk(p.t); S.bytes[i]+=p.len; if(p.ev==='retx') S.re[i]++; if(p.dir===1&&p.th!==undefined&&p.proto==='TCP') W[i].push(p.th); }
+    const S={step:dur/N,bytes:new Array(N).fill(0),re:new Array(N).fill(0),fail:new Array(N).fill(0),rtt:[],ttfb:[]}, bk=t=>Math.max(0,Math.min(N-1,Math.floor(t/dur*N)||0)), R=Array.from({length:N},()=>[]), W=Array.from({length:N},()=>[]), Q=new Queue(dur);
+    for(const p of P){ if(p.ev==='cdup') continue; const i=bk(p.t); Q.see(p); S.bytes[i]+=p.len; if(p.ev==='retx') S.re[i]++; if(p.dir===1&&p.th!==undefined&&p.proto==='TCP') W[i].push(p.th); }
     for(const c of C){ if(c.st==='fail') S.fail[bk(c.t0)]++;
       if(c.tx) for(const q of c.tx) if(q.r) dns.push(q.rt);
       if(c.proto!=='TCP'&&c.proto!=='UDP'||c.proto==='UDP'&&!svc(c.port)) continue;
@@ -161,7 +180,7 @@ T1505.003|Server Software Component: Web Shell|persistence`.split('\n').map(l=>{
     for(let i=0;i<N;i++){ S.rtt.push(R[i].length?mid(R[i]):null); S.ttfb.push(W[i].length?dist(W[i]).p95:null); }
     const serv=[...G.values()].map(g=>({k:g.k,port:g.port,proto:g.proto,n:g.n,fail:g.fail,bytes:g.bytes,data:g.data,re:g.re,zw:g.zw,wait:g.wait,cl:g.cl.size,rtt:dist(g.rtt),ttfb:dist(g.ttfb)})).sort((a,b)=>b.wait-a.wait||b.fail-a.fail||b.bytes-a.bytes);
     big.sort((a,b)=>b.bytes-a.bytes);
-    return {dur:stats.dur,bytes:stats.bytes,seg:stats.dataSeg,re:stats.retxSeg,zw,rtt:dist(rtt),est:dist(est),ttfb:dist(ttfb),dns:dist(dns),serv:serv.slice(0,60),big:big.slice(0,30),nbig:big.length,series:S,point:both<3?'unk':near/both>.6?'client':far/both>.6?'server':'mid'};
+    return {dur:stats.dur,bytes:stats.bytes,seg:stats.dataSeg,re:stats.retxSeg,zw,rtt:dist(rtt),est:dist(est),ttfb:dist(ttfb),dns:dist(dns),serv:serv.slice(0,60),big:big.slice(0,30),nbig:big.length,bloat:Q.end(C),series:S,point:both<3?'unk':near/both>.6?'client':far/both>.6?'server':'mid'};
   }
 
   /* ---------- root cause ----------
@@ -206,6 +225,7 @@ http-500 http-503 grpc-down > http-gw : dep
 tcp-loss > app-slow tcp-stuck tcp-ooo tcp-spur rtt-jit http-timeout voip-loss voip-jit : conv host
 rtt-high > app-slow http-noka tcp-nows tcp-dack : conv host
 tcp-zero > app-slow tcp-stuck http-timeout : conv
+tcp-win-shrink > tcp-loss tcp-stuck tcp-zero : conv
 tcp-idle tcp-kadead > db-dead tcp-reset ws-fail app-none tcp-rst-ttl : conv
 tls-exp tls-name tls-self tls-mtls tls-old tls-weak tls-alpn tls-sni > tls-cert tls-hs tls-reset tls-mute : conv host
 quic-none > quic-fail : conv host
@@ -259,10 +279,10 @@ web-scan > web-leak web-brute web-attack exe-http : client
 scan-host scan-port > win-coerce zerologon : client
 zerologon win-coerce > ad-dcsync : client host
 win-coerce > adcs-web : client
-brute krb-spray ntlm-spray lateral smb-admin admin-new > win-svc win-task wmi-exec winrm-ps ad-dcsync smb-ransom : client
+brute krb-spray ntlm-spray lateral smb-admin admin-new > win-svc win-task wmi-exec winrm-ps ad-dcsync smb-ransom smb-mass-write : client
 agent-odd > exe-http odd-file raw-ip : client
-exe-http agent-odd odd-file raw-ip smb-out > beacon far-calls cert-out odd-up exfil clear-mail dns-tun scan-host arp-scan lateral win-svc win-task wmi-exec mail-fan smb-ransom ad-dcsync : client
-win-svc win-task wmi-exec > smb-ransom stage-out exfil ad-dcsync : client
+exe-http agent-odd odd-file raw-ip smb-out > beacon far-calls cert-out odd-up exfil clear-mail dns-tun scan-host arp-scan lateral win-svc win-task wmi-exec mail-fan smb-ransom smb-mass-write ad-dcsync : client
+win-svc win-task wmi-exec > smb-ransom smb-mass-write stage-out exfil ad-dcsync : client
 web-attack web-scan web-brute > web-hit : conv dep
 web-hit > rev-shell beacon cert-out exe-http scan-host scan-port lateral miner exfil raw-ip : client host
 rev-shell > scan-host scan-port arp-scan lateral smb-admin exfil exe-http reg-save acct-new miner stage-out : client
@@ -305,6 +325,14 @@ arp-dup > ssh-hostkey : host`.split('\n');
   }
 
   /* ---------- hunting: outside addresses, regular contact, names and TLS fingerprints ---------- */
+  /* What the content says against what the port says. Only ports with one use, and only content that says its own name. Another port for a known service is a choice, and does not count */
+  const ONEUSE={22:'ssh',25:'smtp',53:'dns',80:'http',88:'kerberos',110:'pop3',123:'ntp',143:'imap',179:'bgp',389:'ldap',443:'tls',445:'smb',1433:'mssql',1521:'oracle',3306:'mysql',3389:'rdp',5432:'postgres',6379:'redis',993:'tls',995:'tls',636:'tls',853:'tls',5986:'tls'}, INTLS=new Set([25,110,143,389,3389,1433,1521,3306,5432,6379]);
+  function odds({C,P}){
+    const M=new Map(); for(const c of C){ const want=c.proto==='TCP'&&ONEUSE[c.port]; if(!want) continue; let got='', at=0;
+      for(const i of c.pk.slice(0,12)){ const p=P.at(i), a=p.app; if(!a||p.dec) continue; if(a.k==='tls'&&a.m==='ch'){ got='tls'; at=i; break; } if(a.k==='http'&&(a.me||a.st)){ got='http'; at=i; break; } if(a.k==='ssh'&&a.ban){ got='ssh'; at=i; break; } if(a.k==='mine'){ got='stratum'; at=i; break; } }
+      if(!got||got===want||got==='tls'&&INTLS.has(c.port)) continue; const k=c.a+'|'+c.b+'|'+c.port+'|'+got, o=M.get(k); if(o){ o.n++; o.bytes+=c.bytes; } else if(M.size<5000) M.set(k,{a:c.a,b:c.b,port:c.port,want,got,n:1,bytes:c.bytes,t0:c.t0,i:P.at(at).i,id:c.id}); }
+    return [...M.values()].sort((p,q)=>p.t0-q.t0);
+  }
   function hunt(x){
     const {C}=x, E=new Map(), B=new Map(), N=new Map(), J=new Map(), QUIET=new Set([53,67,68,123,137,138,161,546,547,1900,5353,5355,3784,2055,514]);
     for(const c of C){
@@ -319,7 +347,7 @@ arp-dup > ssh-hostkey : host`.split('\n');
     beacons.sort((p,q)=>q.out-p.out||q.score-p.score);
     const names=[...N.values()].map(o=>{ const ent=o.en?o.ent/o.en:0, u=o.sub.size, why=[]; if(u>=10&&ent>=3.5||o.nx&&madeUp(o.base)) why.push('ent'); if(o.len>=40) why.push('len'); if(u>=30) why.push('many'); if(o.txt>=5&&o.txt/o.n>.5) why.push('txt'); if(o.nx>=5&&o.nx/o.n>.5) why.push('nx'); return {base:o.base,n:o.n,u,ent,len:o.len,nx:o.nx,txt:o.txt,cl:o.cl.size,t0:o.t0,ex:o.ex,why}; }).sort((p,q)=>q.why.length-p.why.length||q.u*q.ent-p.u*p.ent||q.n-p.n);
     const ext=[...E.values()].sort((p,q)=>q.up+q.dn-p.up-p.dn);
-    return {ext:ext.slice(0,2000).map(e=>({ip:e.ip,nm:e.nm||x.names.get(e.ip)||'',t0:e.t0,t1:e.t1,up:e.up,dn:e.dn,n:e.n,f:e.f,inn:e.inn,h:[...e.h].slice(0,10),nh:e.h.size,p:[...e.p].sort((p,q)=>q[1]-p[1]).slice(0,6).map(p=>p[0])})),next:ext.length,beacons:beacons.slice(0,100),names:names.slice(0,200),nnames:names.length,fp:[...J.values()].sort((p,q)=>q.n-p.n).slice(0,300).map(o=>({ja4:o.ja4,ja3:o.ja3,n:o.n,al:o.al,t0:o.t0,h:[...o.h].slice(0,10),nh:o.h.size,sni:[...o.sni]}))};
+    return {ext:ext.slice(0,2000).map(e=>({ip:e.ip,nm:e.nm||x.names.get(e.ip)||'',t0:e.t0,t1:e.t1,up:e.up,dn:e.dn,n:e.n,f:e.f,inn:e.inn,h:[...e.h].slice(0,10),nh:e.h.size,p:[...e.p].sort((p,q)=>q[1]-p[1]).slice(0,6).map(p=>p[0])})),next:ext.length,beacons:beacons.slice(0,100),odds:odds(x).slice(0,500),names:names.slice(0,200),nnames:names.length,fp:[...J.values()].sort((p,q)=>q.n-p.n).slice(0,300).map(o=>({ja4:o.ja4,ja3:o.ja3,n:o.n,al:o.al,t0:o.t0,h:[...o.h].slice(0,10),nh:o.h.size,sni:[...o.sni]}))};
   }
 
   /* ---------- indicators of compromise: text, CSV, JSON and STIX 2.1, compared inside the page ---------- */

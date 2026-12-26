@@ -2,7 +2,7 @@
 
 # SEC · Security and forensics
 
-Behavior that resembles an attack, and doors left open. 83 detections. [Back to the library](README.md)
+Behavior that resembles an attack, and doors left open. 84 detections. [Back to the library](README.md)
 
 | Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
@@ -12,11 +12,11 @@ Behavior that resembles an attack, and doors left open. 83 detections. [Back to 
 | [PT-SEC-004](#pt-sec-004) | Impossible TCP flags | NULL, XMAS or SYN+FIN packets | Attention | Certain |
 | [PT-SEC-005](#pt-sec-005) | SYN flood | Many incomplete handshakes against one port | Broken | Likely |
 | [PT-SEC-006](#pt-sec-006) | Repeated login attempts | Ten or more short connections to SSH, RDP, Telnet, FTP or VNC | Attention | Likely |
-| [PT-SEC-007](#pt-sec-007) | Contact at regular intervals | Eight or more connections at a near-constant interval | Attention | Clue |
+| [PT-SEC-007](#pt-sec-007) | Contact at regular intervals | Eight or more connections at a near-constant interval, or twelve or more, for 20 minutes or longer, around an interval that varies within a band | Attention | Clue |
 | [PT-SEC-008](#pt-sec-008) | Possible DNS tunnel | Many long and distinct subdomains | Attention | Clue |
 | [PT-SEC-009](#pt-sec-009) | Random domain names | Many non-existent and random domains | Attention | Likely |
 | [PT-SEC-010](#pt-sec-010) | Possible ICMP tunnel | Many pings with large payload | Attention | Clue |
-| [PT-SEC-011](#pt-sec-011) | Large upload to the outside | More than 10 MB sent, 20 times more than received | Attention | Clue |
+| [PT-SEC-011](#pt-sec-011) | Large upload to the outside | More than 10 MB sent, 20 times more than received. Or, as a note, the same volume in small uploads for an hour or longer, or 20 MB in one hour to five or more services | Attention | Clue |
 | [PT-SEC-012](#pt-sec-012) | Access to many internal hosts | One host opening SMB, RDP, RPC or WinRM on five or more hosts | Attention | Clue |
 | [PT-SEC-013](#pt-sec-013) | Administrative share accessed | Connection to C$, ADMIN$ or remote service control | Attention | Likely |
 | [PT-SEC-014](#pt-sec-014) | Repeated contact only one host makes | Twelve or more small connections, over an hour or longer, to a destination no other host uses | Note | Clue |
@@ -89,6 +89,7 @@ Behavior that resembles an attack, and doors left open. 83 detections. [Back to 
 | [PT-SEC-081](#pt-sec-081) | Access token in plain HTTP | Bearer, API key or token in a request without encryption | Attention | Certain |
 | [PT-SEC-082](#pt-sec-082) | Two answers for a local name | LLMNR or NetBIOS name answered by two machines, or one machine that answers for every name | Attention | Likely |
 | [PT-SEC-083](#pt-sec-083) | Outside server with a self-signed certificate | A public address signs its own certificate, the host accepts it, and at least two other signs agree | Attention | Clue |
+| [PT-SEC-084](#pt-sec-084) | Many files changed on a server | 100 or more files that already existed changed within 5 minutes, in 3 or more folders, with the server confirming each one | Attention | Clue |
 
 ---
 
@@ -373,9 +374,9 @@ ip.addr == 203.0.113.66 && ip.addr == 10.20.0.80 && tcp.port == 22
 
 `beacon` · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: TCP · [T1071](https://attack.mitre.org/techniques/T1071/) Application Layer Protocol
 
-**Looks for.** Eight or more connections at a near-constant interval.
+**Looks for.** Eight or more connections at a near-constant interval, or twelve or more, for 20 minutes or longer, around an interval that varies within a band.
 
-**How it works.** Eight or more connections from an internal host to the same external address and port, typically 4 s or more apart. The typical deviation is below 8% of the interval, and 80% of the intervals are within 25% of it. Updaters and monitoring do the same.
+**How it works.** Eight or more connections from an internal host to the same external address and port, typically 4 s or more apart. The typical deviation is below 8% of the interval, and 80% of the intervals are within 25% of it. Updaters and monitoring do the same. As a note, it also takes 12 or more visits, for 20 minutes or longer, whose interval varies between 8% and 35%: the pace has to be the same in the start, in the middle and in the end, each visit has to send about the same amount, and no other host may use that destination.
 
 **Sampling.** Download [PT-SEC-007.pcap.gz](samples/PT-SEC-007.pcap.gz?raw=true) (168 packets, 8.8 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture at least eight intervals. For a call every 30 minutes, that is four hours.
 
@@ -561,9 +562,9 @@ icmp && data.len > 200
 
 `exfil` · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: TCP · [T1041](https://attack.mitre.org/techniques/T1041/) Exfiltration Over C2 Channel · [T1048](https://attack.mitre.org/techniques/T1048/) Exfiltration Over Alternative Protocol
 
-**Looks for.** More than 10 MB sent, 20 times more than received.
+**Looks for.** More than 10 MB sent, 20 times more than received. Or, as a note, the same volume in small uploads for an hour or longer, or 20 MB in one hour to five or more services.
 
-**How it works.** 10 MB or more sent from an internal host to one external name or address, and at least 20 times more than what came back. Backups do the same.
+**How it works.** 10 MB or more sent from an internal host to one external name or address, and at least 20 times more than what came back. Backups do the same. As a note, it also takes 10 MB in 12 or more uploads of less than 2 MB each, for an hour or longer, and 20 MB sent in one hour to five or more services, with none of them taking more than 70%. In both, at least five times more goes out than comes back.
 
 **Sampling.** Download [PT-SEC-011.pcap.gz](samples/PT-SEC-011.pcap.gz?raw=true) (445 packets, 9.9 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture for as long as you can. Behavior only shows with time.
 
@@ -3680,8 +3681,8 @@ In Wireshark, this filter shows 2 packets:
 ```text
 frame.number in {5, 6}
 
-5  0.025  198.51.100.77:80  >  192.168.10.21:54376  PSH+ACK · 105 bytes · HTTP 200 OK
-6  0.028  198.51.100.77:80  >  192.168.10.21:54376  PSH+ACK · 105 bytes
+5  0.025  198.51.100.77:80  >  192.168.10.21:50912  PSH+ACK · 105 bytes · HTTP 200 OK
+6  0.028  198.51.100.77:80  >  192.168.10.21:50912  PSH+ACK · 105 bytes
 ```
 
 - **It can also be:** A device that rewrites the content after the capture point, or a packet damaged on the way whose second copy arrived whole.
@@ -3725,9 +3726,9 @@ In Wireshark, this filter shows 3 packets:
 ```text
 ip.addr == 10.20.0.80 && (http.authorization)
 
- 4  0.005  192.168.10.21:50593  >  10.20.0.80:80  PSH+ACK · 116 bytes · GET /v1/orders
- 7  0.316  192.168.10.21:50593  >  10.20.0.80:80  PSH+ACK · 116 bytes · GET /v1/orders
-10  0.627  192.168.10.21:50593  >  10.20.0.80:80  PSH+ACK · 116 bytes · GET /v1/orders
+ 4  0.004  192.168.10.21:58961  >  10.20.0.80:80  PSH+ACK · 116 bytes · GET /v1/orders
+ 7  0.315  192.168.10.21:58961  >  10.20.0.80:80  PSH+ACK · 116 bytes · GET /v1/orders
+10  0.626  192.168.10.21:58961  >  10.20.0.80:80  PSH+ACK · 116 bytes · GET /v1/orders
 ```
 
 - **It can also be:** A test system, or a public key that only identifies the application.
@@ -3816,12 +3817,12 @@ In Wireshark, this filter shows 24 packets. The first 6:
 ```text
 ip.addr == 192.168.10.21 && ip.addr == 198.51.100.77 && tcp.port == 443 && tls
 
- 4  0.005  192.168.10.21:54032  >  198.51.100.77:443    PSH+ACK · 52 bytes · Client Hello
- 6  0.020  198.51.100.77:443    >  192.168.10.21:54032  PSH+ACK · 491 bytes · Server Hello
- 8  0.036  192.168.10.21:54032  >  198.51.100.77:443    PSH+ACK · 78 bytes
-10  0.051  198.51.100.77:443    >  192.168.10.21:54032  PSH+ACK · 54 bytes
-12  0.066  192.168.10.21:54032  >  198.51.100.77:443    PSH+ACK · 205 bytes
-14  0.082  198.51.100.77:443    >  192.168.10.21:54032  PSH+ACK · 305 bytes
+ 4  0.005  192.168.10.21:53235  >  198.51.100.77:443    PSH+ACK · 52 bytes · Client Hello
+ 6  0.020  198.51.100.77:443    >  192.168.10.21:53235  PSH+ACK · 491 bytes · Server Hello
+ 8  0.035  192.168.10.21:53235  >  198.51.100.77:443    PSH+ACK · 78 bytes
+10  0.051  198.51.100.77:443    >  192.168.10.21:53235  PSH+ACK · 54 bytes
+12  0.066  192.168.10.21:53235  >  198.51.100.77:443    PSH+ACK · 205 bytes
+14  0.082  198.51.100.77:443    >  192.168.10.21:53235  PSH+ACK · 305 bytes
 ```
 
 - **It can also be:** Cameras and other equipment that talk to the cloud of their maker, and VPNs or servers of the company at another address.
@@ -3838,3 +3839,54 @@ ip.addr == 192.168.10.21 && ip.addr == 198.51.100.77 && tcp.port == 443 && tls
 1. Find out which program of 192.168.10.21 opened these connections
 2. Look for the address in the Security tab and in VirusTotal
 3. Ask the team if the server is known. If it is, give it a certificate that programs can check
+
+---
+
+<a id="pt-sec-084"></a>
+
+### PT-SEC-084 · Many files changed on a server
+
+`smb-mass-write` · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: SMB · [T1485](https://attack.mitre.org/techniques/T1485/) Data Destruction
+
+**Looks for.** 100 or more files that already existed changed within 5 minutes, in 3 or more folders, with the server confirming each one.
+
+**How it works.** In SMB 2 and 3, each question of the host is paired with the answer of the server. It counts the files that already existed and that were written over, renamed or deleted, with the confirmation of the server: 100 or more within 5 minutes, in three or more folders. New files, reads and refused attempts do not count. When the host read the file and then wrote over it, the evidence says so. When `smb-ransom` fires for the same host, only that one is shown. SMB 3 with encryption hides it.
+
+**Sampling.** Download [PT-SEC-084.pcap.gz](samples/PT-SEC-084.pcap.gz?raw=true) (2,126 packets, 194 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture on the file server, from before the files are opened.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and tcp port 445'
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **192.168.10.21 changed 130 files on 10.20.0.80 in 15.9 s** 130 files were written over. They are in 6 folders, and all of them existed before. In 130 files it read the content first and then wrote over it, as a program that encrypts does. New files are not counted.
+
+In Wireshark, this filter shows 260 packets. The first 6:
+
+```text
+smb2.cmd in {9, 17} && ip.addr == 192.168.10.21
+
+16  0.097  192.168.10.21:59512  >  10.20.0.80:445       PSH+ACK · 1,016 bytes · SMB2
+18  0.112  10.20.0.80:445       >  192.168.10.21:59512  PSH+ACK · 84 bytes · SMB2
+32  0.220  192.168.10.21:59512  >  10.20.0.80:445       PSH+ACK · 1,016 bytes · SMB2
+34  0.236  10.20.0.80:445       >  192.168.10.21:59512  PSH+ACK · 84 bytes · SMB2
+48  0.343  192.168.10.21:59512  >  10.20.0.80:445       PSH+ACK · 1,016 bytes · SMB2
+50  0.359  10.20.0.80:445       >  192.168.10.21:59512  PSH+ACK · 84 bytes · SMB2
+```
+
+- **It can also be:** Synchronization, a backup being restored, a profile saved at logoff, or a program that changes many documents.
+- When this traffic is encrypted, there is nothing to read and it stays quiet.
+- The tests also have a healthy look-alike, on which it must stay quiet.
+
+**Usual causes**
+
+- Synchronization, backup that restores or profile that is saved at logoff (normal)
+- Script or program that changes documents in bulk
+- Ransomware or somebody deleting data
+
+**What to do**
+
+1. Ask the owner of 192.168.10.21 which program did this
+2. Open two or three of the files and see if they are still readable
+3. If nobody recognizes it, take 192.168.10.21 off the network and stop the backup jobs

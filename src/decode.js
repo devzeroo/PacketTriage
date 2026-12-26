@@ -134,7 +134,7 @@ const Engine = (() => {
     if((sp===445||sp===139||dp===445||dp===139)&&n>=20&&b[d+5]===0x53&&b[d+6]===0x4d&&b[d+7]===0x42){
       if(b[d+4]===0xff) return {k:'smb',v:1,neg:b[d+8]===0x72?1:0};
       if(b[d+4]===0xfe){ const cmd=b[d+16]|b[d+17]<<8,rsp=b[d+20]&1,st=(b[d+12]|b[d+13]<<8|b[d+14]<<16|b[d+15]<<24)>>>0,r={k:'smb',v:2,cmd};
-        smbMore(pk,b,d+4,end,cmd,rsp,st,r); if(rsp&&NTS[st]){r.cl=NTS[st][0];r.err=NTS[st][1]} if(!rsp&&cmd===1&&find(b,d+68,end,'NTLMSSP',400)>=0) { r.ntlm=1; const z=ntlmssp(b,d+68,end); if(z&&!z.anon){ r.v1=z.v1; r.user=z.user; } }
+        smbMore(pk,b,d+4,end,cmd,rsp,st,r); smbFiles(pk,b,d+4,end,r); if(rsp&&NTS[st]){r.cl=NTS[st][0];r.err=NTS[st][1]} if(!rsp&&cmd===1&&find(b,d+68,end,'NTLMSSP',400)>=0) { r.ntlm=1; const z=ntlmssp(b,d+68,end); if(z&&!z.anon){ r.v1=z.v1; r.user=z.user; } }
         if(!rsp&&cmd===3&&d+76<end){ const o2=b[d+4+64+4]|b[d+4+64+5]<<8,l=b[d+4+64+6]|b[d+4+64+7]<<8,p=utf16(b,d+4+o2,Math.min(end,d+4+o2+l),120); if(p) r.path=p; if(/\\(ADMIN\$|[A-Z]\$)$/i.test(p)) r.adm=p.split('\\').pop(); }
         if(!rsp&&cmd===5&&d+124<end){ const p=utf16(b,d+4+64+56,end,40); if(/svcctl|PSEXESVC|atsvc/i.test(p)) r.adm=/svcctl|PSEXESVC|atsvc/i.exec(p)[0]; }
         return r; }
@@ -183,6 +183,7 @@ const Engine = (() => {
       pk.proto='TCP'; pk.sp=u16(b,o); pk.dp=u16(b,o+2); pk.seq=u32(b,o+4); pk.ack=u32(b,o+8); pk.fl=b[o+13]&63; pk.win=u16(b,o+14);
       const h=(b[o+12]>>4)*4; pk.pl=Math.max(0,iplen-h);
       if(pk.fl&2){ let oo=''; for(let q=o+20;q<o+h&&q<end;){ const t=b[q]; if(t===0){oo+='E';break;} if(t===1){q++;oo+='N';continue} const l=b[q+1]; if(l<2)break; oo+=t===2?'M':t===3?'W':t===4?'S':t===8?'T':t===19?'D':t===29?'A':'?'; if(t===2&&l===4) pk.mss=u16(b,q+2); else if(t===3&&l===3) pk.ws=b[q+2]; else if(t===4) pk.sack=1; q+=l; } pk.hopt=h>20; pk.oo=oo; }
+      TSV=-1; if(h>=32&&o+h<=end){ if(b[o+20]===1&&b[o+21]===1&&b[o+22]===8) TSV=u32(b,o+24); else for(let q=o+20;q+10<=o+h;){ const t=b[q]; if(t===1){ q++; continue; } if(t===8){ TSV=u32(b,q+2); break; } if(!t||b[q+1]<2) break; q+=b[q+1]; } }
       const d=o+h;
       LD=Math.min(d,end); LE=end;
       if(pk.fl&4&&pk.pl>0&&d<end){ LE=0; const s=ascii(b,d,end,120).replace(/\.+$/,''); if(s.length>=6&&!/\.\.|[<>]/.test(s)&&/[a-z]{3}/i.test(s)) pk.app={k:'rst',code:'',err:s}; return pk; } // a reset may say why, in plain text (F5 and others)
@@ -301,7 +302,7 @@ const Engine = (() => {
     return text(new TextDecoder().decode(r.u8));
   }
   // files: one entry for each file read, with the place of every packet, so that its bytes can be read again later
-  const newCap = fmt => (ASK.clear(),{fmt,pkts:new Packets(),t0:null,lts:new Set(),snap:0,skip:0,dmg:0,cut:false,trunc:false,ifs:[],ifu:new Set(),files:[],no:0,max:MAXPK,mem:HEAP});
+  const newCap = fmt => (ASK.clear(),OPENF.clear(),{fmt,pkts:new Packets(),t0:null,lts:new Set(),snap:0,skip:0,dmg:0,cut:false,trunc:false,ifs:[],ifu:new Set(),files:[],no:0,max:MAXPK,mem:HEAP});
   const grow=(a,n)=>{ if(n<a.length) return a; const b=new a.constructor(Math.max(n+1,a.length*2)); b.set(a); return b; };
   /* An attack or a scan opens a conversation with each packet, and a conversation costs far more memory than a packet.
      Conversations are counted as they appear, with one bit for each in a table, which is close enough and takes 8 MB. */

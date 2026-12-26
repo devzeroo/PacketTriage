@@ -355,3 +355,84 @@ asks(1,'files01',71); said(1.002,W2,'files01',W2,71); said(1.006,W1,'files01',W1
 for k,n in enumerate(['files01','printsrv','wpad','intranett','sharepiont','bkp-old']): asks(1+k*4,n,80+k,50200+k); said(1.002+k*4,W2,n,W2,80+k,50200+k)
 case('name-conflict-local--answers-for-all'); nbn(1,W2,'FILES01',W2,90); nbn(1.004,W1,'FILES01',W1,90); case('name-conflict-local--netbios')
 nbn(1,W2,'CORP',W2,91,0x1c,1); nbn(1.004,W1,'CORP',W1,91,0x1c,1); near('name-conflict-local--name-of-a-group'); asks(1,'files01',71); said(1.002,W1,'files01',W1,71); said(1.1,W1,'files01',W1,71); asks(9,'files01.corp',72); said(9.002,W1,'files01.corp',W1,72); near('name-conflict-local--same-answer-again')
+
+# many files of a server changed one after the other. act: 1 the file was there, 2 it is new, 3 it was there and is overwritten
+def smbc(cmd,rsp,body,mid,st=0,nx=0): return b'\xfeSMB@\0\0\0'+L4(st)+L2(cmd)+b'\1\0'+L4(1 if rsp else 0)+L4(nx)+struct.pack('<Q',mid)+L4(0)+L4(1)+struct.pack('<Q',9)+b'\0'*16+body
+def edits(n,dirs=6,act=1,how='w',read=0,st=0,name='docs\\team%02d\\report%04d.docx',mids=None):
+    out=[]; m=mids or 10
+    for k in range(n):
+        u=(name%(k%dirs,k)).encode('utf-16le'); f=struct.pack('<QQ',7000+k,99); io=lambda a:L2(49)+L2(112)+L4(900)+b'\0'*8+f+b'\0'*16
+        q=lambda c,r,b,**o:(r,(lambda x:b'\0'+P4(len(x))[1:]+x)(smbc(c,r,b,m,**o)))
+        out+=[q(5,0,L2(57)+b'\0\0'+L4(2)+b'\0'*16+L4(0x12019f)+L4(128)+L4(7)+L4(1 if act==1 else 5)+L4(0x40)+L2(120)+L2(len(u))+b'\0'*8+u),q(5,1,L2(89)+b'\0\0'+L4(act)+b'\0'*32+b'\0'*16+L4(0x20)+L4(0)+f+b'\0'*8,st=0)]; m+=1
+        if read: out+=[q(8,0,L2(49)+b'\0\0'+L4(900)+b'\0'*8+f+b'\0'*17),q(8,1,L2(17)+b'\x50\0'+L4(900)+b'\0'*8+pad(900))]; m+=1
+        if how=='w': out+=[q(9,0,io(0)+rnd(900)),q(9,1,L2(17)+b'\0\0'+L4(900)+b'\0'*8,st=st)]
+        elif how=='d': out+=[q(17,0,L2(33)+b'\1\x0d'+L4(1)+L2(96)+b'\0\0'+L4(0)+f+b'\1'),q(17,1,L2(2),st=st)]
+        elif how=='r': out+=[q(8,0,L2(49)+b'\0\0'+L4(900)+b'\0'*8+f+b'\0'*17),q(8,1,L2(17)+b'\x50\0'+L4(900)+b'\0'*8+pad(900))]
+        m+=1; out+=[q(6,0,L2(24)+b'\0'*6+f),q(6,1,L2(60)+b'\0'*58)]; m+=1
+    return out
+chg=lambda *a,**k:conv(1,445,nego(3)+edits(*a,**k))
+chg(130,read=1); case('smb-mass-write'); chg(120,how='d'); case('smb-mass-write--deleted')
+chg(130,act=2); near('smb-mass-write--copy-of-new-files'); chg(130,how='r'); near('smb-mass-write--only-reads'); chg(130,st=0xc0000022); near('smb-mass-write--refused-by-the-server'); chg(130,dirs=1); near('smb-mass-write--one-folder'); chg(60); near('smb-mass-write--sixty-files')
+conv(1,445,nego(3)+[(0,b'\0'+P4(len(x)+52)[1:]+b'\xfdSMB'+rnd(48)+x) for x in [rnd(300)]*300]); near('smb-mass-write--encrypted')
+
+# contact at a pace that varies, and uploads in small pieces or shared among services
+def visits(ts,sni='sync.example.net',s=E1,up=120,down=90,c=C):
+    for t in ts: f=Tcp(t,c,s,443,.03).open(); f.send(0,hello(sni)); f.t+=.03; f.send(1,shello()); f.t+=.01; [(f.send(0,b'\x17\3\3'+pad(1400)),f.ackit(1)) for _ in range(up//1400)]; f.req(pad(up%1400 or 1),pad(down)); f.close()
+def pace(n,every,lo,hi):
+    out=[1]
+    for _ in range(n-1): out.append(out[-1]+every*random.uniform(lo,hi))
+    return out
+visits(pace(30,60,.6,1)); case('beacon--varying-pace',fin=30); visits([1+sum(random.expovariate(1/60) for _ in range(k)) for k in range(1)]+sorted(random.uniform(2,1800) for _ in range(29))); near('beacon--visits-at-any-time'); visits(pace(15,20,.6,1)+[400+t for t in pace(20,90,.6,1)]); near('beacon--pace-that-changes'); visits(pace(11,150,.6,1)); near('beacon--eleven-visits')
+for k,t in enumerate(pace(30,60,.6,1)): visits([t],up=[120,3000,9000,700,20000][k%5])
+near('beacon--each-visit-is-different')
+big=lambda f,n,w=0:[(f.send(w,b'\x17\3\3'+b'q'*61000),setattr(f,'t',f.t+.02),f.ackit(1-w)) for _ in range(n)]
+def sends(ts,n,back=0,sni='files.example.net',s=E1,c=C):
+    for t in ts: f=Tcp(t,c,s,443,.02).open(); f.send(0,hello(sni)); f.t+=.02; f.send(1,shello()); f.t+=.001; f.ackit(0); big(f,n); big(f,back,1); f.close()
+every=sorted([1,4600]+[random.uniform(2,4500) for _ in range(14)])
+sends(every,16,2); case('exfil--little-by-little'); sends(every,16,6); near('exfil--as-much-back'); sends(every[:11],16,2); near('exfil--eleven-uploads'); sends([1+(t-1)*.4 for t in every],16,2); near('exfil--half-an-hour')
+PL=['drive.example.net','paste.example.org','box.example.com','share.sample.net','up.sample.org','cdn.sample.com']
+[sends([1+200*k],80,8,n,'203.0.113.%d'%(20+k)) for k,n in enumerate(PL)]; case('exfil--shared-among-services'); [sends([1+200*k],80,8,n,'203.0.113.%d'%(20+k)) for k,n in enumerate(['a.example.net','b.example.net','c.example.net','d.example.net','up.sample.org','cdn.sample.com'])]; near('exfil--six-names-of-three-services')
+[sends([1+200*k],8 if k else 400,24 if k==0 else 1,n,'203.0.113.%d'%(20+k)) for k,n in enumerate(PL)]; near('exfil--one-service-got-most')
+
+# the clock of the capture against the clocks of the machines, which each segment carries (TCP timestamps)
+class Tick(Tcp):
+    hz=1000; skip=(0,0) # skip: (moment, seconds) in which the clock of the capture jumps
+    def raw(s,w,fl,data=b'',seq=None,ack=None,win=None,t=None,ttl=None):
+        t=s.t if t is None else t; a,b,x,y=(s.c,s.d,s.cp,s.p) if w==0 else (s.d,s.c,s.p,s.cp); own=[7000000,91000000]
+        o=([('MSS',1460),('SAckOK',b''),('Timestamp',(own[w]+int(t*s.hz),0)),('NOP',None),('WScale',7)] if 'S' in fl else [('NOP',None),('NOP',None),('Timestamp',(own[w]+int(t*s.hz),0))])
+        p=ip(a,b,s.ct if w==0 else s.st)/TCP(sport=x,dport=y,flags=fl,seq=s.q[w] if seq is None else seq,ack=(s.q[1-w] if ack is None else ack) if 'A' in fl else 0,window=win if win is not None else 501,options=o)
+        put(t+(s.skip[1] if t>=s.skip[0] else 0),p/Raw(data) if data else p)
+def talk(n,skip=(1e9,0),stop=None,hz=1000,lost=0,every=1): # n seconds of three conversations that never rest. stop: (from, to) in which the machines are quiet, or in which the capture lost them
+    for k,s in enumerate([S,S2,E1]):
+        f=Tick(1+k*.1,C,s,8000+k); f.hz=hz; f.skip=skip; f.open()
+        while f.t<n:
+            q=stop and stop[0]<=f.t<stop[1]
+            if q and not lost: f.t=stop[1]+k*.01; continue
+            if q: f.q[0]=(f.q[0]+80)%2**32; f.q[1]=(f.q[1]+120)%2**32; f.t+=every; continue
+            f.req(pad(80),pad(120),.01); f.t+=every
+talk(90,(40,30)); case('cap-clock-jump',fin=121); talk(90,(40,30),hz=100); case('cap-clock-jump--slower-clocks',fin=121)
+talk(90,stop=(40,70)); near('cap-clock-jump+cap-lost--everybody-was-quiet',fin=91); talk(90,(40,3)); near('cap-clock-jump--three-seconds',fin=94)
+talk(90,stop=(40,70),lost=1); case('cap-lost--stretch-not-recorded',fin=91)
+
+# the receive window, and packets larger than the ones of the cable
+def offer(edges,ackup=0): # the receiver confirms and offers room up to each of these places
+    f=Tcp(1,C,S,8088).open(); a=0
+    for e in edges: f.send(1,pad(1448)); a+=1448; f.t+=.01; f.raw(0,'A',win=max(1,(e-a)//128)); f.t+=.05
+    f.close()
+offer([90000,60000,58000,120000,80000,79000,140000,99000,98000,150000]); case('tcp-win-shrink')
+offer([64000]*20); near('tcp-win-shrink--smaller-as-data-arrives'); offer([90000,60000,120000,80000,140000,99000,150000]); near('tcp-win-shrink--out-of-order'); offer([90000,89500,89000,88500,88000,87500]); near('tcp-win-shrink--less-than-one-segment')
+def large(n,size,mss=1460):
+    f=Tcp(1,C,S,8089,opt=[('MSS',mss),('SAckOK',b''),('NOP',None),('WScale',7)]).open(); f.send(0,pad(300)); f.t+=.01
+    for _ in range(n): f.send(1,pad(size)); f.t+=.002; f.ackit(0)
+    f.close()
+large(12,14480); case('cap-tcp-offload'); large(12,8948,8960); near('cap-tcp-offload--jumbo-frames'); large(2,14480); near('cap-tcp-offload--two-packets'); large(12,1448); near('cap-tcp-offload--size-of-the-cable')
+# what is lost and only the timer of the sender notices
+f=Tcp(1,C,S,8090).open(); f.send(0,pad(200)); f.t+=.02
+for k in range(12):
+    x=pad(700); q=f.q[1]; f.send(1,x)
+    if k in(4,8):
+        for w in(.3,.6,1.2): f.t+=w; f.raw(1,'PA',x,seq=q)
+    f.t+=.01; f.ackit(0); f.t+=.03
+f.close(); case('tcp-loss--waits-for-the-timer')
+# another protocol on a port that firewalls let through
+conv(1,443,[(1,b'SSH-2.0-OpenSSH_9.6\r\n'),(0,b'SSH-2.0-OpenSSH_9.6\r\n')]+[(k%2,pad(300)) for k in range(6)],s=E1); case('ssh-odd--on-the-port-of-https')

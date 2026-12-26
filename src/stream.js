@@ -110,7 +110,8 @@
   function shake(b,q,e,pk,n,cut,quic){ const t=b[q]; if(t===1||t===2) give(pk,parseTLS(b,q-5,e,cut,quic),n); else if(t===11&&!pk.cert){ const d=certDates(b,q,e); if(d){ pk.cert=d; const z=q+(b[q+11]===0x30&&b[q+12]===0x82?11:10), l=u24(b,z-3); if(!cut&&b[z]===0x30&&l>100&&z+l<=e) d.push(Hash.bytes(b.subarray(z,z+l))); if(b[z]===0x30){ const s=issuerOf(b,z,e); if(s) d[5]=s; } } } } // [from, to, signed by itself, names, SHA-256 of the whole certificate when it is all there]
   function give(pk,a,n,st){ if(!a) return; if(st&&st.dec&&!a.g&&Object.keys(a).length>1) a.dec=1; if(n>1) pk.rs=n; if(!pk.app||pk.app.g) pk.app=a; else if(Object.keys(a).length>1){ const m=pk.more=pk.more||[]; if(m.length<32) m.push(a); } }
 
-  const flow=(pk,sync)=>({sp:pk.sp,dp:pk.dp,proto:'TCP',nx:pk.seq,sync,first:1,skip:0,chunk:0,ln:0,rm:0,hs:0,hm:null,hp:null,hn:0,me:'',peer:null,b:null,bl:0,pk:null,n:0,h:null,hb:0});
+  let TSV=-1; // the clock that the sender wrote in the last TCP segment read (timestamps option), or -1
+  const flow=(pk,sync)=>({tv0:-1,tt0:0,tv:0,tt:0,sp:pk.sp,dp:pk.dp,proto:'TCP',nx:pk.seq,sync,first:1,skip:0,chunk:0,ln:0,rm:0,hs:0,hm:null,hp:null,hn:0,me:'',peer:null,b:null,bl:0,pk:null,n:0,h:null,hb:0});
   function drop(cap,st){ if(st.b){ cap.sb-=st.b.length; st.b=null; st.bl=0; st.pk=null; } }
   // the rest of the message is not coming: read what there is
   function partial(cap,st){ if(st.b){ const b=st.b,l=st.bl,pk=st.pk,n=st.n; drop(cap,st); deliver(st,b,0,l,l,pk,n); } if(st.hm){ const m=st.hm; st.hm=null; shake(m,5,m.length,st.hp,st.hn,1); } }
@@ -167,12 +168,22 @@
     g.seq[k]=s0; g.len[k]=L; g.at[k]=g.w; g.no[k]=pk.i; g.sc[k]=sc; g.up[k]=st.seg; st.seg=g.n; g.w+=L; g.n++; const e=(s0+L)>>>0; if(((e-st.hi)|0)>0) st.hi=e;
   }
 
+  /* Between two segments, the clock of the sender and the clock of the capture advance the same. When only the capture jumped, its clock was
+     changed, or the machine that captures slept. Only the clocks that beat at a known pace count, after a second or more of agreement */
+  const PACE=[10,100,250,300,1000];
+  function ticks(cap,st,pk){
+    const t=pk.t, d=t-st.tt; if(st.tv0<0||d<0){ st.tv0=st.tv=TSV; st.tt0=st.tt=t; return; }
+    if(d>=5){ const own=(TSV-st.tv)|0, span=st.tt-st.tt0, r=((st.tv-st.tv0)|0)/span, hz=span>=1&&own>=0?PACE.find(z=>Math.abs(r/z-1)<.1):0;
+      if(hz){ const g=d-own/hz, L=cap.leap||(cap.leap=[]); if(L.length<2000) L.push([st.tt,t,g,pk.src,pk.i]); if(g>1){ st.tv0=TSV; st.tt0=t; } } }
+    st.tv=TSV; st.tt=t;
+  }
+
   function stream(cap,pk,b,d,end){
     const M=cap.fl||(cap.sb=cap.holes=0,cap.fl=new Map()), syn=pk.fl&2; if(!syn&&!(pk.pl>0)&&!(cap.lean&&pk.fl&1)) return;
     const k=pk.src+':'+pk.sp+'>'+pk.dst+':'+pk.dp; let st=M.get(k); if(cap.lean&&pk.fl&1&&!syn){ if(st&&st.fin===undefined){ st.fin=(pk.seq+pk.pl)>>>0; st.fi=pk.i; } if(!(pk.pl>0)) return; }
     if(!st||syn){ if(st) bye(cap,st); else if(M.size>=FLOWS){ let i=0; for(const [x,s] of M){ bye(cap,s); if(s.peer) s.peer.peer=null; M.delete(x); if(++i>=FLOWS/4) break; } }
       st=flow(pk,syn?1:0); if(syn) st.nx=(pk.seq+1)>>>0; const p=M.get(pk.dst+':'+pk.dp+'>'+pk.src+':'+pk.sp); if(p){ st.peer=p; p.peer=st; } if(cap.lean&&pk.fl&1){ st.fin=(pk.seq+pk.pl)>>>0; st.fi=pk.i; } M.set(k,st); }
-    if(!(pk.pl>0)) return; clash(cap,st,pk,b,d,end);
+    if(!(pk.pl>0)) return; if(TSV>=0&&!cap.lean) ticks(cap,st,pk); clash(cap,st,pk,b,d,end);
     let len=pk.pl, q=syn?0:(pk.seq-st.nx)|0; d=Math.min(d,end);
     if(q<-NEAR||q>NEAR&&q>st.skip){ settle(cap,st); jump(cap,st,pk.seq); q=0; }
     if(q<0){ if(q+len<=0) len=0; else { d=Math.min(end,d-q); len+=q; q=0; } } // already seen, whole or in part

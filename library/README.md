@@ -2,7 +2,7 @@
 
 # Library of detections
 
-Everything PacketTriage knows how to find: 319 detections of 19 types. Each one has a permanent code, how it works, a sample to try and what to expect. The same library is on the site, with search: [packettriage.com/library.html](https://packettriage.com/library.html).
+Everything PacketTriage knows how to find: 323 detections of 19 types. Each one has a permanent code, how it works, a sample to try and what to expect. The same library is on the site, with search: [packettriage.com/library.html](https://packettriage.com/library.html).
 
 It follows the main branch, which is what runs on [the site](https://packettriage.com/app/). A release can have fewer detections.
 
@@ -11,7 +11,7 @@ It follows the main branch, which is what runs on [the site](https://packettriag
 | Type | Name | Detections | What it covers |
 |---|---|---:|---|
 | [**TCP**](TCP.md) | [TCP connection](TCP.md) | 17 | Connections that do not open, are refused, or fall. |
-| [**PRF**](PRF.md) | [TCP performance](PRF.md) | 9 | Connections that work, but slowly: loss, delay and full receivers. |
+| [**PRF**](PRF.md) | [TCP performance](PRF.md) | 10 | Connections that work, but slowly: loss, delay and full receivers. |
 | [**MTU**](MTU.md) | [Packet size (MTU)](MTU.md) | 5 | Packets that are larger than the path accepts. |
 | [**WEB**](WEB.md) | [Web and API](WEB.md) | 25 | HTTP/1.1, HTTP/2, HTTP/3, WebSocket and proxies: errors, delays and refusals. |
 | [**DBS**](DBS.md) | [Databases](DBS.md) | 8 | What the database answers when it cannot serve: login, limits, locks and slow queries. |
@@ -27,8 +27,8 @@ It follows the main branch, which is what runs on [the site](https://packettriag
 | [**CLD**](CLD.md) | [Cloud and containers](CLD.md) | 7 | Kubernetes, gRPC, VXLAN and Geneve. |
 | [**VPN**](VPN.md) | [VPN](VPN.md) | 4 | IKE and IPsec. |
 | [**OTN**](OTN.md) | [Industrial networks](OTN.md) | 13 | Modbus, DNP3, S7comm, BACnet, EtherNet/IP, IEC 104, OPC UA and PROFINET. |
-| [**SEC**](SEC.md) | [Security and forensics](SEC.md) | 83 | Behavior that resembles an attack, and doors left open. |
-| [**CAP**](CAP.md) | [Capture quality](CAP.md) | 8 | What the capture itself cannot prove, because of how it was made. |
+| [**SEC**](SEC.md) | [Security and forensics](SEC.md) | 84 | Behavior that resembles an attack, and doors left open. |
+| [**CAP**](CAP.md) | [Capture quality](CAP.md) | 10 | What the capture itself cannot prove, because of how it was made. |
 
 ## How to read a code
 

@@ -20,6 +20,15 @@
       const t=a.map(y=>y.t0).sort((p,q)=>p-q), g=t.slice(1).map((v,i)=>v-t[i]), m=med(g); if(m<60||t[t.length-1]-t[0]<3600) continue;
       if(g.filter(v=>v>=m/3&&v<=m*3).length<g.length*.75||med(a.map(y=>y.bytes))>1e5) continue; // a person reads several pages at once and then stops
       F_('far-calls',a,{sub:c.a+'|'+dest(c)+'|'+c.port,to:dest(c),gap:m,span:t[t.length-1]-t[0],hosts:talkers-1,ws:any(c.a,a)+' && tcp.flags.syn == 1'}); }
+    /* A steady interval that varies on purpose, as controllers of malware let their operator set. People leave gaps of every size; here the variation
+       stays inside a band, in the start, in the middle and in the end, and each visit sends about the same. Two connections of one visit count once */
+    const seen=new Set(D.filter(d=>d.sig==='beacon'||d.sig==='far-calls').flatMap(d=>[...d.convs]));
+    for(const a of group(out,c=>c.a+'|'+dest(c)+'|'+c.port).values()){
+      const c=a[0]; if(a.length<12||seen.has(c.id)||talkers>1&&(who.get(dest(c)).size>1||a.some(y=>who.get(y.b).size>1))) continue;
+      const v=[]; for(const y of [...a].sort((p,q)=>p.t0-q.t0)) if(!v.length||y.t0-v[v.length-1].t0>2) v.push(y); if(v.length<12||v[v.length-1].t0-v[0].t0<1200) continue;
+      const g=v.slice(1).map((y,i)=>y.t0-v[i].t0), m=med(g), off=l=>med(l.map(z=>Math.abs(z-m)))/m, dev=off(g), third=Math.ceil(g.length/3), b=med(v.map(y=>y.s[0].bytes)); if(m<10||dev<.08||dev>.35) continue;
+      if([0,1,2].some(i=>{ const l=g.slice(i*third,(i+1)*third), n=med(l); return l.length>1&&(n<m*.7||n>m*1.4||off(l)>.45); })||g.filter(z=>z>=m*.4&&z<=m*2).length<g.length*.9||v.filter(y=>Math.abs(y.s[0].bytes-b)<=b*.2).length<v.length*.7) continue;
+      F_('beacon',a,{sub:c.a+'|'+(ipsOf(a).length>1?dest(c)+'|'+c.port:c.b+'|'+c.port),...(ipsOf(a).length>1?{svc:dest(c)+':'+c.port}:{}),gap:m,jit:Math.round(dev*100),span:v[v.length-1].t0-v[0].t0,sev:'info',lo:1,ws:any(c.a,a)+' && tcp.flags.syn == 1'}); }
 
     // an account made for a program, used on the computer of a person
     { const U=group([...accts.values()].filter(v=>SVCACC.test(v.u)),v=>v.u.toLowerCase()), people=new Set([...accts.values()].filter(v=>!SVCACC.test(v.u)).map(v=>v.a));
@@ -50,14 +59,14 @@
   }
 
   /* The steps of an attack, and the findings that suggest each one, with the weight each carries alone */
-  const PHASE={entry:'web-hit 3 login-won 2 exe-http 3 agent-odd 2 odd-file 2 smb-out 2 raw-ip 1',recon:'scan-host 2 scan-port 2 scan-flag 2 arp-scan 1 web-scan 1',c2:'rev-shell 3 beacon 2 far-calls 1 cert-out 1 dns-dga 3 dns-tun 2 icmp-tun 2',cred:'brute 2 krb-roast 3 krb-asrep 2 krb-spray 3 ntlm-spray 3 acct-odd 2 web-brute 2 win-coerce 3 zerologon 3 ad-dcsync 3 reg-save 3 ntlm-relay 3',move:'lateral 2 smb-admin 2 admin-new 1 wmi-exec 1 win-svc 1 win-task 1 acct-new 1',got:'stage-out 1',out:'exfil 2 odd-up 2 clear-mail 2',impact:'miner 3 smb-ransom 3 mail-fan 2',peer:'peer-odd 1'};
+  const PHASE={entry:'web-hit 3 login-won 2 exe-http 3 agent-odd 2 odd-file 2 smb-out 2 raw-ip 1',recon:'scan-host 2 scan-port 2 scan-flag 2 arp-scan 1 web-scan 1',c2:'rev-shell 3 beacon 2 far-calls 1 cert-out 1 dns-dga 3 dns-tun 2 icmp-tun 2',cred:'brute 2 krb-roast 3 krb-asrep 2 krb-spray 3 ntlm-spray 3 acct-odd 2 web-brute 2 win-coerce 3 zerologon 3 ad-dcsync 3 reg-save 3 ntlm-relay 3',move:'lateral 2 smb-admin 2 admin-new 1 wmi-exec 1 win-svc 1 win-task 1 acct-new 1',got:'stage-out 1',out:'exfil 2 odd-up 2 clear-mail 2',impact:'miner 3 smb-ransom 3 smb-mass-write 1 mail-fan 2',peer:'peer-odd 1'};
   const PHASES=Object.keys(PHASE).filter(k=>k!=='peer'), PHOF=new Map(Object.entries(PHASE).flatMap(([k,l])=>l.split(' ').reduce((a,w,i,s)=>i%2?a:[...a,[w,[k,+s[i+1]]]],[])));
   // -> hosts with at least one sign, the most suspicious first. d is the finding itself
   function riskOf(D,C){
     const H=new Map(), sentBy=new Map(); for(const d of D) if(d.sig==='exfil') for(const i of d.convs) sentBy.set(i,1);
     for(const d of D){ const w=PHOF.get(d.sig); if(!w||d.sig==='clear-mail'&&!d.p.out) continue; const convs=[...d.convs].slice(0,3000), who=d.sig==='stage-out'||d.sig==='acct-odd'||d.sig==='peer-odd'?[d.p.cl0]:[...new Set(convs.map(i=>C[i].a))].filter(isPriv); if(!who.length||who.length>5) continue;
       if(d.sig==='beacon'&&convs.filter(i=>sentBy.has(i)).length>=convs.length*.8) continue; // a scheduled upload is one sign, not two
-      for(const ip of who){ const h=H.get(ip)||{ip,s:[]}; const mine=convs.filter(i=>C[i].a===ip), t=mine.length?Math.max(d.on,least(mine.map(i=>C[i].t0))):d.on; h.s.push({d,k:w[0],w:w[1],t}); H.set(ip,h); } }
+      for(const ip of who){ const h=H.get(ip)||{ip,s:[]}; const mine=convs.filter(i=>C[i].a===ip), t=mine.length?Math.max(d.on,least(mine.map(i=>C[i].t0))):d.on; h.s.push({d,k:w[0],w:d.p.lo?1:w[1],t}); H.set(ip,h); } }
     const L=[...H.values()].map(h=>{ const best={}; for(const s of h.s) best[s.k]=Math.max(best[s.k]||0,s.w); const steps=PHASES.filter(k=>best[k]), n=steps.length, score=Object.values(best).reduce((a,b)=>a+b,0)+2*Math.max(0,n-1); h.s.sort((a,b)=>a.t-b.t); return {ip:h.ip,steps,score,lv:n>=4||n===3&&score>=10?3:n===3||n===2&&score>=6?2:1,s:h.s}; });
     return L.sort((a,b)=>b.lv-a.lv||b.score-a.score||a.s[0].t-b.s[0].t);
   }

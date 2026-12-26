@@ -32,6 +32,30 @@
     if(cmd===5&&q+56<=end){ const o=h+le16(b,q+44), l=le16(b,q+46), n=utf16(b,o,Math.min(end,o+l),200); if(/(readme|recover|decrypt|restore|how[-_ ]?to|ransom|instru).*\.(txt|hta|html?|png|bmp)$/i.test(n)){ const m=st.sn=st.sn||new Map(); if(m.size>500) m.clear(); m.set(hexs(b,h+24,8),n); } }
   }
 
+  /* SMB 2 and 3: which files, already on the server, the client changed. Each question is paired with its answer, and only what the server
+     confirmed counts. OPENF: files open now, by session and handle, because one session can use more than one connection. A new file does
+     not count: that is a copy. The name stays only to tell one file from another. */
+  const OPENF=new Map(), REL='f'.repeat(32), wname=(b,o,e)=>{ let s=''; for(let i=o;i+1<e&&s.length<260;i+=2) s+=String.fromCharCode(le16(b,i)); return s; };
+  function smbFiles(st,b,h,end,r){
+    let all=h, lastFile=null, own=''; // several messages can come in one packet, and several commands in one message
+    while(h+66<=end&&b[h]===0xfe&&b[h+1]===0x53){
+      const cmd=le16(b,h+12), rsp=b[h+16]&1, stt=le32(b,h+8), id=hexs(b,h+40,8), sid=id==='f'.repeat(16)?own:own=id, mid=hexs(b,h+24,8), q=h+64, fid=o=>{ const k=hexs(b,q+o,16); return k===REL?lastFile:OPENF.get(sid+k); };
+      if(!rsp){ let w=null;
+        if(cmd===5&&q+56<=end){ const o=h+le16(b,q+44), n=wname(b,o,Math.min(end,o+le16(b,q+46))); lastFile={n,act:-1,rd:0,done:0,doc:b[q+41]&16}; w=[5,lastFile]; }
+        else if((cmd===8||cmd===9)&&q+32<=end){ const f=fid(16); if(f&&!f.done) w=[cmd,f]; }
+        else if(cmd===17&&q+33<=end&&b[q+2]===1){ const f=fid(16), c=b[q+3], o=h+le16(b,q+8); if(f&&!f.done&&(c===10||(c===13||c===64)&&o<end&&b[o]&1)) w=[c===10?10:13,f]; }
+        else if(cmd===6&&q+24<=end){ const k=hexs(b,q+8,16), f=fid(8); if(f&&f.doc&&!f.done) w=[13,f]; OPENF.delete(sid+k); }
+        if(w){ const m=st.sq=st.sq||new Map(); if(m.size>5000) m.clear(); m.set(mid,w); }
+      } else if(stt!==0x103){ const m=st.peer&&st.peer.sq, w=m&&m.get(mid);
+        if(w){ m.delete(mid); const f=w[1]; let c=0;
+          if(!stt){
+            if(w[0]===5){ if(q+80<=end&&!(b[q+56]&16)){ f.act=le32(b,q+4); if(OPENF.size>5e4) OPENF.clear(); OPENF.set(sid+hexs(b,q+64,16),f); if(f.act===0||f.act===3) c=9; } else f.done=1; }
+            else if(w[0]===8) f.rd=1; else c=w[0]; }
+          if(c&&!f.done&&f.act>=0&&f.act!==2){ f.done=1; (r.fc=r.fc||[]).push([f.n.toLowerCase(),c,f.rd]); } } }
+      const nx=le32(b,h+20); if(nx){ h+=nx; continue; }
+      const len=b[all-3]<<16|b[all-2]<<8|b[all-1]; h=all=all+len+4; lastFile=null; if(b[h-4]) break; }
+  }
+
   /* SunRPC: the port map and the mount service, the two places where NFS stops before it starts */
   const RPCN={100000:'portmap',100003:'nfs',100005:'mountd',100021:'nlockmgr',100024:'status',100227:'nfs_acl',100011:'rquotad',100004:'ypserv'};
   const MNTE={1:'MNT3ERR_PERM',2:'MNT3ERR_NOENT',5:'MNT3ERR_IO',13:'MNT3ERR_ACCES',20:'MNT3ERR_NOTDIR',22:'MNT3ERR_INVAL',10004:'MNT3ERR_NOTSUPP',10006:'MNT3ERR_SERVERFAULT'};

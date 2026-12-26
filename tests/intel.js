@@ -56,5 +56,18 @@ const ex=f=>open(path.join(__dirname,'..','examples',f+'.pcap')), cap=f=>open(pa
     const b=async(...x)=>Engine.analyze(await Engine.decode(new Uint8Array(flow(...x)))).perf.big[0], full=await b(2,2000), free=await b(4,60000), blind=await b(20,2000);
     ok(full.occ>=.5&&full.win===2000&&full.lim==='win','two packets fill it: '+full.occ+' '+full.lim); ok(free.occ===0&&free.lim==='app','far from full: '+free.occ+' '+free.lim); ok(blind.occ===null,'more than the window accepts: the confirmations are not in the capture'); }
 
+  // 9. a long queue: the delay grows only while the network is busy
+  { const run=(busy,think=.002)=>{ const a=[], q=new Map(), T0=1.79e9; const put=(t,w,cp,fl,L=0)=>{ const k=q.get(cp)||q.set(cp,[100,200]).get(cp), d=Buffer.alloc(54+L,1); d.writeUInt16BE(0x800,12); d[14]=0x45; d[15]=0; d.writeUInt16BE(40+L,16); d.writeUInt32BE(0,18); d[22]=64; d[23]=6; d.writeUInt16BE(0,24); d.writeUInt32BE(w?0x0a140050:0xc0a80a15,26); d.writeUInt32BE(w?0xc0a80a15:0x0a140050,30); d.writeUInt16BE(w?9000:cp,34); d.writeUInt16BE(w?cp:9000,36); d.writeUInt32BE(k[w],38); d.writeUInt32BE(fl&16?k[1-w]:0,42); d[46]=0x50; d[47]=fl; d.writeUInt16BE(60000,48); d.writeUInt32BE(0,50); a.push({t:T0+t,len:d.length,d}); k[w]+=L+(fl&2?1:0); };
+      for(const cp of [50000,50001]){ put(0,0,cp,2); put(.02,1,cp,18); put(.021,0,cp,16); }
+      for(let t=1;t<60;t+=.2){ const load=t>=20&&t<40, r=load?busy:.02; put(t,0,50000,24,100); put(t+r,1,50000,16); put(t+r+think,1,50000,24,200); put(t+r+think+.0005,0,50000,16); if(load) for(let k=0;k<40;k++) put(t+.0011+k*.004,1,50001,24,1400); }
+      a.sort((x,y)=>x.t-y.t); const h=Buffer.alloc(24); h.writeUInt32LE(0xa1b2c3d4); h.writeUInt16LE(2,4); h.writeUInt16LE(4,6); h.writeUInt32LE(65535,16); h.writeUInt32LE(1,20); return require('./pcap.js').write(h,a); };
+    const b=async(...x)=>Engine.analyze(await Engine.decode(new Uint8Array(run(...x)))).perf.bloat, full=await b(.12), same=await b(.02), slow=await b(.02,.1);
+    ok(full.length===1&&full[0].b==='10.20.0.80'&&near(full[0].q,.02,.005)&&near(full[0].l,.12,.02),'20 ms in the quiet seconds and 120 ms in the busy ones: '+JSON.stringify(full)); ok(!same.length,'busy, with the same delay: '+JSON.stringify(same)); ok(!slow.length,'a slow program is not a queue: '+JSON.stringify(slow)); }
+
+  // 10. content of another protocol on a port of one use
+  { const O=async f=>(await cap(f)).hunt.odds, {packets,write}=require('./pcap.js'), raw=packets(fs.readFileSync(path.join(__dirname,'captures','ssh-odd.pcap'))), was=(await cap('ssh-odd')).C[0].port;
+    const on=async port=>Engine.analyze(await Engine.decode(new Uint8Array(write(raw.h,raw.a.map(p=>{ const d=Buffer.from(p.d); for(const k of [34,36]) if(d.readUInt16BE(k)===was) d.writeUInt16BE(port,k); return {...p,d}; }))))), m=(await on(443)).hunt.odds;
+    ok(m.length===1&&m[0].want==='tls'&&m[0].got==='ssh'&&m[0].i>0,'SSH on the port of HTTPS: '+JSON.stringify(m)); ok(!(await O('ssh-odd')).length&&!(await on(22)).hunt.odds.length,'SSH on its port, or on a port of its own, is a choice'); ok(!t.hunt.odds.length&&!o.hunt.odds.length,'the examples speak what is expected: '+JSON.stringify([...t.hunt.odds,...o.hunt.odds])); }
+
   console.log(`${n} checks of assets, performance, root cause and hunting: ${bad?bad+' failures':'all good'}`); process.exit(bad?1:0);
 })().catch(e=>{ console.error(e); process.exit(1); });

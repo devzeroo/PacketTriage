@@ -11,7 +11,7 @@
 [![CI](https://github.com/devzeroo/PacketTriage/actions/workflows/ci.yml/badge.svg)](https://github.com/devzeroo/PacketTriage/actions/workflows/ci.yml)
 [![Status](https://img.shields.io/badge/status-beta-F59E0B?style=flat-square)](#read-this-first)
 [![License](https://img.shields.io/badge/license-AGPL%203.0-0891B2?style=flat-square)](LICENSE)
-[![Signatures](https://img.shields.io/badge/signatures-319-31C277?style=flat-square)](#what-it-finds)
+[![Signatures](https://img.shields.io/badge/signatures-323-31C277?style=flat-square)](#what-it-finds)
 [![Languages](https://img.shields.io/badge/UI-English%20%C2%B7%20Portugu%C3%AAs%20%C2%B7%20Espa%C3%B1ol-8B5CF6?style=flat-square)](#add-or-fix-a-translation)
 [![No upload](https://img.shields.io/badge/your%20capture-never%20uploaded-3F63F0?style=flat-square)](#your-capture-stays-with-you)
 
@@ -123,7 +123,7 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
     <td width="50%"><img src="docs/media/reports.png" alt="Reports tab"></td>
   </tr>
   <tr>
-    <td><b>319 signatures.</b> What matched comes first, by severity. What did not occur and what could not be evaluated is one click away.</td>
+    <td><b>323 signatures.</b> What matched comes first, by severity. What did not occur and what could not be evaluated is one click away.</td>
     <td><b>Evidence you can trace.</b> SHA-256, case data, notes, and reports in HTML, PDF, JSON, Markdown and CSV.</td>
   </tr>
   <tr>
@@ -198,12 +198,12 @@ The [releases](https://github.com/devzeroo/PacketTriage/releases) also bring thi
 
 ## What it finds
 
-319 signatures in 19 groups. The **[library of detections](library/README.md)** has all of them, each with a permanent code, how it works, a sample to download and what to expect. A few from each group:
+323 signatures in 19 groups. The **[library of detections](library/README.md)** has all of them, each with a permanent code, how it works, a sample to download and what to expect. A few from each group:
 
 | Group | | Examples |
 |---|---:|---|
 | **[TCP connection](library/TCP.md)** | 17 | Port does not answer, connection refused, session dies after being idle, RST not sent by the server, a reset that says why, a server behind DSR that answers with its own address |
-| **[TCP performance](library/PRF.md)** | 9 | Packet loss, receiver is full, high or unstable latency |
+| **[TCP performance](library/PRF.md)** | 10 | Packet loss, receiver is full, receive window that shrinks, high or unstable latency |
 | **[Packet size (MTU)](library/MTU.md)** | 5 | Packet larger than the path allows, MTU black hole |
 | **[Web and API](library/WEB.md)** | 25 | HTTP 4xx and 5xx, slow replies, redirect loops, CORS, WebSocket, proxy, page of a firewall in place of the answer, HTTP/2 and QUIC |
 | **[Databases](library/DBS.md)** | 8 | Login refused, out of connections, deadlock, lock timeout, read-only (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Redis) |
@@ -219,8 +219,8 @@ The [releases](https://github.com/devzeroo/PacketTriage/releases) also bring thi
 | **[Cloud and containers](library/CLD.md)** | 7 | Kubernetes DNS, pod without an answer, gRPC errors, VXLAN and Geneve |
 | **[VPN](library/VPN.md)** | 4 | IKE without an answer or refused, IPsec in one direction |
 | **[Industrial networks](library/OTN.md)** | 13 | Modbus, DNP3, S7, BACnet, EtherNet/IP, IEC 104, OPC UA and PROFINET errors, commands to equipment, exposure to the Internet |
-| **[Security and forensics](library/SEC.md)** | 83 | Scans, brute force, a login accepted after many refusals, a web attack that worked, reverse shell, NTLM relay, registry copied remotely, SSH server key that changed, same TCP data with two contents, Kerberoasting, copy of the directory (DCSync), remote services and tasks, password spraying, beaconing, DNS and ICMP tunnels, SMB to the Internet, files that are not what they say, ransomware on a share, large uploads, outside servers with a self-signed certificate, services open without a login, passwords and tokens in the clear, two answers for a local name |
-| **[Capture quality](library/CAP.md)** | 8 | One-way capture, duplicate or lost packets, truncated file, time that goes back, damaged pcapng |
+| **[Security and forensics](library/SEC.md)** | 84 | Scans, brute force, a login accepted after many refusals, a web attack that worked, reverse shell, NTLM relay, registry copied remotely, SSH server key that changed, same TCP data with two contents, Kerberoasting, copy of the directory (DCSync), remote services and tasks, password spraying, beaconing, DNS and ICMP tunnels, SMB to the Internet, files that are not what they say, ransomware on a share, large uploads, outside servers with a self-signed certificate, services open without a login, passwords and tokens in the clear, two answers for a local name |
+| **[Capture quality](library/CAP.md)** | 10 | One-way capture, duplicate or lost packets, truncated file, time that goes back, clock that jumps, packets larger than the network carries, damaged pcapng |
 
 **On a Windows or Linux server**, these are good places to start:
 
@@ -236,7 +236,7 @@ The last group matters more than it looks: PacketTriage says when the capture it
 
 The **Diagnosis** tab does not stop at a list. When findings share a server, a client or a dependency, and the order in time agrees, PacketTriage draws the chain: **probable cause, observed effect, possible impact**. Each link shows why it was made. The links are hypotheses, and a cause is only confirmed when you fix it and the effects go away.
 
-Below it, **performance**: round trip, connection setup, first byte and DNS at P50, P95 and P99, retransmission, full receivers, useful speed and bandwidth-delay product of the largest transfers. The page says how long the capture is, how many samples each number has, and whether the capture point favors the client or the server.
+Below it, **performance**: round trip, connection setup, first byte and DNS at P50, P95 and P99, retransmission, full receivers, useful speed and bandwidth-delay product of the largest transfers, and whether the delay grows when the network is busy (bufferbloat). The page says how long the capture is, how many samples each number has, and whether the capture point favors the client or the server.
 
 ## Assets, hunting and evidence
 
@@ -245,7 +245,7 @@ Below it, **performance**: round trip, connection setup, first byte and DNS at P
 - **Correlated incidents.** Signs of one host, close in time, that together resemble a known story: a login that worked and what followed, files collected and sent outside, files changed in bulk, an attacked server that calls outside. Each one shows the order, the packets, what weakens it and what else it can be. Signs that describe the same event count once. It is a hypothesis to check, never a verdict, and it does not change the findings.
 - **Security and timeline.** Security events in order, with the evidence, the Wireshark filter and the MITRE ATT&CK techniques the behavior resembles. Add bookmarks and notes.
 - **Indicators.** Paste a list or open a CSV, JSON or STIX 2.1 file. Addresses, networks, domains, URLs and JA3 or JA4 fingerprints are compared inside the browser. The list never leaves it either.
-- **Outside contacts, regular contacts, DNS names and TLS fingerprints**, to look for what no signature has caught. The country and the operator of each outside address come from a database that is part of the page.
+- **Outside contacts, regular contacts, another protocol on a known port, DNS names and TLS fingerprints**, to look for what no signature has caught. The country and the operator of each outside address come from a database that is part of the page.
 - **What other tools saw.** Open logs of Zeek or Suricata EVE of the same period: each record is matched to its conversation, and the alerts join the timeline. NetFlow v5, v9 and IPFIX found inside the capture are listed too.
 - **Evidence.** SHA-256 of the capture, case number, examiner, version and hash of the engine and rules, and a log of the activity. Export a full report in HTML or PDF, a manifest in JSON that carries its own hash, and tables in CSV.
 
@@ -413,7 +413,7 @@ flowchart LR
   A[pcap, pcapng, gz<br>or tcpdump text] --> B[decode.js<br>packets and protocols]
   B --> S[stream.js<br>TCP streams put back in order]
   S --> C[analyze.js<br>conversations and TCP state]
-  C --> D[319 signatures<br>data only]
+  C --> D[323 signatures<br>data only]
   D --> E[catalog<br>en · pt · es]
   C --> I[intel.js<br>assets, root cause, hunting]
   C --> M[graph.js, geo.js<br>investigation graph, map]
@@ -496,7 +496,7 @@ node tests/screens.js                         # graph and map in a browser (need
 ```
 
 - **Faults:** every signature fires on its own capture, a clean capture raises no alarm, the three languages carry the same parameters, and the examples still tell the same story.
-- **Near misses:** 233 healthy captures that look almost like the fault, such as a backup inside the network or a user browsing, for 270 of the signatures.
+- **Near misses:** 256 healthy captures that look almost like the fault, such as a backup inside the network or a user browsing, for 275 of the signatures.
 - **Streams:** each capture is rewritten in five ways, and the diagnosis of the application must not change.
 - **Real captures:** 62 files from the public test suites of Zeek, tcpdump, Wireshark and nDPI, pinned by commit and SHA-256. The expected result of each one was confirmed with `tshark`. They are downloaded, not redistributed here.
 

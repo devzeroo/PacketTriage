@@ -73,7 +73,7 @@ how: Five or more small connections from one client to the same address and port
 also: A server that was taken out on purpose, for maintenance.
 
 PT-PRF-001 tcp-loss
-how: At least 3 retransmitted segments, and more than 1% of the data segments of the conversation. Copies made by the capture, segments that only arrived late and resends that were not needed do not count. The level is Broken above 3% and Attention below.
+how: At least 3 retransmitted segments, and more than 1% of the data segments of the conversation. Copies made by the capture, segments that only arrived late and resends that were not needed do not count. The level is Broken above 3% and Attention below. It also tells how many times the sender had to stop until its timer ran out: 200 ms or more without sending, with no sign of a missing piece from the other side.
 
 PT-PRF-002 tcp-stuck
 how: The same segment is sent again three or more times and never confirmed. When it is a full-size segment and other data was sent too, the finding is "MTU black hole" instead.
@@ -103,6 +103,11 @@ also: Two sites that are really far apart, or a satellite link.
 PT-PRF-009 rtt-jit
 how: With five or more connections measured to the same address and port, at least one has a round trip above 5 times the median and above 100 ms.
 when: Capture at least five connections, in a good and in a bad moment.
+
+PT-PRF-010 tcp-win-shrink
+how: The room that a receiver offers ends at its confirmation plus its window. That end may stand still, and must not come back. Three or more times it came back by more than one segment, and the next packet of the same side agreed. Packets out of order do not count. It needs the start of the connection, where the scale of the window is agreed.
+also: A Linux host with the option that lets the window shrink turned on, or a proxy that answers for the server.
+when: Capture from before the connection opens, on the side of the receiver if possible.
 
 PT-MTU-001 mtu-icmp
 how: A router sends ICMP "fragmentation needed" (type 3, code 4) or ICMPv6 "packet too big". The size that fits is read from the message.
@@ -826,7 +831,7 @@ how: Ten or more connections from one client to the same SSH, RDP, Telnet, FTP o
 also: Backup, automation and monitoring by SSH open many short sessions with success.
 
 PT-SEC-007 beacon
-how: Eight or more connections from an internal host to the same external address and port, typically 4 s or more apart. The typical deviation is below 8% of the interval, and 80% of the intervals are within 25% of it. Updaters and monitoring do the same.
+how: Eight or more connections from an internal host to the same external address and port, typically 4 s or more apart. The typical deviation is below 8% of the interval, and 80% of the intervals are within 25% of it. Updaters and monitoring do the same. As a note, it also takes 12 or more visits, for 20 minutes or longer, whose interval varies between 8% and 35%: the pace has to be the same in the start, in the middle and in the end, each visit has to send about the same amount, and no other host may use that destination.
 also: Updaters, antivirus, monitoring agents and chat programs call home at an even pace.
 when: Capture at least eight intervals. For a call every 30 minutes, that is four hours.
 
@@ -843,7 +848,7 @@ how: Twenty or more pings to an external address, with more than 200 bytes of co
 also: A person who tests the MTU with large pings, or monitoring.
 
 PT-SEC-011 exfil
-how: 10 MB or more sent from an internal host to one external name or address, and at least 20 times more than what came back. Backups do the same.
+how: 10 MB or more sent from an internal host to one external name or address, and at least 20 times more than what came back. Backups do the same. As a note, it also takes 10 MB in 12 or more uploads of less than 2 MB each, for an hour or longer, and 20 MB sent in one hour to five or more services, with none of them taking more than 70%. In both, at least five times more goes out than comes back.
 also: Backup in the cloud, a video call or a large file sent to a customer.
 
 PT-SEC-012 lateral
@@ -1129,6 +1134,11 @@ how: An inside host opens TLS to a public address, and the owner and the issuer 
 also: Cameras and other equipment that talk to the cloud of their maker, and VPNs or servers of the company at another address.
 when: Capture between the workstations and the Internet, for some minutes, from before the connections start. A capture with five or more hosts judges better.
 
+PT-SEC-084 smb-mass-write
+how: In SMB 2 and 3, each question of the host is paired with the answer of the server. It counts the files that already existed and that were written over, renamed or deleted, with the confirmation of the server: 100 or more within 5 minutes, in three or more folders. New files, reads and refused attempts do not count. When the host read the file and then wrote over it, the evidence says so. When `smb-ransom` fires for the same host, only that one is shown. SMB 3 with encryption hides it.
+also: Synchronization, a backup being restored, a profile saved at logoff, or a program that changes many documents.
+when: Capture on the file server, from before the files are opened.
+
 PT-CAP-001 dsr-on
 how: The same packets are seen again on the way from the balancer to the servers, and the virtual address never answers in this capture. The missing replies of that address are not reported as a failure.
 
@@ -1143,7 +1153,7 @@ also: Nothing is wrong in the network. The copies are not counted as loss.
 when: Any capture. This one judges the file, not the network.
 
 PT-CAP-004 cap-lost
-how: One side confirms data that is not in the file, five or more times and in more than 0.2% of the packets. So the network delivered it and the capture lost it.
+how: One side confirms data that is not in the file, five or more times and in more than 0.2% of the packets. So the network delivered it and the capture lost it. It also says when nothing was recorded for 5 seconds or more, while two or more connections went on: their numbers jump from one side of the stretch to the other.
 when: Any capture. This one judges the file, not the network.
 
 PT-CAP-005 cap-cut
@@ -1163,3 +1173,13 @@ PT-CAP-008 cap-ng-meta
 how: While the pcapng is read, each block is checked: the interface that the packet names exists, the sizes agree and the options end inside the block. Only for pcapng files.
 also: A program that writes a field of its own in the wrong place. The packets that could be read are still analyzed.
 when: Any capture. This one judges the file, not the network.
+
+PT-CAP-009 cap-clock-jump
+how: Many systems write their own clock in each TCP packet (timestamps). When the capture advances 5 seconds or more and the clocks of two or more machines, in the same stretch, do not, it was the clock of the capture that jumped. The pace of each clock is learned first, for a second or more. A real pause appears in the clocks too, and does not count.
+also: A virtual machine that was suspended together with all the machines of the capture.
+when: Any capture with TCP connections that stay open. This one judges the file, not the network.
+
+PT-CAP-010 cap-tcp-offload
+how: Three or more TCP packets carry more than twice the size that the receiver announced at the start of the connection. No cable carries them like that: the network card cuts them after the capture, or joins them before it.
+also: Nearly every capture made on the server or on the workstation itself. Networks with jumbo frames announce a larger size, and do not count.
+when: Any capture that has the start of the connections. This one judges the file, not the network.

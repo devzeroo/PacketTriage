@@ -2,7 +2,7 @@
 
 # CAP · Capture quality
 
-What the capture itself cannot prove, because of how it was made. 8 detections. [Back to the library](README.md)
+What the capture itself cannot prove, because of how it was made. 10 detections. [Back to the library](README.md)
 
 | Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
@@ -14,6 +14,8 @@ What the capture itself cannot prove, because of how it was made. 8 detections. 
 | [PT-CAP-006](#pt-cap-006) | Packets saved in part | Short snaplen | Note | Certain |
 | [PT-CAP-007](#pt-cap-007) | The time goes back in the file | A packet recorded with an earlier time than the one before it | Note | Certain |
 | [PT-CAP-008](#pt-cap-008) | Damaged structure of the pcapng file | Blocks of the pcapng that contradict themselves | Note | Certain |
+| [PT-CAP-009](#pt-cap-009) | The clock of the capture jumped | The time of the capture advanced 5 seconds or more, and the clocks of two or more machines did not | Attention | Likely |
+| [PT-CAP-010](#pt-cap-010) | Packets larger than the network carries | TCP segments of more than twice the size agreed at the start of the connection | Note | Likely |
 
 ---
 
@@ -138,7 +140,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 **Looks for.** ACK of data that is not in the file.
 
-**How it works.** One side confirms data that is not in the file, five or more times and in more than 0.2% of the packets. So the network delivered it and the capture lost it.
+**How it works.** One side confirms data that is not in the file, five or more times and in more than 0.2% of the packets. So the network delivered it and the capture lost it. It also says when nothing was recorded for 5 seconds or more, while two or more connections went on: their numbers jump from one side of the stretch to the other.
 
 **Sampling.** Download [PT-CAP-004.pcap.gz](samples/PT-CAP-004.pcap.gz?raw=true) (92 packets, 6.2 kB) and open it in PacketTriage or Wireshark. To make your own: anywhere. It judges the file, not the network. Any capture. This one judges the file, not the network.
 
@@ -149,6 +151,8 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 **What to expect.** With the sample, PacketTriage says:
 
 > **The capture itself lost packets** 10 confirmations of data missing from the file.
+
+- The tests also have a healthy look-alike, on which it must stay quiet.
 
 **Usual causes**
 
@@ -289,3 +293,73 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 1. Compare the hash with the original file, and copy it again
 2. Open it in Wireshark and save it again, or export it once more from the original program
+
+---
+
+<a id="pt-cap-009"></a>
+
+### PT-CAP-009 · The clock of the capture jumped
+
+`cap-clock-jump` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: any traffic
+
+**Looks for.** The time of the capture advanced 5 seconds or more, and the clocks of two or more machines did not.
+
+**How it works.** Many systems write their own clock in each TCP packet (timestamps). When the capture advances 5 seconds or more and the clocks of two or more machines, in the same stretch, do not, it was the clock of the capture that jumped. The pace of each clock is learned first, for a second or more. A real pause appears in the clocks too, and does not count.
+
+**Sampling.** Download [PT-CAP-009.pcap.gz](samples/PT-CAP-009.pcap.gz?raw=true) (828 packets, 77 kB) and open it in PacketTriage or Wireshark. To make your own: anywhere. It judges the file, not the network. Any capture with TCP connections that stay open. This one judges the file, not the network.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **The clock of the capture jumped forward 30.0 s** It was after 39.0 s of the capture, at packet 355. 4 machines write their own clock in their packets, and none of them shows this time going by. Durations that cross this point are wrong.
+
+- What this sample shows changes the severity from Attention to **Note**.
+- **It can also be:** A virtual machine that was suspended together with all the machines of the capture.
+- The tests also have a healthy look-alike, on which it must stay quiet.
+
+**Usual causes**
+
+- Clock of the machine adjusted during the capture (NTP, virtual machine)
+- The machine that captures was suspended or frozen
+
+**What to do**
+
+1. Do not trust delays that cross this point
+2. Check the clock and the load of the machine that captured, and repeat the capture
+
+---
+
+<a id="pt-cap-010"></a>
+
+### PT-CAP-010 · Packets larger than the network carries
+
+`cap-tcp-offload` · Severity: **Note** · Confidence Level: **Likely** · Traffic needed: TCP with data
+
+**Looks for.** TCP segments of more than twice the size agreed at the start of the connection.
+
+**How it works.** Three or more TCP packets carry more than twice the size that the receiver announced at the start of the connection. No cable carries them like that: the network card cuts them after the capture, or joins them before it.
+
+**Sampling.** Download [PT-CAP-010.pcap.gz](samples/PT-CAP-010.pcap.gz?raw=true) (67 packets, 5.9 kB) and open it in PacketTriage or Wireshark. To make your own: anywhere. It judges the file, not the network. Any capture that has the start of the connections. This one judges the file, not the network.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **The capture shows packets before they were cut** 12 packets with up to 14.5 kB of data, on connections that agreed on 1,460 bytes at most. The network card cuts or joins them, and the capture sees them outside of the card. The count of packets and the size of each one are not those of the cable.
+
+- **It can also be:** Nearly every capture made on the server or on the workstation itself. Networks with jumbo frames announce a larger size, and do not count.
+- The tests also have a healthy look-alike, on which it must stay quiet.
+
+**Usual causes**
+
+- Capture made on one of the machines of the conversation, with TSO, GSO or GRO on (normal)
+
+**What to do**
+
+1. To see the packets of the cable, capture on a mirror port of the switch
+2. Or turn it off during the test: `ethtool -K eth0 tso off gso off gro off`

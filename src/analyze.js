@@ -42,6 +42,7 @@ login-won brute win-svc smb-admin lateral stage-out
 ntlm-relay llmnr wpad win-coerce smb-nosign
 reg-save win-svc smb-admin login-won brute
 dc-none icmp-filter fw-log ldap-auth krb-err
+smb-mass-write win-svc win-task wmi-exec login-won acct-odd admin-new lateral beacon
 upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>{const a=l.split(' ');return [a[0],a.slice(1)]}));
 
   const OT=new Set(['modbus','s7','dnp3','bacnet','enip','iec104','opcua']), KNOW=new Set(['quic','kafka','nfs','krb','smb','snmp','bgp','ike','esp',...OT]), NEWU=new Set(['ike','bacnet','dnp3','nfs','enip','tftp','rpc']);
@@ -55,9 +56,9 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     const P=cap.pkts, C=[], cur=new Map(), names=new Map(), macs=new Map(), dur=cap.dur;
     const mk=(proto,a,b,cp,port,p)=>{const c={id:C.length,proto,a,b,cp,port,pk:[],bytes:0,by:[0,0],t0:p.t,t1:p.t,st:'ok',why:[],nm:''}; if(p.vni!==undefined){ c.vni=p.vni; c.vt=[p.ts,p.td]; } if(p.vlan) c.vlan=p.vlan; C.push(c);return c};
     const key=(x,a,ap,b,bp)=>{const l=a+'|'+ap,r=b+'|'+bp;return x+(l<r?l+'>'+r:r+'>'+l)};
-    const side=()=>({next:null,maxT:0,lastAck:null,lastWin:-1,dup:0,data:0,retx:0,bytes:0,zero:0,fin:0,recent:[],gap:0,w:0,wn:0,wf:0,wx:0});
+    const side=()=>({next:null,maxT:0,lastAck:null,lastWin:-1,dup:0,data:0,retx:0,bytes:0,zero:0,fin:0,recent:[],gap:0,w:0,wn:0,wf:0,wx:0,sT:undefined,rw:0,sc:-2,edge:-1,was:-1,sh:0,shB:0,shI:0});
     let dupCap=0, dataSeg=0, retxSeg=0; const sealed=cap.boss&&cap.boss.at; // Boss Mode: how each TLS session ended
-    let capLost=0; const app=[], hev=[], ras=new Set(), ospf=new Map(), bfd=[], ssh=[], mine=[], tree=[], ntlm=[], simple=[], certs=[], stp=[], fhrp=new Map(), ntp=[], redir=[], bcast=new Map(), neigh=new Map(), dhcpEv=[], rloops=new Map(), l2loops=new Map(), odd=[], feat=new Set(['any']), hostHops=new Map(), hostMac=new Map();
+    let capLost=0; const jumped=[], tso={n:0,max:0,mss:0}, app=[], hev=[], ras=new Set(), ospf=new Map(), bfd=[], ssh=[], mine=[], tree=[], ntlm=[], simple=[], certs=[], stp=[], fhrp=new Map(), ntp=[], redir=[], bcast=new Map(), neigh=new Map(), dhcpEv=[], rloops=new Map(), l2loops=new Map(), odd=[], feat=new Set(['any']), hostHops=new Map(), hostMac=new Map();
     const near=[], sumBy=new Map(); let ce=0,bad=0,frags=0,winT=-9,win=new Map(), was=win,llm=0;
     const snmp=[], accts=new Map(), kthr=[], otw=[], sniw=[], roast=[], noPre=[], ntl=[], rpc=new Map(), nds=new Map(), fwd=new Map(), f6=new Map(), ike=new Map(), esp=new Map(), routes=new Map(), copies=[]; let tfr=0,tfI=-1;
     const B={loops:[],origin:new Map()}; for(const k in KEEP) B[k]=[];
@@ -115,7 +116,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
         if(sig&&S.recent.some(r=>r[0]===sig&&p.t-r[1]<0.005)){ if(p.ev!=='cdup') dupCap++; p.ev='cdup'; c.pk.push(i); p.c=c.id; continue; }
         if(sig){S.recent.push([sig,p.t]); if(S.recent.length>12) S.recent.shift()}
         feat.add('tcp'); if(p.pl>0) feat.add('tcpdata');
-        const quiet=p.t-c.t1; if(quiet>60&&c.pk.length){ c.gapAt=p.t; c.gapLen=quiet; c.gapRep=0; c.gapRe=0; }
+        const quiet=c.pk.length?p.t-c.t1:0; if(quiet>60&&c.pk.length){ c.gapAt=p.t; c.gapLen=quiet; c.gapRep=0; c.gapRe=0; }
         if(c.gapAt!==undefined){ if((p.fl&F.RST)&&c.gapD!==undefined&&d!==c.gapD&&c.gapDt) c.gapRst=1; if(p.pl>0&&(c.gapD===undefined||d===c.gapD)&&p.pl>1) c.gapDt=1; if(d!==(c.gapD??(c.gapD=d))&&!(p.fl&F.RST)) c.gapRep++; else if(p.pl>0) c.gapRe++; }
         if(p.ttl!=null){ if(c.ttl[d]===null) c.ttl[d]=p.ttl; else if(!(p.fl&F.RST)&&hop(p.ttl)!==hop(c.ttl[d])&&!c.ttlCh){ c.ttlCh=[c.ttl[d],p.ttl,i,d]; } }
         if(p.fl===0||(p.fl&3)===3||((p.fl&41)===41&&!(p.fl&F.ACK))) odd.push([c,i]);
@@ -131,16 +132,22 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
         // how full the window of the other side is at each data packet: what was sent and not confirmed, against what it accepts. Far above it, the confirmations are missing from the capture
         if(O.w>0&&O.lastAck!==null&&p.pl>0&&!p.noseq&&c.opt[0]&&c.opt[1]&&c.opt[0].known&&c.opt[1].known){ const f=(p.seq+p.pl-O.lastAck)>>>0, w=O.w*(c.opt[0].ws!==undefined&&c.opt[1].ws!==undefined?1<<Math.min(14,c.opt[1-d].ws):1); if(f<0x40000000){ if(f>w*1.25) S.wx++; else { S.wn++; if(f>=w*.9) S.wf++; } } }
         if(!(p.fl&(F.SYN|F.RST))) S.w=p.win;
+        // what this side accepts ends at the confirmation plus the window. That end may stop, and must not come back. One that comes back and stays there for the next one too is counted
+        if(p.fl&F.ACK&&p.win&&!(p.fl&(F.SYN|F.RST))&&c.opt[0]&&c.opt[1]&&(S.lastAck===null||!lt32(p.ack,S.lastAck))){
+          if(S.sc===-2) S.sc=c.opt[0].known&&c.opt[1].known?c.opt[0].ws!==undefined&&c.opt[1].ws!==undefined?Math.min(14,c.opt[d].ws):0:-1;
+          if(S.sc>=0){ const e=(p.ack+p.win*2**S.sc)>>>0, slack=Math.max(c.opt[d].mss||1460,2<<S.sc);
+            if(S.edge>=0&&((S.edge-e)|0)>slack){ if(S.was>=0){ S.sh++; S.shB=Math.max(S.shB,(S.edge-e)|0); if(S.sh===1) S.shI=i; S.edge=e; S.was=-1; } else S.was=e; } else { S.edge=e; S.was=-1; } } }
         if(p.pl>0&&!(p.fl&F.SYN)&&!p.noseq){
           dataSeg++; S.data++; S.bytes+=p.pl; if(S.t0===undefined) S.t0=p.t;
           if(S.next!==null&&lt32(p.seq,S.next)){
             if(p.pl===1&&p.seq===((S.next-1)>>>0)) p.ev='ka';
             else if(S.gap&&!(O.dup>=2&&p.seq===O.lastAck&&p.t-O.lastAckT<.02)&&p.t-S.maxT<(c.rttS!==undefined?c.rttS+(c.rttC||0):.003)){ p.ev='ooo'; c.ooo=(c.ooo||0)+1; }
-            else { p.ev='retx'; S.retx++; S.reB=(S.reB||0)+p.pl; retxSeg++; c.retx=(c.retx||0)+1; if(O.dup>=2) p.fast=1; if(p.pl>=1200) c.bigRe=(c.bigRe||0)+1; }
-          } else if(S.next!==null&&p.seq!==S.next){ S.gap=1; c.gap=(c.gap||0)+1; }
+            else { p.ev='retx'; S.retx++; { const w=p.t-(S.sT??p.t); const again=S.rn&&S.rsq===p.seq&&S.rw; if(O.dup<2&&w>=Math.max(.2,((c.rttS||0)+(c.rttC||0))*1.5)&&w<=(again?S.rw*3:10)){ c.rto=(c.rto||0)+1; c.rtw=(c.rtw||0)+w; if(again&&w>S.rw*1.6) c.rtb=(c.rtb||0)+1; S.rw=w; } } S.reB=(S.reB||0)+p.pl; retxSeg++; c.retx=(c.retx||0)+1; if(O.dup>=2) p.fast=1; if(p.pl>=1200) c.bigRe=(c.bigRe||0)+1; }
+          } else if(S.next!==null&&p.seq!==S.next){ S.gap=1; c.gap=(c.gap||0)+1; if(quiet>=5) jumped.push([p.t,c.id]); }
+          S.sT=p.t; if(p.pl>1000&&!p.ev&&!p.frag&&c.opt[1-d]&&c.opt[1-d].mss&&p.pl>2*c.opt[1-d].mss){ tso.n++; if(p.pl>tso.max){ tso.max=p.pl; tso.mss=c.opt[1-d].mss; } }
         }
         if(seg&&!p.noseq&&(S.next===null||lt32(S.next,end))){S.next=end;S.maxT=p.t}
-        if((p.fl&F.ACK)&&!(p.fl&F.RST)&&O.next!==null&&lt32(O.next,p.ack)){ capLost++; O.next=p.ack; O.gap=0; }
+        if((p.fl&F.ACK)&&!(p.fl&F.RST)&&O.next!==null&&lt32(O.next,p.ack)){ capLost++; if(quiet>=5) jumped.push([p.t,c.id]); O.next=p.ack; O.gap=0; }
         if(p.pl>0&&(p.ev==='retx')){ if(S.rsq===p.seq) S.rn++; else {S.rsq=p.seq;S.rn=1;S.rpl=p.pl;S.ri=i} if(O.lastAck!==null&&!lt32(O.lastAck,(p.seq+p.pl)>>>0)) c.spur=(c.spur||0)+1; }
         if(p.fl&F.ACK&&O.rn&&!lt32(p.ack,(O.rsq+O.rpl)>>>0)){ O.rn=0; }
         if(p.ev==='ka') { c.ka=(c.ka||0)+1; c.kaD=d; c.kaMax=Math.max(c.kaMax||0,c.ka); c.kaI=i } else if(c.kaD!==undefined&&d!==c.kaD) c.ka=0;
@@ -302,9 +309,10 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     each(T.kad,byS,(a,c)=>F_('tcp-kadead',a,{ka:most(a.map(x=>x.kaMax)),t:P.at(c.kaI).t,ws:'tcp.analysis.keep_alive && '+wip(c.b)}));
     each(tcp.filter(c=>c.saT!==undefined&&c.cliAck&&!c.s[0].bytes&&!c.s[1].bytes&&c.closed&&!c.gapAt&&!scs.has(c.a)),byS,a=>{ if(a.length>=5) F_('tcp-empty',a); });
     // performance
-    each(T.loss,byS,(a,c)=>{ const re=a.reduce((s,c)=>s+c.retx,0),seg=a.reduce((s,c)=>s+c.s[0].data+c.s[1].data,0),r=re/seg,up=a.reduce((s,c)=>s+c.s[0].retx,0); F_('tcp-loss',a,{sev:r>.03?'crit':'warn',n:re,re,seg,pct:Math.round(r*1000)/10,dir:up>re/2?0:1,t:P.at(c.pk.find(i=>P.at(i).ev==='retx')).t,ws:wip(c.b)+' && tcp.port == '+c.port+' && tcp.analysis.retransmission'}); });
+    each(T.loss,byS,(a,c)=>{ const re=a.reduce((s,c)=>s+c.retx,0),seg=a.reduce((s,c)=>s+c.s[0].data+c.s[1].data,0),r=re/seg,up=a.reduce((s,c)=>s+c.s[0].retx,0); F_('tcp-loss',a,{sev:r>.03?'crit':'warn',n:re,re,seg,rto:a.reduce((s,c)=>s+(c.rto||0),0),rtw:a.reduce((s,c)=>s+(c.rtw||0),0),bko:a.some(c=>c.rtb)?1:0,pct:Math.round(r*1000)/10,dir:up>re/2?0:1,t:P.at(c.pk.find(i=>P.at(i).ev==='retx')).t,ws:wip(c.b)+' && tcp.port == '+c.port+' && tcp.analysis.retransmission'}); });
     each(T.stuck,byS,(a,c)=>{ const k=c.stuck, big=k.pl>=1200&&c.s[k.d].data>k.n+1; F_(big?'mtu-hole':'tcp-stuck',a,{n:a.reduce((s,x)=>s+x.stuck.n,0),size:k.pl,re:k.n+1,t:P.at(k.i).t,ws:wip(c.b)+' && tcp.port == '+c.port+' && tcp.analysis.retransmission'}); });
     each(T.ooo,byS,(a,c)=>{ const re=a.reduce((s,x)=>s+x.ooo,0); F_('tcp-ooo',a,{n:re,re,ws:wip(c.b)+' && tcp.analysis.out_of_order'}); });
+    each(tcp.filter(c=>c.s[0].sh>=3||c.s[1].sh>=3),c=>(c.s[1].sh>=c.s[0].sh?c.b:c.a)+'|'+c.port,(a,c)=>{ const d=c.s[1].sh>=c.s[0].sh?1:0, who=d?c.b:c.a; F_('tcp-win-shrink',a,{sub:who,who,ip:who,n:a.reduce((s,x)=>s+x.s[d].sh,0),max:most(a.map(x=>x.s[d].shB)),t:P.at(c.s[d].shI).t,ws:'tcp.window_size && '+wip(who,'src')+' && tcp.port == '+c.port}); });
     { const a=tcp.filter(c=>(c.spur||0)>=5&&c.spur>c.retx*.3),re=a.reduce((s,c)=>s+c.spur,0); if(a.length) F_('tcp-spur',a,{n:re,re,ws:'tcp.analysis.spurious_retransmission'}); }
     each(T.zero,c=>(c.zwBy?c.b:c.a)+'|'+c.port,(a,c)=>{ const who=c.zwBy?c.b:c.a; F_('tcp-zero',a,{sub:who,who,n:a.reduce((s,c)=>s+c.zw,0),dur:a.reduce((s,c)=>s+(c.zwDur||0),0),t:c.zwT,ws:'tcp.analysis.zero_window && '+wip(who)}); });
     each(tcp.filter(c=>(c.dack||0)>=5),byS,a=>F_('tcp-dack',a,{n:a.reduce((s,x)=>s+x.dack,0)}));
@@ -427,7 +435,15 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     // uploads are added up by name, because one service answers at many addresses. What has no name, or was too little by name, is added up by address
     { const done=new Set(), big=(a,c)=>{ const up=a.reduce((s,x)=>s+x.s[0].bytes,0), dn=a.reduce((s,x)=>s+x.s[1].bytes,0); if(up<1e7||up<dn*20) return; a.forEach(x=>done.add(x)); const ips=uc(a.map(x=>x.b)), n=(c.sni||c.nm||'').toLowerCase();
         F_('exfil',a,{sub:c.a+'|'+(ips.length>1?n+'|'+c.port:byS(c)),vol:up,rec:dn,...(ips.length>1?{svc:n+':'+c.port+' ('+ips.join(', ')+')',ws:wip(c.a)+' && ('+ips.slice(0,8).map(i=>wip(i)).join(' || ')+') && tcp.port == '+c.port}:{})}); };
-      const o=tcp.filter(c=>priv(c.a)&&!priv(c.b)&&!isMulti(c.b)); each(o.filter(c=>c.sni||c.nm),c=>c.a+'|'+(c.sni||c.nm).toLowerCase()+'|'+c.port,big); each(o.filter(c=>!done.has(c)),c=>c.a+'|'+byS(c),big); }
+      const o=tcp.filter(c=>priv(c.a)&&!priv(c.b)&&!isMulti(c.b)); each(o.filter(c=>c.sni||c.nm),c=>c.a+'|'+(c.sni||c.nm).toLowerCase()+'|'+c.port,big); each(o.filter(c=>!done.has(c)),c=>c.a+'|'+byS(c),big);
+      // the same in small pieces: many short uploads to one service for an hour or more, or an hour of uploads shared among several services. Each connection is told only once
+      const up=l=>l.reduce((s,x)=>s+x.s[0].bytes,0), dn=l=>l.reduce((s,x)=>s+x.s[1].bytes,0), base=c=>{ const n=(c.sni||c.nm||'').toLowerCase(); return n?splitName(n)[0]:c.b; }, wsOf=l=>wip(l[0].a)+' && ('+uc(l.map(x=>x.b)).slice(0,8).map(i=>wip(i)).join(' || ')+')';
+      each(o.filter(c=>!done.has(c)),c=>c.a+'|'+(c.sni||c.nm||c.b).toLowerCase()+'|'+c.port,(a,c)=>{ if(a.length<12) return; const l=a.filter(x=>x.s[0].bytes>=2e4&&x.s[0].bytes<2e6), v=up(l), d=dn(l); if(l.length<12||v<1e7||v<d*5) return; const t=l.map(x=>x.t0).sort((p,q)=>p-q), span=t[t.length-1]-t[0]; if(span<3600) return;
+        l.forEach(x=>done.add(x)); F_('exfil',l,{sub:c.a+'|'+(c.sni||c.nm||c.b)+'|'+c.port,svc:(c.sni||c.nm||c.b)+':'+c.port,vol:v,rec:d,slow:l.length,span,sev:'info',lo:1,ws:wsOf(l)}); });
+      each(o.filter(c=>!done.has(c)&&c.s[0].bytes>=1e5&&c.s[0].bytes>=c.s[1].bytes*5),c=>c.a,a=>{ if(a.length<5) return; a=[...a].sort((p,q)=>p.t0-q.t0); let i=0, w=null; const S=new Map(); let all=0;
+        for(const x of a){ S.set(base(x),(S.get(base(x))||0)+x.s[0].bytes); all+=x.s[0].bytes; while(x.t0-a[i].t0>3600){ const y=a[i++], n=S.get(base(y))-y.s[0].bytes; n>0?S.set(base(y),n):S.delete(base(y)); all-=y.s[0].bytes; }
+          const v=[...S.values()], n=v.filter(z=>z>=1e6).length; if(n>=5&&all>=2e7&&Math.max(...v)<=all*.7&&(!w||all>w.all)) w={all,n,from:a[i].t0,to:x.t0}; }
+        if(!w) return; const l=a.filter(x=>x.t0>=w.from&&x.t0<=w.to), nm=new Map(); for(const x of l) nm.set(base(x),(nm.get(base(x))||0)+x.s[0].bytes); const top=[...nm].sort((p,q)=>q[1]-p[1]).slice(0,6).map(z=>z[0]); F_('exfil',l,{sub:l[0].a+'|many',svc:top.join(', '),vol:w.all,rec:dn(l),many:w.n,sev:'info',lo:1,ws:wsOf(l)}); }); }
     { const L=new Set([135,139,445,3389,5985,5986]); each(tcp.filter(c=>L.has(c.port)&&c.saT!==undefined&&priv(c.b)),c=>c.a,(a,c)=>{ const h=uc(a.map(x=>x.b)); if(h.length>=5) F_('lateral',a,{sub:c.a,hosts:h.length,n:a.length,ports:uc(a.map(x=>x.port)),names:h,ws:wip(c.a,'src')+' && tcp.flags.syn == 1'}); }); }
     each(tree,x=>x[1].a,a=>F_('smb-admin',a.map(x=>x[1]),{sub:a[0][1].a,srv:uc(a.map(x=>nm(x[1].b))),n:a.length,err:uc(a.map(x=>x[0].adm)),t:P.at(a[0][2]).t,ws:'smb2.tree || dcerpc'}));
     each(C.filter(c=>c.exe),c=>c.b,(a,c)=>{ const q=asked(P.at(c.exe[0]),'exe'); F_('exe-http',a,{sub:c.b,n:a.reduce((s,x)=>s+x.exe.length,0),url:(q&&q.url||c.url||'').slice(0,80),t:P.at(c.exe[0]).t,ws:(c.proto==='UDP'?'http3':'http')+' && '+wip(c.b)}); });
@@ -482,18 +498,26 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
         const t=cs.filter(c=>c.proto==='TCP'); if(t.length&&t.every(c=>c.synT===undefined)) dn.push(['k.mid']);
         if(cs.length===1&&d.n===1&&s.step<6) dn.push(['k.once']);
         if(cs.length>=5&&cl>1) up.push(['k.many',{n:cs.length,c:cl}]);
-        const ag=(AGREE[d.sig]||[]).find(k=>(bySig.get(k)||[]).some(e=>e!==d&&(src(e)&&src(e)===src(d)||e.sub===d.sub||[...d.convs].some(x=>e.convs.has(x))))); if(ag) up.unshift(['k.also',{sig:ag}]);
+        const ag=(AGREE[d.sig]||[]).find(k=>(bySig.get(k)||[]).some(e=>e!==d&&!e.p.lo&&(src(e)&&src(e)===src(d)||e.sub===d.sub||[...d.convs].some(x=>e.convs.has(x))))); if(ag) up.unshift(['k.also',{sig:ag}]);
         const v=(d.p.cf||s.conf)+(up.length?1:0)-(dn.length?1:0); d.conf=v<=1?'c1':v===2?'c2':'cv';
         if(s.step===6&&d.conf==='cv') d.conf='c2'; // a behaviour is never proof
       } else d.conf=dn.length?'c2':'c3'; }
 
     /* ---- capture quality ---- */
     // what this file cannot answer: that is not the same as "it did not occur"
-    const blind={'cap-time-back':cap.text||cap.nots?'k.notime':cap.cut?'k.part':'','cap-ng-meta':cap.ng?'':'k.nong','tcp-conflict':cap.cut?'k.part':cap.late?'k.late':''};
+    const blind={'cap-time-back':cap.text||cap.nots?'k.notime':cap.cut?'k.part':'','cap-ng-meta':cap.ng?'':'k.nong','cap-clock-jump':cap.leap?'':cap.text||cap.nots?'k.notime':'k.noclock','cap-tcp-offload':tcp.some(c=>c.opt[0]&&c.opt[1])?'':'k.nosyn','tcp-win-shrink':tcp.some(c=>c.s[0].sc>=0||c.s[1].sc>=0)?'':'k.nosyn','tcp-conflict':cap.cut?'k.part':cap.late?'k.late':''};
+    // stretches with nothing recorded, while connections that were in use before went on after. The clocks of the machines tell if the time passed
+    const leap=(L=>{ let w=null; for(const x of L){ if(x[2]<5) continue; const y=L.filter(z=>Math.max(z[0],x[0])<Math.min(z[1],x[1])&&Math.abs(z[2]-x[2])<=Math.max(1,x[2]*.1)), n=uc(y.map(z=>z[3])).length; if(n>=2&&(!w||n>w.n)) w={n,g:med(y.map(z=>z[2])),a:most(y.map(z=>z[0])),b:least(y.map(z=>z[1])),i:String(y[0][4])}; } return w; })((cap.leap||[]).slice(0,500));
+    const holes=[]; if(dur>=60) for(let n=1;n<P.length;n++){ const b=P.t[n], a=P.t[n-1], g=b-a; if(g<5||a<P.t[0]+10||holes.length>=50) continue; let m=n-1; const from=a-Math.max(20,Math.min(g,120)); if(from<P.t[0]) continue; while(m>0&&P.t[m-1]>=from) m--; if(g<20*(a-P.t[m])/Math.max(1,n-1-m)) continue;
+      // in use: it spoke from the start to the end of the stretch before, with no silence like this one. A person who stops clicking does not count
+      const k=new Map(), z=new Set(), calm=g/4; for(let q=m;q<n;q++){ const t=P.t[q], x=k.get(P.c[q]); if(!P.c[q]) continue; if(!x) k.set(P.c[q],{t,n:1,ok:t-from<=calm}); else { if(t-x.t>calm) x.ok=false; x.t=t; x.n++; } } for(let q=n;q<P.length&&P.t[q]<=b+5;q++){ const x=k.get(P.c[q]); if(x&&x.ok&&x.n>=5&&a-x.t<=calm) z.add(P.c[q]); } if(z.size<3) continue;
+      holes.push({g,a,f:z.size,miss:uc(jumped.filter(x=>x[0]>=b&&x[0]<=b+60).map(x=>x[1])).length,jump:leap&&leap.a<=b&&leap.b>=a}); }
+    const hole=holes.filter(h=>h.miss>=2&&!h.jump).sort((p,q)=>q.g-p.g)[0], still=holes.filter(h=>h.miss<2&&!h.jump).sort((p,q)=>q.g-p.g);
     const caps=[], cn=(sig,p={})=>caps.push({sig,p});
-    if(oneway&&(!quiet.size||rich.filter(c=>!quiet.has(c.b)&&(!c.nrep||c.nrep===c.pk.length)).length>=3)) cn('cap-oneway'); if(dupCap>P.length*0.01) cn('cap-dup',{n:dupCap}); if(capLost>=5&&capLost>P.length*0.002) cn('cap-lost',{n:capLost});
+    if(oneway&&(!quiet.size||rich.filter(c=>!quiet.has(c.b)&&(!c.nrep||c.nrep===c.pk.length)).length>=3)) cn('cap-oneway'); if(dupCap>P.length*0.01) cn('cap-dup',{n:dupCap}); if(capLost>=5&&capLost>P.length*0.002||hole) cn('cap-lost',{n:capLost,...(hole?{gap:hole.g,at:hole.a,fl:hole.f}:{})});
     if(cap.trunc) cn('cap-cut',{n:P.length}); if(cap.snap>P.length*.02) cn('cap-snap',{n:cap.snap}); if(cap.back&&(cap.back.n>=3||cap.back.max>1)) cn('cap-time-back',{...cap.back,i:String(cap.back.i)}); if(cap.ng&&cap.ng.n) cn('cap-ng-meta',{n:cap.ng.n,how:Object.keys(cap.ng.k).map(k=>({k:'ng.'+k})),at:String(cap.ng.at[0])});
-    const notes=[]; if(sealed&&[...sealed.values()].some(o=>o.s==='open')){ const L=C.filter(c=>c.tk); notes.push(['bm.note',{n:L.filter(c=>c.tk.s==='open').length,m:L.length}]); } if(cap.cut) notes.push(['note.limit',{n:P.length}]); if(cap.skip) notes.push(['note.skip',{n:cap.skip}]); if(cap.dmg) notes.push(['note.dmg',{n:cap.dmg}]); if(cap.text) notes.push(['note.text']); if(cap.nots) notes.push(['note.nots']);
+    if(leap) cn('cap-clock-jump',{n:leap.n,gap:leap.g,at:leap.a,i:leap.i}); if(tso.n>=3) cn('cap-tcp-offload',tso);
+    const notes=[]; if(still.length) notes.push(['note.hole',{n:still.length,g:still[0].g,at:still[0].a,f:still[0].f}]); if(sealed&&[...sealed.values()].some(o=>o.s==='open')){ const L=C.filter(c=>c.tk); notes.push(['bm.note',{n:L.filter(c=>c.tk.s==='open').length,m:L.length}]); } if(cap.cut) notes.push(['note.limit',{n:P.length}]); if(cap.skip) notes.push(['note.skip',{n:cap.skip}]); if(cap.dmg) notes.push(['note.dmg',{n:cap.dmg}]); if(cap.text) notes.push(['note.text']); if(cap.nots) notes.push(['note.nots']);
     const sigs=SIGS.map(s=>{ const h=bySig.get(s.id)||[], cp=caps.filter(x=>x.sig===s.id); return {...s,hits:h.map(d=>d.id),caps:cp,...(h.length||cp.length?{state:'hit'}:!feat.has(s.need)?{state:'na'}:blind[s.id]?{state:'na',why:blind[s.id]}:ABSENT.has(s.id)&&(oneway||dur<3)?{state:'na',why:oneway?'k.oneway':'k.short'}:{state:'clear'})}; });
 
     /* ---- network or application ---- */
