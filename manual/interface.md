@@ -1,6 +1,6 @@
 title: Find your way around
 lead: The menu, the top bar, the tables and the keyboard.
-texts: x. cy. b.ins t1 t2 t3 t5 t6 t7 t8 t9 t10
+texts: x. cy. b.ins b.site t1 t2 t3 t5 t6 t7 t8 t9 t10
 code: src/app.js src/page.html
 
 ## The menu
@@ -14,6 +14,8 @@ code: src/app.js src/page.html
 | **Integrations** | [VirusTotal Analysis](virustotal), [Ask Flima AI](flima-ai), [Boss Mode](boss-mode). Gray until you give a key |
 
 A number beside a name says how much there is to see. In red, it is something serious.
+
+The logo, above the menu, opens [packettriage.com](site:) in a new tab. The capture stays open in this one.
 
 At the bottom are [[vt.add]], [[ai.add]] and [[bm.add]], where you give the keys, the link to the source code and [[x.about]]. On a phone, they are at the end of the page.
 

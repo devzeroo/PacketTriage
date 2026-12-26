@@ -36,6 +36,11 @@ const eq = (a, b, m) => {
   const punk = ['dark', 'cyber', 'Boring Mode', 'NSA Mode', '+ NSA Mode'];
   await p.goto(PAGE);
   await ready();
+  eq(
+    await p.evaluate(() => ['href', 'target', 'rel'].map((k) => document.querySelector('#br').getAttribute(k))),
+    ['https://packettriage.com/', '_blank', 'noopener'],
+    'the logo opens the site in a new tab, and the capture stays',
+  );
   await p.click('#mode');
   eq(await now(), plain, 'light, normal');
   await p.click('#cyb');

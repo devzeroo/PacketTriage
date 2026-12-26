@@ -4,7 +4,7 @@
   "VERSION": "304f6f080c41dd9b"
  },
  "trust-but-verify": {
-  "texts": "7330af46c04165dc",
+  "texts": "6f3508134cfd0c3c",
   "src/certainty.js": "b880dab5aba5b7ce",
   "library/ACCURACY.md": "d0e515b854358cb9"
  },
@@ -21,9 +21,9 @@
   "src/netflow.js": "509e9f112e4342af"
  },
  "interface": {
-  "texts": "a7f9530c647c93b0",
+  "texts": "0a81d367ee852f22",
   "src/app.js": "a06f4c5e5c2601cf",
-  "src/page.html": "927497b867f7ed00"
+  "src/page.html": "9bedde26a43fc30e"
  },
  "traffic": {
   "texts": "63a87f1fa829c225",

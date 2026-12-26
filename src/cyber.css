@@ -243,6 +243,10 @@
   letter-spacing: -0.01em;
   position: relative;
 }
+[data-skin='cyber'] #br:hover b {
+  color: inherit;
+  text-decoration: underline;
+}
 [data-skin='cyber'] #br span {
   color: #2e2b00;
   font-weight: 550;

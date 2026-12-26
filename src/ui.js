@@ -101,6 +101,11 @@ I18N.add({
     'Muitas assinaturas foram testadas principalmente com tráfego sintético. Se um diagnóstico estiver errado, avise no GitHub ou envie a correção.',
     'Muchas firmas se probaron principalmente con tráfico sintético. Si un diagnóstico está mal, avise en GitHub o envíe la corrección.',
   ],
+  'b.site': [
+    'Open packettriage.com in a new tab',
+    'Abrir packettriage.com em nova aba',
+    'Abrir packettriage.com en una pestaña nueva',
+  ],
   'x.tag': [
     'Find what is wrong while it still matters.',
     'Descubra o que está errado enquanto ainda dá tempo.',
