@@ -10,8 +10,11 @@
   // the copies that a middle box sends on: same packet, now from the address where it had arrived. -> servers that never answer in this capture
   function quietOnes(fwd,C){ const talk=new Set(); for(const c of C){ if(c.proto==='ARP') continue; if(c.nrep||c.n&&c.n[1]) talk.add(c.b); if(c.proto!=='TCP'||c.pk.length>(c.nrep||0)) talk.add(c.a); } return new Map([...fwd].filter(([ip,f])=>f.n>=3&&!talk.has(ip))); }
 
+  // wrong checksums that come almost all from one machine: the card of who captures calculates them later
+  function oneCard(m,n){ const e=[...m].sort((a,b)=>b[1]-a[1])[0]; return e&&m.size&&e[1]>=n*.8?{host:e[0],pct:Math.round(e[1]/n*100)}:{host:'',pct:0}; }
+
   function finds(x){
-    const {P,C,D,B,tcp,cap,F_,feat,uc,wip,byS,nm,sv,isMulti,dur,hev,dnsTx,names,macs,oneway,quiet,warn,fail}=x, priv=isPriv;
+    const {P,C,D,B,tcp,cap,F_,feat,uc,wip,byS,nm,sv,isMulti,dur,hev,dnsTx,names,macs,oneway,quiet,warn,fail,near}=x, priv=isPriv;
     const at=i=>P.at(i), src=e=>at(e[2]).src, tag=e=>at(e[2]).vlan||0, group=(a,f)=>{ const m=new Map(); for(const v of a){ const k=f(v), l=m.get(k); l?l.push(v):m.set(k,[v]); } return m; }, sum=(a,f)=>a.reduce((s,v)=>s+f(v),0), last=a=>a[a.length-1];
     // the same cable or the same VLAN: in a capture of several interfaces, each one is a segment
     const seg=cap.ifs&&cap.ifs.length>1&&cap.files.length?e=>tag(e)+'|'+ifOf(cap,at(e[2]).i):e=>tag(e)+'';
@@ -196,6 +199,11 @@
       for(const l of group(L,e=>e[0][1].a).values()){ const [p,q]=l[0], m=p[1].a; F_('ntlm-relay',l.flatMap(e=>[e[0][1],e[1][1]]),{sub:m,cl0:m,ip:p[1].b,who:nm(q[1].a),to:nm(p[1].b),k0:q[0].k.toUpperCase(),k1:p[0].k.toUpperCase(),n:l.length,t:at(Math.min(p[2],q[2])).t,ws:'ntlmssp.ntlmserverchallenge == '+p[0].nc.replace(/..(?=.)/g,'$&:')}); } }
     // the server that shows another identity
     for(const l of group(B.ssh.filter(e=>e[0].hk),e=>byS(e[1])+'|'+e[0].hk[0]).values()){ const k=uc(l.map(e=>e[0].hk[1])); if(k.length<2) continue; const j=l.findIndex(e=>e[0].hk[1]!==k[0]), turns=l.filter((e,i)=>i&&e[0].hk[1]!==l[i-1][0].hk[1]).length, c=l[j][1]; F_('ssh-hostkey',l.map(e=>e[1]),{sub:byS(c)+'|'+l[0][0].hk[0],ip:c.b,svc:sv(c.b,c.port),what:l[0][0].hk[0],a:k[0],b:k[1],n:k.length,alt:turns>1?1:0,t:at(l[j][2]).t,on:at(l[0][2]).t,ws:'ssh.message_code in {31, 33} && '+wip(c.b)}); }
+    // names of the local network: two machines answer the same question, each with its own address, or one answers for every name
+    { const mk=e=>at(e[2]), ok=near.filter(e=>!e[0].grp&&!e[0].rc&&e[0].ans.length&&e[0].q), W=q=>({ws:'(llmnr || nbns) && '+wip(mk(q).src)}), pr=e=>mk(e).sp===137?'NetBIOS':'LLMNR', seen=new Set();
+      for(const l of group(ok,e=>[mk(e).dst,mk(e).dp,pr(e),e[0].id,e[0].ty,e[0].q.toLowerCase()].join('|')).values()){ const p=l[0], q=l.find(q=>mk(q).src!==mk(p).src&&mk(q).sm!==mk(p).sm&&mk(q).t-mk(p).t<2&&!q[0].ans.some(a=>p[0].ans.includes(a))); if(!q||seen.has(mk(p).src+mk(q).src)) continue; seen.add(mk(p).src+mk(q).src);
+        F_('name-conflict-local',[p[1],q[1]],{sub:mk(p).src+'|'+mk(q).src,cl0:mk(p).dst,name:p[0].q,proto:pr(p),a:p[0].ans,b:q[0].ans,who:mk(p).src,to:mk(q).src,many:0,n:2,t:mk(q).t,on:mk(p).t,ws:'(llmnr || nbns) && ('+wip(mk(p).src)+' || '+wip(mk(q).src)+')'}); }
+      for(const l of group(ok.filter(e=>pr(e)==='LLMNR'),e=>mk(e).src).values()){ let j=0; for(let i=0;i<l.length;i++){ while(mk(l[i]).t-mk(l[j]).t>60) j++; const n=uc(l.slice(j,i+1).map(e=>e[0].q.toLowerCase())); if(n.length<5) continue; const all=uc(l.map(e=>e[0].q.toLowerCase())); F_('name-conflict-local',l.map(e=>e[1]),{sub:mk(l[0]).src,cl0:mk(l[0]).src,name:'',names:all,proto:'LLMNR',who:mk(l[0]).src,many:all.length,n:all.length,t:mk(l[0]).t,...W(l[0])}); break; } } }
     // the same bytes of the conversation, twice and different: somebody else wrote one of them
     if(cap.clash){ const no=new Map(cap.clash.L.flatMap(e=>[[e[0],-1],[e[1],-1]])); for(let i=0;i<P.length;i++){ const k=P.at(i).i; if(no.has(k)) no.set(k,i); }
       for(const l of group(cap.clash.L.map(([i,j,d])=>[at(no.get(i)),at(no.get(j)),d]).filter(e=>e[0]&&e[1]&&C[e[1].c]),e=>byS(C[e[1].c])).values()){ const [p,q,d]=l[0]; F_('tcp-conflict',l.map(e=>C[e[1].c]),{n:l.length,bytes:d,i:String(p.i),j:String(q.i),who:nm(p.src),l0:p.ttl!==q.ttl&&p.ttl||0,l1:q.ttl||0,more:l.length>1?l.length:0,t:q.t,on:p.t,ws:cap.files.length===1?'frame.number in {'+[p.i,q.i].join(', ')+'}':wip(C[q.c].b)+' && tcp.port == '+C[q.c].port+' && tcp.analysis.retransmission'}); } }

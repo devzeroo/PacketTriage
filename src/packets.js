@@ -4,10 +4,10 @@
      at(n) returns a small object that reads and writes the columns, so the rest of the code sees a packet as before. */
   const COL={i:Uint32Array,t:Float64Array,len:Uint32Array,h:Uint32Array,src:Uint32Array,dst:Uint32Array,sm:Uint32Array,dm:Uint32Array,sp:Uint16Array,dp:Uint16Array,seq:Uint32Array,ack:Uint32Array,win:Int32Array,pl:Int32Array,id:Uint16Array,fl:Uint8Array,ttl:Uint8Array,pn:Uint8Array,proto:Uint8Array,ev:Uint8Array,dir:Uint8Array,c:Uint32Array,app:Uint32Array};
   // columns that few captures need: made when the first value arrives. They hold the value plus one, and zero is "not there", except th, which has its bit
-  const LAZY={vlan:Uint16Array,vni:Uint32Array,ts:Uint32Array,td:Uint32Array,et:Uint32Array,rs:Uint32Array,opt:Uint32Array,th:Float64Array};
+  const LAZY={vlan:Uint16Array,vni:Uint32Array,ts:Uint32Array,td:Uint32Array,et:Uint32Array,rs:Uint32Array,opt:Uint32Array,th:Float64Array,dscp:Uint8Array};
   // bits of h: what is true of the packet, and which numbers it has (a zero is not the same as nothing)
   const BIT={ce:1,bad:2,frag:4,al:8,l2:16,v6:32,tf:64,noseq:128,fast:256}, HAS={sp:1<<12,dp:1<<13,seq:1<<14,ack:1<<15,win:1<<16,pl:1<<17,id:1<<18,fl:1<<19,ttl:1<<20,pn:1<<21,th:1<<22};
-  const PROTO=['','TCP','UDP','ICMP','ARP','Other'], SYNOPT=['mss','ws','sack','hopt','oo'], RARE=['more','cert','f6','q2'], TEXT=['src','dst','sm','dm'], TEXT2=['ts','td'], PLUS=['vlan','vni','et','rs'];
+  const PROTO=['','TCP','UDP','ICMP','ARP','Other'], SYNOPT=['mss','ws','sack','hopt','oo'], RARE=['more','cert','f6','q2'], TEXT=['src','dst','sm','dm'], TEXT2=['ts','td'], PLUS=['vlan','vni','et','rs','dscp'];
   const PKEYS=['i','t','len',...TEXT,'proto',...Object.keys(HAS),...Object.keys(BIT),...PLUS,...TEXT2,...SYNOPT,...RARE,'app','ev','dir','c'];
 
   class Packet{
@@ -40,6 +40,7 @@
     get fast(){ return this.s.h[this.n]&256?1:undefined; }
     get vlan(){ const a=this.s.vlan; return a&&a[this.n]?a[this.n]-1:undefined; }
     get vni(){ const a=this.s.vni; return a&&a[this.n]?a[this.n]-1:undefined; }
+    get dscp(){ const a=this.s.dscp; return a&&a[this.n]?a[this.n]-1:undefined; }
     get et(){ const a=this.s.et; return a&&a[this.n]?a[this.n]-1:undefined; }
     get rs(){ const a=this.s.rs; return a&&a[this.n]?a[this.n]-1:undefined; }
     get ts(){ const a=this.s.ts; return a&&a[this.n]?this.s.str[a[this.n]-1]:undefined; }

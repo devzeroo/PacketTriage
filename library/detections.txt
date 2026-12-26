@@ -1115,6 +1115,15 @@ how: Each stretch of data that is sent again is compared, byte by byte, with the
 also: A device that rewrites the content after the capture point, or a packet damaged on the way whose second copy arrived whole.
 when: Capture the whole connection, with `-s 0`.
 
+PT-SEC-081 clear-token
+how: A request in plain HTTP brings "Authorization: Bearer", X-Api-Key, X-Auth-Token, or an access token in the address, with a value of 8 characters or more. Only the kind is kept, never the value. An empty field, a value that was never filled in and the metadata service of a cloud machine do not count.
+also: A test system, or a public key that only identifies the application.
+
+PT-SEC-082 name-conflict-local
+how: Two machines, with different IP and MAC, answer the same question of LLMNR or NetBIOS in up to 2 seconds, with different addresses. Or one machine answers by LLMNR for five or more different names in one minute. Names of a group do not count.
+also: One machine with two network cards, or two machines with the same name.
+when: Capture on the same network as the workstations. These answers do not cross a router.
+
 PT-CAP-001 dsr-on
 how: The same packets are seen again on the way from the balancer to the servers, and the virtual address never answers in this capture. The missing replies of that address are not reported as a failure.
 

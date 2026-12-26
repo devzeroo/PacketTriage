@@ -326,3 +326,22 @@ twice(EVIL,[(0,GOOD)],ttl=61); case('tcp-conflict'); twice(GOOD,[(0,GOOD[:70]),(
 twice(GOOD,[(0,GOOD[:33]),(33,GOOD[33:80]),(80,GOOD[80:])]); near('tcp-conflict--sent-again-in-pieces')
 f=Tcp(1,C,S,9100,.004).open(); f.req(pad(200),pad(300)); [(f.raw(0,'A',b'\0' if k%2 else b'x',seq=f.q[0]-1,t=f.t+5*k),f.raw(1,'A',t=f.t+5*k+.01)) for k in range(1,5)]; near('tcp-conflict--keepalive-with-any-byte')
 twice(GOOD,[]); a=[(t,b) for t,b,_ in gen.OUT]; gen.OUT.clear(); write(NEAR+'tcp-conflict--two-sides-of-a-device-that-rewrites.pcapng',section(ifs=2),*[packet(t+g,b.replace(b'server has',b'proxy  has') if i else b,i) for t,b in a for i,g in((0,0),(1,.0002))])
+
+# a token that anyone on the way can use again
+def ask(hd='',url='/v1/orders',s=S,host='api.example.local'): # three requests of one client, with a header of the request
+    f=Tcp(1,C,s,80,.004).open()
+    for _ in range(3): f.send(0,('GET %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: sync/2.1\r\n%s\r\n'%(url,host,hd)).encode()); f.t+=.01; f.send(1,b'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 11\r\n\r\n{"ok":true}'); f.t+=.001; f.ackit(0); f.t+=.3
+    f.close()
+SEEN='Canary7Kq2vXw9TzR4' # tests/intel.js looks for this value in everything that the analysis returns
+ask('Authorization: Bearer %s\r\n'%SEEN); case('clear-token'); ask('X-Api-Key: %s\r\n'%SEEN); case('clear-token--api-key'); ask(url='/v1/orders?page=2&access_token='+SEEN); case('clear-token--in-the-address')
+ask('Authorization: Bearer ${TOKEN_OF_THE_API}\r\n'); near('clear-token--never-filled-in'); ask('X-Api-Key: \r\n'); near('clear-token--empty'); ask('X-Auth-Token: %s\r\n'%SEEN,'/latest/meta-data/',s='169.254.169.254',host='169.254.169.254'); near('clear-token--metadata-of-the-cloud'); ask(url='/list?page_token='+SEEN); near('clear-token--next-page')
+# names of the local network
+from scapy.all import DNS,DNSQR,DNSRR
+def said(t,who,name,a,x,sport=50100,c=C): put(t,ip(who,c)/UDP(sport=5355,dport=sport)/DNS(id=x,qr=1,rd=0,ra=0,qd=DNSQR(qname=name),an=DNSRR(rrname=name,rdata=a,ttl=30)))
+def asks(t,name,x,sport=50100,c=C): put(t,Ether(src=mac(c),dst='01:00:5e:00:00:fc')/IP(src=c,dst='224.0.0.252',ttl=1,id=x&0xffff)/UDP(sport=sport,dport=5355)/DNS(id=x,rd=0,qd=DNSQR(qname=name)))
+def nbn(t,who,name,a,x,ty=0x20,grp=0,c=C): n=b''.join(bytes([65+(b>>4),65+(b&15)]) for b in name.upper().ljust(15).encode()+bytes([ty])); put(t,ip(who,c)/UDP(sport=137,dport=137)/Raw(P2(x)+b'\x85\0\0\0\0\1\0\0\0\0'+b' '+n+b'\0'+P2(32)+P2(1)+P4(300)+P2(6)+P2(0x8000 if grp else 0)+bytes(map(int,a.split('.')))))
+W1,W2='192.168.10.40','192.168.10.66'
+asks(1,'files01',71); said(1.002,W2,'files01',W2,71); said(1.006,W1,'files01',W1,71); case('name-conflict-local')
+for k,n in enumerate(['files01','printsrv','wpad','intranett','sharepiont','bkp-old']): asks(1+k*4,n,80+k,50200+k); said(1.002+k*4,W2,n,W2,80+k,50200+k)
+case('name-conflict-local--answers-for-all'); nbn(1,W2,'FILES01',W2,90); nbn(1.004,W1,'FILES01',W1,90); case('name-conflict-local--netbios')
+nbn(1,W2,'CORP',W2,91,0x1c,1); nbn(1.004,W1,'CORP',W1,91,0x1c,1); near('name-conflict-local--name-of-a-group'); asks(1,'files01',71); said(1.002,W1,'files01',W1,71); said(1.1,W1,'files01',W1,71); asks(9,'files01.corp',72); said(9.002,W1,'files01.corp',W1,72); near('name-conflict-local--same-answer-again')

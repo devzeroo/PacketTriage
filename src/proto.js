@@ -71,7 +71,7 @@
   const GRPC=['OK','CANCELLED','UNKNOWN','INVALID_ARGUMENT','DEADLINE_EXCEEDED','NOT_FOUND','ALREADY_EXISTS','PERMISSION_DENIED','RESOURCE_EXHAUSTED','FAILED_PRECONDITION','ABORTED','OUT_OF_RANGE','UNIMPLEMENTED','INTERNAL','UNAVAILABLE','DATA_LOSS','UNAUTHENTICATED'];
   const h2=st=>st.h2||st.peer&&st.peer.h2;
   // the headers h of HTTP/2 or HTTP/3 as a request, and as the answer to the request q. n: which of the two
-  function asks(h,n){ const u=h[':path']||'/'; return {k:'http',...n,me:h[':method'],url:clean(u),host:(h[':authority']||h.host||'').replace(/:\d+$/,''),basic:/^Basic /i.test(h.authorization||''),au:h.authorization||h['x-auth-token']||h['x-api-key']?1:0,atk:ATTACK.test(u),grpc:/^application\/grpc/.test(h['content-type']||'')?1:0,ua:h['user-agent']||''}; }
+  function asks(h,n){ const u=h[':path']||'/'; return {k:'http',...n,me:h[':method'],url:clean(u),host:(h[':authority']||h.host||'').replace(/:\d+$/,''),basic:/^Basic /i.test(h.authorization||''),au:h.authorization||h['x-auth-token']||h['x-api-key']?1:0,tk:token('\r\n'+['authorization','x-auth-token','x-api-key'].map(k=>h[k]?k+': '+h[k]+'\r\n\r\n':'').join(''),u),atk:ATTACK.test(u),grpc:/^application\/grpc/.test(h['content-type']||'')?1:0,ua:h['user-agent']||''}; }
   function answers(h,n,q){
     if(h['grpc-status']!==undefined){ const c=+h['grpc-status']||0; return {k:'grpc',st:c,url:q?q.url:'',...(c?{code:c,err:GRPC[c]||'code '+c,cl:c===16||c===7?'auth':c===14||c===4||c===8?'down':'err'}:{})}; }
     if(h[':status']){ const s=+h[':status']; if(q&&q.grpc&&s===200) return {k:'grpc',st:0}; const r={k:'http',...n,st:s,txt:'',q:q||{},sv:h.server||''}; if(h['set-cookie']) lbCookie(r,h['set-cookie']); return r; } return null;
@@ -162,7 +162,9 @@
 
   /* names that machines give to themselves: NetBIOS and mDNS */
   function parseNBNS(b,o,end){ if(o+12>end) return null; const fl=u16(b,o+2), op=fl>>11&15; const dec=p=>{ if(b[p]!==32||p+34>end) return null; let s=''; for(let i=0;i<15;i++) s+=String.fromCharCode((b[p+1+i*2]-65<<4)|(b[p+2+i*2]-65)); return {n:s.trimEnd(),t:(b[p+31]-65<<4)|(b[p+32]-65)}; };
-    const x=dec(o+12); if(!x||!/^[\x20-\x7e]*$/.test(x.n)) return null; return {k:'nbns',q:x.n,ty:x.t,own:(fl>>15||op===5||op===6||op===8)&&(x.t===0||x.t===0x20)?1:0,qr:fl>>15}; }
+    const x=dec(o+12); if(!x||!/^[\x20-\x7e]*$/.test(x.n)) return null; return {k:'nbns',q:x.n,ty:x.t,own:(fl>>15||op===5||op===6||op===8)&&(x.t===0||x.t===0x20)?1:0,qr:fl>>15,...(fl>>15&&!op&&!(fl&15)?told(b,o,end):{})}; }
+  // the answer of a name query: the addresses, and if the name is of a group, which many machines answer for
+  function told(b,o,end){ const r=o+12+34; if(r+10>end||u16(b,r)!==32) return {}; const e=Math.min(end,r+10+u16(b,r+8)), a={id:u16(b,o),ans:[]}; for(let p=r+10;p+6<=e&&a.ans.length<20;p+=6){ if(b[p]&128) a.grp=1; a.ans.push(ip4(b,p+2)); } return a; }
 
   /* names inside a certificate: subject alternative names, else the common name */
   function certNames(b,o,end){ const a=[]; let i=-1; for(let p=o;p+5<end;p++) if(b[p]===6&&b[p+1]===3&&b[p+2]===0x55&&b[p+3]===0x1d&&b[p+4]===0x11){ i=p+5; break; }

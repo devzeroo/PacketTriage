@@ -102,13 +102,16 @@ const Engine = (() => {
   const ATTACK=/(union(\s|%20|\+)+(all(\s|%20|\+)+)?select|(\.\.(\/|%2f)){2,}|\$\{jndi:|%24%7bjndi|\/etc\/passwd|cmd\.exe|<script|%3cscript|xp_cmdshell|(\bor\b|%20or%20|\+or\+)['"%0-9 ]*1['"% ]*=['"% ]*1|\/\.env\b|\/\.git\/|wp-config\.php|\/actuator\/env|;wget |;curl )/i;
   // the address that an attack tells the server to call: ${jndi:ldap://here}, ;curl http://here
   function back(h){ if(!/jndi|wget|curl|\/dev\/tcp\//i.test(h)) return ''; let s=h.slice(0,8192); try{ s=decodeURIComponent(s.replace(/%(?![0-9a-f]{2})/gi,'%25').replace(/\+/g,' ')); }catch{} const m=/\$\{jndi:\w{2,6}:\/\/([\w.-]+)|[;|&`(\s](?:wget|curl)\s[^\r\n]{0,80}?(?:https?|ftp):\/\/([\w.-]+)|\/dev\/tcp\/([\w.-]+)/i.exec(s); return m?(m[1]||m[2]||m[3]).toLowerCase():''; }
+  // a credential that whoever sees can use again: only its kind is kept, never the value. What is there to be filled in does not count
+  const BLANK=/^(x+|\*+|0+|null|undefined|none|redacted|changeme|your[-_].*|<.*|[$%]?\{.*)$/i;
+  const token=(h,u)=>{ let m=/\r\nAuthorization: *(?:Bearer|Token) +([^\s]{8,})\r\n/i.exec(h); if(m&&!BLANK.test(m[1])) return 'Bearer'; m=/\r\n(X-Auth-Token|X-Api-Key): *([^\s]{8,})\r\n/i.exec(h); if(m&&!BLANK.test(m[2])) return m[1].toLowerCase(); m=/[?&](access_token|auth_token|api_key|apikey)=([^&\s]{8,})/i.exec(u); return m&&!BLANK.test(m[2])?m[1].toLowerCase():''; };
   function parseHTTP(b,o,end){
     const s=ascii(b,o,end,400);
     let m=/^HTTP\/1\.[01] (\d{3}) ?(.*)/.exec(s);
     if(m){ const r={k:'http',st:+m[1],txt:m[2]}; { const v=/\r\nServer: ([^\r\n]{1,80})/i.exec(latin(b,o,Math.min(end,o+700))); if(v) r.sv=keep1(v[1]); } httpMore(r,b,o,end); if(r.st===200) for(let i=o;i+5<end&&i<o+900;i++) if(b[i]===13&&b[i+1]===10&&b[i+2]===13&&b[i+3]===10){ const p=i+4; if(b[p]===77&&b[p+1]===90) r.exe=1; else if(!/\r\nTransfer-Encoding:/i.test(latin(b,o,p))) r.hd=latin(b,p,Math.min(end,p+16)); break; } return r; }
     m=/^(GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH|CONNECT) (\S+)/.exec(s); if(!m) return null;
     let h=''; for(let i=o;i<end&&i<o+8192;i++) h+=String.fromCharCode(b[i]);
-    const x=/\r\nHost: ([^\r\n:]+)/i.exec(h); return {k:'http',me:m[1],url:clean(m[2]),host:x?x[1].trim():'',ua:keep1((/\r\nUser-Agent: ([^\r\n]{1,160})/i.exec(h)||[])[1]||''),au:/\r\nAuthorization: (NTLM|Negotiate) /i.test(h)?2:/\r\n(Authorization|X-Auth-Token|X-Api-Key):/i.test(h)?1:0,basic:/\r\nAuthorization: Basic /i.test(h),ntlm:/\r\nAuthorization: (NTLM|Negotiate) TlRMTVNT/i.test(h),up:/\r\nUpgrade: websocket/i.test(h),cb:back(h),form:m[1]==='POST'&&/[?&\n](password|passwd|pwd|senha|clave|contrasena)=[^&\s]/i.test(h),atk:ATTACK.test(h.slice(0,1200))};
+    const x=/\r\nHost: ([^\r\n:]+)/i.exec(h); return {k:'http',me:m[1],url:clean(m[2]),host:x?x[1].trim():'',ua:keep1((/\r\nUser-Agent: ([^\r\n]{1,160})/i.exec(h)||[])[1]||''),au:/\r\nAuthorization: (NTLM|Negotiate) /i.test(h)?2:/\r\n(Authorization|X-Auth-Token|X-Api-Key):/i.test(h)?1:0,basic:/\r\nAuthorization: Basic /i.test(h),ntlm:/\r\nAuthorization: (NTLM|Negotiate) TlRMTVNT/i.test(h),up:/\r\nUpgrade: websocket/i.test(h),cb:back(h),tk:token(h,m[2]),form:m[1]==='POST'&&/[?&\n](password|passwd|pwd|senha|clave|contrasena)=[^&\s]/i.test(h),atk:ATTACK.test(h.slice(0,1200))};
   }
   function parseDHCP(b,o,end){
     if(o+240>end||u32(b,o+236)!==0x63825363) return null;
@@ -213,18 +216,19 @@ const Engine = (() => {
     } else return routing(pk,b,o,end,proto,iplen);
     return pk;
   }
+  const mark=(pk,v)=>{ if(v) pk.dscp=v; else if(pk.dscp) pk.dscp=undefined; }; // the priority of the packet (DSCP). In a tunnel, the one of the inner packet
   function ipany(pk,b,o,end){
     const v=b[o]>>4;
     if(v===4&&o+20<=end){
       const h=(b[o]&15)*4; let tl=u16(b,o+2); if(tl===0) tl=pk.len-(o-pk.o0);
-      pk.src=ip4(b,o+12); pk.dst=ip4(b,o+16); pk.id=u16(b,o+4); pk.ttl=b[o+8]; if((b[o+1]&3)===3) pk.ce=1;
+      pk.src=ip4(b,o+12); pk.dst=ip4(b,o+16); pk.id=u16(b,o+4); pk.ttl=b[o+8]; if((b[o+1]&3)===3) pk.ce=1; mark(pk,b[o+1]>>2);
       if(u16(b,o+10)&&o+h<=end){ let c=0; for(let q=o;q<o+h;q+=2) c+=u16(b,q); while(c>65535) c=(c&65535)+(c>>>16); if(c!==65535) pk.bad=1; }
       const fo=u16(b,o+6)&0x1fff; if(fo){ pk.proto='Other'; pk.pn=b[o+9]; pk.frag=1; pk.pl=tl-h; return pk; }
       if(u16(b,o+6)&0x2000) pk.frag=1;
       return l4(pk,b,o+h,Math.min(end,o+tl),b[o+9],tl-h);
     }
     if(v===6&&o+40<=end){
-      pk.v6=1; pk.src=ip6(b,o+8); pk.dst=ip6(b,o+24); pk.ttl=b[o+7];
+      pk.v6=1; mark(pk,u16(b,o)>>6&63); pk.src=ip6(b,o+8); pk.dst=ip6(b,o+24); pk.ttl=b[o+7];
       let n=b[o+6],p=o+40,l=u16(b,o+4);
       for(let k=0;k<6&&(n===0||n===43||n===60||n===44)&&p+8<=end;k++){ const el=n===44?8:(b[p+1]+1)*8; if(n===44) pk.f6=[u32(b,p+4),u16(b,p+2)&0xfff8,b[p+3]&1,l-8]; if(n===44&&(u16(b,p+2)>>3)){pk.proto='Other';pk.pn=n;pk.frag=1;return pk} n=b[p]; p+=el; l-=el; }
       return l4(pk,b,p,end,n,l);

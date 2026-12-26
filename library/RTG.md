@@ -396,7 +396,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 **What to expect.** With the sample, PacketTriage says:
 
-> **Damaged packets (wrong checksum)** 5 headers do not match.
+> **Damaged packets (wrong checksum)** 5 headers do not match. 100% of them left 192.168.10.21. If the capture was made on that machine, its card calculates the checksum later and nothing is wrong.
 
 In Wireshark, first turn on "Validate the IPv4 checksum if possible", in the preferences of the IPv4 protocol.
 

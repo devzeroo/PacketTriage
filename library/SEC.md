@@ -2,7 +2,7 @@
 
 # SEC · Security and forensics
 
-Behavior that resembles an attack, and doors left open. 80 detections. [Back to the library](README.md)
+Behavior that resembles an attack, and doors left open. 82 detections. [Back to the library](README.md)
 
 | Code | Detection | Looks for | Severity | Confidence Level |
 |---|---|---|---|---|
@@ -86,6 +86,8 @@ Behavior that resembles an attack, and doors left open. 80 detections. [Back to 
 | [PT-SEC-078](#pt-sec-078) | The SSH server key changed | The same address with two different keys of the same type | Attention | Certain |
 | [PT-SEC-079](#pt-sec-079) | Screen or files without a password | VNC, X11 or rsync that opens the session without a login | Attention | Certain |
 | [PT-SEC-080](#pt-sec-080) | Same TCP data, two contents | The same bytes of a connection sent twice with different content | Attention | Certain |
+| [PT-SEC-081](#pt-sec-081) | Access token in plain HTTP | Bearer, API key or token in a request without encryption | Attention | Certain |
+| [PT-SEC-082](#pt-sec-082) | Two answers for a local name | LLMNR or NetBIOS name answered by two machines, or one machine that answers for every name | Attention | Likely |
 
 ---
 
@@ -3694,3 +3696,94 @@ frame.number in {5, 6}
 
 1. In Wireshark, compare the content of the two packets, and also their TTL and MAC
 2. Capture closer to the server, to see which of the two versions it sent
+
+---
+
+<a id="pt-sec-081"></a>
+
+### PT-SEC-081 · Access token in plain HTTP
+
+`clear-token` · Severity: **Attention** · Confidence Level: **Certain** · Traffic needed: unencrypted HTTP · [T1040](https://attack.mitre.org/techniques/T1040/) Network Sniffing
+
+**Looks for.** Bearer, API key or token in a request without encryption.
+
+**How it works.** A request in plain HTTP brings "Authorization: Bearer", X-Api-Key, X-Auth-Token, or an access token in the address, with a value of 8 characters or more. Only the kind is kept, never the value. An empty field, a value that was never filled in and the metadata service of a cloud machine do not count.
+
+**Sampling.** Download [PT-SEC-081.pcap.gz](samples/PT-SEC-081.pcap.gz?raw=true) (51 packets, 3.1 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture for as long as you can. Behavior only shows with time.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and tcp port 80'
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **Access token sent without encryption to api.example.local** 3 requests from 192.168.10.21 with a credential in plain text: Bearer. The value is not shown. Whoever is on the way can use it until it expires.
+
+In Wireshark, this filter shows 3 packets:
+
+```text
+ip.addr == 10.20.0.80 && (http.authorization)
+
+ 4  0.005  192.168.10.21:50593  >  10.20.0.80:80  PSH+ACK · 116 bytes · GET /v1/orders
+ 7  0.316  192.168.10.21:50593  >  10.20.0.80:80  PSH+ACK · 116 bytes · GET /v1/orders
+10  0.627  192.168.10.21:50593  >  10.20.0.80:80  PSH+ACK · 116 bytes · GET /v1/orders
+```
+
+- **It can also be:** A test system, or a public key that only identifies the application.
+- The tests also have a healthy look-alike, on which it must stay quiet.
+
+**Usual causes**
+
+- Internal API or integration without TLS
+- Encryption that ends at the balancer, and the rest goes in the clear
+
+**What to do**
+
+1. Publish the service over HTTPS, also between the balancer and the server
+2. Cancel this token and create another one
+
+---
+
+<a id="pt-sec-082"></a>
+
+### PT-SEC-082 · Two answers for a local name
+
+`name-conflict-local` · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: UDP · [T1557.001](https://attack.mitre.org/techniques/T1557/001/) Adversary-in-the-Middle: Name Resolution Poisoning and SMB Relay
+
+**Looks for.** LLMNR or NetBIOS name answered by two machines, or one machine that answers for every name.
+
+**How it works.** Two machines, with different IP and MAC, answer the same question of LLMNR or NetBIOS in up to 2 seconds, with different addresses. Or one machine answers by LLMNR for five or more different names in one minute. Names of a group do not count.
+
+**Sampling.** Download [PT-SEC-082.pcap.gz](samples/PT-SEC-082.pcap.gz?raw=true) (39 packets, 2.7 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture on the same network as the workstations. These answers do not cross a router.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and udp'
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **Two machines answer for files01** In LLMNR, 192.168.10.66 said 192.168.10.66 and 192.168.10.40 said 192.168.10.40, for the same question of 192.168.10.21.
+
+In Wireshark, this filter shows 2 packets:
+
+```text
+(llmnr || nbns) && (ip.addr == 192.168.10.66 || ip.addr == 192.168.10.40)
+
+2  0.002  192.168.10.66:5355  >  192.168.10.21:50100  answer A files01 → 192.168.10.66
+3  0.006  192.168.10.40:5355  >  192.168.10.21:50100  answer A files01 → 192.168.10.40
+```
+
+- **It can also be:** One machine with two network cards, or two machines with the same name.
+- The tests also have a healthy look-alike, on which it must stay quiet.
+
+**Usual causes**
+
+- Tool that captures passwords by answering for any name (such as Responder)
+- The same machine with two network cards
+- Two machines with the same name
+
+**What to do**
+
+1. Find out who has the address and the MAC of each answer
+2. Look for logins (NTLM) sent to that address right after the answer
+3. Disable LLMNR and NetBIOS by policy

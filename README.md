@@ -11,7 +11,7 @@
 [![CI](https://github.com/devzeroo/PacketTriage/actions/workflows/ci.yml/badge.svg)](https://github.com/devzeroo/PacketTriage/actions/workflows/ci.yml)
 [![Status](https://img.shields.io/badge/status-beta-F59E0B?style=flat-square)](#read-this-first)
 [![License](https://img.shields.io/badge/license-AGPL%203.0-0891B2?style=flat-square)](LICENSE)
-[![Signatures](https://img.shields.io/badge/signatures-316-31C277?style=flat-square)](#what-it-finds)
+[![Signatures](https://img.shields.io/badge/signatures-318-31C277?style=flat-square)](#what-it-finds)
 [![Languages](https://img.shields.io/badge/UI-English%20%C2%B7%20Portugu%C3%AAs%20%C2%B7%20Espa%C3%B1ol-8B5CF6?style=flat-square)](#add-or-fix-a-translation)
 [![No upload](https://img.shields.io/badge/your%20capture-never%20uploaded-3F63F0?style=flat-square)](#your-capture-stays-with-you)
 
@@ -123,7 +123,7 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
     <td width="50%"><img src="docs/media/reports.png" alt="Reports tab"></td>
   </tr>
   <tr>
-    <td><b>316 signatures.</b> What matched comes first, by severity. What did not occur and what could not be evaluated is one click away.</td>
+    <td><b>318 signatures.</b> What matched comes first, by severity. What did not occur and what could not be evaluated is one click away.</td>
     <td><b>Evidence you can trace.</b> SHA-256, case data, notes, and reports in HTML, PDF, JSON, Markdown and CSV.</td>
   </tr>
   <tr>
@@ -198,7 +198,7 @@ The [releases](https://github.com/devzeroo/PacketTriage/releases) also bring thi
 
 ## What it finds
 
-316 signatures in 19 groups. The **[library of detections](library/README.md)** has all of them, each with a permanent code, how it works, a sample to download and what to expect. A few from each group:
+318 signatures in 19 groups. The **[library of detections](library/README.md)** has all of them, each with a permanent code, how it works, a sample to download and what to expect. A few from each group:
 
 | Group | | Examples |
 |---|---:|---|
@@ -219,7 +219,7 @@ The [releases](https://github.com/devzeroo/PacketTriage/releases) also bring thi
 | **[Cloud and containers](library/CLD.md)** | 7 | Kubernetes DNS, pod without an answer, gRPC errors, VXLAN and Geneve |
 | **[VPN](library/VPN.md)** | 4 | IKE without an answer or refused, IPsec in one direction |
 | **[Industrial networks](library/OTN.md)** | 13 | Modbus, DNP3, S7, BACnet, EtherNet/IP, IEC 104, OPC UA and PROFINET errors, commands to equipment, exposure to the Internet |
-| **[Security and forensics](library/SEC.md)** | 80 | Scans, brute force, a login accepted after many refusals, a web attack that worked, reverse shell, NTLM relay, registry copied remotely, SSH server key that changed, same TCP data with two contents, Kerberoasting, copy of the directory (DCSync), remote services and tasks, password spraying, beaconing, DNS and ICMP tunnels, SMB to the Internet, files that are not what they say, ransomware on a share, large uploads, services open without a login, passwords in the clear |
+| **[Security and forensics](library/SEC.md)** | 82 | Scans, brute force, a login accepted after many refusals, a web attack that worked, reverse shell, NTLM relay, registry copied remotely, SSH server key that changed, same TCP data with two contents, Kerberoasting, copy of the directory (DCSync), remote services and tasks, password spraying, beaconing, DNS and ICMP tunnels, SMB to the Internet, files that are not what they say, ransomware on a share, large uploads, services open without a login, passwords and tokens in the clear, two answers for a local name |
 | **[Capture quality](library/CAP.md)** | 8 | One-way capture, duplicate or lost packets, truncated file, time that goes back, damaged pcapng |
 
 **On a Windows or Linux server**, these are good places to start:
@@ -412,7 +412,7 @@ flowchart LR
   A[pcap, pcapng, gz<br>or tcpdump text] --> B[decode.js<br>packets and protocols]
   B --> S[stream.js<br>TCP streams put back in order]
   S --> C[analyze.js<br>conversations and TCP state]
-  C --> D[316 signatures<br>data only]
+  C --> D[318 signatures<br>data only]
   D --> E[catalog<br>en · pt · es]
   C --> I[intel.js<br>assets, root cause, hunting]
   C --> M[graph.js, geo.js<br>investigation graph, map]
@@ -493,7 +493,7 @@ node tests/screens.js                         # graph and map in a browser (need
 ```
 
 - **Faults:** every signature fires on its own capture, a clean capture raises no alarm, the three languages carry the same parameters, and the examples still tell the same story.
-- **Near misses:** 223 healthy captures that look almost like the fault, such as a backup inside the network or a user browsing, for 267 of the signatures.
+- **Near misses:** 229 healthy captures that look almost like the fault, such as a backup inside the network or a user browsing, for 269 of the signatures.
 - **Streams:** each capture is rewritten in five ways, and the diagnosis of the application must not change.
 - **Real captures:** 62 files from the public test suites of Zeek, tcpdump, Wireshark and nDPI, pinned by commit and SHA-256. The expected result of each one was confirmed with `tshark`. They are downloaded, not redistributed here.
 
