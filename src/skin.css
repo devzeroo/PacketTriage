@@ -247,3 +247,6 @@ button.thb.thb{all:unset;cursor:zoom-in;flex:none;display:inline-block;vertical-
 @media(max-width:370px){#loc{display:none}#br .bt em{max-width:160px}}
 #dvs .then{grid-column:1/-1;margin-top:6px;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px}#dvs .then .lk{text-align:left}
 #dl .sh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px}#dl .sh p{margin:0;font-size:12px}
+/* what the capture let the app verify of a machine */
+.sig6 .ql{padding:10px 0}.sig6 .ql h4{margin:0;font-size:13px;font-weight:600}.sig6 .ql h4 small{display:block;font-weight:400;color:var(--mut)}.sig6 .ql p{margin:0;font-size:12.5px}
+.sgt{font:600 11px/1.6 var(--mono);color:var(--ink2)}

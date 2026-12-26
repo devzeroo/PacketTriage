@@ -15,11 +15,9 @@
 
     const flows=C.filter(c=>c.s?c.s[0].data+c.s[1].data>0:c.n&&c.proto==='UDP'), shut=[], veiled=[]; let unsure=0;
     for(const c of flows){
-      if(c.tk&&c.tk.s==='open') continue;
-      if(c.hid||c.nm==='ipsec') shut.push(c);
-      else if(c.sh||c.ch&&!c.nrep||c.q&&c.q.sh){ shut.push(c); veiled.push(c); }
+      if(c.tk&&c.tk.s==='open') continue; const kind=shutKind(c);
+      if(kind){ shut.push(c); if(kind==='veiled') veiled.push(c); }
       else if(!c.ch&&!c.sh&&!c.q&&!c.httpq&&(c.proto==='TCP'?TLSP.has(c.port)&&c.synT===undefined:c.port===443)) unsure++;
-      else if(c.port===22&&c.proto==='TCP') shut.push(c);
     }
     const esp=C.filter(c=>c.proto==='Other'&&c.nm==='ipsec').length, closed=shut.length+esp, talks=flows.length+esp;
     const lone=rich.filter(c=>!c.nrep||c.nrep===c.pk.length), clash=D.find(d=>d.sig==='tcp-conflict'), late=tcp.filter(c=>c.synT===undefined).length, blind=rich.length&&lone.length===rich.length; // a loss shows when one side confirms what the other never sent
