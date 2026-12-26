@@ -42,7 +42,7 @@ const apart = (a, b) => {
   return `${JSON.stringify(a.slice(Math.max(0, i - 60), i + 60))} against ${JSON.stringify(b.slice(Math.max(0, i - 60), i + 60))}`;
 };
 // the page as it is, plus one line at its end that lets the test read the result. The engine and the reports are not touched
-const END = 'setTimeout(geoOwn,60);';
+const END = 'setTimeout(geoOwn, 60);';
 const seen = (t) => {
   if (t.split(END).length !== 2) throw new Error('the end of the page changed');
   return t
