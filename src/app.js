@@ -259,7 +259,7 @@ function seen(d){ // real excerpt of the capture that shows the case
 }
 function times(D){ const T0=new Set(); for(const d of D){ let k=0; for(const id of d.convs){ if(k>300) break; const c=R.C[id],k0=k; for(const i of c.pk) if(evs(R.P.at(i))&&k++<300) T0.add(R.P.at(i).t); if(k===k0){T0.add(c.ft);k++} } if(!k) T0.add(d.t); } return [...T0]; }
 const strip=a=>a.map(t=>`<i style="left:${Math.min(99.4,t/dur*100).toFixed(2)}%"></i>`).join('');
-const upLink=d=>{ const l=R.rca.links.find(x=>x.b===d.id), a=mitre(d.sig); return (l?`<p class="upl">${esc(tr(l.k==='s'?'rc.aft':l.c===2?'rc.of':'rc.may'))} <button class="lk" data-d="${l.a}">${esc(ttl(l.a))}</button></p>`:'')+(a?`<p class="atts">${a}</p>`:''); };
+const upLink=d=>{ const l=R.rca.links.find(x=>x.b===d.id), a=mitre(d.sig), h=Report.causeOf(R,d.id); return (l?`<p class="upl">${esc(tr(l.k==='s'?'rc.aft':l.c===2&&!h.tie?'rc.of':'rc.may'))} <button class="lk" data-d="${l.a}">${esc(ttl(l.a))}</button></p>`:'')+(h?`<details class="hy upl"><summary>${esc(tr(!l?'hy.ruled':l.k==='s'?'hy.step':'hy.why'))}</summary>${whyCause(h)}</details>`:'')+(a?`<p class="atts">${a}</p>`:''); };
 function caseCard(){
   const d=R.D[sel]; if(!d){ $('dc').innerHTML=''; return; }
   const s=Engine.SIG[d.sig], x=Engine.txt(d,true), h=Engine.txt(d).t, L=LEARN[s.grp], ln=I18N.lang==='en'?0:I18N.lang==='pt'?1:2, tt=times([d]), sn=seen(d);

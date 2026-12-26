@@ -21,7 +21,7 @@ EXAMPLES = {'COMPANY': 'company-incident', 'OFFICE': 'office-incident', 'BEFORE'
 
 def engine():
     """decode + TCP streams + signature table + analysis (with the comparison placed inside)"""
-    return R('src/hash.js') + R('src/decode.js') + R('src/packets.js') + R('src/stream.js') + R('src/boss.js') + R('src/quic.js') + R('src/files.js') + R('src/logins.js') + R('src/search.js') + R('src/proto.js') + R('src/lan.js') + R('src/serv.js') + R('src/netflow.js') + R('src/frames.js') + R('src/anon.js') + R('src/sigs.js') + R('src/intel.js') + R('src/signs.js') + R('src/episodes.js') + R('src/quality.js') + R('src/finds.js') + R('src/sources.js') + R('src/geo.js') + R('src/graph.js') + R('src/rules.js') + R('src/analyze.js').replace('/*COMPARE*/', R('src/compare.js') + R('src/validate.js') + R('src/points.js'))
+    return R('src/hash.js') + R('src/decode.js') + R('src/packets.js') + R('src/stream.js') + R('src/boss.js') + R('src/quic.js') + R('src/files.js') + R('src/logins.js') + R('src/search.js') + R('src/proto.js') + R('src/lan.js') + R('src/serv.js') + R('src/netflow.js') + R('src/frames.js') + R('src/anon.js') + R('src/sigs.js') + R('src/intel.js') + R('src/signs.js') + R('src/episodes.js') + R('src/causes.js') + R('src/quality.js') + R('src/finds.js') + R('src/sources.js') + R('src/geo.js') + R('src/graph.js') + R('src/rules.js') + R('src/analyze.js').replace('/*COMPARE*/', R('src/compare.js') + R('src/validate.js') + R('src/points.js'))
 
 def fonts():
     f = lambda fam, name, w: "@font-face{font-family:'%s';font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}" % (fam, w, b64((ROOT / 'fonts' / name).read_bytes()))

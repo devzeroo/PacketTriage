@@ -236,6 +236,8 @@ The last group matters more than it looks: PacketTriage says when the capture it
 
 The **Diagnosis** tab does not stop at a list. When findings share a server, a client or a dependency, and the order in time agrees, PacketTriage draws the chain: **probable cause, observed effect, possible impact**. Each link shows why it was made. The links are hypotheses, and a cause is only confirmed when you fix it and the effects go away.
 
+**Why this cause?** Each link opens to show what supports it, what speaks against it, what the capture could not show, and why the other candidates lost, with a test that tells them apart. A cause that the numbers rule out says so. When two causes fit equally well, the page calls it a tie instead of choosing for you. It also says **where to capture next**. There are no percentages, because nothing here was calibrated.
+
 Below it, **performance**: round trip, connection setup, first byte and DNS at P50, P95 and P99, retransmission, full receivers, useful speed and bandwidth-delay product of the largest transfers, and whether the delay grows when the network is busy (bufferbloat). The page says how long the capture is, how many samples each number has, and whether the capture point favors the client or the server.
 
 ## Assets, hunting and evidence
@@ -438,6 +440,7 @@ The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so
 | `src/analyze.js`, `src/finds.js` | TCP state machine, verdict of each conversation, detectors |
 | `src/signs.js` | Weak signs of an intrusion and the hosts to investigate |
 | `src/episodes.js` | Correlated incidents: which signs of one host make a story, and what weakens it |
+| `src/causes.js` | Why each root cause was chosen, what weakens it and where to capture next |
 | `src/intel.js` | Assets, performance, root cause, hunting, indicators and MITRE ATT&CK |
 | `src/graph.js`, `src/geo.js`, `src/world.js` | Investigation graph, network path, sums by country and operator, shapes of the countries ([Natural Earth](https://www.naturalearthdata.com/), made by `tools/world.py`) |
 | `src/hash.js`, `src/oui.txt` | SHA-256 in pieces, table of network card makers |
@@ -475,6 +478,7 @@ python3 tests/plant.py     # generates the faults and the near misses
 node tests/run.js          # every signature fires on its fault and stays quiet on the near misses
 node tools/library.js --check   # the library of detections agrees with the app and its samples
 node tests/intel.js        # assets, performance, root cause, hunting and indicators
+node tests/causes.js       # why each root cause was chosen, ties, causes ruled out and where to capture next
 node tests/incidents.js    # correlated incidents: which signs make a story and which do not
 node tests/readers.js      # packets, export, anonymizer, validation, two points, rules and logs
 node tests/map.js          # investigation graph, GeoIP databases and the sums of the map

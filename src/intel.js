@@ -300,9 +300,14 @@ arp-dup > ssh-hostkey : host`.split('\n');
   function rca(x){
     const {C,D,stats}=x, V=D.filter(d=>SIG[d.sig].step<7&&d.sig!=='host-risk'&&d.sig!=='peer-odd'), rest=V.splice(4000), info=new Map(); // the most serious come first
     for(const d of V){ const A=new Set(),B=new Set(); let t1=d.t,k=0; for(const i of d.convs){ if(k++>5000) break; const c=C[i]; A.add(c.a); B.add(c.b); if(c.t1>t1) t1=c.t1; } if(d.p.ip) B.add(d.p.ip); d.te=t1; info.set(d,{A,B}); }
-    const E=[], shares=(p,q)=>{ const [s,l]=p.size<q.size?[p,q]:[q,p]; const r=[]; for(const v of s) if(l.has(v)){ r.push(v); if(r.length>=50) break; } return r; };
-    for(const a of V) for(const b of V){ const r=a!==b&&RULE.get(a.sig+'>'+b.sig); if(!r||FITS[a.sig+'>'+b.sig]&&!FITS[a.sig+'>'+b.sig](a,b)) continue; const [k,w]=r, ia=info.get(a), ib=info.get(b);
-      if(a.on>b.te+.001) continue; // the cause cannot start after the effect ended
+    const E=[], no=[], shares=(p,q)=>{ const [s,l]=p.size<q.size?[p,q]:[q,p]; const r=[]; for(const v of s) if(l.has(v)){ r.push(v); if(r.length>=50) break; } return r; };
+    // only the pairs that have a rule are looked at, in the same order as always
+    const at=new Map(); V.forEach((d,i)=>(at.get(d.sig)||at.set(d.sig,[]).get(d.sig)).push(i)); const goes=new Map(); for(const s of at.keys()) goes.set(s,[...at.keys()].filter(t=>RULE.has(s+'>'+t))); const nNo=new Map();
+    // a cause that the numbers or the order rule out. It is kept, a few for each problem, because it answers a question that somebody would ask
+    const out=(a,b,w,why)=>{ if((nNo.get(b.id)||0)>=8) return; const ia=info.get(a), ib=info.get(b); if(w.has('conv')&&shares(a.convs,b.convs).length||w.has('dep')&&shares(ia.A,ib.B).some(h=>!ia.B.has(h))||w.has('host')&&shares(ia.B,ib.B).length||w.has('client')&&shares(ia.A,ib.A).length){ nNo.set(b.id,(nNo.get(b.id)||0)+1); no.push({a:a.id,b:b.id,why}); } };
+    for(const a of V) for(const j of goes.get(a.sig).flatMap(t=>at.get(t)).sort((p,q)=>p-q)){ const b=V[j]; if(a===b) continue; const key=a.sig+'>'+b.sig, [k,w]=RULE.get(key), ia=info.get(a), ib=info.get(b);
+      if(FITS[key]&&!FITS[key](a,b)){ out(a,b,w,['ry.rtt',{a:a.p.rtt,b:b.p.max}]); continue; }
+      if(a.on>b.te+.001){ if(k==='c') out(a,b,w,['ry.late',{a:a.on-b.te}]); continue; } // the cause cannot start after the effect ended
       const ev=[]; let sc=0; const cv=w.has('conv')?shares(a.convs,b.convs).length:0;
       if(cv){ ev.push(['rc.conv',{n:cv}]); sc=3; }
       if(w.has('dep')){ const m=shares(ia.A,ib.B).filter(h=>!ia.B.has(h)); if(m.length){ ev.push(['rc.dep',{x:m[0],y:a.p.svc||a.p.ip||''}]); sc=Math.max(sc,3); } }
@@ -321,7 +326,7 @@ arp-dup > ssh-hostkey : host`.split('\n');
       let f=0; for(const j of cv) if(C[j].st==='fail') f++; trees.push({root:d.id,ids,cl:cl.size,sv:sv.size,n:cv.size,f,steps:[...new Set(ids.map(i=>SIG[D[i].sig].step))].sort()}); }
     const O={crit:0,warn:1,info:2}, worst=t=>Math.min(...t.ids.map(i=>O[D[i].sev])); trees.sort((p,q)=>worst(p)-worst(q)||q.ids.length-p.ids.length||p.root-q.root);
     const inside=new Set(trees.flatMap(t=>t.ids));
-    return {trees,links:[...up.values()].map(e=>({a:e.a,b:e.b,k:e.k,c:e.c,ev:e.ev,alt:[...new Set(other.get(e.b)||[])].slice(0,3)})),alone:V.concat(rest).filter(d=>!inside.has(d.id)&&d.sev!=='info').map(d=>d.id),weak:stats.oneway?'k.oneway':x.lost?'k.lost':'',lost:x.lost};
+    return {trees,links:[...up.values()].map(e=>({a:e.a,b:e.b,k:e.k,c:e.c,ev:e.ev,alt:[...new Set(other.get(e.b)||[])].slice(0,3)})),alone:V.concat(rest).filter(d=>!inside.has(d.id)&&d.sev!=='info').map(d=>d.id),weak:stats.oneway?'k.oneway':x.lost?'k.lost':'',lost:x.lost,hypotheses:explain({...x,E,up,no,trees})};
   }
 
   /* ---------- hunting: outside addresses, regular contact, names and TLS fingerprints ---------- */
