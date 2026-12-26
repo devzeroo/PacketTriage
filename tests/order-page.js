@@ -67,7 +67,7 @@ function mute(count) {
     p.on('pageerror', (e) => err.push(e.message));
     await p.addInitScript(() => localStorage.setItem('pt.lang', 'en'));
     await p.goto(`http://localhost:${port}/`);
-    await p.waitForFunction(() => /packets/.test(document.querySelector('#meta').textContent));
+    await p.waitForFunction(() => /packets, /.test(document.querySelector('#meta').textContent));
     const open = async (f) => {
       await p.setInputFiles('#filei', f);
       await p.waitForFunction((f) => document.querySelector('#fname').textContent === f, path.basename(f));

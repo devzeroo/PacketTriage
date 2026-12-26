@@ -133,7 +133,7 @@ const listen = (s) => new Promise((r) => s.listen(0, '127.0.0.1', () => r(s.addr
     p.on('console', (m) => m.type() === 'error' && err.push(m.text()));
     x.on('request', (r) => out.push(r.url()));
     await p.goto(home);
-    await p.waitForFunction(() => /packets/.test(document.querySelector('#meta').textContent));
+    await p.waitForFunction(() => /packets, /.test(document.querySelector('#meta').textContent));
     const off = () =>
       p.evaluate(() => {
         const t = document.querySelector('#t-vt');
@@ -270,7 +270,7 @@ const listen = (s) => new Promise((r) => s.listen(0, '127.0.0.1', () => r(s.addr
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-vt.png' });
     // it stays, it can be deleted, and it can be only for now
     await p.reload();
-    await p.waitForFunction(() => /packets/.test(document.querySelector('#meta').textContent));
+    await p.waitForFunction(() => /packets, /.test(document.querySelector('#meta').textContent));
     ok((await p.locator('#t-vt').getAttribute('aria-disabled')) === 'false', 'the key is kept');
     await p.selectOption('#ex', 'office');
     await p.waitForFunction(() => /office/.test(document.querySelector('#fname').textContent));

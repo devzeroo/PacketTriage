@@ -48,7 +48,7 @@ const T = {
   p.on('pageerror', (e) => err.push(e.message));
   await p.goto(at);
   await p.waitForFunction(() => navigator.serviceWorker.ready.then((r) => !!r.active));
-  await p.waitForFunction(() => /packets/.test(document.querySelector('#meta').textContent));
+  await p.waitForFunction(() => /packets, /.test(document.querySelector('#meta').textContent));
   ok(!err.length, 'no errors: ' + err.join(' | '));
   const c = await x.newCDPSession(p);
   const m = await c.send('Page.getAppManifest');

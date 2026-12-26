@@ -95,7 +95,7 @@ fs.writeFileSync(
     p.on('console', (m) => m.type() === 'error' && err.push(m.text()));
     await p.addInitScript(() => localStorage.setItem('pt.lang', 'en'));
     await p.goto(`http://localhost:${port}/`);
-    await p.waitForFunction(() => /packets/.test(document.querySelector('#meta').textContent));
+    await p.waitForFunction(() => /packets, /.test(document.querySelector('#meta').textContent));
     const open = async (f) => {
       await p.setInputFiles('#filei', F(f));
       await p.waitForFunction((f) => document.querySelector('#fname').textContent === f + '.pcap', f);

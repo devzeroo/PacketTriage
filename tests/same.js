@@ -106,9 +106,8 @@ const seen = (t) => {
     p.setDefaultTimeout(20000);
     p.on('pageerror', (e) => err.push(e.message));
     await p.goto(`http://localhost:${port}/`);
-    await p.waitForFunction(
-      () => document.readyState === 'complete' && /packets/.test(document.querySelector('#meta').textContent),
-    );
+    // the example that the page opens alone has to be there first: the progress of its reading also says "packets"
+    await p.waitForFunction(() => document.readyState === 'complete' && window.result().R);
     let z;
     while ((z = L.shift())) {
       const [files, l] = z;
