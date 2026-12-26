@@ -47,7 +47,7 @@
   "src/order.js": "4adaf61bfbac2a8b",
   "src/proof.js": "977f4ffe7893953f",
   "src/finds.js": "b01dc3ec41bfd556",
-  "src/ui-board.js": "0fdcc5b04555778d"
+  "src/ui-board.js": "8859566bec057ac7"
  },
  "root-cause": {
   "texts": "fdefdfe176e948e1",
@@ -74,13 +74,13 @@
   "src/sight.js": "ade6494a003f5e0b"
  },
  "security": {
-  "texts": "086d45d66d52f064",
+  "texts": "e97a3113921ee067",
   "src/signs.js": "b3ce097301cc4c24",
   "src/sources.js": "8048ae5451bb9cdc",
   "src/netflow.js": "509e9f112e4342af"
  },
  "incidents": {
-  "texts": "6ade643bf1065ef4",
+  "texts": "f3d92265d04831d5",
   "src/episodes.js": "e3b8407559b06243",
   "src/story.js": "e7bdbb51eaceda7d"
  },

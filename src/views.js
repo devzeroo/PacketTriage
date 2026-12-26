@@ -7,6 +7,7 @@ const utc = (t) =>
         .replace('T', ' ')
         .replace('Z', ' UTC')
     : '';
+const dayOf = (t) => (utc(t) ? I18N.day(R.cap.t0 + t) : '');
 const pct = (v) => I18N.fix(v * 100, v && v < 0.1 ? 2 : 1) + '%';
 const rate = (b) =>
   b == null
@@ -708,6 +709,15 @@ const lag = (s) => {
     (x < 100 * n && Math.floor((x % n) / (n / 60)) ? ' ' + Math.floor((x % n) / (n / 60)) + ' ' + b : '');
   return x < 60 ? x + ' s' : x < 3600 ? two(60, 'min', 's') : two(3600, 'h', 'min');
 };
+// from when to when: the day once, unless it changed
+const when = (a, b) => {
+  if (!utc(a)) return sec(a) + (b - a > 1 ? ' – ' + sec(b) : '');
+  const h = (t) => utc(t).slice(11, 19);
+  const A = dayOf(a) + ', ' + h(a);
+  return h(a) === h(b) && dayOf(a) === dayOf(b)
+    ? A + ' UTC'
+    : tr('tm.range', { a: A, b: (dayOf(a) === dayOf(b) ? '' : dayOf(b) + ', ') + h(b) });
+};
 // L: [{ t, te, c: class, name }] in order. pack: many signs share a row, and only their numbers show
 function timeMap(L, pack) {
   const a = Engine.least(L.map((x) => x.t));
@@ -718,13 +728,27 @@ function timeMap(L, pack) {
   const at = (t) => ((t - t0) / w) * 100;
   const step = TICKS.find((s) => span / s <= 6) || Math.ceil(span / 6 / 86400) * 86400;
   const T = [];
-  for (let t = Math.ceil(a / step - 1e-6) * step; t <= b + step * 1e-6; t += step) T.push(t);
+  // with a date in the file the axis has the hour of the clock, and the day where it begins. Without it, the time since the capture started
+  const c0 = utc(0) ? R.cap.t0 : 0;
+  for (let k = Math.ceil((c0 + a) / step - 1e-6); k * step - c0 <= b + step * 1e-6; k++) T.push(k * step - c0);
+  const label = (t, i) => {
+    if (!c0) return [sec(t)];
+    const h = utc(t + 1e-6).slice(11, step < 1 ? 23 : step < 60 ? 19 : 16);
+    return !i || dayOf(t + 1e-6) !== dayOf(T[i - 1] + 1e-6) ? [h, dayOf(t + 1e-6)] : [h];
+  };
+  const said = (t, i) => {
+    const left = ((100 - at(t)) / 100) * room;
+    return label(t, i)
+      .filter((x) => left > 7 * x.length + 8)
+      .map(esc)
+      .join('<br>');
+  };
   const wide = $('scb').clientWidth - 60; // less the names, which only fit beside the map on a wide screen
   const room = wide - (pack || innerWidth <= 760 ? 0 : 232);
   const bar = (x) =>
     `left:min(${at(x.t).toFixed(2)}%, 100% - ${pack ? 18 : 10}px);width:${Math.max(0, at(x.te) - at(x.t)).toFixed(2)}%` +
     (pack ? `;top:${x.row * 24 + 3}px` : '');
-  const tip = (x, i) => `${i + 1}. ${x.name}, ${sec(x.t)}${x.te - x.t > 1 ? ' – ' + sec(x.te) : ''}`;
+  const tip = (x, i) => `${i + 1}. ${x.name}, ${when(x.t, x.te)}`;
   let rows = 0;
   if (pack) {
     // each sign takes the first row that is free at that time
@@ -738,7 +762,7 @@ function timeMap(L, pack) {
     }
     rows = end.length;
   }
-  return `<div class="tmap${pack ? ' pack' : ''}" role="group" aria-label="${esc(tr('tm.map'))}"><div class="tmx" aria-hidden="true">${T.map((t) => `<span style="left:${at(t).toFixed(2)}%">${((100 - at(t)) / 100) * room > 60 ? esc(sec(t)) : ''}</span>`).join('')}</div>${
+  return `<div class="tmap${pack ? ' pack' : ''}${c0 ? ' day' : ''}" role="group" aria-label="${esc(tr('tm.map'))}"><div class="tmx" aria-hidden="true">${T.map((t, i) => `<span style="left:${at(t).toFixed(2)}%">${said(t, i)}</span>`).join('')}</div>${
     pack
       ? `<div class="tmp" style="height:${rows * 24 + 2}px">${L.map((x, i) => `<button class="${x.c}" data-jump="${i}" style="${bar(x)}" title="${esc(tip(x, i))}" aria-label="${esc(tip(x, i))}"><b>${i + 1}</b></button>`).join('')}</div>`
       : L.map(
@@ -751,7 +775,7 @@ function timeMap(L, pack) {
 const waited = (s, more = '') =>
   `<p class="tgap" style="--h:${Math.round(Math.min(46, 12 + 5 * Math.log2(1 + Math.max(0, s))))}px"><b>${esc(s < 0.001 ? tr('tm.same') : tr('tm.later', { x: lag(s) }))}</b>${more}</p>`;
 const clock = (t, te, n = 19) =>
-  `<time>${esc(sec(t))}${utc(t) ? `<small>${utc(t).slice(11, n)}</small>` : ''}${te - t > 1 ? `<small class="for">${esc(tr('tm.for', { x: lag(te - t) }))}</small>` : ''}</time>`;
+  `<time>${utc(t) ? `${utc(t).slice(11, n)}<small>${esc(dayOf(t))}</small><small>${esc(sec(t))}</small>` : esc(sec(t))}${te - t > 1 ? `<small class="for">${esc(tr('tm.for', { x: lag(te - t) }))}</small>` : ''}</time>`;
 // one card for each host: the steps its signs suggest, and the signs in the order they happened
 // one incident is open at a time. The others show only what is needed to choose
 let iAt = 0;
@@ -798,7 +822,7 @@ function incOne(e) {
         .join('')}</div></li>`;
     })
     .join('');
-  return `<li class="${e.high ? 'fail' : 'warn'} open" data-inc="${e.id}">${head}<section class="iov"><h4>${esc(tr('is.what'))}</h4>${map}</section><div class="isp"><section class="iln"><h4>${esc(tr('tm.steps'))}</h4><ol class="tline">${line}</ol></section><div class="isd">
+  return `<li class="${e.high ? 'fail' : 'warn'} open" data-inc="${e.id}">${head}<section class="iov"><h4>${esc(tr('is.what'))} <small>${esc(utc(e.t0) ? when(e.t0, e.t1) : tr('tm.nodate'))}</small></h4>${map}</section><div class="isp"><section class="iln"><h4>${esc(tr('tm.steps'))}</h4><ol class="tline">${line}</ol></section><div class="isd">
 ${sect(
   'is.need',
   `<ul class="ind">${s.needs
@@ -923,7 +947,7 @@ function security() {
     for (const e of EVS) {
       if (e.d) for (const t of Engine.attack(e.d.sig)) T.set(t.id, [t, (T.get(t.id) || [t, 0])[1] + 1]);
     }
-    h = `<div class="acts"><div class="seg" role="group"><button data-all="" aria-pressed="${!tAll}">${esc(tr('tl.sec'))}</button><button data-all="1" aria-pressed="${tAll}">${esc(tr('tl.all'))}</button></div>${R.cap.t0 > 1e8 ? `<span class="mut">${esc(tr('tl.start', { t: utc(0) }))}</span>` : `<span class="mut">${esc(tr('note.nots'))}</span>`}</div>
+    h = `<div class="acts"><div class="seg" role="group"><button data-all="" aria-pressed="${!tAll}">${esc(tr('tl.sec'))}</button><button data-all="1" aria-pressed="${tAll}">${esc(tr('tl.all'))}</button></div>${R.cap.t0 > 1e8 ? `<span class="mut">${esc(tr('tl.start', { t: utc(0) }))}</span>` : `<span class="mut">${esc(tr('tm.nodate'))}</span>`}</div>
 ${
   T.size
     ? `<details class="bmo mit"><summary>MITRE ATT&amp;CK: ${esc(tr('tm.tech', { n: T.size }))}</summary><div>${[

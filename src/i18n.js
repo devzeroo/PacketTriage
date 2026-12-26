@@ -30,7 +30,25 @@ const I18N = (() => {
           ? fix(b / 1e6, 1) + ' MB'
           : fix(b / 1e9, 2) + ' GB';
   const date = (t) => new Date(t * 1000).toLocaleDateString(LOC[lang]);
-  const time = (t) => new Date(t * 1000).toLocaleString(LOC[lang]);
+  // the hour of the computer of who reads, with its zone, because everything else says UTC
+  const time = (t) =>
+    new Date(t * 1000).toLocaleString(LOC[lang], {
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      second: '2-digit',
+      timeZoneName: 'short',
+    });
+  // the day in UTC. In English the month is a word: 12/11 is not the same day for everyone
+  const day = (t) =>
+    new Date(t * 1000).toLocaleDateString(LOC[lang], {
+      timeZone: 'UTC',
+      day: '2-digit',
+      month: lang === 'en' ? 'short' : '2-digit',
+      year: 'numeric',
+    });
   const iso = (t) => {
     const d = new Date(t * 1000);
     return Number.isFinite(d.getTime()) ? d.toISOString() : '';
@@ -150,6 +168,7 @@ const I18N = (() => {
     size,
     date,
     time,
+    day,
     iso,
     list,
     esc,

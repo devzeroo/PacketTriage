@@ -101,6 +101,15 @@ const shots = process.argv[2];
       /\d/.test(await inc.locator('.tmx').innerText()),
       'the axis has its hours, also when the file opened on another screen',
     );
+    // the file has a date: it is over the map, on the axis and in every step, in UTC
+    const day = /[A-Z][a-z]{2} \d{2}, 20\d{2}/;
+    ok(
+      day.test(await inc.locator('.iov h4').innerText()) &&
+        /UTC/.test(await inc.locator('.iov h4').innerText()) &&
+        day.test(await inc.locator('.tmx').innerText()) &&
+        (await inc.locator('.tline time').allInnerTexts()).every((x) => day.test(x) && /^\d\d:\d\d:\d\d/.test(x)),
+      'the date: ' + (await inc.locator('.iov h4').innerText()),
+    );
     ok((await inc.locator('.tline .tgap').count()) === rows.length - 1, 'the time between one step and the next');
     await inc.locator('.tmr').last().click();
     ok(

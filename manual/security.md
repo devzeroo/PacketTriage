@@ -27,7 +27,7 @@ The signs of each machine are in the order in which they happened, with the time
 
 What happened, in order, with the evidence and the Wireshark filter of each event. Choose [[tl.sec]] or [[tl.all]].
 
-The same events appear twice, with the same numbers:
+The day and the hour come from the file, in **UTC**. The same events appear twice, with the same numbers:
 
 - **On the map, time runs from left to right.** The start of each mark is when the event began, its length is how long it lasted, and its color is the severity. Click a number to go to the event.
 - **In the list, time runs from top to bottom.** Between two events is the time that passed, such as "51 s later". A longer wait has a longer line.

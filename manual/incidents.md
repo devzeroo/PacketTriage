@@ -37,7 +37,7 @@ The confidence never goes above **Likely**, however many signs there are. And an
 | [[is.first]] | What to look at first |
 | [[ic.lim]] | What in this capture weakens the conclusion |
 
-Click a number of the map to go to its step.
+Click a number of the map to go to its step. The day and the hour are the ones recorded in the file, in **UTC**, and each step also has the time since the capture started. When the file has no date, only that time appears, and the page says so.
 
 ### Packets: fact, example or context
 

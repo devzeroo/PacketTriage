@@ -757,6 +757,16 @@ div.ql {
   --n: 0px;
   margin: 6px 17px 20px;
 }
+/* the day is on a second line of the axis */
+.tmap.day {
+  padding-top: 38px;
+}
+.iov h4 small {
+  margin-left: 8px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--mut);
+}
 /* the axis: its lines go down through every row */
 .tmx {
   position: absolute;
@@ -985,11 +995,9 @@ div.ql {
   }
   .tline time {
     grid-column: 2;
-    text-align: left;
-  }
-  .tline time small {
-    display: inline;
-    margin-left: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
   }
   .tline .no {
     grid-column: 1;

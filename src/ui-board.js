@@ -185,6 +185,12 @@ I18N.add({
   'bd.r.h.ext': ['Outside addresses', 'Endereços externos', 'Direcciones externas'],
   // time
   'tm.map': ['Map of the time', 'Mapa do tempo', 'Mapa del tiempo'],
+  'tm.range': ['{a} to {b}, UTC', '{a} a {b}, UTC', '{a} a {b}, UTC'],
+  'tm.nodate': [
+    'The file has no date. The times count from the start of the capture',
+    'O arquivo não traz data. Os tempos contam do início da captura',
+    'El archivo no trae fecha. Los tiempos cuentan desde el inicio de la captura',
+  ],
   'tm.steps': ['Step by step', 'Passo a passo', 'Paso a paso'],
   'tm.later': ['{x} later', '{x} depois', '{x} después'],
   'tm.same': ['At the same moment', 'No mesmo instante', 'En el mismo instante'],

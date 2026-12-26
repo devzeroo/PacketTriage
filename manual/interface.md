@@ -19,7 +19,7 @@ At the bottom are [[vt.add]], [[ai.add]] and [[bm.add]], where you give the keys
 
 ## The top
 
-- **The capture that is open**: its name, how many packets and conversations it has, how long it lasts and when it starts.
+- **The capture that is open**: its name, how many packets and conversations it has, how long it lasts and when it starts, in the time zone of your computer.
 - **Examples**, a list of captures to practice with. [[x.dl]] saves the one that is open.
 - [[x.open]], for your own file.
 - [[x.local]] reminds you that the data stays in the browser. Click it to read more.
