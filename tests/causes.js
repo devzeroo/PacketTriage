@@ -1,7 +1,7 @@
 // node tests/causes.js  (after python3 tests/plant.py)
 // The root cause, explained: why one cause was chosen, what speaks against it, what is missing, and why the others lost. Nothing here may change which cause is chosen.
-const fs=require('fs'),path=require('path'),{I18N,Engine,open}=require('./load.js'); let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.error('FAIL',m); } };
-const Report=new Function('I18N','Engine','Pdf',fs.readFileSync(path.join(__dirname,'..','src','report.js'),'utf8')+'\nreturn Report;')(I18N,Engine,{blocks:()=>[]});
+const fs=require('fs'),path=require('path'),{I18N,Engine,open,part}=require('./load.js'); let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.error('FAIL',m); } };
+const Report=part('report.js','Report',{I18N,Engine,Pdf:{blocks:()=>[]}});
 // a case made by hand: conversations [client, server, more], and findings [signature, first moment, conversations, values, more]
 const make=(cv,fs,o={})=>{ const C=cv.map(([a,b,m],id)=>({id,proto:'TCP',a,b,port:80,t0:0,t1:100,pk:{length:9},nrep:4,st:'ok',bytes:100,...m})), D=fs.map(([sig,on,l,p={},m],id)=>({id,sig,sev:'warn',conf:'c2',t:on,on,n:1,convs:new Set(l),p:{ip:C[l[0]].b,clients:[C[l[0]].a],...p},...m}));
   const r=Engine.rca({C,D,stats:{n:9},lost:0,cap:{},caps:[],rich:new Set(C),point:'unk',...o}); return {D,rca:r,h:b=>r.hypotheses.list.find(h=>h.b===b),codes:(b,k)=>(r.hypotheses.list.find(h=>h.b===b)[k]||[]).map(v=>v[0]).join(),alt:b=>r.hypotheses.list.find(h=>h.b===b).alt.map(a=>a.a+' '+a.st+' '+a.why[0]).join()}; };

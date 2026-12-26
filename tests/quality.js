@@ -1,7 +1,7 @@
 // node tests/quality.js  (after python3 tests/plant.py)
 // The quality of the evidence: each limit of a capture shows in the right place, only there, and changes no answer of the signatures.
-const fs=require('fs'),path=require('path'),{I18N,Engine,Job,open}=require('./load.js'),{packets,write,ng,block,le}=require('./pcap.js'); let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.error('FAIL',m); } };
-const S=path.join(__dirname,'..','src'), Report=new Function('I18N','Engine','Pdf',fs.readFileSync(path.join(S,'report.js'),'utf8')+'\nreturn Report;')(I18N,Engine,{blocks:()=>[]});
+const fs=require('fs'),path=require('path'),{I18N,Engine,Job,open,part:load}=require('./load.js'),{packets,write,ng,block,le}=require('./pcap.js'); let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.error('FAIL',m); } };
+const S=path.join(__dirname,'..','src'), Report=load('report.js','Report',{I18N,Engine,Pdf:{blocks:()=>[]}});
 const file=f=>path.join(__dirname,'captures',f), raw=f=>fs.readFileSync(file(f)), run=async(b,o)=>Engine.analyze(await Engine.decode(Array.isArray(b)?b.map((x,i)=>({name:'part'+i,src:new Uint8Array(x)})):new Uint8Array(b),null,true,o));
 const at=(r,k)=>r.quality.dims.find(d=>d.k===k), st=(r,k)=>at(r,k).s, why=(r,k)=>at(r,k).why.map(w=>w[0]).join(), sig=(r,id)=>r.sigs.find(s=>s.id===id), part=(r,id)=>(sig(r,id).part||[]).map(w=>w[0]).join(), val=(r,id,k)=>(sig(r,id).part||[]).find(w=>w[0]===k)?.[1];
 // frames made by hand: a TCP conversation from its start, with what each side says

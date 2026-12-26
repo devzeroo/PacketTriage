@@ -19,9 +19,23 @@ LANGS = {
 GEOIP = '--no-geoip' not in sys.argv
 EXAMPLES = {'COMPANY': 'company-incident', 'OFFICE': 'office-incident', 'BEFORE': 'before-change', 'AFTER': 'after-change', 'INTRUSION': 'intrusion-exercise'}
 
+# the files of the source, in the order in which they are put together. The tests and the linter read the same list
+PARTS = json.loads(R('src/parts.json'))
+
+def join(names):
+    """Each file ends its own line, so that a comment at the end of one never hides the start of the next"""
+    return ''.join(R('src/' + f).rstrip('\n') + '\n' for f in names)
+
 def engine():
-    """decode + TCP streams + signature table + analysis (with the comparison placed inside)"""
-    return R('src/hash.js') + R('src/decode.js') + R('src/packets.js') + R('src/stream.js') + R('src/boss.js') + R('src/quic.js') + R('src/files.js') + R('src/logins.js') + R('src/search.js') + R('src/proto.js') + R('src/lan.js') + R('src/serv.js') + R('src/netflow.js') + R('src/frames.js') + R('src/anon.js') + R('src/sigs.js') + R('src/intel.js') + R('src/signs.js') + R('src/episodes.js') + R('src/proof.js') + R('src/story.js') + R('src/causes.js') + R('src/sight.js') + R('src/quality.js') + R('src/known.js') + R('src/order.js') + R('src/lookup.js') + R('src/finds.js') + R('src/sources.js') + R('src/geo.js') + R('src/graph.js') + R('src/rules.js') + R('src/analyze.js').replace('/*COMPARE*/', R('src/compare.js') + R('src/validate.js') + R('src/points.js'))
+    """The engine is one function: its files share their names with each other, and only the ones in engine_gives come out"""
+    return R('src/hash.js') + 'const Engine=(()=>{\n' + join(PARTS['engine']) + 'return {' + ','.join(PARTS['engine_gives']) + '};\n})();\n'
+
+def app():
+    """The screens are one block, so that they share their names and leave none in the window"""
+    data = 'const DEMO=' + json.dumps({f: R('examples/' + f) for f in ('example-indicators.csv', 'example-alerts.json')}) + ';\nconst OUI=' + json.dumps(R('src/oui.txt'), ensure_ascii=False) + ';\n'
+    files = PARTS['page'][:]
+    demo = R('tools/ai-demo.js') if '--ai-demo' in sys.argv else ''
+    return '{\n' + data + join(files[:-1]) + demo + join(files[-1:]) + '}\n'
 
 def fonts():
     f = lambda fam, name, w: "@font-face{font-family:'%s';font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}" % (fam, w, b64((ROOT / 'fonts' / name).read_bytes()))
@@ -33,11 +47,9 @@ TERMS = 'PacketTriage ' + VERSION + '. SPDX-License-Identifier: AGPL-3.0-only\nF
 def body():
     p = R('src/page.html')
     for k in ('country', 'asn'): p = p.replace('/*GEO_%s*/' % k.upper(), b64((ROOT / 'vendor' / ('dbip-%s.gz' % k)).read_bytes()) if GEOIP else '')
-    for k, f in (('I18N', 'src/i18n.js'), ('UI', 'src/ui.js'), ('JOB', 'src/job.js'), ('APP', 'src/app.js')):
-        s = R(f) + (R('src/ui-intel.js') + '\n' + R('src/ui-tools.js') + '\n' + R('src/ui-map.js') + '\n' + R('src/ui-vt.js') + '\n' + R('src/ui-ai.js') + '\n' + R('src/ui-boss.js') + '\n' + R('src/ui-files.js') + '\n' + R('src/ui-content.js') if k == 'UI' else '')
-        if k == 'APP': s = s.replace('/*VIEWS*/', 'const DEMO=' + json.dumps({f: R('examples/' + f) for f in ('example-indicators.csv', 'example-alerts.json')}) + ';\nconst OUI=' + json.dumps(R('src/oui.txt'), ensure_ascii=False) + ';\n' + R('src/pdf.js') + R('src/report.js') + R('src/twin.js') + R('src/views.js') + R('src/tools.js') + R('src/world.js') + R('src/pane.js') + R('src/graph-iso.js') + R('src/graph-view.js') + R('src/geo-view.js') + R('src/vt.js') + R('src/ai.js') + R('src/boss-view.js') + R('src/files-view.js') + R('src/content-view.js') + R('src/runner.js') + (R('tools/ai-demo.js') if '--ai-demo' in sys.argv else ''))
+    for k, s in (('TEXTS', join(PARTS['texts'] + PARTS['page_texts'])), ('ENGINE', engine()), ('JOB', R('src/job.js')), ('APP', app())):
         p = p.replace('/*%s*/' % k, s.replace('</script', '<\\/script'), 1)
-    p = p.replace('/*ENGINE*/', engine().replace('</script', '<\\/script'), 1).replace('/*FONTS*/', fonts(), 1).replace('/*SKIN*/', R('src/skin.css') + R('src/cyber.css'), 1).replace('/*VERSION*/', VERSION)
+    p = p.replace('/*FONTS*/', fonts(), 1).replace('/*SKIN*/', R('src/skin.css') + R('src/cyber.css'), 1).replace('/*VERSION*/', VERSION)
     for l in LANGS: p = p.replace('/*SIG_%s*/' % l.upper(), R('src/catalog/%s.txt' % l).replace('\\', '\\\\').replace('`', '\\`').replace('${', '\\${').strip())
     for k, f in EXAMPLES.items(): p = p.replace('/*%s*/' % k, b64(gzip.compress((ROOT / 'examples' / (f + '.pcap')).read_bytes(), 9, mtime=0)))
     third = 'This product' + R('NOTICE').split('This product', 1)[1] + '\n' + R('vendor/oui-data-LICENSE.txt') + '\n' + R('vendor/attack-LICENSE.txt') # licenses that must travel with the page
@@ -47,8 +59,8 @@ def cli():
     """The same engine, texts and reports as one script for Node.js"""
     texts = ''.join('I18N.load(%s,%s);\n' % (json.dumps(l), json.dumps(R('src/catalog/%s.txt' % l), ensure_ascii=False)) for l in LANGS)
     third = 'This product' + R('NOTICE').split('This product', 1)[1] + '\n' + R('vendor/attack-LICENSE.txt')
-    src = [R(f) for f in ('src/i18n.js', 'src/ui.js', 'src/ui-intel.js', 'src/ui-tools.js', 'src/ui-map.js', 'src/ui-vt.js', 'src/ui-boss.js')] + ['/*ENGINE-*/' + engine() + '/*-ENGINE*/', texts, R('src/pdf.js'), R('src/report.js'), R('src/cli.js')]
-    return '#!/usr/bin/env node\n/*! ' + TERMS + third.replace('*/', '* /').strip() + '\n*/\n(()=>{\nconst module=undefined, VERSION=' + json.dumps(VERSION) + ';\n' + '\n'.join(src) + '\n})();\n'
+    src = [join(PARTS['texts']), '/*ENGINE-*/' + engine() + '/*-ENGINE*/', texts, join(['pdf.js', 'report.js', 'cli.js'])]
+    return '#!/usr/bin/env node\n/*! ' + TERMS + third.replace('*/', '* /').strip() + '\n*/\n(()=>{\nconst VERSION=' + json.dumps(VERSION) + ';\n' + '\n'.join(src) + '\n})();\n'
 
 def csp(page, app=False):
     """No connection is allowed, so the capture has no way out. Scripts are pinned by hash. The one frame is the lookup on VirusTotal (src/vt.html)."""

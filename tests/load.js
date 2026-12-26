@@ -1,9 +1,25 @@
-// Loads the engine in Node exactly as the page does.
-const fs=require('fs'),path=require('path'),vm=require('vm'),S=path.join(__dirname,'..','src'),read=f=>fs.readFileSync(path.join(S,f),'utf8');
+// Loads the engine in Node exactly as the page does: the same files, in the order of src/parts.json.
+const fs = require('fs');
+const path = require('path');
+const SRC = path.join(__dirname, '..', 'src');
+const PARTS = JSON.parse(fs.readFileSync(path.join(SRC, 'parts.json'), 'utf8'));
+
+const read = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
+
 // edit: changes the text of a file before it runs, as tools/limits.js does
-function make(edit=(f,t)=>t){ const rd=f=>edit(f,read(f));
-const src=rd('i18n.js')+'\n'+rd('ui.js')+'\n'+rd('ui-intel.js')+'\n'+rd('ui-tools.js')+'\n'+rd('ui-map.js')+'\n'+rd('ui-vt.js')+'\n'+rd('ui-ai.js')+'\n'+rd('ui-boss.js')+'\n'+rd('ui-files.js')+'\n'+rd('ui-content.js')+'\n'+rd('hash.js')+rd('decode.js')+rd('packets.js')+rd('stream.js')+rd('boss.js')+rd('quic.js')+rd('files.js')+rd('logins.js')+rd('search.js')+rd('proto.js')+rd('lan.js')+rd('serv.js')+rd('netflow.js')+rd('frames.js')+rd('anon.js')+rd('sigs.js')+rd('intel.js')+rd('signs.js')+rd('episodes.js')+rd('proof.js')+rd('story.js')+rd('causes.js')+rd('sight.js')+rd('quality.js')+rd('known.js')+rd('order.js')+rd('lookup.js')+rd('finds.js')+rd('sources.js')+rd('geo.js')+rd('graph.js')+rd('rules.js')+rd('analyze.js').replace('/*COMPARE*/',()=>rd('compare.js')+rd('validate.js')+rd('points.js'))+'\n'+rd('job.js')+'\n'+rd('world.js')+'\nreturn {I18N,LEARN,tr,Hash,Engine,Job,WORLD};';
-const api=new Function('module',src)(undefined); for(const l of ['en','pt','es']) api.I18N.load(l,rd('catalog/'+l+'.txt'));
-return api; }
-const api=make();
-module.exports={...api,make,open:async f=>api.Engine.analyze(await api.Engine.decode(new Uint8Array(fs.readFileSync(f))))};
+function make(edit = (f, t) => t) {
+  const join = (files) => files.map((f) => edit(f, read(f)).trimEnd() + '\n').join('');
+  const engine = `const Engine=(()=>{\n${join(PARTS.engine)}return {${PARTS.engine_gives}};\n})();\n`;
+  const code = join([...PARTS.texts, ...PARTS.page_texts, 'hash.js']) + engine + join(['job.js', 'world.js']);
+  const api = new Function(code + 'return {I18N,LEARN,tr,Hash,Engine,Job,WORLD};')();
+  for (const l of ['en', 'pt', 'es']) api.I18N.load(l, read('catalog/' + l + '.txt'));
+  return api;
+}
+
+const api = make();
+const open = async (f) => api.Engine.analyze(await api.Engine.decode(new Uint8Array(fs.readFileSync(f))));
+
+// a file of the page that stands alone, such as report.js, with what it needs from outside
+const part = (f, name, needs = {}) => new Function(...Object.keys(needs), read(f) + `\nreturn ${name};`)(...Object.values(needs));
+
+module.exports = { ...api, make, open, part, read, PARTS };

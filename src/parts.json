@@ -1,0 +1,29 @@
+{
+  "texts": [
+    "i18n.js", "ui.js", "ui-intel.js", "ui-tools.js", "ui-map.js", "ui-vt.js", "ui-boss.js"
+  ],
+  "page_texts": [
+    "ui-ai.js", "ui-files.js", "ui-content.js"
+  ],
+  "engine": [
+    "decode.js", "packets.js", "stream.js", "boss.js", "quic.js", "files.js", "logins.js", "search.js", "proto.js", "lan.js",
+    "serv.js", "netflow.js", "frames.js", "anon.js", "sigs.js", "intel.js", "signs.js", "episodes.js", "proof.js", "story.js",
+    "causes.js", "sight.js", "quality.js", "known.js", "order.js", "lookup.js", "finds.js", "sources.js", "geo.js", "graph.js",
+    "rules.js", "analyze.js", "compare.js", "validate.js", "points.js"
+  ],
+  "engine_gives": [
+    "rca", "readKnown", "setHome", "priority", "groupOf", "episodesOf", "EP", "refOf", "readKeys", "reveal", "filesOf",
+    "takeFiles", "searchIn", "needle", "safeName", "suiteName", "bodyOf", "masked", "MAXPK", "PHASES", "least", "most",
+    "sendPackets", "takePackets", "allPackets", "RFIELDS", "ROPS", "readLog", "matchLog", "readGeo", "unpackGeo", "readMmdb",
+    "readTable", "geoTable", "mergeGeo", "normIp", "scope", "land", "places", "landAt", "geoBase", "geoSum", "geoState",
+    "protoOf", "SCOPES", "certKey", "graph", "graphMore", "graphPick", "graphPlace", "graphZones", "zonePlace", "graphPath",
+    "graphDiff", "FATE", "readRules", "runRules", "baseline", "readBaseline", "validate", "criteria", "mapOf", "CRITERIA",
+    "points", "packet", "dissect", "cut", "anonymize", "maskMap", "fileOf", "ifOf", "hop", "RCODE", "attack", "isPriv", "readIoc",
+    "findIoc", "kindOf", "decode", "analyze", "info", "svc", "EV", "SIGS", "SIG", "TYPES", "text", "txt", "whyText", "convName",
+    "profile", "compare"
+  ],
+  "page": [
+    "app.js", "pdf.js", "report.js", "twin.js", "views.js", "tools.js", "world.js", "pane.js", "graph-iso.js", "graph-view.js",
+    "geo-view.js", "vt.js", "ai.js", "boss-view.js", "files-view.js", "content-view.js", "runner.js", "start.js"
+  ]
+}

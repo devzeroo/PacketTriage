@@ -1,8 +1,8 @@
 // node tests/detections.js  (after python3 tests/plant.py)
 // What the planted captures cannot say with yes or no: which connections belong to a scan, how long a packet took between two points when many look the same,
 // how many packets the capture lost, how much of a reply arrived, and which other story the signs of an incident also fit.
-const fs=require('fs'), path=require('path'), {I18N,Engine,open}=require('./load.js'), {packets,write}=require('./pcap.js'), {cap,line}=require('./content-case.js'); let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.error('FAIL',m); } }, eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m+': '+JSON.stringify(a)+', expected '+JSON.stringify(b));
-const S=f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8'), Report=new Function('I18N','Engine','Pdf',S('report.js')+'\nreturn Report;')(I18N,Engine,{blocks:()=>[]});
+const fs=require('fs'), path=require('path'), {I18N,Engine,open,part}=require('./load.js'), {packets,write}=require('./pcap.js'), {cap,line}=require('./content-case.js'); let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.error('FAIL',m); } }, eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m+': '+JSON.stringify(a)+', expected '+JSON.stringify(b));
+const Report=part('report.js','Report',{I18N,Engine,Pdf:{blocks:()=>[]}});
 const file=(d,f)=>path.join(__dirname,d,f+'.pcap'), all=(...L)=>cap(L.flat().sort((p,q)=>p.t-q.t)), run=async b=>Engine.analyze(await Engine.decode(b)), has=(r,s)=>r.D.find(d=>d.sig===s), un=async b=>new Uint8Array(await b.arrayBuffer());
 
 (async()=>{

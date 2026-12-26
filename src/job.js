@@ -39,7 +39,7 @@ const Job=(()=>{
   }
 
   // page side: {done: promise of the result, or of null when canceled; stop()}
-  let url=''; const code=()=>url=url||URL.createObjectURL(new Blob([['jI','jU','jE','jJ'].map(i=>document.getElementById(i).textContent).join('\n')+'\nJob.serve();'],{type:'text/javascript'}));
+  let url=''; const code=()=>url=url||URL.createObjectURL(new Blob([['jU','jE','jJ'].map(i=>document.getElementById(i).textContent).join('\n')+'\nJob.serve();'],{type:'text/javascript'}));
   // SHA-256 of the file exactly as it was opened, in its own worker: {done: promise of the hash, or of null when canceled; stop()}
   const hash=(src,say)=>ask({hash:src},'sha',say,(p,over)=>Hash.file(src,p,over));
   // the files that crossed (files.js): the list, or the content of the ones in want

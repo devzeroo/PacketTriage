@@ -1,9 +1,9 @@
 // node tests/trust.js
 // What the app says must not go further than what the packets show: copies are not loss, a coincidence is not a cause, a command has nothing that came from the wire,
 // a password does not leave by another door, and half a capture does not get a clean bill.
-const fs=require('fs'), path=require('path'), {I18N,Engine}=require('./load.js'), {B,b64,talk,cap,line}=require('./content-case.js'); let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.error('FAIL',m); } }, eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m+': '+JSON.stringify(a)+' instead of '+JSON.stringify(b));
+const fs=require('fs'), path=require('path'), {I18N,Engine,part}=require('./load.js'), {B,b64,talk,cap,line}=require('./content-case.js'); let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.error('FAIL',m); } }, eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),m+': '+JSON.stringify(a)+' instead of '+JSON.stringify(b));
 const open=async b=>Engine.analyze(await Engine.decode(b));
-const S=f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8'), Pdf=new Function(S('pdf.js')+'\nreturn Pdf;')(), Report=new Function('I18N','Engine','Pdf',S('report.js')+'\nreturn Report;')(I18N,Engine,Pdf);
+const S=f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8'), Pdf=part('pdf.js','Pdf'), Report=part('report.js','Report',{I18N,Engine,Pdf});
 const all=(...L)=>open(cap(L.flat().sort((p,q)=>p.t-q.t))), get=(u,h='app.test')=>`GET ${u} HTTP/1.1\r\nHost: ${h}\r\n\r\n`, ans=(s='200 OK',b='ok')=>`HTTP/1.1 ${s}\r\nContent-Length: ${b.length}\r\n\r\n${b}`, sig=r=>r.D.map(d=>d.sig), has=(r,s)=>r.D.find(d=>d.sig===s);
 const big='x'.repeat(1400);
 

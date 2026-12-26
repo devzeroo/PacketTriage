@@ -57,3 +57,4 @@
     R.priority=priority(R); return R;
   }
   const W1={en:'Your rule matched {count#conversation#conversations}, from {clients}.',pt:'A sua regra encontrou {count#conversa#conversas}, a partir de {clients}.',es:'Su regla encontró {count#conversación#conversaciones}, desde {clients}.'}, tr1=(l,u)=>W1[l]||W1.en;
+  const RFIELDS=Object.keys(RF), ROPS=Object.keys(OPS); // what a rule of the person can ask, for the test of the texts

@@ -1,8 +1,8 @@
 // node tests/incidents.js  (after python3 tests/plant.py)
 // The correlated incidents: which signs make a story, which do not, and that they change nothing else.
 // The captures are the planted ones, joined and moved in time.
-const fs=require('fs'),path=require('path'),{I18N,Engine,Job,Hash,open}=require('./load.js'),{packets,write}=require('./pcap.js'); let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.error('FAIL',m); } };
-const S=path.join(__dirname,'..','src'), Report=new Function('I18N','Engine','Pdf',fs.readFileSync(path.join(S,'report.js'),'utf8')+'\nreturn Report;')(I18N,Engine,{blocks:()=>[]});
+const fs=require('fs'),path=require('path'),{I18N,Engine,Job,Hash,open,part}=require('./load.js'),{packets,write}=require('./pcap.js'); let bad=0,n=0; const ok=(c,m)=>{ n++; if(!c){ bad++; console.error('FAIL',m); } };
+const S=path.join(__dirname,'..','src'), Report=part('report.js','Report',{I18N,Engine,Pdf:{blocks:()=>[]}});
 const T0=1.79e9, cap=f=>packets(fs.readFileSync(path.join(__dirname,'captures',f+'.pcap'))), ip=s=>Buffer.from(s.split('.').map(Number));
 // the same packets from another address, with the checksum of the header made again
 const as=(l,from,to)=>l.map(p=>{ const d=Buffer.from(p.d); for(let o=0;(o=d.indexOf(ip(from),o))>=0;o+=4) ip(to).copy(d,o); if(d.readUInt16BE(12)===0x800){ d.writeUInt16BE(0,24); let c=0; for(let i=14;i<34;i+=2) c+=d.readUInt16BE(i); while(c>65535) c=(c&65535)+(c>>>16); d.writeUInt16BE(~c&65535,24); } return {...p,d}; });
