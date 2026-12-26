@@ -54,7 +54,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     const P=cap.pkts, C=[], cur=new Map(), names=new Map(), macs=new Map(), dur=cap.dur;
     const mk=(proto,a,b,cp,port,p)=>{const c={id:C.length,proto,a,b,cp,port,pk:[],bytes:0,by:[0,0],t0:p.t,t1:p.t,st:'ok',why:[],nm:''}; if(p.vni!==undefined){ c.vni=p.vni; c.vt=[p.ts,p.td]; } if(p.vlan) c.vlan=p.vlan; C.push(c);return c};
     const key=(x,a,ap,b,bp)=>{const l=a+'|'+ap,r=b+'|'+bp;return x+(l<r?l+'>'+r:r+'>'+l)};
-    const side=()=>({next:null,maxT:0,lastAck:null,lastWin:-1,dup:0,data:0,retx:0,bytes:0,zero:0,fin:0,recent:[],gap:0});
+    const side=()=>({next:null,maxT:0,lastAck:null,lastWin:-1,dup:0,data:0,retx:0,bytes:0,zero:0,fin:0,recent:[],gap:0,w:0,wn:0,wf:0,wx:0});
     let dupCap=0, dataSeg=0, retxSeg=0; const sealed=cap.boss&&cap.boss.at; // Boss Mode: how each TLS session ended
     let capLost=0; const app=[], hev=[], ras=new Set(), ospf=new Map(), bfd=[], ssh=[], mine=[], tree=[], ntlm=[], simple=[], certs=[], stp=[], fhrp=new Map(), ntp=[], redir=[], bcast=new Map(), neigh=new Map(), dhcpEv=[], rloops=new Map(), l2loops=new Map(), odd=[], feat=new Set(['any']), hostHops=new Map(), hostMac=new Map();
     const near=[], sumBy=new Map(); let ce=0,bad=0,frags=0,winT=-9,win=new Map(), was=win,llm=0;
@@ -128,7 +128,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
         if(!d&&!syn&&p.fl&F.ACK) c.cliAck=1;
         if(d&&c.synSeq!==undefined&&c.saT===undefined&&(p.fl&23)===F.ACK&&!p.pl&&p.ack!==((c.synSeq+1)>>>0)&&!c.cliAck) c.chal=1;
         // how full the window of the other side is at each data packet: what was sent and not confirmed, against what it accepts. Far above it, the confirmations are missing from the capture
-        if(p.pl>0&&!p.noseq&&O.lastAck!==null&&O.w>0&&c.opt[0]&&c.opt[1]&&c.opt[0].known&&c.opt[1].known){ const f=(p.seq+p.pl-O.lastAck)>>>0, w=O.w*(c.opt[0].ws!==undefined&&c.opt[1].ws!==undefined?2**Math.min(14,c.opt[1-d].ws):1); if(f<0x40000000){ if(f>w*1.25) S.wx=(S.wx||0)+1; else { S.wn=(S.wn||0)+1; if(f>=w*.9) S.wf=(S.wf||0)+1; } } }
+        if(O.w>0&&O.lastAck!==null&&p.pl>0&&!p.noseq&&c.opt[0]&&c.opt[1]&&c.opt[0].known&&c.opt[1].known){ const f=(p.seq+p.pl-O.lastAck)>>>0, w=O.w*(c.opt[0].ws!==undefined&&c.opt[1].ws!==undefined?1<<Math.min(14,c.opt[1-d].ws):1); if(f<0x40000000){ if(f>w*1.25) S.wx++; else { S.wn++; if(f>=w*.9) S.wf++; } } }
         if(!(p.fl&(F.SYN|F.RST))) S.w=p.win;
         if(p.pl>0&&!(p.fl&F.SYN)&&!p.noseq){
           dataSeg++; S.data++; S.bytes+=p.pl; if(S.t0===undefined) S.t0=p.t;

@@ -76,7 +76,9 @@
 
   // The packets of a capture, used as a list: length, at(n), for...of, map, filter, some, slice and reduce
   class Packets{
-    constructor(){ this.length=0; this.room=0; this.str=[undefined]; this.ids=new Map(); this.apps=[undefined]; this.kinds=new Map(); this.evs=[undefined]; this.opts=[]; this.optIds=new Map(); this.rare=new Map(); for(const k in COL) this[k]=null; for(const k in LAZY) this[k]=null; }
+    // every column by its name: when a loop makes this many of them, V8 keeps the object as a dictionary, and reading a packet takes a third more time
+    i=null; t=null; len=null; h=null; src=null; dst=null; sm=null; dm=null; sp=null; dp=null; seq=null; ack=null; win=null; pl=null; id=null; fl=null; ttl=null; pn=null; proto=null; ev=null; dir=null; c=null; app=null; vlan=null; vni=null; ts=null; td=null; et=null; rs=null; opt=null; th=null; dscp=null;
+    constructor(){ this.length=0; this.room=0; this.str=[undefined]; this.ids=new Map(); this.apps=[undefined]; this.kinds=new Map(); this.evs=[undefined]; this.opts=[]; this.optIds=new Map(); this.rare=new Map(); }
     // makes room for one more; false when the browser has no memory left
     fits(){ if(this.length<this.room) return true; const n=Math.max(1024,Math.ceil(this.room*1.5)); try{ for(const k in COL){ const b=new COL[k](n); if(this[k]) b.set(this[k]); this[k]=b; } for(const k in LAZY) if(this[k]){ const b=new LAZY[k](n); b.set(this[k]); this[k]=b; } }catch(e){ if(e instanceof RangeError) return false; throw e; } this.room=n; return true; }
     lazy(k){ return this[k]||(this[k]=new LAZY[k](this.room)); }
