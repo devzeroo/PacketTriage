@@ -19,11 +19,15 @@ jobs:
       - name: Plant the faults and the near misses
         run: python3 tests/plant.py
       - name: Test
-        run: node tests/run.js && node tools/library.js --check && node tests/intel.js && node tests/incidents.js && node tests/quality.js && node tests/causes.js && node tests/trust.js && node tests/detections.js && node tests/readers.js && node tests/map.js
+        run: node tests/run.js && node tools/library.js --check && node tests/intel.js && node tests/incidents.js && node tests/quality.js && node tests/causes.js && node tests/trust.js && node tests/detections.js && node tests/edges.js && node tests/second.js && node tests/readers.js && node tests/map.js
       - name: Cut, reordered and damaged captures
         run: node tests/streams.js && node tests/fuzz.js 5000 && node tests/boss.js && node tests/quic.js && node tests/files.js && node tests/content.js
-      - name: Real captures from public test suites
-        run: node tests/real.js
+      - name: Each finding and its packets, against Wireshark
+        run: |
+          sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -yqq --no-install-recommends tshark
+          node tests/proof.js
+      - name: Real captures from public test suites, and how often it is right
+        run: node tests/real.js && node tools/accuracy.js --check
       - name: Build a hosted copy and install it in a browser
         run: |
           python3 build.py --app
@@ -39,11 +43,12 @@ jobs:
           node tests/quality-page.js
           node tests/causes-page.js
           node tests/trust-page.js
+          node tests/proof-page.js
           node tests/screens.js
           node tests/look.js
       - name: Build
         run: python3 build.py
-      - name: Command line
-        run: node tests/cli.js
+      - name: Command line, and the same answer in the browser
+        run: node tests/cli.js && node tests/same.js
       - uses: actions/upload-artifact@v7
         with: { name: site, path: dist, include-hidden-files: true }

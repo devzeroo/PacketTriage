@@ -1,0 +1,76 @@
+# Captures made by an independent reviewer of the code on 2026-12-26, without looking at tests/plant.py: faults (F, R) and healthy traffic that looks odd (H).
+# The engine was corrected after that review, with these captures at hand. They are no longer a blind test, but nobody chose them to make the app look good.
+# file | the fault that is there ("-": none) | what else is true | missed: a fault that the app does not say today | false alarm: what it says today and should not | what it is
+# tests/second.js fails when any of it changes. When a miss or a false alarm is corrected, take it out of here.
+F01-mtu-client | mtu-hole | - | mtu-hole | - | large packets never arrive, seen from the client: only the short end of each answer does
+F02-tls-fin | tls-mute | - | - | - | the server closes right after the Client Hello, as a filter by name does
+F03-exfil-quic | exfil | - | - | - | 60 MB sent out over QUIC
+F04-ssh-brute18 | brute | app-slow | brute | - | password guessing over SSH, 18 seconds in each connection, 30 connections
+F05-ssh-distributed | brute | - | brute | - | password guessing over SSH from 150 addresses, one try from each
+F06-beacon-proxy | beacon | http-noka | beacon | - | an implant that calls home every 60 s through the proxy of the company
+F07-mssql-brute | db-auth | - | - | - | 200 wrong passwords in SQL Server
+F08-beacon-jit10 | beacon | - | - | - | an implant that calls home every 60 s, with 10% of variation
+F09-syn1 | tcp-timeout | - | - | - | one SYN without an answer, three times: the application gives up after 1 s
+F10-icmp13 | icmp-filter | - | - | - | refused by the firewall, with ICMP type 3 code 13
+F20-loss-rx-fast | tcp-loss | - | - | - | loss, captured at the receiver, repaired by the fast retransmission
+F20-loss-rx-rto | tcp-loss | - | - | - | loss, captured at the receiver, repaired by the timer
+F20-loss-tx-fast | tcp-loss | - | - | - | loss, captured at the sender, repaired by the fast retransmission
+F20-loss-tx-rto | tcp-loss | - | - | - | loss, captured at the sender, repaired by the timer
+F21-app-hang | app-none | - | - | - | the application takes the request and never answers
+F22-idle-drop | tcp-idle | - | - | - | the firewall forgets a quiet connection, and the client writes after 20 min
+F23-dns-flaky | dns-none | - | - | - | a DNS server that leaves some questions without an answer
+F24-synretry | tcp-synretry | - | - | - | the connection only opens at the second SYN
+F25-close-empty | app-empty | - | - | - | the server closes without one byte of answer
+F26-refused-some | tcp-refused | - | - | - | a port that refuses part of the connections
+F27-zero | tcp-zero | - | - | - | the receiver stays 5 s with no room
+F28-tls-rst | tls-reset | - | - | - | the connection is cut at the Client Hello
+F30-banner5s | greet-slow | - | - | - | a mail server that greets after 5 s
+F31-stall | http-cut | - | - | - | a download that stops half way, and the client gives up after 25 s
+F33-dns-otheraddr | dsr-src | - | - | - | the DNS answer comes from another address
+F35-lateral | lateral | - | - | - | six hosts reached over SMB in 18 s
+F36-exfil-v6gua | exfil | - | - | - | 30 MB sent out over IPv6
+F37-beacon-v6gua | beacon | - | - | - | an implant that calls home over IPv6
+F38-publicinside | beacon exfil | - | - | - | the same two, in a company that has public addresses inside
+F39-rdp-brute | brute | - | - | - | 40 short RDP connections, one every 2 s
+F54-loss-small | tcp-loss | - | - | - | loss of small requests only, 4 in 100
+F55-halfopen | tcp-half | - | - | - | the last step of the opening never reaches the server
+F56-dnstun-short | dns-tun | - | dns-tun | - | a tunnel over DNS with short names, 22 characters
+F57-scan | scan-host | - | - | - | 40 closed ports on 20 hosts, one every second
+F61-mtu-allbig | tls-mute | - | - | - | large packets never arrive and nothing small does: the capture only shows the silence
+F62-mtu-http | mtu-hole | - | mtu-hole | - | large packets never arrive, in plain HTTP: only the short end of the page does
+F63-empty-reply | app-empty | http-noka | - | - | half of the requests get an empty answer
+F64-loss-v6 | tcp-loss | - | - | - | loss of 2% over IPv6
+R1-unrelated | http-500 tcp-refused | - | - | lb-probe | an agent that is refused all the time, and errors 500 that have nothing to do with it
+R2-related | http-500 tcp-refused | - | - | - | errors 500 only while the database refuses
+H01-dup-id0 | - | cap-dup | - | - | a mirror that delivers each packet twice, with the IP identification always 0
+H01-dup-v4 | - | cap-dup | - | - | a mirror that delivers each packet twice
+H01-dup-v6 | - | cap-dup | - | - | a mirror that delivers each packet twice, over IPv6
+H02-ptr6 | - | dns-nx | - | - | a log server that asks the names of IPv6 addresses
+H03-k8s | - | - | - | - | long names of services in Kubernetes
+H04-blob | - | - | - | - | names of storage accounts, with digits
+H05-pingmtu | - | - | - | - | ping with 1400 bytes, to test the path
+H06-wkst | - | - | - | lateral | a workstation, its two domain controllers and three file servers
+H07-sshauto | - | - | - | - | a configuration tool with 12 short SSH sessions in 11 hours
+H08-overlay | - | - | - | - | a backup inside an overlay network, 100.64.0.0/10
+H09-longpoll | - | - | - | app-slow | long polling: the answer waits 40 s on purpose
+H10-dnsbl | - | dns-nx | - | - | a mail server that asks a block list about 60 addresses
+H11-eyeballs | - | - | - | - | IPv6 and IPv4 tried together, and the slower one is dropped
+H12-idle-rst | - | - | - | - | a server that ends idle connections with RST
+H20-reorder | - | tcp-spur | - | - | packets out of order, and nothing lost
+H21-pmtud-ok | - | mtu-icmp | - | - | the path asks for smaller packets once, and the sender obeys
+H22-drive | - | - | - | exfil | 12 MB saved in a cloud drive
+H23-reuse | - | - | - | - | the same client port used again after a while
+H30-push | - | - | - | app-slow | push notifications: the server speaks when it has something to say
+H31-mqtt | - | - | - | app-slow | a sensor that publishes and expects no answer
+H32-itadmin | - | - | - | beacon exfil host-risk lateral peer-odd | the day of a person of IT: remote agent, cloud drive, and five servers
+H33-itscript | - | - | - | beacon brute host-risk lateral | the same person, with 12 SSH sessions made by a script
+H40-asym | - | - | - | - | one service of three shows only one direction
+H41-tcpcheck | - | tcp-empty | - | - | a monitor that opens and closes the port of three servers
+H42-ping1of100 | - | ping-loss | - | - | one ping lost in 100
+H45-wiki | - | - | - | web-attack | a search about SQL in the wiki of the company
+H50-dup-linux | - | cap-dup | - | - | a mirror that delivers each packet twice, with the identification of Linux
+H51b-full | - | - | - | - | twelve large downloads
+H51b-mirrorloss | - | cap-lost | - | - | the same, on a mirror that loses 1% of the packets: the network loses nothing
+H51d-bursts | - | cap-lost | - | - | a mirror that loses 30 packets in a row, several times
+H52-dhcp-pair | - | - | - | dhcp-rogue | two DHCP servers that work as a pair
+H53-failover | - | - | - | arp-dup | the second firewall takes over the address, once

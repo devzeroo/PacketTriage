@@ -50,7 +50,8 @@ smb2.nt_status != 0
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -92,7 +93,8 @@ smb2.nt_status != 0
 
 - **It can also be:** Programs test a permission, are refused and go on. Nobody notices.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -133,6 +135,8 @@ smb2.nt_status != 0
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -178,6 +182,9 @@ ip.addr == 10.20.0.80 && tcp.port == 3260
 6  0.016  192.168.10.21:54057  >  10.20.0.80:3260      ACK
 ```
 
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
+
 **Usual causes**
 
 - Initiator not authorized on the LUN
@@ -222,7 +229,8 @@ ip.addr == 10.20.0.80 && tcp.port == 21
 6  0.016  192.168.10.21:59355  >  10.20.0.80:21        ACK
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -267,7 +275,8 @@ ip.addr == 10.20.0.80 && tcp.port == 21
 6  0.016  192.168.10.21:52887  >  10.20.0.80:21        ACK
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -310,7 +319,8 @@ nfs.status != 0
 
 - **It can also be:** A program that tests a permission or a file.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -354,7 +364,8 @@ nfs.status != 0
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -400,7 +411,8 @@ rpc.msgtyp == 0 && !rpc.repframe && ip.addr == 10.20.0.80
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -442,7 +454,8 @@ tftp.opcode == 5
 2  0.010  10.20.0.80:50222  >  192.168.10.21:50111  TFTP File not found
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -485,7 +498,8 @@ portmap
 ```
 
 - **It can also be:** A client that asks for an optional service, and goes on without it.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -526,7 +540,8 @@ mount
 2  0.010  10.20.0.80:20048   >  192.168.10.21:901  RPC MNT3ERR_ACCES
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 

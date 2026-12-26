@@ -60,6 +60,8 @@ The type does not depend on the severity. A suspicious behavior is not something
 
 These are the starting points. The evidence of each capture can raise or lower both, and the app shows why.
 
+[How often it is right](ACCURACY.md) has what was measured for each detection: hits, misses and false alarms.
+
 ## How sampling works
 
 **Try the sample.** Each detection has a small capture with the fault planted in it. All of them are synthetic: nothing was captured on a real network, and the addresses are private or reserved for documentation, except the public DNS 8.8.8.8 in one of them. Drop the `.pcap.gz` on [the app](https://packettriage.com/app/), or open it in Wireshark, and compare with *What to expect*.

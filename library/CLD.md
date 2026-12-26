@@ -48,7 +48,8 @@ dns.qry.name contains "svc.cluster.local" && (dns.flags.rcode != 0 || !dns.respo
 ```
 
 - **It can also be:** A service that is being created or removed at that moment.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 2, 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -94,7 +95,8 @@ ip.addr == 10.20.1.12 && (vxlan.vni == 5001 || geneve.vni == 5001) && tcp.flags.
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -143,7 +145,8 @@ ip.addr == 10.244.1.7 && ip.addr == 10.244.2.9 && (vxlan || geneve)
 ```
 
 - **It can also be:** Two virtual networks that are routed to each other in the hosts, by design.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -187,7 +190,8 @@ ip.flags.mf == 1 && ip.proto == 17 && ip.addr == 10.20.1.11
 16  1.300  10.244.1.7:700  >  10.244.2.9:9120  UDP · 1,450 bytes
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 10, 12, 14, 16 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -232,7 +236,8 @@ ip.addr == 10.20.0.80 && tcp.port == 50051
 6  0.019  10.20.0.80:50051     >  192.168.10.21:53463  PSH+ACK · 18 bytes
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -280,7 +285,8 @@ ip.addr == 10.20.0.80 && tcp.port == 50051
 6  0.020  10.20.0.80:50051     >  192.168.10.21:54822  PSH+ACK · 18 bytes
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -326,7 +332,8 @@ ip.addr == 10.20.0.80 && tcp.port == 50051
 6  0.020  10.20.0.80:50051     >  192.168.10.21:56925  PSH+ACK · 18 bytes
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 

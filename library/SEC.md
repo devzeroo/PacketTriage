@@ -127,7 +127,8 @@ arp.src.proto_ipv4 == 192.168.10.21
 ```
 
 - **It can also be:** An inventory or monitoring tool.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -174,7 +175,8 @@ ip.src == 203.0.113.66 && tcp.flags.syn == 1 && tcp.flags.ack == 0
 ```
 
 - **It can also be:** A vulnerability scanner or an inventory that belongs to the company.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -222,7 +224,8 @@ ip.src == 203.0.113.66 && tcp.flags.syn == 1 && tcp.flags.ack == 0
 ```
 
 - **It can also be:** Monitoring that tests hosts that are off.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -263,6 +266,9 @@ tcp.flags == 0 || (tcp.flags.syn == 1 && tcp.flags.fin == 1) || tcp.flags == 0x2
 1  0.000  203.0.113.66:53588  >  10.20.0.80:443  FIN+PSH
 2  0.200  203.0.113.66:53588  >  10.20.0.80:443  SYN+FIN
 ```
+
+- It rests on something **observed**: packets 1, 2 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -308,7 +314,8 @@ ip.addr == 10.20.0.80 && tcp.flags.syn == 1
 ```
 
 - **It can also be:** A server that is down while many clients insist, or a busy moment.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 3, 5, 7, 9, 11 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -355,7 +362,8 @@ ip.addr == 203.0.113.66 && ip.addr == 10.20.0.80 && tcp.port == 22
 ```
 
 - **It can also be:** Backup, automation and monitoring by SSH open many short sessions with success.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 13, 25, 37, 49, 61 and others of the sample.
+- Measured: found in 4 of 4 planted captures, quiet in 5 of 5 healthy look-alikes, found in 1 of 3 independent or real captures that have it. False alarms: 1 of 131. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -402,7 +410,8 @@ ip.addr == 192.168.10.21 && ip.addr == 203.0.113.99 && tcp.flags.syn == 1
 ```
 
 - **It can also be:** Updaters, antivirus, monitoring agents and chat programs call home at an even pace.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 12, 23, 34, 45, 56 and others of the sample.
+- Measured: found in 3 of 3 planted captures, quiet in 8 of 8 healthy look-alikes, found in 3 of 4 independent or real captures that have it. False alarms: 2 of 130. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -450,7 +459,8 @@ dns.qry.name contains "example.com"
 ```
 
 - **It can also be:** CDNs, antivirus and reputation services that carry data in the name.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 3, 5, 7, 9, 11 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 3 of 3 healthy look-alikes, found in 0 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -497,7 +507,8 @@ ip.addr == 192.168.10.21 && dns.flags.rcode == 3
 ```
 
 - **It can also be:** Browsers and some network tests ask for random names. Look at how many domains and for how long.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 2, 4, 6, 8, 10, 12 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -543,7 +554,8 @@ icmp && data.len > 200
 ```
 
 - **It can also be:** A tool of monitoring that fills its pings with random data.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 3 of 3 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -590,7 +602,8 @@ ip.addr == 203.0.113.99 && tcp.port == 443
 ```
 
 - **It can also be:** Backup in the cloud, a video call or a large file sent to a customer.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 7 of the sample.
+- Measured: found in 9 of 9 planted captures, quiet in 14 of 14 healthy look-alikes, found in 3 of 3 independent or real captures that have it. False alarms: 2 of 131. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -637,7 +650,8 @@ ip.src == 192.168.10.21 && tcp.flags.syn == 1
 ```
 
 - **It can also be:** A management server, a vulnerability scanner, or a domain controller.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 10, 19, 28, 37, 46 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 3 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -674,13 +688,14 @@ tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and tcp port 445'
 In Wireshark, this filter shows 1 packet:
 
 ```text
-smb2.tree || dcerpc
+smb2.tree || smb2.filename || dcerpc
 
 4  0.005  192.168.10.21:57323  >  10.20.0.80:445  PSH+ACK · 114 bytes · SMB2 \\10.20.0.80\ADMIN$
 ```
 
 - **It can also be:** The work of an administrator, software distribution and backup.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -727,6 +742,8 @@ ip.addr == 192.168.20.37 && (ip.addr == 203.0.113.77) && tcp.flags.syn == 1
 ```
 
 - **It can also be:** A program that only one person uses.
+- It rests on something **inferred**: packets 3469, 3781, 3885, 5912, 5964, 6055 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -769,6 +786,8 @@ ip.addr == 192.168.20.37 && (kerberos.CNameString == "svc-backup" || ntlmssp.aut
 ```
 
 - **It can also be:** An administrator who tests the account by hand.
+- It rests on something **inferred**: packet 5889 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -816,6 +835,8 @@ ip.addr == 192.168.20.37 && (ip.addr == 10.20.0.41) && tcp.port in {3389, 5985, 
 ```
 
 - **It can also be:** An administrator with a task that is done once in a while.
+- It rests on something **inferred**: packet 6068 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -862,7 +883,8 @@ ip.addr == 192.168.20.37 && (ip.addr == 10.20.0.13 || ip.addr == 203.0.113.201 |
 ```
 
 - **It can also be:** A person who prepares files for a customer, or a backup.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 183, 6292, 7257, 8196, 10032, 12587 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -910,6 +932,8 @@ ip.addr == 192.168.20.32
 ```
 
 - **It can also be:** The computer of the network team, or of a person who works with video.
+- It rests on something **inferred**: packets 3374, 3396, 3415, 3437, 3446, 3455 and others of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 1 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -956,6 +980,8 @@ ip.addr == 192.168.20.37
 ```
 
 - **It can also be:** The computer of an administrator, or a server that manages others, can gather several signs.
+- It rests on something **inferred**: packets 3469, 3768, 3859, 4968, 5967, 6032 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 2 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1000,7 +1026,8 @@ http && ip.addr == 10.20.0.80
 
 - **It can also be:** Installers and updates that are still delivered without TLS, usually signed.
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 4 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1044,7 +1071,8 @@ http.request && ip.addr == 192.168.10.21
 
 - **It can also be:** Scanners cross the Internet all day. An attempt that was refused does no harm.
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 1 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1091,7 +1119,8 @@ ip.addr == 10.20.0.80 && tcp.port == 3333
 6  0.016  192.168.10.21:50412  >  10.20.0.80:3333      ACK
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1131,7 +1160,8 @@ http.authbasic
 4  0.005  192.168.10.21:63922  >  10.20.0.80:80  PSH+ACK · 83 bytes · GET /a
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1171,7 +1201,8 @@ http.request.method == "POST"
 4  0.004  192.168.10.21:62944  >  10.20.0.80:80  PSH+ACK · 142 bytes · POST /login
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1211,7 +1242,8 @@ ldap.simple
 4  0.005  192.168.10.21:57223  >  10.20.0.80:389  PSH+ACK · 28 bytes · LDAP bind
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1253,6 +1285,8 @@ telnet || ftp
 ```
 
 - **It can also be:** FTP that starts in the clear and then asks for TLS.
+- It rests on something **observed**: packets 4, 5 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1294,7 +1328,8 @@ smb
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1335,6 +1370,8 @@ ntlmssp
 ```
 
 - **It can also be:** Access by IP address, and equipment that does not know Kerberos.
+- It rests on something **observed**: packet 4 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1376,7 +1413,8 @@ snmp.community
 2  0.010  10.20.0.80:161       >  192.168.10.21:50200  SNMP
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1420,6 +1458,8 @@ llmnr
 ```
 
 - **It can also be:** The default of Windows. It is only a weak point for whoever is already inside the network.
+- It rests on something **observed**: packets 1, 2, 3, 4 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1460,7 +1500,8 @@ dns.qry.name contains "wpad"
 2  0.004  192.168.10.2:53      >  192.168.10.21:62924  answer A wpad.example.local → 10.1.1.1
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 1 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1506,7 +1547,8 @@ ip.addr == 10.20.0.80 && tcp.port == 2222
 ```
 
 - **It can also be:** A choice of the administrator to avoid scans.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1553,7 +1595,8 @@ kerberos.msg_type == 13 && kerberos.etype == 23 && ip.addr == 192.168.10.21
 ```
 
 - **It can also be:** An old service that still needs RC4, or a monitoring tool that signs in to many services.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 2, 4, 6, 8, 10, 12 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1596,7 +1639,8 @@ kerberos.msg_type == 11
 ```
 
 - **It can also be:** An account with the old setting "do not require preauthentication".
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1643,7 +1687,8 @@ kerberos.error_code in {6, 18, 24} && ip.addr == 192.168.10.21
 ```
 
 - **It can also be:** A shared server, such as a terminal server or a portal, where many people sign in.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 2, 4, 6, 8, 10, 12 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1692,7 +1737,8 @@ smb2.nt_status == 0xc000006d && ip.addr == 192.168.10.21
 
 - **It can also be:** A shared computer, or a service with an old password.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 6, 16, 26, 36, 46, 56 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1735,7 +1781,8 @@ ntlmssp.ntlmclientchallenge || ntlmssp.auth.ntresponse
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1778,7 +1825,8 @@ dns.flags.response == 1 && dns.qry.name == "bank.example.com"
 ```
 
 - **It can also be:** Two DNS servers behind the same address, or a balancer that changes the answer.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 2, 3 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1824,7 +1872,8 @@ dns.qry.name == "portal.example.com"
 ```
 
 - **It can also be:** An internal and an external DNS that are different on purpose.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 2, 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1866,7 +1915,8 @@ snmp.version < 3
 2  0.010  10.20.0.80:161       >  192.168.10.21:50200  SNMP
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1906,7 +1956,8 @@ http.set_cookie contains "BIGipServer"
 6  0.020  10.20.0.80:80  >  192.168.10.21:49375  PSH+ACK · 102 bytes · HTTP 200 X
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1954,7 +2005,8 @@ http.response.code == 404 && ip.addr == 192.168.10.21
 
 - **It can also be:** A site with many broken links, or a search engine.
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 6, 10, 14, 18, 22, 26 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2003,7 +2055,8 @@ http.response.code in {401, 403} && ip.addr == 192.168.10.21
 
 - **It can also be:** A program with an old password that insists.
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 6, 16, 26, 36, 46, 56 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2046,7 +2099,8 @@ http.response.code == 200 && ip.addr == 10.20.0.80
 ```
 
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2090,7 +2144,8 @@ ssh.message_code == 20 && ip.addr == 10.20.0.80
 10  0.051  10.20.0.80:22        >  192.168.10.21:58882  PSH+ACK · 168 bytes · SSH KEXINIT
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 8, 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2132,7 +2187,8 @@ In Wireshark, this filter shows 1 packet:
 ```
 
 - What this sample shows changes the severity from Attention to **Broken**.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 10 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 1 of 1 healthy look-alikes, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2180,7 +2236,8 @@ ip.addr == 10.20.0.80 && tcp.port == 6379
 ```
 
 - **It can also be:** A test environment, or a service that only listens to its own network.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 3 of 3 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2224,7 +2281,8 @@ smb2.ses_flags.guest == 1
 
 - **It can also be:** A public folder, open on purpose.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2267,7 +2325,8 @@ smb2.sec_mode.sign_required == 0 && smb2.flags.response == 1
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2311,7 +2370,8 @@ drsuapi && dcerpc.opnum == 3
 
 - **It can also be:** Azure AD Connect and other programs that synchronize the directory, and a controller that did not speak in this capture.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 14 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2356,6 +2416,8 @@ dcerpc.opnum in {24, 25} && ip.addr == 192.168.10.21
 
 - **It can also be:** Inventory and monitoring tools.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
+- It rests on something **observed**: packet 8 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2400,6 +2462,8 @@ svcctl && dcerpc.opnum in {12, 24, 44, 45, 60}
 
 - **It can also be:** Software distribution, backup agents and administrators.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
+- It rests on something **observed**: packet 8 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2444,6 +2508,8 @@ atsvc || taskschedulerservice
 
 - **It can also be:** Software distribution and administrators.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
+- It rests on something **observed**: packet 8 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2487,7 +2553,8 @@ In Wireshark, this filter shows 2 packets:
 
 - **It can also be:** Some backup and management tools use the same calls.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2536,7 +2603,8 @@ rpc_netlogon && dcerpc.opnum in {4, 15, 26}
 
 - **It can also be:** A server that lost its trust with the domain and insists.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 12, 20, 28, 36, 48, 62 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2580,7 +2648,8 @@ http.request.uri contains "wsman" && ip.addr == 192.168.10.21
 
 - **It can also be:** Administrators and automation, such as Ansible.
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 4, 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2622,7 +2691,8 @@ http.request.uri contains "certsrv" && ip.addr == 10.20.0.80
 14  1.005  192.168.10.21:63217  >  10.20.0.80:80  PSH+ACK · 95 bytes · POST /certsrv/certfnsh.asp
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 4, 6, 14, 16 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2668,8 +2738,9 @@ smb2.filename contains ".lk7qz" || smb2.file_rename_info
 18  0.112  192.168.10.21:55889  >  10.20.0.80:445  PSH+ACK · 176 bytes · SMB2
 ```
 
-- **It can also be:** A program that converts many files, or a change of names made by hand.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- **It can also be:** A program that converts many files, a change of names made by hand, or a copy of many projects that have a readme.txt in each folder.
+- It rests on something **inferred**: packets 8, 10, 12, 14, 16, 18 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 4 of 4 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2718,7 +2789,8 @@ ip.addr == 192.168.10.21 && ip.addr == 198.51.100.77 && tcp.port in {139, 445}
 ```
 
 - **It can also be:** Azure Files and other storage in the cloud that is used by SMB.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 8 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2762,7 +2834,8 @@ http.response && ip.addr == 198.51.100.77
 
 - **It can also be:** A format that is new or rare.
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2810,7 +2883,8 @@ ip.addr == 198.51.100.77 && tcp.port == 7788
 ```
 
 - **It can also be:** Games, video calls and programs that connect two people directly.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 4 of the sample.
+- Measured: found in 4 of 4 planted captures, quiet in 5 of 5 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2859,7 +2933,8 @@ http && ip.addr == 198.51.100.77
 
 - **It can also be:** Equipment and updates that use a fixed address.
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2903,7 +2978,8 @@ http.user_agent && ip.addr == 198.51.100.77
 
 - **It can also be:** Scripts of the administrator, and installers.
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2951,7 +3027,8 @@ ip.src == 192.168.10.21 && tcp.dstport in {25, 465, 587} && tcp.flags.syn == 1
 ```
 
 - **It can also be:** A scanner, a printer or an application that sends mail by itself.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 13, 25, 37, 49, 61 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -2994,7 +3071,8 @@ ip.addr == 192.168.10.21 && (tls.handshake.extensions_server_name || tcp.port ==
 ```
 
 - **It can also be:** The default of some browsers.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3038,7 +3116,8 @@ dns.qry.type == 252
 ```
 
 - **It can also be:** The secondary DNS server, which copies the zone by design.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3084,7 +3163,8 @@ ip.addr == 198.51.100.77 && dns.flags.response == 1 && udp.length > 512
 12  0.254  203.0.113.53:53  >  198.51.100.77:51270  answer ANY example.org → ok
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 2, 4, 6, 8, 10, 12 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3131,7 +3211,8 @@ ip.src == 192.168.10.2 && udp.srcport == 53053
 ```
 
 - **It can also be:** An old DNS server, or a NAT that always uses the same port.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 3, 5, 7, 9, 11 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 3 of 3 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3176,7 +3257,8 @@ vlan && eth.src == 02:42:c0:a8:0a:15
 ```
 
 - **It can also be:** A provider link, or a trunk with QinQ on purpose.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 11, 12, 13 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3219,7 +3301,8 @@ dtp
 ```
 
 - **It can also be:** The default of many switches.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 1 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3264,7 +3347,8 @@ ospf.auth.type == 1 || isis.hello.clv.type == 10 || vrrp.auth_type == 1 || hsrp.
 6  23.000  192.168.10.3  >  224.0.0.5  OSPF Hello, area 0.0.0.0
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 3 of 3 healthy look-alikes, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3308,7 +3392,8 @@ In Wireshark, this filter shows 3 packets:
 ```
 
 - **It can also be:** A server that calls that same address as part of its work. Check if the destination is known.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 4, 11 of the sample.
+- Measured: found in 4 of 4 planted captures, quiet in 2 of 2 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3358,7 +3443,8 @@ ip.addr == 10.20.0.80 && ip.addr == 198.51.100.77 && tcp.port == 4444
 ```
 
 - **It can also be:** An administration tool or an old equipment that gives a terminal without Telnet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 5 of 5 planted captures, quiet in 3 of 3 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3408,7 +3494,8 @@ ip.addr == 192.168.10.21 && ip.addr == 10.20.0.80 && tcp.port == 22
 
 - What this sample shows changes the severity from Broken to **Attention**.
 - **It can also be:** A person who missed the password and then got it right, or an automation that was fixed.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 193, 1, 17, 33, 49, 65 and others of the sample.
+- Measured: found in 5 of 5 planted captures, quiet in 7 of 7 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3454,7 +3541,8 @@ ntlmssp.ntlmserverchallenge == 11:12:13:14:15:16:17:18
 ```
 
 - **It can also be:** A proxy that carries the login on purpose.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 10, 24 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 3 of 3 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3502,7 +3590,8 @@ winreg && dcerpc.opnum in {20, 31}
 
 - **It can also be:** A backup program that copies the registry.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 16, 20 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3548,7 +3637,8 @@ samr && dcerpc.opnum in {12, 22, 31, 50, 52}
 
 - **It can also be:** The work of the administrator. Compare with the list of changes.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 16 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3593,7 +3683,8 @@ ssh.message_code in {31, 33} && ip.addr == 10.20.0.80
 ```
 
 - **It can also be:** The server was reinstalled, or two servers answer at the same address behind a balancer.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 14, 36, 58 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3642,7 +3733,8 @@ ip.addr == 10.20.0.80 && tcp.port == 5900
 ```
 
 - **It can also be:** A demonstration or a kiosk, in an isolated network.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 12 of the sample.
+- Measured: found in 3 of 3 planted captures, quiet in 5 of 5 healthy look-alikes, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3686,7 +3778,8 @@ frame.number in {5, 6}
 ```
 
 - **It can also be:** A device that rewrites the content after the capture point, or a packet damaged on the way whose second copy arrived whole.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 5, 6 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 3 of 3 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3732,7 +3825,8 @@ ip.addr == 10.20.0.80 && (http.authorization)
 ```
 
 - **It can also be:** A test system, or a public key that only identifies the application.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 4, 7, 10 of the sample.
+- Measured: found in 3 of 3 planted captures, quiet in 4 of 4 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3776,7 +3870,8 @@ In Wireshark, this filter shows 2 packets:
 ```
 
 - **It can also be:** One machine with two network cards, or two machines with the same name.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 2, 3 of the sample.
+- Measured: found in 4 of 4 planted captures, quiet in 3 of 3 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3826,7 +3921,8 @@ ip.addr == 192.168.10.21 && ip.addr == 198.51.100.77 && tcp.port == 443 && tls
 ```
 
 - **It can also be:** Cameras and other equipment that talk to the cloud of their maker, and VPNs or servers of the company at another address.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 6, 60, 78, 96 of the sample.
+- Measured: found in 3 of 3 planted captures, quiet in 4 of 4 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -3877,7 +3973,8 @@ smb2.cmd in {9, 17} && ip.addr == 192.168.10.21
 
 - **It can also be:** Synchronization, a backup being restored, a profile saved at logoff, or a program that changes many documents.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 18, 34, 50, 66, 82, 98 and others of the sample.
+- Measured: found in 3 of 3 planted captures, quiet in 7 of 7 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 

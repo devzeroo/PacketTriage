@@ -1,0 +1,433 @@
+# Where each signature turns on. Written by node tests/edges.js --write, which says what each number is. Read the difference before you accept it.
+# pace: 25 speeds, from 64 times faster to 64 times slower, with the capture as it is in the middle. "#": it speaks. A capture with no pace speaks at all of them
+acct-new--group.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 16 of 58: warn c3
+acct-new.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 16 of 62: warn c3
+acct-odd.pcap | talks 1 of 1: info c1 | proof 1 of 1: info c1 | cut 5889 of 11952: info c1
+ad-dcsync.pcap | talks 1 of 1: crit c2 | proof 1 of 1: crit c2 | cut 14 of 56: crit c2
+adcs-web.pcap | talks 1 of 2: warn c3 | proof 2 of 4: warn c3 | cut 6 of 56: warn c3
+admin-new.pcap | talks 1 of 1: info c1 | cut 6069 of 11945: info c1
+agent-odd.pcap | talks 1 of 1: warn c2 | proof 1 of 1: warn c2 | cut 4 of 46: warn c2
+amqp-close.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+apipa.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 1 of 37: warn c3
+app-empty.pcap | talks 1 of 3: warn c3 | proof 2 of 6: warn c3 | cut 6 of 60: warn c3
+app-none--just-above-8-s.pcap | talks 1 of 1: warn c1 | proof 1 of 1: warn c1 | cut 6 of 14: warn c1 | pace ............#############
+app-none.pcap | talks 1 of 1: warn c1 | proof 1 of 1: warn c1 | cut 6 of 44: warn c1 | pace .........#########.......
+app-slow.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 5 of 45: info c3 | pace ..........###############
+arp-dup.pcap | talks 1 of 1: crit c2 | proof 2 of 6: warn c2 to crit c2 | cut 3 of 45: warn c2 to crit c2
+arp-multi.pcap | talks 2 of 2: warn c1 | cut 2 of 38: warn c1
+arp-none.pcap | talks 1 of 1: warn c2 | proof 3 of 4: warn c2 | cut 3 of 40: warn c2
+arp-scan.pcap | talks 20 of 40: warn c2 | cut 20 of 76: warn c2
+beacon--just-above-the-variation-of-a-clock.pcap | talks 8 of 10: warn c1 | cut 78 of 146: warn c1 | pace .....####################
+beacon--varying-pace.pcap | talks 26 of 30: info c1 | cut 315 of 366: info c1 | pace ............#############
+beacon.pcap | talks 8 of 12: warn c1 | cut 78 of 168: warn c1 | pace .......##################
+bfd-down.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 1 of 37: crit c3
+bgp-flap.pcap | talks 3 of 4: crit c3 | proof 6 of 8: crit c3 | cut 26 of 76: crit c3
+bgp-loop.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 12 of 49: warn c3
+bgp-md5--other-side-without.pcap | talks 1 of 4: crit c1 to crit c2 | proof 2 of 8: crit c1 to crit c2 | cut 2 of 44: crit c1 to crit c2
+bgp-md5.pcap | talks 3 of 4: crit c2 | cut 3 of 40: crit c2
+bgp-origin.pcap | talks 2 of 2: warn c2 | cut 25 of 62: warn c2
+bgp-wd.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 10 of 50: info c3
+bgp.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 4 of 44: crit c3
+brute--just-above-ten-in-half-an-hour.pcap | talks 10 of 10: warn c2 | cut 119 of 156: warn c2 | pace #############............
+brute--just-below-15-s-each.pcap | talks 10 of 10: warn c2 | cut 119 of 156: warn c2 | pace #############............
+brute--just-below-20-kB-each.pcap | talks 10 of 10: warn c2 | cut 155 of 156: warn c2 | pace ###################......
+brute.pcap | talks 10 of 14: warn c2 | cut 119 of 204: warn c2
+cap-clock-jump--slower-clocks.pcap | cut 356 of 828: note | pace .........#..#............
+cap-clock-jump.pcap | cut 356 of 828: note | pace ............#...#........
+cap-cut.pcap
+cap-dup.pcap | cut 2 of 54: note | pace ######################...
+cap-lost--a-few-long-bursts.pcap | cut 105 of 1218: note
+cap-lost--stretch-not-recorded.pcap | cut 355 of 567: note
+cap-lost.pcap | cut 24 of 92: note
+cap-oneway--just-above-six-in-ten.pcap | cut 19 of 28: note
+cap-oneway.pcap | cut 11 of 16: note
+cap-snap.pcap | cut 4 of 46: note
+cap-tcp-offload.pcap | cut 9 of 67: note
+cap-time-back.pcap | cut 58 of 108: note | pace ........#################
+capwap-none.pcap | talks 1 of 1: crit c2 | proof 3 of 4: crit c2 | cut 3 of 40: crit c2 | pace .......##################
+cert-out--name-that-is-not-there.pcap | talks 1 of 1: warn c1 | proof 1 of 1: warn c1 | cut 12 of 54: warn c1
+cert-out--with-an-empty-name.pcap | talks 3 of 4: warn c1 | cut 76 of 108: warn c1 | pace ..........###############
+cert-out.pcap | talks 3 of 4: warn c1 | cut 76 of 108: warn c1 | pace ..........###############
+clear-auth.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 4 of 45: warn c3
+clear-form.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 4 of 45: warn c3
+clear-ldap.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 4 of 45: warn c3
+clear-mail--pop3.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 10 of 52: crit c3
+clear-mail.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 10 of 60: crit c3
+clear-proto.pcap | talks 1 of 1: info c3 | cut 2 of 45: info c3
+clear-token--api-key.pcap | talks 1 of 1: warn c3 | proof 1 of 3: warn c3 | cut 4 of 51: warn c3
+clear-token--in-the-address.pcap | talks 1 of 1: warn c3 | proof 1 of 3: warn c3 | cut 4 of 51: warn c3
+clear-token.pcap | talks 1 of 1: warn c3 | proof 1 of 3: warn c3 | cut 4 of 51: warn c3
+db-auth-mongo.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 5 of 45: crit c3
+db-auth-mssql.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 5 of 45: crit c3
+db-auth.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 5 of 45: crit c3
+db-dead.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+db-err.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 5 of 45: info c3
+db-full.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 5 of 45: crit c3
+db-list.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 5 of 45: crit c3
+db-lock.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+db-ro.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 5 of 45: crit c3
+db-slow.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 5 of 45: info c3 | pace ..........###############
+dc-none--silent.pcap | talks 1 of 2: crit c2 | proof 2 of 6: crit c2 | cut 11 of 46: crit c2 | pace ...######################
+dc-none.pcap | talks 2 of 3: warn c2 | proof 3 of 6: warn c2 | cut 6 of 42: warn c2
+desk-open--rsync.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 10 of 50: warn c3
+desk-open--x11.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of 46: warn c3
+desk-open.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 12 of 56: warn c3
+dhcp-dec.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 1 of 37: warn c3
+dhcp-nak.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+dhcp-none.pcap | talks 1 of 1: crit c1 | proof 1 of 3: crit c1 | cut 4 of 39: crit c1 | pace ....#####################
+dhcp-rogue.pcap | proof 2 of 2: warn c1 | cut 3 of 39: warn c1
+dns-aaaa.pcap | talks 1 of 1: warn c2 | proof 1 of 2: warn c1 to warn c2 | cut 5 of 40: warn c2 | pace .....####################
+dns-amp--just-above-the-same-three-names.pcap | talks 30 of 40: crit c2 | cut 60 of 116: crit c2
+dns-amp.pcap | talks 29 of 49: crit c2 | proof 30 of 50: crit c2 | cut 60 of 136: crit c2
+dns-axfr.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of 46: warn c3
+dns-block--says-why.pcap | talks 1 of 1: info c1 | proof 1 of 1: info c1 | cut 2 of 38: info c1
+dns-block.pcap | talks 1 of 1: info c1 | proof 1 of 1: info c1 | cut 2 of 38: info c1
+dns-cname.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+dns-dga.pcap | talks 20 of 30: warn c2 | cut 40 of 96: warn c2
+dns-dnssec--only-without-checking.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 4 of 40: crit c3
+dns-dnssec.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 2 of 38: crit c3
+dns-doh.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 4 of 50: info c3
+dns-edns--no-answer.pcap | talks 1 of 2: warn c1 to warn c2 | cut 4 of 42: warn c1 to warn c2 | pace ....#####################
+dns-edns.pcap | talks 1 of 2: warn c1 to warn c2 | proof 1 of 4: warn c1 to warn c2 | cut 4 of 44: warn c1 to warn c2
+dns-empty.pcap | talks 3 of 4: info c3 | cut 6 of 44: info c3
+dns-fail.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+dns-loop.pcap | talks 6 of 12: crit cv | cut 6 of 48: crit cv | pace #######################..
+dns-mixed.pcap | talks 2 of 2: info c1 | cut 4 of 40: info c1
+dns-none.pcap | talks 1 of 3: crit c1 to crit c2 | cut 4 of 39: crit c2 | pace ....#####################
+dns-nx.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 2 of 38: info c3
+dns-poison--just-above-5-s.pcap | talks 1 of 1: crit c2 | proof 2 of 2: crit c2 | cut 3 of 39: crit c2 | pace #############............
+dns-poison.pcap | talks 1 of 1: crit c2 | proof 2 of 2: crit c2 | cut 3 of 39: crit c2
+dns-port--just-above-ten-names.pcap | talks 3 of 3: warn c2 | proof 40 of 50: warn c2 | cut 79 of 136: warn c2
+dns-port.pcap | talks 4 of 4: warn c2 | proof 40 of 50: warn c2 | cut 79 of 136: warn c2
+dns-public.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 1 of 38: info c3
+dns-refused.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+dns-search.pcap | talks 2 of 2: info c2 | cut 6 of 42: info c2
+dns-slow.pcap | talks 1 of 1: warn c3 | proof 2 of 2: warn c3 | cut 2 of 38: warn c3 | pace ...........##############
+dns-split.pcap | talks 2 of 2: warn c3 | cut 4 of 40: warn c3
+dns-trunc.pcap | talks 1 of 1: warn c1 | proof 1 of 1: warn c1 | cut 2 of 38: warn c1
+dns-ttl.pcap | talks 10 of 14: info c3 | cut 20 of 64: info c3
+dns-tun.pcap | talks 30 of 40: warn c1 | cut 59 of 116: warn c1
+dns-upd.pcap | talks 1 of 2: warn c3 | cut 2 of 40: warn c3
+dot1x-fail.pcap | talks 1 of 1: crit c3 | proof 1 of 2: crit c3 | cut 5 of 46: crit c3
+dot1x-none--switch-without-it.pcap | talks 1 of 1: warn c2 | proof 3 of 4: warn c2 | cut 3 of 40: warn c2
+dot1x-none.pcap | talks 1 of 1: warn c2 | proof 3 of 4: warn c2 | cut 3 of 40: warn c2
+dsr-arp.pcap | talks 1 of 1: crit c2 | proof 4 of 6: crit c2 | cut 14 of 52: crit c2
+dsr-on.pcap | talks 1 of 4: info c3 | proof 6 of 48: info c3 | cut 6 of 84: info c3
+dsr-src.pcap | talks 2 of 6: crit c3 | cut 2 of 51: crit c3
+dtp-on.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 1 of 37: info c3
+eigrp-mis--as.pcap | talks 2 of 2: crit c3 | proof 2 of 6: crit c3 | cut 2 of 42: crit c3
+eigrp-mis.pcap | talks 2 of 2: crit c3 | proof 2 of 6: crit c3 | cut 2 of 42: crit c3
+eigrp-sia.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 2 of 38: crit c3
+esp-oneway.pcap | talks 1 of 1: crit c2 | proof 20 of 40: crit c2 | cut 20 of 76: crit c2
+exe-http--scrambled.pcap | talks 1 of 1: warn c2 | proof 1 of 1: warn c2 | cut 6 of 46: warn c2
+exe-http.pcap | talks 1 of 1: warn c2 | cut 5 of 45: warn c2
+exfil--just-above-10-MB.pcap | talks 15 of 16: info c1 | cut 561 of 628: info c1 | pace ............#############
+exfil--little-by-little.pcap | talks 15 of 16: info c1 | cut 673 of 756: info c1
+exfil--over-quic.pcap | talks 1 of 1: warn c1 | cut 8612 of 9336: warn c1
+exfil--public-addresses-inside.pcap | talks 1 of 1: warn c1 | cut 333 of 385: warn c1
+exfil--shared-among-services.pcap | talks 5 of 6: info c1 | cut 815 of 1146: info c1
+exfil--shared-in-just-less-than-an-hour.pcap | talks 5 of 6: info c1 | cut 775 of 1086: info c1
+exfil--shared-just-above-20-MB.pcap | talks 6 of 6: info c1 | cut 772 of 846: info c1
+exfil--uploads-just-below-2-MB.pcap | talks 15 of 16: info c1 | cut 981 of 1108: info c1
+exfil.pcap | talks 1 of 1: warn c1 | cut 333 of 445: warn c1
+far-calls.pcap | talks 12 of 30: info c1 | cut 9715 of 12326: info c1
+fhrp-mis.pcap | talks 2 of 2: crit c3 | proof 2 of 6: crit c3 | cut 2 of 42: crit c3
+fhrp.pcap | talks 2 of 2: warn c3 | cut 3 of 39: warn c3
+ftp-data.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+ftp-login.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+fw-ha.pcap | talks 1 of 1: warn c2 | proof 10 of 20: warn c2 | cut 10 of 56: warn c2 | pace .........################
+fw-id.pcap | cut 1 of 76: info c3
+fw-log--asa.pcap | talks 2 of 2: crit c3 | cut 2 of 41: warn c3 to crit c3
+fw-log--checkpoint.pcap | talks 2 of 2: crit c3 | cut 2 of 41: warn c3 to crit c3
+fw-log--ios.pcap | talks 2 of 2: crit c3 | cut 2 of 41: warn c3 to crit c3
+fw-log--iptables.pcap | talks 2 of 2: crit c3 | cut 2 of 41: warn c3 to crit c3
+fw-log--paloalto.pcap | talks 2 of 2: crit c3 | cut 2 of 41: warn c3 to crit c3
+fw-log--pfsense.pcap | talks 2 of 2: crit c3 | cut 2 of 41: warn c3 to crit c3
+fw-log.pcap | talks 2 of 2: crit c3 | cut 2 of 41: warn c3 to crit c3
+greet-slow--it-never-comes.pcap | talks 1 of 2: warn c3 | cut 4 of 48: warn c3 | pace ...........##############
+greet-slow.pcap | talks 1 of 2: info c3 | proof 2 of 4: info c3 | cut 4 of 64: info c3 | pace ...........##############
+grpc-auth.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 10 of 50: warn c3
+grpc-down.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 10 of 50: crit c3
+grpc-err.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 10 of 50: info c3
+h2-goaway.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 10 of 50: warn c3
+h2-proto.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 10 of 50: warn c3
+h2-rst.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 10 of 50: warn c3
+host-risk.pcap | talks 18 of 55: warn c2 | cut 9628 of 16155: warn c2
+http-400.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+http-404.pcap | talks 3 of 4: info c3 | cut 23 of 72: info c3
+http-429.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+http-500.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+http-503.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 5 of 45: crit c3
+http-auth.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+http-big.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+http-cors.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+http-cut--the-data-stops.pcap | talks 1 of 1: warn c3 | proof 2 of 2: warn c3 | cut 89 of 125: warn c3 | pace ........#################
+http-cut.pcap | talks 1 of 1: warn c3 | proof 2 of 2: warn c3 | cut 89 of 127: warn c3
+http-gw.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 5 of 45: crit c3
+http-loop.pcap | talks 5 of 7: warn c3 | cut 41 of 99: warn c3
+http-method.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+http-noka.pcap | talks 20 of 25: info c2 | cut 179 of 261: info c2
+http-timeout.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+icmp-filter.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 2 of 38: crit c3
+icmp-port.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+icmp-tun--just-above-200-bytes.pcap | talks 1 of 1: warn c1 | proof 39 of 60: warn c1 | cut 39 of 96: warn c1
+icmp-tun.pcap | talks 1 of 1: warn c1 | proof 39 of 60: warn c1 | cut 39 of 96: warn c1
+icmp-unreach.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+igmp-multi.pcap | talks 2 of 2: warn c2 | proof 5 of 6: warn c2 | cut 4 of 42: warn c2
+igmp-none.pcap | talks 2 of 3: warn c2 | proof 3 of 6: warn c2 | cut 6 of 42: warn c2 | pace ............#############
+ike-auth.pcap | talks 1 of 1: crit c2 | proof 8 of 12: crit c2 | cut 8 of 48: crit c2
+ike-none.pcap | talks 1 of 1: crit c2 | proof 1 of 4: crit c1 to crit c2 | cut 5 of 40: crit c2 | pace .....####################
+ike-prop.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 2 of 38: crit c3
+ip-ecn.pcap | proof 10 of 15: info c3 | cut 10 of 51: info c3
+ip-frag.pcap | talks 2 of 2: info c3 | proof 20 of 45: info c3 | cut 20 of 81: info c3
+ip-sum.pcap | proof 3 of 5: warn c2 | cut 3 of 41: warn c2
+iscsi-login.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 5 of 45: crit c3
+isis-auth.pcap | talks 2 of 2: crit c3 | proof 4 of 6: crit c3 | cut 2 of 42: crit c3
+isis-dup.pcap | talks 2 of 2: crit c3 | proof 4 of 6: crit c3 | cut 2 of 42: crit c3
+isis-mis--level.pcap | talks 2 of 2: crit c3 | proof 4 of 6: crit c3 | cut 2 of 42: crit c3
+isis-mis.pcap | talks 2 of 2: crit c3 | proof 4 of 6: crit c3 | cut 2 of 42: crit c3
+isis-mtu--just-above-8-bytes.pcap | talks 2 of 2: crit c2 | proof 4 of 6: crit c2 | cut 2 of 42: crit c2
+isis-mtu.pcap | talks 2 of 2: crit c2 | proof 4 of 6: crit c2 | cut 2 of 42: crit c2
+isis-oneway.pcap | talks 2 of 2: crit c2 | proof 9 of 10: crit c2 | cut 8 of 46: crit c2 | pace .....####################
+isis-over.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 1 of 37: info c3
+k8s-dns.pcap | talks 1 of 2: warn c1 to warn c2 | cut 2 of 40: warn c1 to warn c2
+kafka-auth.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 6 of 46: crit c3
+kafka-broker.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 6 of 46: crit c3
+kafka-err.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of 46: warn c3
+kafka-throttle.pcap | talks 1 of 1: warn c3 | proof 1 of 3: warn c3 | cut 6 of 54: warn c3
+krb-asrep.pcap | talks 1 of 1: warn c2 | proof 1 of 1: warn c2 | cut 2 of 38: warn c2
+krb-enc.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+krb-err.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 2 of 38: info c3
+krb-pass.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+krb-roast.pcap | talks 5 of 7: warn c2 | cut 10 of 50: warn c2
+krb-skew.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 2 of 38: crit c3
+krb-spn.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+krb-spray.pcap | talks 8 of 12: warn c2 | cut 16 of 60: warn c2
+l2-loop.pcap | talks 1 of 1: crit c1 | cut 5 of 44: crit c1 | pace ##################.......
+l2-storm.pcap | proof 101 of 300: crit c3 | cut 501 of 736: crit c3 | pace ##############...........
+lacp-down.pcap | talks 1 of 1: crit c3 | proof 3 of 6: crit c3 | cut 3 of 42: crit c3 | pace ........#################
+lacp-split.pcap | talks 2 of 2: crit c3 | proof 2 of 10: crit c3 | cut 2 of 46: crit c3
+lateral.pcap | talks 5 of 6: warn c1 | cut 38 of 90: warn c1
+lb-cookie.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 6 of 46: info c3
+lb-probe--almost-a-clock.pcap | talks 5 of 10: warn c2 | cut 56 of 136: warn c2 | pace ........##############...
+lb-probe--just-above-a-small-answer.pcap | talks 5 of 10: warn c2 | cut 86 of 236: warn c2 | pace ........##############...
+lb-probe.pcap | talks 5 of 9: warn c2 | cut 66 of 126: warn c2 | pace ........##############...
+ldap-auth.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 5 of 45: crit c3
+link-duplex.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 2 of 38: crit c3
+llmnr.pcap | talks 3 of 4: info c3 | cut 3 of 40: info c3
+login-won--just-above-30-kB.pcap | talks 13 of 13: warn c2 | cut 152 of 192: warn c2 | pace #################........
+login-won--rdp.pcap | talks 15 of 15: crit c2 | cut 252 of 302: crit c2 | pace ...........#############.
+login-won--smb.pcap | talks 13 of 13: crit c2 | cut 178 of 218: crit c2
+login-won--tries-just-below-15-s.pcap
+login-won.pcap | talks 13 of 13: warn c2 | cut 220 of 270: warn c2 | pace ...........#############.
+mail-fan.pcap | talks 8 of 10: warn c2 | cut 86 of 156: warn c2
+mail-login.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+miner.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 4 of 45: crit c3
+mqtt-ref.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+mss-low.pcap | talks 1 of 1: info c1 | proof 1 of 1: info c1 | cut 2 of 45: info c1
+mtu-hole.pcap | talks 1 of 1: crit c2 | proof 3 of 4: crit c2 | cut 13 of 50: crit c2 | pace ######################...
+mtu-icmp.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 5 of 41: crit c3
+name-conflict-local--answers-for-all.pcap | talks 5 of 6: warn c2 | cut 10 of 48: warn c2 | pace ################.........
+name-conflict-local--just-above-2-s.pcap | talks 2 of 2: warn c2 | cut 3 of 39: warn c2 | pace #############............
+name-conflict-local--netbios.pcap | talks 2 of 2: warn c2 | cut 2 of 38: warn c2
+name-conflict-local.pcap | talks 2 of 2: warn c2 | cut 3 of 39: warn c2
+nd-dup.pcap | talks 1 of 1: crit c2 | proof 2 of 2: crit c2 | cut 3 of 39: crit c2
+nd-none.pcap | talks 1 of 1: warn c2 | proof 3 of 4: warn c2 | cut 3 of 40: warn c2
+nfs-err.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of 46: warn c3
+nfs-mount.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+nfs-none.pcap | talks 1 of 1: crit c2 | proof 1 of 1: crit c2 | cut 8 of 43: crit c2 | pace .....####################
+nfs-sess.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of 46: warn c3
+ntlm-relay--to-a-site.pcap | talks 2 of 2: crit c2 | cut 20 of 60: crit c2
+ntlm-relay.pcap | talks 2 of 2: crit c2 | cut 24 of 64: crit c2
+ntlm-spray--just-above-ten-of-one-user.pcap | talks 10 of 12: warn c2 | cut 96 of 156: warn c2
+ntlm-spray.pcap | talks 5 of 7: warn c2 | cut 46 of 106: warn c2
+ntlm-v1.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 4 of 46: warn c3
+ntlm.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 4 of 45: info c3
+ntp-bad.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+ntp-off--just-above-2-s.pcap | talks 1 of 1: warn c1 | proof 1 of 1: warn c1 | cut 2 of 38: warn c1
+ntp-off.pcap | talks 1 of 1: warn c1 | proof 1 of 1: warn c1 | cut 2 of 38: warn c1
+odd-file.pcap | talks 1 of 1: warn c2 | proof 1 of 1: warn c2 | cut 6 of 46: warn c2
+odd-up--just-above-100-kB.pcap | talks 1 of 1: warn c1 | cut 146 of 204: warn c1
+odd-up--just-above-five-times.pcap | talks 1 of 1: warn c1 | cut 146 of 346: warn c1
+odd-up--just-above-the-ports-of-the-system.pcap | talks 1 of 1: warn c1 | cut 146 of 304: warn c1
+odd-up.pcap | talks 1 of 1: warn c1 | cut 146 of 304: warn c1
+opcua-none.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 12 of 54: warn c3
+ospf-auth--two-passwords.pcap | talks 2 of 2: crit c3 | proof 2 of 6: crit c3 | cut 2 of 42: crit c3
+ospf-auth.pcap | talks 2 of 2: crit c3 | proof 2 of 6: crit c3 | cut 2 of 42: crit c3
+ospf-flap.pcap | talks 1 of 1: crit c3 | proof 6 of 8: crit c3 | cut 6 of 44: crit c3
+ospf-mis.pcap | talks 2 of 2: crit c3 | cut 2 of 38: crit c3
+ospf-mtu.pcap | talks 2 of 2: crit c3 | cut 8 of 44: crit c3
+ospf-oneway.pcap | talks 2 of 2: crit c2 | proof 10 of 12: crit c2 | cut 8 of 48: crit c2 | pace .########################
+ospf-rid.pcap | talks 2 of 2: crit c3 | proof 4 of 6: crit c3 | cut 2 of 42: crit c3
+ot-bacnet.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+ot-dnp3.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of 46: warn c3
+ot-enip.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 10 of 50: warn c3
+ot-iec104.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 10 of 50: warn c3
+ot-modbus.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of 46: warn c3
+ot-opcua.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 10 of 50: warn c3
+ot-public.pcap | talks 1 of 1: crit c3 | proof 1 of 2: crit c3 | cut 4 of 46: crit c3
+ot-s7.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of 46: warn c3
+ot-stop.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 8 of 50: crit c3
+ot-write.pcap | talks 1 of 1: info c2 | proof 1 of 1: info c2 | cut 4 of 46: info c2
+peer-odd.pcap | cut 3434 of 14714: info c2
+ping-dead--ipv6.pcap | talks 1 of 1: crit c1 | proof 1 of 6: crit c1 | cut 7 of 42: crit c1 | pace .....####################
+ping-dead.pcap | talks 1 of 1: crit c1 | proof 1 of 5: crit c1 | cut 6 of 41: crit c1 | pace .....####################
+ping-loss.pcap | talks 1 of 1: warn c2 | proof 1 of 3: warn c1 to warn c2 | cut 5 of 51: warn c1 to warn c2 | pace ....#####################
+pn-name.pcap | talks 2 of 2: crit c3 | cut 2 of 38: crit c3
+pn-stop.pcap | talks 1 of 1: crit c3 | proof 3 of 20: crit c3 | cut 3 of 56: crit c3
+pod-none.pcap | talks 1 of 1: crit c1 | proof 1 of 3: crit c1 | cut 2 of 39: crit c1
+proxy-deny.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+quic-fail.pcap | talks 1 of 1: warn c2 | proof 3 of 4: warn c2 | cut 9 of 44: warn c2 | pace .....####################
+quic-none.pcap | talks 1 of 1: info c2 | proof 1 of 2: info c1 to info c2 | cut 3 of 38: info c2 | pace .....####################
+quic-retry.pcap | talks 1 of 1: warn c2 | proof 2 of 3: warn c2 | cut 4 of 42: warn c2
+quic-ver.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+ra-multi.pcap | proof 2 of 2: warn c2 | cut 2 of 38: warn c2
+radius-rej.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+raw-ip.pcap | talks 1 of 1: info c1 | proof 1 of 1: info c1 | cut 40 of 94: info c1
+rdp-nego.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+reg-save--ex.pcap | talks 1 of 1: crit c2 | proof 1 of 1: crit c2 | cut 16 of 58: crit c2
+reg-save.pcap | talks 1 of 1: crit c2 | proof 1 of 2: crit c2 | cut 16 of 62: crit c2
+rev-shell--letter-by-letter.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 54 of 93: crit c3
+rev-shell--open-port.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of 46: warn c3
+rev-shell--prompt.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 8 of 45: crit c3
+rev-shell--windows.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 4 of 45: crit c3
+rev-shell.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 6 of 43: crit c3
+route-change.pcap | talks 1 of 1: info c1 | cut 8 of 48: info c1
+route-clear--hsrp.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 1 of 37: info c3
+route-clear.pcap | talks 1 of 2: warn c3 | proof 1 of 6: warn c3 | cut 1 of 42: warn c3
+route-loop--ipv6.pcap | talks 1 of 1: crit c3 | proof 1 of 4: crit c3 | cut 2 of 44: crit c3
+route-loop.pcap | talks 1 of 1: crit c3 | proof 1 of 4: crit c3 | cut 2 of 44: crit c3
+route-loop2.pcap | talks 1 of 1: crit c3 | cut 3 of 42: crit c3
+route-redir.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 1 of 37: warn c3
+route-trace--ipv6.pcap | talks 1 of 1: info c2 | proof 3 of 6: info c2 | cut 6 of 48: info c2
+route-trace.pcap | talks 1 of 1: info c2 | proof 3 of 5: info c2 | cut 6 of 46: info c2
+rpc-port.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+rst-why.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 7 of 43: warn c3
+rtt-high.pcap | talks 1 of 1: warn c3 | proof 2 of 2: warn c3 | cut 2 of 45: warn c3 | pace ...........##############
+rtt-jit.pcap | talks 1 of 1: warn c3 | proof 2 of 2: warn c3 | cut 47 of 108: warn c3 | pace ...........##############
+scan-flag.pcap | talks 1 of 1: warn c3 | proof 1 of 2: warn c3 | cut 1 of 38: warn c3
+scan-host--ping.pcap | talks 30 of 53: warn c3 | cut 68 of 103: warn c3 | pace .....####################
+scan-host.pcap | talks 15 of 30: warn c3 | cut 23 of 66: warn c3 | pace ....#####################
+scan-port.pcap | talks 15 of 30: warn c3 | cut 23 of 66: warn c3 | pace ....#####################
+sip-err.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+smb-admin.pcap | talks 1 of 1: warn c2 | proof 1 of 1: warn c2 | cut 4 of 45: warn c2
+smb-denied.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+smb-guest.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 10 of 50: warn c3
+smb-logon.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 5 of 45: crit c3
+smb-mass-write--deleted.pcap | talks 1 of 1: warn c1 | proof 100 of 120: warn c1 | cut 1202 of 1486: warn c1 | pace #######################..
+smb-mass-write--just-above-three-folders.pcap | talks 1 of 1: warn c1 | proof 100 of 110: warn c1 | cut 1202 of 1366: warn c1 | pace #######################..
+smb-mass-write.pcap | talks 1 of 1: warn c2 | proof 100 of 130: warn c2 | cut 1602 of 2126: warn c2
+smb-nosign.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 8 of 50: info c3
+smb-out.pcap | talks 1 of 1: crit c2 | cut 2 of 54: crit c2
+smb-path.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+smb-ransom--just-above-eight-folders.pcap | talks 1 of 1: crit c2 | proof 8 of 10: crit c2 | cut 94 of 166: crit c2
+smb-ransom.pcap | talks 1 of 1: crit c2 | proof 20 of 30: crit c2 | cut 46 of 106: crit c2
+smb1.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+smtp-rej.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+smtp-temp.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 5 of 45: info c3
+snmp-auth.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+snmp-clear.pcap | talks 1 of 1: info c3 | proof 1 of 2: info c3 | cut 1 of 38: info c3
+snmp-err.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 2 of 38: info c3
+snmp-weak.pcap | talks 1 of 1: warn c3 | proof 1 of 2: warn c3 | cut 1 of 38: warn c3
+ssh-alg.pcap | talks 1 of 1: crit c3 | proof 2 of 2: crit c3 | cut 10 of 50: crit c3
+ssh-drop.pcap | talks 2 of 3: warn c2 | cut 10 of 54: warn c2
+ssh-hostkey--balancer.pcap | talks 2 of 6: warn c3 | cut 36 of 168: warn c3
+ssh-hostkey.pcap | talks 3 of 3: warn c3 | cut 58 of 102: warn c3
+ssh-odd--on-the-port-of-https.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 4 of 58: info c3
+ssh-odd.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 5 of 45: info c3
+ssh-weak.pcap | talks 1 of 1: info c3 | proof 2 of 2: info c3 | cut 10 of 50: info c3
+stage-out.pcap | cut 1895 of 15740: info c1 to info c2
+stp-root.pcap | talks 1 of 1: crit c3 | proof 2 of 2: crit c3 | cut 2 of 38: crit c3
+stp-tc.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+svc-open--docker.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of 46: warn c3
+svc-open.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of 46: warn c3
+syn-flood--just-above-100-from-three-addresses.pcap | talks 100 of 120: crit c2 | cut 241 of 276: crit c2 | pace ......###################
+syn-flood.pcap | talks 20 of 60: crit c2 | cut 121 of 156: crit c2 | pace ......###################
+syslog-err.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 1 of 37: info c3
+tacacs-drop.pcap | talks 2 of 2: crit c2 | proof 4 of 4: crit c2 | cut 14 of 52: crit c2
+tcp-backlog.pcap | talks 3 of 4: crit c2 | proof 8 of 12: crit c2 | cut 27 of 72: crit c2
+tcp-conflict--across-the-zero.pcap | talks 1 of 1: warn c3 | proof 2 of 2: warn c3 | cut 7 of 179: warn c3
+tcp-conflict.pcap | talks 1 of 1: warn c3 | proof 2 of 2: warn c3 | cut 6 of 178: warn c3
+tcp-dack.pcap | talks 1 of 1: info c2 | proof 5 of 8: info c2 | cut 14 of 61: info c2 | pace ............#............
+tcp-empty.pcap | talks 5 of 6: info c1 | proof 10 of 12: info c1 | cut 29 of 72: info c1
+tcp-half.pcap | talks 1 of 1: warn c1 | proof 2 of 4: warn c1 | cut 5 of 40: warn c1 | pace ......###################
+tcp-host.pcap | talks 2 of 2: crit c2 | proof 4 of 6: crit c2 | cut 4 of 42: crit c2
+tcp-idle.pcap | talks 1 of 1: warn c1 | proof 2 of 4: warn c1 | cut 8 of 46: warn c1 | pace .....###################.
+tcp-interm.pcap | talks 1 of 1: crit c3 | proof 1 of 3: crit c3 | cut 11 of 48: crit c3
+tcp-kadead.pcap | talks 1 of 1: warn c1 | proof 3 of 4: warn c1 | cut 9 of 46: warn c1 | pace ####################.....
+tcp-loss--just-above-one-in-a-hundred.pcap | talks 1 of 1: warn c3 | proof 7 of 9: warn c3 | cut 207 of 1251: warn c3
+tcp-loss--waits-for-the-timer.pcap | talks 1 of 1: crit c2 | proof 3 of 6: crit c2 | cut 17 of 73: crit c2
+tcp-loss.pcap | talks 1 of 1: crit c3 | proof 3 of 8: warn c3 to crit c3 | cut 123 of 398: crit c2 to crit c3
+tcp-nows.pcap | talks 1 of 1: info c3 | proof 2 of 2: info c3 | cut 983 of 1242: info c3 | pace ...........##############
+tcp-ooo--just-above-one-in-a-hundred.pcap | talks 1 of 1: warn c3 | proof 7 of 8: warn c3 | cut 289 of 1250: warn c3
+tcp-ooo.pcap | talks 1 of 1: warn c3 | proof 5 of 10: warn c3 | cut 115 of 292: warn c3
+tcp-refused--inside-erspan-iii.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 2 of 48: crit c3
+tcp-refused--inside-erspan.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 2 of 48: crit c3
+tcp-refused--inside-gre-with-a-key.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 2 of 48: crit c3
+tcp-refused--inside-gre.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 2 of 48: crit c3
+tcp-refused--ip-inside-ip.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 2 of 48: crit c3
+tcp-refused.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 2 of 38: crit c3
+tcp-reset.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 41: warn c3
+tcp-reuse.pcap | talks 1 of 1: warn c3 | proof 2 of 3: warn c3 | cut 2 of 48: warn c3
+tcp-rst-ttl.pcap | talks 1 of 1: warn c1 | proof 1 of 1: warn c1 | cut 8 of 44: warn c1
+tcp-spur.pcap | talks 1 of 1: info c3 | proof 5 of 8: info c3 | cut 80 of 170: info c3
+tcp-stuck.pcap | talks 1 of 1: crit c3 | proof 3 of 4: crit c3 | cut 10 of 47: crit c3 | pace ######################...
+tcp-synretry.pcap | talks 1 of 1: warn c3 | proof 4 of 4: warn c3 | cut 4 of 47: warn c3
+tcp-timeout.pcap | talks 1 of 1: crit c1 | proof 1 of 3: crit c1 | cut 2 of 48: crit c1
+tcp-win-shrink.pcap | talks 1 of 1: info c2 | proof 3 of 4: info c2 | cut 21 of 62: info c2
+tcp-zero.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+tftp-err.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 2 of 38: warn c3
+tls-alpn.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 6 of 46: crit c3
+tls-cert.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 7 of 46: crit c3
+tls-exp.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 5 of 48: crit c3
+tls-hs.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 7 of 46: crit c3
+tls-inspect.pcap | talks 1 of 2: info c3 | cut 6 of 64: info c3
+tls-mix.pcap | talks 1 of 1: warn c3 | proof 1 of 2: warn c3 | cut 4 of 45: warn c3
+tls-mtls.pcap | talks 1 of 1: warn c1 | proof 1 of 1: warn c1 | cut 6 of 45: warn c1
+tls-mute.pcap | talks 1 of 1: warn c1 | proof 1 of 1: warn c1 | cut 6 of 41: warn c1 | pace ......###################
+tls-name.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 6 of 50: crit c3
+tls-old.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 5 of 48: info c3
+tls-reset.pcap | talks 1 of 1: warn c1 | proof 1 of 1: warn c1 | cut 5 of 41: warn c1
+tls-self.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 5 of 48: info c3
+tls-sni.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of 46: warn c3
+tls-soon--just-above-a-month.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 48: warn c3
+tls-soon.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 48: warn c3
+tls-weak.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 47: warn c3
+udp-none.pcap | talks 1 of 1: warn c2 | proof 1 of 2: warn c1 to warn c2 | cut 3 of 38: warn c2 | pace .....####################
+upd-fail--blocked.pcap | talks 3 of 4: warn cv | cut 10 of 50: warn cv
+upd-fail--old-version.pcap | talks 3 of 4: warn c2 | cut 28 of 78: warn c2
+upd-fail--wsus.pcap | talks 3 of 4: warn c2 | cut 26 of 76: warn c2
+upd-fail.pcap | talks 3 of 4: warn c2 | cut 6 of 44: warn c2
+v6-fallback--same-mac.pcap | talks 1 of 1: warn c1 | proof 1 of 3: warn c1 | cut 9 of 52: warn c1
+v6-fallback.pcap | talks 1 of 1: warn c1 | proof 1 of 3: warn c1 | cut 9 of 52: warn c1
+v6-frag.pcap | cut 11 of 46: warn c2 | pace .....####################
+vlan-hop.pcap | talks 1 of 1: warn c2 | proof 1 of 3: warn c2 | cut 61 of 157: warn c2
+vlan-leak.pcap | talks 3 of 4: crit c2 | cut 6 of 44: crit c2 | pace ####################.....
+vlan-native--spanning-tree.pcap | talks 1 of 1: warn c3 | proof 2 of 3: warn c3 | cut 2 of 39: warn c3
+vlan-native.pcap | talks 2 of 2: warn c3 | cut 2 of 38: warn c3
+vni-mix.pcap | talks 1 of 1: warn c1 | cut 2 of 45: warn c1
+voip-jit--just-above-30-ms.pcap | talks 1 of 1: warn c3 | cut 73 of 636: warn c3
+voip-jit.pcap | talks 1 of 1: warn c3 | cut 43 of 636: warn c3
+voip-loss--just-above-one-in-a-hundred.pcap | talks 1 of 1: warn c3 | cut 360 of 1427: warn c3
+voip-loss.pcap | talks 1 of 1: warn c3 | cut 94 of 621: warn c2 to warn c3
+voip-oneway--just-above-100-packets-of-the-answer.pcap | talks 1 of 1: crit c2 | proof 100 of 130: crit c2 | cut 100 of 166: crit c2
+voip-oneway.pcap | talks 1 of 1: crit c2 | proof 100 of 300: crit c2 | cut 100 of 336: crit c2
+vxlan-mtu.pcap | talks 1 of 1: warn c3 | proof 3 of 4: warn c3 | cut 14 of 53: warn c3
+waf-block--fortigate.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of 46: warn c3
+waf-block.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of 46: warn c3
+web-attack.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 4 of 45: warn c3
+web-brute.pcap | talks 10 of 14: warn c3 | cut 96 of 176: warn c3
+web-hit--calls-a-stranger.pcap | talks 2 of 2: warn c1 | cut 52 of 96: warn c1 | pace ............####.........
+web-hit--calls-the-attacker.pcap | talks 2 of 2: crit c2 | cut 11 of 54: crit c2 | pace ########################.
+web-hit--output.pcap | talks 1 of 1: crit c2 | proof 1 of 1: crit c2 | cut 6 of 46: crit c2
+web-hit.pcap | talks 2 of 2: crit c2 | cut 11 of 56: crit c2
+web-leak.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 6 of 46: crit c3
+web-scan.pcap | talks 3 of 4: warn c3 | proof 30 of 33: warn c3 | cut 134 of 200: warn c3
+win-coerce.pcap | talks 1 of 1: crit c2 | proof 1 of 1: crit c2 | cut 10 of 52: crit c2
+win-svc.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 8 of 50: warn c3
+win-task.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 8 of 50: warn c3
+winrm-ps.pcap | talks 1 of 1: info c3 | proof 2 of 2: info c3 | cut 6 of 46: info c3
+wmi-exec.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 8 of 50: warn c3
+wpad.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 1 of 38: info c3
+ws-fail.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 45: warn c3
+zerologon.pcap | talks 5 of 8: crit c2 | proof 50 of 80: crit c2 | cut 454 of 756: crit c2

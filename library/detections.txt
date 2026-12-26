@@ -1041,7 +1041,7 @@ how: Requests to `/certsrv/` without TLS. The case says if a certificate was iss
 
 PT-SEC-058 smb-ransom
 how: One host renames 20 or more files to the same unusual extension, or creates eight or more ransom notes with the same name in different folders. SMB 3 with encryption hides it.
-also: A program that converts many files, or a change of names made by hand.
+also: A program that converts many files, a change of names made by hand, or a copy of many projects that have a readme.txt in each folder.
 when: Capture on the file server.
 
 PT-SEC-059 smb-out

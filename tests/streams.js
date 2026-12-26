@@ -17,7 +17,9 @@ const cut=(b,n,f=x=>x)=>{ const {h,a}=packets(b); return write(h,a.flatMap(p=>f(
 const swap=l=>{ if(l.length<3) return l; const t=l.map(p=>p.t), o=[l[0]]; for(let i=1;i<l.length;i+=2) i+1<l.length?o.push(l[i+1],l[i]):o.push(l[i]); return o.map((p,i)=>({...p,t:t[i]})); };
 const twice=l=>l.length<2?l:l.flatMap(p=>[p,{...p,t:p.t+4e-7}]);
 
-const plain=fs.readdirSync(dir).filter(f=>f.endsWith('.pcap')); // the ways below rewrite the old format
+// these three sit next to a limit of bytes on the network. More pieces are more headers, so they really cross it
+const SIZED=new Set(['lb-probe--just-above-a-small-answer.pcap','login-won--just-above-30-kB.pcap','login-won--tries-just-below-15-s.pcap']);
+const plain=fs.readdirSync(dir).filter(f=>f.endsWith('.pcap')&&!SIZED.has(f)); // the ways below rewrite the old format
 
 (async()=>{
   // 1. same conversation, cut, reordered and repeated: same diagnosis

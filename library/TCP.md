@@ -57,7 +57,8 @@ ip.addr == 10.20.0.80 && tcp.port == 5432
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 12 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 3 of 3 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -108,7 +109,8 @@ ip.addr == 10.20.0.80 && tcp.flags.syn == 1
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 3, 5, 2, 4, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -158,7 +160,8 @@ ip.addr == 10.20.0.80 && tcp.port == 8000
 
 - **It can also be:** A server that is restarting, or a balancer with one sick member.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 10, 11, 12 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -202,6 +205,9 @@ ip.addr == 10.20.0.80 && tcp.port == 9200 && tcp.analysis.retransmission
 3  1.000  192.168.10.21:60221  >  10.20.0.80:9200  SYN
 ```
 
+- It rests on something **observed**: packets 1, 2, 3, 4 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
+
 **Usual causes**
 
 - Packets lost on the way
@@ -243,7 +249,8 @@ ip.addr == 10.20.0.80 && tcp.port == 81 && tcp.flags.reset == 1
 2  0.002  10.20.0.80:81  >  192.168.10.21:60813  RST+ACK
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 6 of 6 planted captures, quiet in 1 of 1 healthy look-alikes, found in 5 of 5 independent or real captures that have it. False alarms: 0 of 129. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -291,7 +298,8 @@ ip.addr == 10.20.0.80 && tcp.port == 82
 
 - **It can also be:** A client that was switched off, or the start of a flood. Look at how many clients do it.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -333,7 +341,8 @@ ip.addr == 10.20.0.80 && tcp.port == 83 && tcp.flags.reset == 1
 5  0.514  10.20.0.80:83  >  192.168.10.21:52781  RST+ACK
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -376,7 +385,8 @@ ip.addr == 10.20.0.80 && tcp.flags.reset == 1
 ```
 
 - **It can also be:** A server with two network paths, or a balancer that answers by itself on purpose.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 8 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -423,7 +433,8 @@ ip.addr == 10.20.0.80 && tcp.port == 1521
 
 - **It can also be:** A client that was turned off, or lost its network, during the silence.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 7, 8, 9, 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -468,7 +479,8 @@ tcp.analysis.keep_alive && ip.addr == 10.20.0.80
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 7, 8, 9, 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -515,7 +527,8 @@ ip.addr == 10.20.0.80 && tcp.port == 86
 ```
 
 - **It can also be:** Health checks of balancers and monitoring do exactly this, all day long.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 4, 5, 10, 11, 16, 17 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -559,7 +572,8 @@ ipv6.addr == 2001:db8:1::80 && tcp.port == 443
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 5, 6, 7 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -600,7 +614,8 @@ tcp.flags.reset == 1 && tcp.len > 0
 7  0.047  10.20.0.80:8080  >  192.168.10.21:56611  RST+ACK · 42 bytes · BIG-IP: [0x2c1e5f3:4112] No local listener
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 7 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -643,7 +658,8 @@ ip.addr == 10.20.0.80 && tcp.port == 8080 && tcp.flags.syn == 1
 5  1.018  10.20.0.80:8080      >  192.168.10.21:49956  SYN+ACK
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2, 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -691,7 +707,8 @@ ip.addr == 10.20.0.80 && tcp.flags == 0x012 && tcp.analysis.retransmission
 ```
 
 - **It can also be:** The capture lost the confirmations of the client.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 2, 8, 23, 9, 18, 32 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -738,7 +755,8 @@ tcp.port == 8443 && (ip.addr == 10.20.0.80 || ip.addr == 10.20.0.81)
 6  1.004  10.20.0.81:8443      >  192.168.10.21:53843  SYN+ACK
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2, 5, 7, 10, 12 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -788,7 +806,8 @@ ip.addr == 10.20.0.5 && ip.addr == 10.20.0.81 && tcp.port == 8080
 ```
 
 - **It can also be:** A server that was taken out on purpose, for maintenance.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 11, 21, 31, 41, 51 and others of the sample.
+- Measured: found in 3 of 3 planted captures, quiet in 4 of 4 healthy look-alikes, and never tried outside the captures made for it. False alarms: 1 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 

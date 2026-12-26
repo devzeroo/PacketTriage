@@ -21,7 +21,7 @@ EXAMPLES = {'COMPANY': 'company-incident', 'OFFICE': 'office-incident', 'BEFORE'
 
 def engine():
     """decode + TCP streams + signature table + analysis (with the comparison placed inside)"""
-    return R('src/hash.js') + R('src/decode.js') + R('src/packets.js') + R('src/stream.js') + R('src/boss.js') + R('src/quic.js') + R('src/files.js') + R('src/logins.js') + R('src/search.js') + R('src/proto.js') + R('src/lan.js') + R('src/serv.js') + R('src/netflow.js') + R('src/frames.js') + R('src/anon.js') + R('src/sigs.js') + R('src/intel.js') + R('src/signs.js') + R('src/episodes.js') + R('src/story.js') + R('src/causes.js') + R('src/quality.js') + R('src/finds.js') + R('src/sources.js') + R('src/geo.js') + R('src/graph.js') + R('src/rules.js') + R('src/analyze.js').replace('/*COMPARE*/', R('src/compare.js') + R('src/validate.js') + R('src/points.js'))
+    return R('src/hash.js') + R('src/decode.js') + R('src/packets.js') + R('src/stream.js') + R('src/boss.js') + R('src/quic.js') + R('src/files.js') + R('src/logins.js') + R('src/search.js') + R('src/proto.js') + R('src/lan.js') + R('src/serv.js') + R('src/netflow.js') + R('src/frames.js') + R('src/anon.js') + R('src/sigs.js') + R('src/intel.js') + R('src/signs.js') + R('src/episodes.js') + R('src/proof.js') + R('src/story.js') + R('src/causes.js') + R('src/quality.js') + R('src/finds.js') + R('src/sources.js') + R('src/geo.js') + R('src/graph.js') + R('src/rules.js') + R('src/analyze.js').replace('/*COMPARE*/', R('src/compare.js') + R('src/validate.js') + R('src/points.js'))
 
 def fonts():
     f = lambda fam, name, w: "@font-face{font-family:'%s';font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}" % (fam, w, b64((ROOT / 'fonts' / name).read_bytes()))
@@ -47,7 +47,7 @@ def cli():
     """The same engine, texts and reports as one script for Node.js"""
     texts = ''.join('I18N.load(%s,%s);\n' % (json.dumps(l), json.dumps(R('src/catalog/%s.txt' % l), ensure_ascii=False)) for l in LANGS)
     third = 'This product' + R('NOTICE').split('This product', 1)[1] + '\n' + R('vendor/attack-LICENSE.txt')
-    src = [R(f) for f in ('src/i18n.js', 'src/ui.js', 'src/ui-intel.js', 'src/ui-tools.js', 'src/ui-map.js', 'src/ui-vt.js', 'src/ui-boss.js')] + [engine(), texts, R('src/pdf.js'), R('src/report.js'), R('src/cli.js')]
+    src = [R(f) for f in ('src/i18n.js', 'src/ui.js', 'src/ui-intel.js', 'src/ui-tools.js', 'src/ui-map.js', 'src/ui-vt.js', 'src/ui-boss.js')] + ['/*ENGINE-*/' + engine() + '/*-ENGINE*/', texts, R('src/pdf.js'), R('src/report.js'), R('src/cli.js')]
     return '#!/usr/bin/env node\n/*! ' + TERMS + third.replace('*/', '* /').strip() + '\n*/\n(()=>{\nconst module=undefined, VERSION=' + json.dumps(VERSION) + ';\n' + '\n'.join(src) + '\n})();\n'
 
 def csp(page, app=False):

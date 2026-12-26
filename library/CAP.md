@@ -52,7 +52,8 @@ ip.dst == 192.168.10.80
 6  0.012  192.168.10.21:62835  >  192.168.10.80:80  PSH+ACK · 27 bytes
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -86,7 +87,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 > **Only one direction of the traffic was captured** For this reason, missing replies are not reported.
 
 - **It can also be:** A server behind DSR, whose replies really go by another path.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -120,7 +121,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 > **The capture recorded packets twice** 9 copies were ignored in the loss count.
 
 - **It can also be:** Nothing is wrong in the network. The copies are not counted as loss.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 4 of 4 independent or real captures that have it. False alarms: 0 of 130. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -152,7 +153,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 > **The capture itself lost packets** The other side confirmed the data of about 10 packets that the file does not have.
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- Measured: found in 3 of 3 planted captures, quiet in 2 of 2 healthy look-alikes, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -183,6 +184,8 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 **What to expect.** With the sample, PacketTriage says:
 
 > **The file is incomplete** 8 packets were read before the file ended.
+
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -215,6 +218,8 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 > **Packets were saved in part** 11 packets without the full content. TCP is not affected.
 
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
+
 **Usual causes**
 
 - Capture made with a short snaplen (-s)
@@ -246,7 +251,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 > **The time of the capture goes back** 1 time, and 5.00 s in the largest jump, at packet 58. The packets were put in order of time, so delays around these points are not reliable.
 
 - **It can also be:** Two files joined with `cat` or with a program that does not sort by time.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -282,7 +287,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 > **The structure of the file has errors** 3 errors: packet of an interface that does not exist, saved size above the original size, the two sizes of a block do not match. The first one is at byte 8232 of the file. Some packets may be missing or belong to another interface.
 
 - **It can also be:** A program that writes a field of its own in the wrong place. The packets that could be read are still analyzed.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -318,7 +323,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 
 - What this sample shows changes the severity from Attention to **Note**.
 - **It can also be:** A virtual machine that was suspended together with all the machines of the capture.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -353,7 +358,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap
 > **The capture shows packets before they were cut** 12 packets with up to 14.5 kB of data, on connections that agreed on 1,460 bytes at most. The network card cuts or joins them, and the capture sees them outside of the card. The count of packets and the size of each one are not those of the cable.
 
 - **It can also be:** Nearly every capture made on the server or on the workstation itself. Networks with jumbo frames announce a larger size, and do not count.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- Measured: found in 1 of 1 planted capture, quiet in 3 of 3 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 

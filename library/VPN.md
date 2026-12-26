@@ -45,7 +45,8 @@ isakmp && ip.addr == 203.0.113.2
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -88,7 +89,8 @@ isakmp.notify.msgtype
 ```
 
 - **It can also be:** Scanners on the Internet try VPNs with old proposals.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -136,7 +138,8 @@ isakmp && ip.addr == 203.0.113.2
 
 - **It can also be:** A tunnel that nobody uses, and that closes by itself.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -186,7 +189,8 @@ esp && ip.addr == 203.0.113.2
 
 - **It can also be:** The capture point sees only one of the two paths.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 

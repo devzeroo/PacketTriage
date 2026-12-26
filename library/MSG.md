@@ -52,7 +52,8 @@ ip.addr == 10.20.0.80 && tcp.port == 25
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -101,7 +102,8 @@ ip.addr == 10.20.0.80 && tcp.port == 25
 
 - **It can also be:** Greylisting: the server asks the sender to try later, on purpose.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -148,7 +150,8 @@ ip.addr == 10.20.0.80 && tcp.port == 143
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -195,6 +198,8 @@ ip.addr == 10.20.0.80 && tcp.port == 5672
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -241,7 +246,8 @@ ip.addr == 10.20.0.80 && tcp.port == 1883
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -283,7 +289,8 @@ kafka.error > 0
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -327,7 +334,8 @@ kafka.error > 0
 
 - **It can also be:** A broker that was restarted. The clients try again and go on.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -373,7 +381,8 @@ kafka.throttle_time > 0
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 6, 10, 14 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -414,7 +423,8 @@ kafka.error > 0
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 

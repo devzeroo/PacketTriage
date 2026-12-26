@@ -43,6 +43,8 @@ sip.Status-Code >= 400
 
 - **It can also be:** The other side is busy (486) or does not exist (404).
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -91,7 +93,8 @@ rtp && ip.addr == 192.168.10.21
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 16, 55, 94, 133, 172, 211 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -141,7 +144,8 @@ rtp && ip.addr == 192.168.10.21
 
 - **It can also be:** A call on hold, or a phone with the microphone off that sends no silence.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -189,7 +193,8 @@ rtp && ip.addr == 192.168.10.21
 6  0.080  10.20.0.80:16002     >  192.168.10.21:16000  voice (RTP)
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 3, 5, 7, 9, 11 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 

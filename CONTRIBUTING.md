@@ -25,12 +25,18 @@ node tests/quality.js
 node tests/causes.js
 node tests/trust.js                 # what the app may say, and what it may not
 node tests/detections.js            # scans, two points, losses of the capture, tunnels and incidents with two stories
+node tests/edges.js                 # both sides of each number in tests/edges.txt: with one more it speaks, with one less it is quiet
+node tests/proof.js                 # each finding points at the packets that show it, compared with tshark when it is installed
+node tests/second.js                # 72 captures of an independent reviewer, and what the app still gets wrong in them
 node tests/readers.js
 node tests/map.js                   # investigation graph, GeoIP and the sums of the map
 node tests/streams.js
 node tests/fuzz.js
 node tests/real.js                  # downloads public captures
+node tools/accuracy.js --check      # library/ACCURACY.md says what was measured, after real.js
 node tests/cli.js                   # the command line, after build.py
+node tests/same.js                  # the browser and the command line write the same JSON, after build.py (needs Playwright)
+node tests/proof-page.js             # what a finding rests on, and its packets, after build.py --app (needs Playwright)
 node tests/screens.js               # graph and map in a browser, after build.py (needs Playwright)
 node tests/look.js                  # the CP Theme look and the way back, after build.py (needs Playwright)
 node tests/incidents-page.js         # the packets of an incident and the manifest, after build.py --app (needs Playwright)
@@ -79,9 +85,13 @@ Suppose you want `dns-foo`.
 
    Then `node tools/library.js --samples` takes the samples from the planted captures (it needs `tshark`) and writes the pages. If you only changed a text, `node tools/library.js` is enough.
 
+6. **The numbers.** `node tests/edges.js --write` finds how much evidence turns the signature on, and writes it in `tests/edges.txt`. Read the lines that changed: a finding that speaks with one packet has to be a fact. Then `node tools/accuracy.js` measures again and writes [how often it is right](library/ACCURACY.md).
+
+Pass the packets that show the fault in `show:`. When the signature is a habit, or something that did not come, add it to `SETS` or to `PICK` in `src/proof.js`.
+
 Lists that complete the picture, in `src/analyze.js`: `ABSENT`, if the signature rests on something missing, and `AGREE`, if another signature on the same host supports it. In `src/intel.js`: `ATTACKS`, if the behavior resembles a MITRE ATT&CK technique, and `STEPS` or `LINKS`, if the fault can cause another one.
 
-Run the tests. They fail if the signature does not fire, if it fires on the near miss, if a language is missing, if the library is out of date, or if the clean capture starts to raise alarms.
+Run the tests. They fail if the signature does not fire, if it fires on the near miss, if a language is missing, if a limit moved, if the library is out of date, or if the clean capture starts to raise alarms. When you change a number in a detector, `node tools/limits.js` says whether a test notices it on both sides. It takes some minutes.
 
 ## What makes a good signature
 

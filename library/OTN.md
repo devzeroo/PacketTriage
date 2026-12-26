@@ -50,7 +50,8 @@ modbus.exception_code
 6  0.019  10.20.0.80:502  >  192.168.10.21:58388  PSH+ACK · 9 bytes · MODBUS ILLEGAL DATA ADDRESS
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -93,7 +94,8 @@ dnp3.al.iin != 0
 6  0.020  10.20.0.80:20000  >  192.168.10.21:50095  PSH+ACK · 17 bytes · DNP3 OBJECT UNKNOWN
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -134,7 +136,8 @@ s7comm.param.errcod != 0 || s7comm.header.errcls != 0
 6  0.020  10.20.0.80:102  >  192.168.10.21:50278  PSH+ACK · 21 bytes · S7 ACCESS_ERROR
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -175,7 +178,8 @@ bacapp.type >= 5
 2  0.010  10.20.0.80:47808  >  192.168.10.21:47808  BACNET Error, class object, code 31 (service 12)
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -217,7 +221,8 @@ ip.src == 192.168.10.21 && modbus.func_code in {5, 6, 15, 16, 22, 23}
 ```
 
 - **It can also be:** The supervisory system and the engineering station write all the time. What matters is an address that does not belong there.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 6 of 6 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -264,7 +269,8 @@ ip.addr == 10.20.0.80 && tcp.port == 502
 6  0.019  10.20.0.80:502      >  203.0.113.50:52796  PSH+ACK · 13 bytes · MODBUS
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 4, 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 3 of 3 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -306,7 +312,8 @@ enip.status != 0 || cip.genstat != 0
 10  0.051  10.20.0.80:44818  >  192.168.10.21:54413  PSH+ACK · 44 bytes · ENIP Path destination unknown
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -349,7 +356,8 @@ iec60870_asdu.causetx in {44, 45, 46, 47} || iec60870_asdu.nega == 1
 10  0.051  10.20.0.80:2404  >  192.168.10.21:58489  PSH+ACK · 16 bytes · IEC104 negative confirmation of type 45
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -395,7 +403,8 @@ opcua
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -441,7 +450,8 @@ opcua.security.spu contains "None" && ip.addr == 10.20.0.80
 
 - **It can also be:** A test server, or an isolated network.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 12 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -482,7 +492,8 @@ pn_dcp.suboption_device_nameofstation == "conveyor-1"
 2  0.100  00:1b:1b:00:00:02  >  02:42:c0:a8:0a:15  PROFINET conveyor-1
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -529,7 +540,8 @@ pn_rt.ds_operate == 0 || pn_rt.ds_ok == 0
 ```
 
 - **It can also be:** A device that is starting, or planned maintenance.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -572,7 +584,8 @@ ip.src == 192.168.10.21 && cip.service in {5, 7}
 ```
 
 - **It can also be:** Planned maintenance.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 8 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 

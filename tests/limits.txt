@@ -1,0 +1,222 @@
+# Sides of a limit that no test notices when it moves by half. Written by node tools/limits.js --write. The shorter, the better: 303 limits, 606 sides, 385 with a test that notices, 221 without.
+analyze.js | down | g.s+g.n)>>>0)) return; S.holes=(S.holes||0)+1; if(g.n<2**30) S.lo
+analyze.js | up | g.s+g.n)>>>0)) return; S.holes=(S.holes||0)+1; if(g.n<2**30) S.lo
+analyze.js | down | const note=(o,k,i)=>{ (o[k]=o[k]||[]).length<100&&o[k].pus
+analyze.js | up | const note=(o,k,i)=>{ (o[k]=o[k]||[]).length<100&&o[k].pus
+analyze.js | up | if(p.t-winT>1){ winT=p.
+analyze.js | down | let o=win.get(k); if(!o){ o=was.get(k); if(o&&p.t-o.t>.1) o=undefi
+analyze.js | up | let o=win.get(k); if(!o){ o=was.get(k); if(o&&p.t-o.t>.1) o=undefi
+analyze.js | down | m&&!x.macs.has(m)) x.macs.set(m,i); if(x.dad&&p.t-x.dad.t<2&&m!==x.da
+analyze.js | up | m&&!x.macs.has(m)) x.macs.set(m,i); if(x.dad&&p.t-x.dad.t<2&&m!==x.da
+analyze.js | down | ned&&c.synSeq!==p.seq&&(c.closed||c.nrep===0&&p.t-c.t1>1||c.rst)))
+analyze.js | up | ned&&c.synSeq!==p.seq&&(c.closed||c.nrep===0&&p.t-c.t1>1||c.rst)))
+analyze.js | down | .t-r[1]<0.005), was=k0>=0&&(p.id?1:p.pl>0||p.fl&3?O.dup<2||p.seq!==
+analyze.js | up | .t-r[1]<0.005), was=k0>=0&&(p.id?1:p.pl>0||p.fl&3?O.dup<2||p.seq!==
+analyze.js | down | S.recent.push([sig,p.t]); if(S.recent.length>12) S.recent
+analyze.js | up | S.recent.push([sig,p.t]); if(S.recent.length>12) S.recent
+analyze.js | down | t=1; if(p.pl>0&&(c.gapD===undefined||d===c.gapD)&&p.pl>1) c.gapDt=
+analyze.js | up | t=1; if(p.pl>0&&(c.gapD===undefined||d===c.gapD)&&p.pl>1) c.gapDt=
+analyze.js | down | else if(S.gap&&!(O.dup>=2&&p.seq===
+analyze.js | up | else if(S.gap&&!(O.dup>=2&&p.seq===
+analyze.js | down | else if(S.gap&&!(O.dup>=2&&p.seq===O.lastAck&&p.t-O.lastAckT<.02)&&p.t-S.m
+analyze.js | up | else if(S.gap&&!(O.dup>=2&&p.seq===O.lastAck&&p.t-O.lastAckT<.02)&&p.t-S.m
+analyze.js | down | ??p.t); const again=S.rn&&S.rsq===p.seq&&S.rw; if(O.dup<2&&w>=Math.
+analyze.js | up | ??p.t); const again=S.rn&&S.rsq===p.seq&&S.rw; if(O.dup<2&&w>=Math.
+analyze.js | down | Re||0)+w; } } retxSeg++; c.retx=(c.retx||0)+1; if(O.dup>=2) p.fast=1
+analyze.js | up | Re||0)+w; } } retxSeg++; c.retx=(c.retx||0)+1; if(O.dup>=2) p.fast=1
+analyze.js | down | ; c.retx=(c.retx||0)+1; if(O.dup>=2) p.fast=1; if(p.pl>=1200) c.bigRe=
+analyze.js | up | ; c.retx=(c.retx||0)+1; if(O.dup>=2) p.fast=1; if(p.pl>=1200) c.bigRe=
+analyze.js | down | .next,(p.seq-S.next)>>>0); c.gap=(c.gap||0)+1; if(quiet>=5) jumped.p
+analyze.js | up | .next,(p.seq-S.next)>>>0); c.gap=(c.gap||0)+1; if(quiet>=5) jumped.p
+analyze.js | down | S.sT=p.t; if(p.pl>1000&&!p.ev&&!
+analyze.js | up | S.sT=p.t; if(p.pl>1000&&!p.ev&&!
+analyze.js | down | 1000&&!p.ev&&!p.frag&&c.opt[1-d]&&c.opt[1-d].mss&&p.pl>2*c.opt[1-d
+analyze.js | up | 1000&&!p.ev&&!p.frag&&c.opt[1-d]&&c.opt[1-d].mss&&p.pl>2*c.opt[1-d
+analyze.js | down | xt,p.ack)){ away(O,O.next,(p.ack-O.next)>>>0); if(quiet>=5) jumped.p
+analyze.js | up | xt,p.ack)){ away(O,O.next,(p.ack-O.next)>>>0); if(quiet>=5) jumped.p
+analyze.js | down | if(p.pl>0){ if(S.dkT!==undefined&&p.t-S.dkT<.005){ c.dack=
+analyze.js | up | if(p.pl>0){ if(S.dkT!==undefined&&p.t-S.dkT<.005){ c.dack=
+analyze.js | down | ndefined){ const w=p.t-O.ldT; if((w>.18&&w<.22)||(w>.038&&w<.045))
+analyze.js | up | ndefined){ const w=p.t-O.ldT; if((w>.18&&w<.22)||(w>.038&&w<.045))
+analyze.js | down | ){ const w=p.t-O.ldT; if((w>.18&&w<.22)||(w>.038&&w<.045)){ O.dkT=
+analyze.js | up | ){ const w=p.t-O.ldT; if((w>.18&&w<.22)||(w>.038&&w<.045)){ O.dkT=
+analyze.js | down | onst th=p.t-c.reqT; c.think.push(th); p.th=th; if(th>1&&!p.ev) p
+analyze.js | up | onst th=p.t-c.reqT; c.think.push(th); p.th=th; if(th>1&&!p.ev) p
+analyze.js | down | g=((q.sq-x.last+32768)&65535)-32768; if(Math.abs(g)<=60&&g){ x.se
+analyze.js | up | g=((q.sq-x.last+32768)&65535)-32768; if(Math.abs(g)<=60&&g){ x.se
+analyze.js | up | D=Math.abs((p.t-x.t)-(((q.ts-x.ts)|0)/8000)); if(D<1){x.jit+=(
+analyze.js | down | []).push(ap.th); p.th=Math.max(p.th||0,ap.th); if(ap.th>1&&!p.ev) p
+analyze.js | up | []).push(ap.th); p.th=Math.max(p.th||0,ap.th); if(ap.th>1&&!p.ev) p
+analyze.js | down | h.filter(c=>!c.nrep||c.nrep===c.pk.length).length/rich.length>0.6;
+analyze.js | up | if(c.syns>1&&c.saT!==
+analyze.js | down | if(left>1&&(by||roo
+analyze.js | up | if(left>1&&(by||roo
+analyze.js | down | if(left>1&&(by||room>=2920&&w>=(c.en
+analyze.js | up | if(left>1&&(by||room>=2920&&w>=(c.en
+analyze.js | down | for(const c of C) if(c.proto==='UDP'&&c.maxTh>1){ warn(c,
+analyze.js | up | for(const c of C) if(c.proto==='UDP'&&c.maxTh>1){ warn(c,
+analyze.js | down | { const l=runs[runs.length-1]; l&&c.t0-l[l.length-1].t0<=1800?l.push(c)
+analyze.js | up | { const l=runs[runs.length-1]; l&&c.t0-l[l.length-1].t0<=1800?l.push(c)
+analyze.js | down | >c.b)),hosts=hs.size,ports=uc(a.map(c=>c.port)),h=hosts>=15&&ports.le
+analyze.js | down | s=hs.size,ports=uc(a.map(c=>c.port)),h=hosts>=15&&ports.length<=3,open=tcp.
+analyze.js | up | s=hs.size,ports=uc(a.map(c=>c.port)),h=hosts>=15&&ports.length<=3,open=tcp.
+analyze.js | down | (names.get(x.b)===n||x.nm===n)&&x.synT>=c.synT-2&&x.synT<=2*c.lastSyn
+analyze.js | up | (names.get(x.b)===n||x.nm===n)&&x.synT>=c.synT-2&&x.synT<=2*c.lastSyn
+analyze.js | up | uce((s,c)=>s+c.s[0].retx,0); F_('tcp-loss',a,{sev:r>.03?'crit':'w
+analyze.js | down | each(T.stuck,byS,(a,c)=>{ const k=c.stuck, big=k.pl>=1200&&c.s[k.d]
+analyze.js | down | each(tcp.filter(c=>c.s[0].sh>=3||c.s[1].sh>=3),c=>(c.s[
+analyze.js | up | each(tcp.filter(c=>c.s[0].sh>=3||c.s[1].sh>=3),c=>(c.s[
+analyze.js | down | er(c=>c.rtt!=null&&c.rtt!==undefined),byS,a=>{ if(a.length<5) return;
+analyze.js | down | st l of grp(pings.filter(c=>c.lost===c.ec.length&&c.ec.length<=4),c=>c.a).
+analyze.js | up | st l of grp(pings.filter(c=>c.lost===c.ec.length&&c.ec.length<=4),c=>c.a).
+analyze.js | up | ); F_(DBP.has(c.port)?'db-slow':'app-slow',a,{sev:c.maxTh>3?'warn':'i
+analyze.js | up | .find(i=>P.at(i).dir===1&&P.at(i).pl>0)]),sev:no||w.greet.w>=5?'warn':'i
+analyze.js | down | if(!cap.text&&cap.t0>1e8) each(cer
+analyze.js | up | if(!cap.text&&cap.t0>1e8) each(cer
+analyze.js | down | lse; const p=x.q.split('.'); for(let k=p.length-1;k>=2;k--) if(o
+analyze.js | up | lse; const p=x.q.split('.'); for(let k=p.length-1;k>=2;k--) if(o
+analyze.js | down | x of dnsTx){ const [base,sub]=splitName(x.q); if(sub.length>=25) (m.get(b
+analyze.js | up | x of dnsTx){ const [base,sub]=splitName(x.q); if(sub.length>=25) (m.get(b
+analyze.js | down | .filter(x=>(x.end<0||x.got<x.end)&&dur-x.t>2); if(a.length>=3&&!(capLos
+analyze.js | up | .filter(x=>(x.end<0||x.got<x.end)&&dur-x.t>2); if(a.length>=3&&!(capLos
+analyze.js | down | nd<0||x.got<x.end)&&dur-x.t>2); if(a.length>=3&&!(capLost>=5&&capLost>
+analyze.js | up | nd<0||x.got<x.end)&&dur-x.t>2); if(a.length>=3&&!(capLost>=5&&capLost>
+analyze.js | up | routes].filter(([,r])=>r.wd), fl=w.filter(([,r])=>r.wd>=2&&r.up>=2)
+analyze.js | down | ilter(([,r])=>r.wd), fl=w.filter(([,r])=>r.wd>=2&&r.up>=2), gone=w.
+analyze.js | up | ilter(([,r])=>r.wd), fl=w.filter(([,r])=>r.wd>=2&&r.up>=2), gone=w.
+analyze.js | down | w:a.map(x=>x[1].i),sub:a[0][1].c.b,sev:fl.length||gone.length>=10?'warn':'i
+analyze.js | up | w:a.map(x=>x[1].i),sub:a[0][1].c.b,sev:fl.length||gone.length>=10?'warn':'i
+analyze.js | up | hR||r.quick||esp.has(k)||oneway) continue; if(s&&(r.auth>=3||s>=3)) F
+analyze.js | down | { const u=ntp.filter(x=>x[0].st===0||x[0].st>=16||x[0].li=
+analyze.js | down | const o=ntp.filter(x=>x[0].tx>1e9&&x[0].st>
+analyze.js | up | const o=ntp.filter(x=>x[0].tx>1e9&&x[0].st>
+analyze.js | down | const o=ntp.filter(x=>x[0].tx>1e9&&x[0].st>0&&x[0].st<16&&Math.abs
+analyze.js | up | const o=ntp.filter(x=>x[0].tx>1e9&&x[0].st>0&&x[0].st<16&&Math.abs
+analyze.js | down | ); if(a!==null&&b!==null&&!priv(c.a)&&!priv(c.b)&&a<=3&&b>=a+3&&
+analyze.js | up | ); if(a!==null&&b!==null&&!priv(c.a)&&!priv(c.b)&&a<=3&&b>=a+3&&
+analyze.js | down | &&b!==null&&!priv(c.a)&&!priv(c.b)&&a<=3&&b>=a+3&&b>=4&&net(c.a)
+analyze.js | up | &&b!==null&&!priv(c.a)&&!priv(c.b)&&a<=3&&b>=a+3&&b>=4&&net(c.a)
+analyze.js | down | ||c.nm||c.b).toLowerCase()+'|'+c.port,(a,c)=>{ if(a.length<12) return;
+analyze.js | down | if(a.length<12) return; const l=a.filter(x=>vol(x,0)>=2e4&&vol(x,0)
+analyze.js | up | if(a.length<12) return; const l=a.filter(x=>vol(x,0)>=2e4&&vol(x,0)
+analyze.js | down | ol(x,0)>=2e4&&vol(x,0)<2e6), v=up(l), d=dn(l); if(l.length<12||v<1e7||v
+analyze.js | down | each(o.filter(c=>!done.has(c)&&vol(c,0)>=1e5&&vol(c,0)
+analyze.js | up | each(o.filter(c=>!done.has(c)&&vol(c,0)>=1e5&&vol(c,0)
+analyze.js | down | l(c,0)>=1e5&&vol(c,0)>=vol(c,1)*5),c=>c.a,a=>{ if(a.length<5) return;
+analyze.js | down | riv(c.b)&&(!c.en||c.eh.size>=Math.max(5,c.en*.2)||c.ed>=5)),c=>c.b,
+analyze.js | up | riv(c.b)&&(!c.en||c.eh.size>=Math.max(5,c.en*.2)||c.ed>=5)),c=>c.b,
+analyze.js | down | ,warn:1,info:2}; const hot=new Set(risk.filter(h=>h.lv>1).flatMap(
+analyze.js | up | ,warn:1,info:2}; const hot=new Set(risk.filter(h=>h.lv>1).flatMap(
+analyze.js | down | { put(bySig,d.sig,d); const s=SIG[d.sig].step; if(s>=7) continue
+analyze.js | up | { put(bySig,d.sig,d); const s=SIG[d.sig].step; if(s>=7) continue
+analyze.js | up | const lost=capLost>=5&&capLost>
+analyze.js | down | st leap=(L=>{ let w=null; for(const x of L){ if(x[2]<5) continue
+analyze.js | up | st leap=(L=>{ let w=null; for(const x of L){ if(x[2]<5) continue
+analyze.js | down | const holes=[]; if(dur>=60) for(let
+analyze.js | up | const holes=[]; if(dur>=60) for(let
+analyze.js | down | ength;n++){ const b=P.t[n], a=P.t[n-1], g=b-a; if(g<5||a<P.t[0]
+analyze.js | up | ength;n++){ const b=P.t[n], a=P.t[n-1], g=b-a; if(g<5||a<P.t[0]
+analyze.js | down | b=P.t[n], a=P.t[n-1], g=b-a; if(g<5||a<P.t[0]+10||holes.length>=50) continue
+analyze.js | up | b=P.t[n], a=P.t[n-1], g=b-a; if(g<5||a<P.t[0]+10||holes.length>=50) continue
+analyze.js | down | [0]) continue; while(m>0&&P.t[m-1]>=from) m--; if(g<20*(a-P.t[m]
+analyze.js | up | [0]) continue; while(m>0&&P.t[m-1]>=from) m--; if(g<20*(a-P.t[m]
+analyze.js | down | [q]<=b+5;q++){ const x=k.get(P.c[q]); if(x&&x.ok&&x.n>=5&&a-x.t<=c
+analyze.js | up | [q]<=b+5;q++){ const x=k.get(P.c[q]); if(x&&x.ok&&x.n>=5&&a-x.t<=c
+analyze.js | down | x&&x.ok&&x.n>=5&&a-x.t<=calm) z.add(P.c[q]); } if(z.size<3) continue
+analyze.js | up | x&&x.ok&&x.n>=5&&a-x.t<=calm) z.add(P.c[q]); } if(z.size<3) continue
+analyze.js | down | const hole=holes.filter(h=>h.miss>=2&&!h.jump)
+analyze.js | up | const hole=holes.filter(h=>h.miss>=2&&!h.jump)
+analyze.js | down | p).sort((p,q)=>q.g-p.g)[0], still=holes.filter(h=>h.miss<2&&!h.jump)
+analyze.js | up | p).sort((p,q)=>q.g-p.g)[0], still=holes.filter(h=>h.miss<2&&!h.jump)
+analyze.js | down | ich.filter(c=>!quiet.has(c.b)&&(!c.nrep||c.nrep===c.pk.length)).length>=3)) cn('cap
+analyze.js | up | ich.filter(c=>!quiet.has(c.b)&&(!c.nrep||c.nrep===c.pk.length)).length>=3)) cn('cap
+analyze.js | down | h*.02) cn('cap-snap',{n:cap.snap}); if(cap.back&&(cap.back.n>=3||cap.back
+analyze.js | up | h*.02) cn('cap-snap',{n:cap.snap}); if(cap.back&&(cap.back.n>=3||cap.back
+analyze.js | down | :'na',why:blind[s.id]}:ABSENT.has(s.id)&&(oneway||dur<3)?{state:'
+analyze.js | up | :'na',why:blind[s.id]}:ABSENT.has(s.id)&&(oneway||dur<3)?{state:'
+finds.js | down | if(uc(L.map(v=>P.at(v[2]).src)).length>=2&&L.length
+finds.js | up | if(uc(L.map(v=>P.at(v[2]).src)).length>=2&&L.length
+finds.js | down | const l of M.values()){ const by=group(l,src); if(by.size<2) continue
+finds.js | down | =>l.filter(e=>at(e[2]).t>from+.5).length; if(late(p.l)<3||late(q.l
+finds.js | down | ty!==17, s1=lan?p.nb.has(q.m):p.a.p3===undefined||p.a.p3<2, s2=lan?q
+finds.js | up | ty!==17, s1=lan?p.nb.has(q.m):p.a.p3===undefined||p.a.p3<2, s2=lan?q
+finds.js | down | .a.p3<2, s2=lan?q.nb.has(p.m):q.a.p3===undefined||q.a.p3<2; if(s1!==
+finds.js | up | .a.p3<2, s2=lan?q.nb.has(p.m):q.a.p3===undefined||q.a.p3<2; if(s1!==
+finds.js | down | t(q.ty)&&!(!q.rc&&dnsTx.some(z=>z!==q&&z.q===q.q&&z.an>1&&!z.a?.cn
+finds.js | up | t(q.ty)&&!(!q.rc&&dnsTx.some(z=>z!==q&&z.q===q.q&&z.an>1&&!z.a?.cn
+finds.js | down | .filter(e=>e[0].ty==='AXFR'&&e[0].qr&&!e[0].rc&&e[0].an>1); for(con
+finds.js | up | .filter(e=>e[0].ty==='AXFR'&&e[0].qr&&!e[0].rc&&e[0].an>1); for(con
+finds.js | down | et(k,{h:new Set(),e:[]}).get(k); m.h.add(how); if(m.e.length<50) m.e.push
+finds.js | up | et(k,{h:new Set(),e:[]}).get(k); m.h.add(how); if(m.e.length<50) m.e.push
+finds.js | down | tinue; const f=l.filter(c=>bad(c)||(st.get(c.id)||0)>=400); if(f.le
+finds.js | down | ,{sub:src(l[0]),cl0:src(l[0]),who:src(l[0]),sev:w[0].sv<=2?'warn':un
+finds.js | down | ,mv:of(10),rm:of(13),rw,span:y.at(-1).t-y[0].t,cf:rw>=100?2:undefin
+finds.js | down | saT!==undefined),c=>c.a+'|'+byS(c)).values()){ if(l.length<11) continue
+finds.js | down | f(l.length<11) continue; const f=l.filter(c=>c.t1-c.t0<15&&c.bytes<
+finds.js | up | f(l.length<11) continue; const f=l.filter(c=>c.t1-c.t0<15&&c.bytes<
+finds.js | down | .t1-c.t0<15&&c.bytes<9000&&(c.closed||c.rst)); if(f.length<10||f[9].t0-
+finds.js | down | ; const w=l.find(c=>c.t0>f[9].t0&&!f.includes(c)&&c.bytes>=3*md(f.map(
+finds.js | up | ; const w=l.find(c=>c.t0>f[9].t0&&!f.includes(c)&&c.bytes>=3*md(f.map(
+finds.js | down | e=>e[1].a+'|'+e[1].b); for(const [k,l] of no){ if(l.length<10) continue
+finds.js | down | ].nc); const L=[]; for(const l of N.values()){ if(l.length<2) continue
+finds.js | down | ),what:l[0][0].hk[0],a:k[0],b:k[1],n:k.length,alt:turns>1?1:0,t:at(
+finds.js | up | ),what:l[0][0].hk[0],a:k[0],b:k[1],n:k.length,alt:turns>1?1:0,t:at(
+finds.js | down | if(!good){ if(n>=2&&l.every(x=>x.r||dur-x.t>2)) F_('dc-
+finds.js | up | if(!good){ if(n>=2&&l.every(x=>x.r||dur-x.t>2)) F_('dc-
+finds.js | down | .q)&&x.ty!=='AAAA') { if(x.rc||!x.r&&!oneway&&dur-x.t>2) W.push([
+finds.js | up | .q)&&x.ty!=='AAAA') { if(x.rc||!x.r&&!oneway&&dur-x.t>2) W.push([
+finds.js | down | :y[2]<400&&ok.push([c,at(y[1]).t]); } else if(c.s[1].bytes>3000&&!c.rst)
+finds.js | up | :y[2]<400&&ok.push([c,at(y[1]).t]); } else if(c.s[1].bytes>3000&&!c.rst)
+finds.js | down | [0].bytes>=1e5&&c.s[0].bytes>=c.s[1].bytes*5&&c.s[0].bytes<1e7) F_('odd-
+finds.js | up | [0].bytes>=1e5&&c.s[0].bytes>=c.s[1].bytes*5&&c.s[0].bytes<1e7) F_('odd-
+finds.js | down | else if(k===2){ s0=s0??p.seq; if(((p.seq+p.pl-s0)|0)>=64) return t
+finds.js | up | else if(k===2){ s0=s0??p.seq; if(((p.seq+p.pl-s0)|0)>=64) return t
+finds.js | down | its(n,c.sni))?1:0, odd=TLSP.has(c.port)?0:1, only=many>=5&&by.get(c
+finds.js | up | its(n,c.sni))?1:0, odd=TLSP.has(c.port)?0:1, only=many>=5&&by.get(c
+finds.js | down | 0:1, only=many>=5&&by.get(c.b).size===1?1:0, back=all.length>=3&&span>=60
+signs.js | down | Set([c.a])); } const serves=ip=>(asked.get(ip)||[]).size>=2; // two h
+signs.js | up | Set([c.a])); } const serves=ip=>(asked.get(ip)||[]).size>=2; // two h
+signs.js | down | if(talkers>=5) for(cons
+signs.js | up | if(talkers>=5) for(cons
+signs.js | down | q), g=t.slice(1).map((v,i)=>v-t[i]), m=med(g); if(m<60||t[t.leng
+signs.js | up | q), g=t.slice(1).map((v,i)=>v-t[i]), m=med(g); if(m<60||t[t.leng
+signs.js | down | v,i)=>v-t[i]), m=med(g); if(m<60||t[t.length-1]-t[0]<3600) continue
+signs.js | up | v,i)=>v-t[i]), m=med(g); if(m<60||t[t.length-1]-t[0]<3600) continue
+signs.js | down | v>=m/3&&v<=m*3).length<g.length*.75||med(a.map(y=>y.bytes))>1e5) continue
+signs.js | up | v>=m/3&&v<=m*3).length<g.length*.75||med(a.map(y=>y.bytes))>1e5) continue
+signs.js | down | const c=a[0]; if(a.length<12||seen.has
+signs.js | up | const c=a[0]; if(a.length<12||seen.has
+signs.js | down | const c=a[0]; if(a.length<12||seen.has(c.id)||talkers>1&&(who.get
+signs.js | up | const c=a[0]; if(a.length<12||seen.has(c.id)||talkers>1&&(who.get
+signs.js | down | ((p,q)=>p.t0-q.t0)) if(!v.length||y.t0-v[v.length-1].t0>2) v.push(y
+signs.js | up | ((p,q)=>p.t0-q.t0)) if(!v.length||y.t0-v[v.length-1].t0>2) v.push(y
+signs.js | down | !v.length||y.t0-v[v.length-1].t0>2) v.push(y); if(v.length<12||v[v.leng
+signs.js | up | !v.length||y.t0-v[v.length-1].t0>2) v.push(y); if(v.length<12||v[v.leng
+signs.js | down | il(g.length/3), b=med(v.map(y=>y.s[0].bytes)); if(m<10||dev<.08|
+signs.js | up | il(g.length/3), b=med(v.map(y=>y.s[0].bytes)); if(m<10||dev<.08|
+signs.js | down | ength/3), b=med(v.map(y=>y.s[0].bytes)); if(m<10||dev<.08||dev>.35)
+signs.js | down | b=med(v.map(y=>y.s[0].bytes)); if(m<10||dev<.08||dev>.35) continue
+signs.js | up | b=med(v.map(y=>y.s[0].bytes)); if(m<10||dev<.08||dev>.35) continue
+signs.js | down | =med(l); return l.length>1&&(n<m*.7||n>m*1.4||off(l)>.45); })||g.f
+signs.js | up | =med(l); return l.length>1&&(n<m*.7||n>m*1.4||off(l)>.45); })||g.f
+signs.js | down | for(const l of U.values()){ if(l.length>4) continue
+signs.js | up | for(const l of U.values()){ if(l.length>4) continue
+signs.js | down | if(dur>=3600){ const s
+signs.js | up | if(dur>=3600){ const s
+signs.js | down | ipsOf(a), t=least(a.map(c=>c.t0)); if(serves(ip)||h.length>=5||t-seen.g
+signs.js | up | c=>c.t0)); if(serves(ip)||h.length>=5||t-seen.get(ip)<1800||a.some(c
+signs.js | down | een.get(ip)<1800||a.some(c=>c.port===3389&&by.get(c.b).size>3)) continu
+signs.js | up | een.get(ip)<1800||a.some(c=>c.port===3389&&by.get(c.b).size>3)) continu
+signs.js | down | .group(r,c=>c.b).values()].filter(l=>sum(l,c=>c.s[1].bytes)>=2e7).flat();
+signs.js | up | .group(r,c=>c.b).values()].filter(l=>sum(l,c=>c.s[1].bytes)>=2e7).flat();
+signs.js | down | const from=least(big.filter(c=>c.s[1].bytes>=1e6).map(c=>c
+signs.js | up | const from=least(big.filter(c=>c.s[1].bytes>=1e6).map(c=>c
+signs.js | down | oup([...M.values()],m=>net24(m.ip)).values()){ if(l.length<8) continue
+signs.js | down | .map(i=>C[i].a))].filter(inside); if(!who.length||who.length>5) continue
+signs.js | up | .map(i=>C[i].a))].filter(inside); if(!who.length||who.length>5) continue
+signs.js | down | t((a,b)=>a.t-b.t); return {ip:h.ip,steps,score,lv:n>=4||n===3&&s
+signs.js | up | t((a,b)=>a.t-b.t); return {ip:h.ip,steps,score,lv:n>=4||n===3&&s
+signs.js | down | b.t); return {ip:h.ip,steps,score,lv:n>=4||n===3&&score>=10?3:n===3||
+signs.js | up | b.t); return {ip:h.ip,steps,score,lv:n>=4||n===3&&score>=10?3:n===3||
+signs.js | down | s,score,lv:n>=4||n===3&&score>=10?3:n===3||n===2&&score>=6?2:1,s:h.s
+signs.js | up | s,score,lv:n>=4||n===3&&score>=10?3:n===3||n===2&&score>=6?2:1,s:h.s

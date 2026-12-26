@@ -55,7 +55,8 @@ dhcp
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -95,6 +96,9 @@ dhcp.option.dhcp == 6
 
 2  0.100  192.168.10.1:67  >  255.255.255.255:68  DHCP NAK
 ```
+
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -136,7 +140,8 @@ dhcp.option.dhcp == 2
 ```
 
 - **It can also be:** Two servers that share the job on purpose.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 2, 3 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 1 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -177,6 +182,9 @@ dhcp.option.dhcp == 4
 1  0.000  0.0.0.0:68  >  255.255.255.255:67  DHCP Decline
 ```
 
+- It rests on something **observed**: packet 1 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
+
 **Usual causes**
 
 - Fixed IP inside the DHCP range
@@ -214,6 +222,9 @@ ip.src == 169.254.0.0/16
 
 1  0.000  169.254.7.7:137  >  169.254.255.255:137  UDP · 50 bytes
 ```
+
+- It rests on something **observed**: packet 1 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -254,7 +265,8 @@ ntp.stratum == 0 || ntp.stratum == 16
 2  0.001  10.20.0.80:123     >  192.168.10.21:123  NTP stratum 16
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -296,7 +308,8 @@ ntp
 ```
 
 - **It can also be:** The clock of the machine that captured is the wrong one.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 2 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -337,7 +350,8 @@ snmp.error_status != 0
 ```
 
 - **It can also be:** Monitoring that asks for information that the equipment does not have.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -378,7 +392,8 @@ snmp.report_element || snmp.data == 8
 2  0.010  10.20.0.80:161  >  192.168.10.21:50201  SNMP usmStatsUnknownUserNames
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -426,7 +441,8 @@ eth.type == 0x8890 || eth.type == 0x8891
 
 - **It can also be:** The capture point sees only one of the two links.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -470,7 +486,8 @@ syslog.level <= 3 && ip.addr == 192.168.10.2
 1  0.000  192.168.10.2:514  >  192.168.10.9:514  SYSLOG %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 1 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -518,7 +535,8 @@ igmp
 
 - **It can also be:** A network without IGMP snooping works without a querier.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -563,7 +581,8 @@ igmp.type == 0x11 && igmp.maddr == 0.0.0.0
 6  124.000  192.168.10.4  >  224.0.0.1  IGMP query 0.0.0.0
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 3, 5, 2, 4, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -609,7 +628,8 @@ capwap.control.header.message_type == 1
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -657,7 +677,8 @@ ip.addr == 192.168.10.21 && (dns || tcp.port in {80, 443})
 ```
 
 - **It can also be:** A server that is not supposed to leave the network. Then it needs a local mirror.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 2, 4, 6, 8 of the sample.
+- Measured: found in 4 of 4 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 

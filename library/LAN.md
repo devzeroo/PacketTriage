@@ -60,7 +60,8 @@ arp.src.proto_ipv4 == 192.168.10.7
 ```
 
 - **It can also be:** A pair of servers in high availability that moved the address, or a swap of equipment.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 2, 3, 5, 6, 8, 9 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 1 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -104,7 +105,8 @@ arp.src.hw_mac == 02:00:00:00:00:0c
 ```
 
 - **It can also be:** Routers, virtual machines, containers and proxy ARP.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -150,7 +152,8 @@ arp.dst.proto_ipv4 == 192.168.10.9
 
 - **It can also be:** A host that was turned off, or an old address in a configuration.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -197,7 +200,8 @@ eth.dst.ig == 1
 ```
 
 - **It can also be:** A large network with many devices that turn on at the same time.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 3, 5, 8, 10, 12 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -243,7 +247,8 @@ eth.dst.ig == 1
 6  0.100  192.168.10.21:138  >  192.168.10.255:138  UDP · 40 bytes
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 8 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -285,7 +290,8 @@ stp.flags.tc == 1 || stp.type == 0x80
 ```
 
 - **It can also be:** A computer that was turned on in a port without PortFast.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -327,7 +333,8 @@ stp.root.hw
 2  2.000  02:11:00:00:00:01  >  01:80:c2:00:00:00  STP root 32768/02:11:00:00:00:02
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -371,7 +378,8 @@ vrrp
 ```
 
 - **It can also be:** A planned change of the active router.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 3 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -412,6 +420,9 @@ icmpv6.type == 134
 1  0.000  fe80::1   >  ff02::1  ICMP 134
 2  0.000  fe80::66  >  ff02::1  ICMP 134
 ```
+
+- It rests on something **inferred**: packets 1, 2 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -457,7 +468,8 @@ icmpv6.nd.ns.target_address == 2001:db8::77
 
 - **It can also be:** A host that is off, or an old address in a configuration.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -500,7 +512,8 @@ icmpv6.nd.na.target_address == 2001:db8::77
 3  0.020  2001:db8::77  >  fe80::21  ICMP 136
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 2, 3 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -548,7 +561,8 @@ arp.src.proto_ipv4 == 192.168.10.80
 ```
 
 - **It can also be:** The address moved from one machine to the other on purpose.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 13, 14, 15, 16 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -595,7 +609,8 @@ lacp.actor.sysid == 02:aa:00:00:00:10
 6  5.000  02:aa:00:00:00:81  >  01:80:c2:00:00:02  LACP 02:aa:00:00:00:10 port 1
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -642,7 +657,8 @@ lacp.actor.sysid == 02:aa:00:00:00:10
 6  2.500  02:aa:00:00:00:82  >  01:80:c2:00:00:02  LACP 02:aa:00:00:00:10 port 2
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -685,7 +701,8 @@ cdp.native_vlan
 2  1.000  02:22:00:00:00:01  >  01:00:0c:cc:cc:cc  SW2 GigabitEthernet0/1
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -731,7 +748,8 @@ arp && vlan.id in {10, 20}
 6  2.001  192.168.10.23  >  192.168.10.1  who has 192.168.10.1?
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 2, 4, 6, 8 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -774,7 +792,8 @@ cdp.duplex == 0
 ```
 
 - What this sample shows changes the severity from Attention to **Broken**.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 

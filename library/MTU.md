@@ -42,7 +42,8 @@ icmp.type == 3 && icmp.code == 4 || icmpv6.type == 2
 5  0.022  10.20.0.1  >  192.168.10.21  packet too large
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -88,7 +89,8 @@ ip.addr == 10.20.0.80 && tcp.port == 9098 && tcp.analysis.retransmission
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 11, 12, 13, 14 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 0 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -131,7 +133,8 @@ tcp.options.mss_val < 1300
 ```
 
 - **It can also be:** VPN and PPPoE links lower the MSS on purpose. It is only a problem if it is lower than the path needs.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -177,7 +180,8 @@ ip.flags.mf == 1 || ip.frag_offset > 0
 ```
 
 - **It can also be:** Large UDP messages, such as NFS or DNS with DNSSEC, travel in fragments by design.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 4, 7, 10, 13, 16 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -224,7 +228,8 @@ ipv6.fraghdr
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 3, 5, 7, 9 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 

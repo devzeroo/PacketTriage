@@ -51,7 +51,8 @@ ip.addr == 10.20.0.80 && tcp.port == 5432
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 3 of 3 planted captures, quiet in 1 of 1 healthy look-alikes, found in 3 of 3 independent or real captures that have it. False alarms: 0 of 131. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -99,7 +100,8 @@ ip.addr == 10.20.0.80 && tcp.port == 3306
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -146,7 +148,8 @@ ip.addr == 10.20.0.80 && tcp.port == 5432
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -192,7 +195,8 @@ ip.addr == 10.20.0.80 && tcp.port == 3306
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -239,7 +243,8 @@ ip.addr == 10.20.0.80 && tcp.port == 6379
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -285,6 +290,8 @@ ip.addr == 10.20.0.80 && tcp.port == 1521
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -327,7 +334,8 @@ ip.addr == 10.20.0.80 && tcp.port == 1433 && tcp.time_delta > 1
 
 - What this sample shows changes the severity from Attention to **Note**.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -376,7 +384,8 @@ ip.addr == 10.20.0.80 && tcp.port == 5432
 
 - **It can also be:** A typing mistake in a query made by hand.
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 

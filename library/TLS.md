@@ -51,7 +51,8 @@ tls.alert_message.level == 2 && ip.addr == 10.20.0.80
 7  0.025  192.168.10.21:55500  >  10.20.0.80:443  PSH+ACK · 7 bytes · Alert: unknown_ca
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 7 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -93,7 +94,8 @@ tls.alert_message.level == 2 && ip.addr == 10.20.0.80
 7  0.023  192.168.10.21:55855  >  10.20.0.80:443  PSH+ACK · 7 bytes · Alert: handshake_failure
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 7 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -135,6 +137,9 @@ tls.alert_message.level == 2 && ip.addr == 10.20.0.80
 6  0.034  10.20.0.80:443  >  192.168.10.21:51795  PSH+ACK · 7 bytes · Alert: certificate_required
 ```
 
+- It rests on something **inferred**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
+
 **Usual causes**
 
 - Client certificate missing, expired or not accepted
@@ -174,7 +179,8 @@ ip.addr == 10.20.0.80 && tls.handshake
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -221,7 +227,8 @@ ip.addr == 10.20.0.80 && tcp.port == 443
 ```
 
 - **It can also be:** A firewall that blocks the site by its name, on purpose.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -263,7 +270,8 @@ tls.handshake.certificate && ip.addr == 10.20.0.80
 8  0.056  10.20.0.80:443  >  192.168.10.21:62641  PSH+ACK · 300 bytes
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -303,7 +311,8 @@ tls.handshake.certificate && ip.addr == 10.20.0.80
 8  0.057  10.20.0.80:443  >  192.168.10.21:59507  PSH+ACK · 300 bytes
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -344,7 +353,8 @@ tls.handshake.certificate && ip.addr == 10.20.0.80
 ```
 
 - **It can also be:** Equipment and internal services are born with a certificate like this.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -386,7 +396,8 @@ tls.handshake.version < 0x0303
 ```
 
 - **It can also be:** Old equipment that nobody can update.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -427,7 +438,8 @@ tls.handshake.ciphersuite && ip.addr == 10.20.0.80
 5  0.024  10.20.0.80:443       >  192.168.10.21:54788  PSH+ACK · 47 bytes · Server Hello
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -466,6 +478,9 @@ tls.alert_message.level == 2 && ip.addr == 10.20.0.80
 
 6  0.020  10.20.0.80:443  >  192.168.10.21:49320  PSH+ACK · 7 bytes · Alert: no_application_protocol
 ```
+
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -506,6 +521,9 @@ tls.alert_message.level == 2 && ip.addr == 10.20.0.80
 6  0.020  10.20.0.80:443  >  192.168.10.21:57694  PSH+ACK · 7 bytes · Alert: unrecognized_name
 ```
 
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
+
 **Usual causes**
 
 - Site not configured on this server
@@ -544,6 +562,9 @@ tls.handshake.certificate && ip.addr == 10.20.0.80
 
 6  0.020  10.20.0.80:443  >  192.168.10.21:63145  PSH+ACK · 325 bytes · Server Hello
 ```
+
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -587,7 +608,8 @@ tls.handshake.certificate && x509sat.uTF8String || tls.handshake.certificate && 
 ```
 
 - **It can also be:** A policy of the company, or the antivirus of the computer.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 6, 20 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 

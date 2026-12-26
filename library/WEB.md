@@ -67,7 +67,8 @@ ip.addr == 10.20.0.80 && tcp.port == 9101 && tcp.time_delta > 1
 
 - What this sample shows changes the severity from Attention to **Note**.
 - **It can also be:** A request that is slow by nature, such as a report or a long poll, or a push channel that waits for news.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 6 of 6 independent or real captures that have it. False alarms: 3 of 128. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -117,7 +118,8 @@ ip.addr == 10.20.0.80 && tcp.port == 9102
 
 - **It can also be:** A channel that waits for news, such as long polling, closed by the client.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 4 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 3 of 3 healthy look-alikes, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -160,7 +162,8 @@ http.response.code == 500 && ip.addr == 10.20.0.80
 ```
 
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -202,6 +205,8 @@ http.response.code == 504 && ip.addr == 10.20.0.80
 ```
 
 - In HTTPS it only sees the content with Boss Mode.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -244,6 +249,8 @@ http.response.code == 503 && ip.addr == 10.20.0.80
 ```
 
 - In HTTPS it only sees the content with Boss Mode.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -286,7 +293,8 @@ http.response.code == 401 && ip.addr == 10.20.0.80
 
 - **It can also be:** A person who is not signed in yet.
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -333,7 +341,8 @@ http.response.code == 404 && ip.addr == 10.20.0.80
 
 - **It can also be:** A page that asks for an icon or a picture that does not exist.
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 5, 14, 23, 32 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 3 of 3 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -375,7 +384,8 @@ http.response.code == 400 && ip.addr == 10.20.0.80
 ```
 
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -418,6 +428,8 @@ http.response.code == 429 && ip.addr == 10.20.0.80
 
 - **It can also be:** The limit doing its job against a client that asks too much.
 - In HTTPS it only sees the content with Boss Mode.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -458,6 +470,8 @@ http.response.code == 413 && ip.addr == 10.20.0.80
 ```
 
 - In HTTPS it only sees the content with Boss Mode.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -499,6 +513,8 @@ http.response.code == 405 && ip.addr == 10.20.0.80
 ```
 
 - In HTTPS it only sees the content with Boss Mode.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -540,6 +556,8 @@ http.response.code == 408 && ip.addr == 10.20.0.80
 ```
 
 - In HTTPS it only sees the content with Boss Mode.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -581,7 +599,8 @@ http.response.code == 403 && ip.addr == 10.20.0.80
 ```
 
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -628,7 +647,8 @@ http.response.code >= 300 && http.response.code < 400 && ip.addr == 10.20.0.80
 ```
 
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 5, 14, 23, 32, 41, 50 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -671,7 +691,8 @@ http.response.code == 400 && ip.addr == 10.20.0.80
 ```
 
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -712,6 +733,8 @@ http.response.code == 403 && ip.addr == 10.20.0.80
 ```
 
 - In HTTPS it only sees the content with Boss Mode.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -759,7 +782,8 @@ ip.addr == 10.20.0.80 && tcp.port == 80
 
 - **It can also be:** A client that was made this way on purpose. The cost only shows when the round trip is long.
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 10, 19, 28, 37, 46 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -804,6 +828,9 @@ ip.addr == 10.20.0.80 && tcp.port == 8443
 6  0.045  192.168.10.21:63915  >  10.20.0.80:8443      ACK
 ```
 
+- It rests on something **observed**: packets 4, 5 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
+
 **Usual causes**
 
 - URL with the wrong http:// or https://
@@ -845,7 +872,8 @@ http2.goaway.error != 0
 10  0.050  10.20.0.80:50051  >  192.168.10.21:53538  PSH+ACK · 31 bytes · H2 ENHANCE_YOUR_CALM
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -888,7 +916,8 @@ http2.rst_stream.error != 0
 10  0.050  10.20.0.80:50051  >  192.168.10.21:57259  PSH+ACK · 13 bytes · H2 REFUSED_STREAM
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -931,7 +960,8 @@ http2.goaway.error != 0
 10  0.049  10.20.0.80:50051  >  192.168.10.21:61351  PSH+ACK · 17 bytes · H2 PROTOCOL_ERROR
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -975,7 +1005,8 @@ quic.version == 0
 
 - What this sample shows changes the severity from Note to **Attention**.
 - **It can also be:** A browser that is newer than the server. It chooses another version and goes on.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1018,7 +1049,8 @@ quic.long.packet_type == 3
 6  0.220  198.51.100.7:443  >  192.168.10.21:50124  QUIC
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 2, 4, 6 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1066,7 +1098,8 @@ quic && ip.addr == 198.51.100.7
 
 - **It can also be:** The network lost the confirmation, or a firewall lets only the first packets pass.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 3, 5, 7 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1111,7 +1144,8 @@ http.response && ip.addr == 10.20.0.80
 
 - **It can also be:** An innocent request that looks like an attack. The number of the block page helps to release it.
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 6 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1159,7 +1193,8 @@ ip.addr == 10.20.0.80 && tcp.port == 8082 && tcp.flags.fin == 1
 
 - **It can also be:** A service that only receives data and never replies.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 4, 6, 12, 14, 20, 22 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1205,7 +1240,8 @@ ip.addr == 10.20.0.80 && tcp.port == 8083 && http
 - **It can also be:** An application that announces a wrong size.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
 - In HTTPS it only sees the content with Boss Mode.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 5, 87 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 3 of 3 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1250,7 +1286,8 @@ ip.addr == 10.20.0.80 && tcp.port == 25 && tcp.time_delta > 1
 ```
 
 - **It can also be:** A mail server that delays its greeting on purpose, because programs that send spam do not wait.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 2, 4, 16, 18 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 

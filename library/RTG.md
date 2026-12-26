@@ -75,6 +75,8 @@ icmp || icmpv6
 ```
 
 - **It can also be:** The firewall doing its job. The question is whether this traffic should pass.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -113,6 +115,9 @@ icmp || icmpv6
 
 2  0.005  10.20.0.1  >  192.168.10.21  host unreachable
 ```
+
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -154,6 +159,8 @@ icmp || icmpv6
 ```
 
 - **It can also be:** A test of whether the service exists, or a reply that arrived after the program closed.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -196,6 +203,9 @@ icmp.type == 11
 6  2.005  10.20.0.1  >  192.168.10.21  TTL ran out on the way
 8  3.005  10.20.0.2  >  192.168.10.21  TTL ran out on the way
 ```
+
+- It rests on something **observed**: packets 2, 4, 6, 8 of the sample.
+- Measured: found in 3 of 3 planted captures, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -240,6 +250,8 @@ icmp.type == 11
 ```
 
 - **It can also be:** Somebody ran traceroute, or a monitoring tool does it by itself.
+- It rests on something **inferred**: packets 2, 4, 6, 8, 10 of the sample.
+- Measured: found in 2 of 2 planted captures, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -278,6 +290,9 @@ icmp.type == 5
 
 1  0.000  192.168.10.1  >  192.168.10.21  use another gateway
 ```
+
+- It rests on something **observed**: packet 1 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -324,6 +339,8 @@ ip.addr == 10.20.0.80 && tcp.port == 9106
 ```
 
 - **It can also be:** A route that failed over as planned, or a balanced path.
+- It rests on something **inferred**: packet 8 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -367,6 +384,9 @@ ip.dsfield.ecn == 3
 5  0.400  192.168.10.21:5000  >  10.20.0.80:9107  UDP · 30 bytes
 6  0.500  192.168.10.21:5000  >  10.20.0.80:9107  UDP · 30 bytes
 ```
+
+- It rests on something **observed**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -413,6 +433,8 @@ ip.checksum.status == "Bad"
 ```
 
 - **It can also be:** A capture made on the machine that sends, where the network card still has to fill in the checksum.
+- It rests on something **inferred**: packets 1, 2, 3, 4, 5 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -459,7 +481,8 @@ icmp && ip.addr == 10.20.0.80
 
 - **It can also be:** The host is alive and only ignores ping. Try a connection to a port.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4, 5 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -506,7 +529,8 @@ icmp && ip.addr == 10.20.0.80
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 6, 11 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -549,7 +573,8 @@ ip.addr == 10.20.0.80 && udp.port == 161
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 3 of 3 healthy look-alikes, found in 2 of 2 independent or real captures that have it. False alarms: 0 of 132. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -593,7 +618,8 @@ ip.addr == 198.51.100.7 && udp.port == 443
 
 - **It can also be:** A firewall that blocks QUIC on purpose, so that browsers use TCP.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -634,7 +660,8 @@ ospf.msg == 1
 2  1.000  10.0.0.2  >  224.0.0.5  OSPF Hello, area 0.0.0.0
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -674,6 +701,9 @@ bfd.sta == 1
 1  0.000  10.0.0.1:49152  >  10.0.0.2:3784  BFD Down
 ```
 
+- It rests on something **observed**: packet 1 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
+
 **Usual causes**
 
 - Link or neighbour failed
@@ -712,6 +742,9 @@ bgp.type == 3
 
 4  0.014  10.0.0.1:58540  >  10.0.0.2:179  PSH+ACK · 21 bytes · BGP NOTIFICATION 4/0
 ```
+
+- It rests on something **observed**: packet 4 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -757,7 +790,8 @@ bgp.type == 1 && ip.addr == 10.0.0.2
 ```
 
 - **It can also be:** Maintenance of a router.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 4, 6, 14, 16, 24, 26 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -801,7 +835,8 @@ bgp.update.withdrawn_routes.length > 0 || bgp.update.path_attribute.mp_unreach_n
 ```
 
 - **It can also be:** A normal change of route, or maintenance.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -845,7 +880,8 @@ syslog && ip.addr == 192.168.10.1
 ```
 
 - What this sample shows changes the severity from Attention to **Broken**.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 2, 4 of the sample.
+- Measured: found in 7 of 7 planted captures, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -891,7 +927,8 @@ In Wireshark, this filter shows 0 packets:
 6  2.300  00:09:0f:09:00:02  >  ff:ff:ff:ff:ff:ff  FortiGate HA
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 1 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -936,7 +973,8 @@ vrrp
 6  5.000  192.168.10.3  >  224.0.0.18  VRRP 10 prio 100
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -977,7 +1015,8 @@ ospf.msg == 2
 8  35.000  192.168.10.3  >  224.0.0.5  OSPF DB Description, area 0.0.0.0
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 7, 8 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1024,7 +1063,8 @@ ospf.srcrouter == 10.0.0.1
 6  23.000  192.168.10.3  >  224.0.0.5  OSPF Hello, area 0.0.0.0
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 3, 5, 2, 4, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1069,7 +1109,8 @@ ospf.auth.type
 6  23.000  192.168.10.3  >  224.0.0.5  OSPF Hello, area 0.0.0.0
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1115,7 +1156,8 @@ ospf.msg == 1
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 3, 5, 7, 9, 11 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1164,7 +1206,8 @@ ospf.msg == 1 && ip.addr == 192.168.10.2
 ```
 
 - **It can also be:** Maintenance of a router.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1212,7 +1255,8 @@ eigrp.opcode == 5
 6  11.000  192.168.10.3  >  224.0.0.10  EIGRP Hello, AS 100
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1252,7 +1296,8 @@ eigrp.opcode == 10 || eigrp.opcode == 11
 2  1.000  192.168.10.2  >  224.0.0.10  EIGRP SIA-Query, AS 100
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1299,7 +1344,8 @@ isis.hello
 6  12.000  02:22:00:00:01:01  >  01:80:c2:00:00:14  IS-IS L1 Hello 1921.6801.0002
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 3, 5, 2, 4, 6 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1344,7 +1390,8 @@ isis.hello.pdu_length
 6  12.000  02:22:00:00:01:01  >  01:80:c2:00:00:14  IS-IS L1 Hello 1921.6801.0002
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 3, 5, 2, 4, 6 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1391,7 +1438,8 @@ isis.hello
 6  12.000  02:22:00:00:01:01  >  01:80:c2:00:00:14  IS-IS L1 Hello 1921.6801.0002
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 3, 5, 2, 4, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1437,7 +1485,8 @@ isis.hello
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 3, 5, 7, 9, 2 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1484,7 +1533,8 @@ isis.hello.source_id == 0102.0304.0506
 6  12.000  02:22:00:00:01:01  >  01:80:c2:00:00:14  IS-IS L1 Hello 0102.0304.0506
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 3, 5, 2, 4, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1525,7 +1575,8 @@ isis.lsp.overload == 1
 ```
 
 - **It can also be:** Routers do this by themselves for a few minutes after they start, on purpose.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 1 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1571,7 +1622,8 @@ tcp.port == 179 && tcp.flags.syn == 1 && ip.addr == 10.0.0.2
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1612,7 +1664,8 @@ bgp.type == 2 && bgp.update.path_attribute.as_path_segment.as4 == 65001 || bgp.u
 12  0.066  10.0.0.2:179  >  10.0.0.1:59701  PSH+ACK · 59 bytes · BGP UPDATE
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 12 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -1655,7 +1708,8 @@ bgp.type == 2
 ```
 
 - **It can also be:** An address announced from two places on purpose (anycast).
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 12, 25 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 2 of 2 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 

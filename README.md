@@ -46,7 +46,7 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
 > [!WARNING]
 > **PacketTriage is in beta.**
 >
-> - Every signature has an automated test, but most of those tests use **synthetic traffic**, and only 62 public real captures. Real networks are messier. Expect some wrong or missing diagnoses, and please [report them](https://github.com/devzeroo/PacketTriage/issues/new/choose).
+> - Every signature has an automated test, but most of those tests use **synthetic traffic**, and only 62 public real captures. [How often it is right](library/ACCURACY.md) has the numbers of each one, with the false alarms and the misses. Real networks are messier. Expect some wrong or missing diagnoses, and please [report them](https://github.com/devzeroo/PacketTriage/issues/new/choose).
 > - A diagnosis is a **lead to confirm**, not forensic proof. Each case states how certain it is, what makes it more or less certain in this capture, and brings the filter to check it in Wireshark.
 > - Signs of attack are behaviors. Monitoring agents, updaters and CDNs can look the same.
 > - It does not capture live traffic. It reads a file you captured.
@@ -370,6 +370,18 @@ Severity says how serious a finding is. The type says what kind of statement it 
 | **Security exposure** | A door that is open or weak. It does not say that anyone used it |
 | **Protocol event** | Something the protocol recorded. Alone, it is not a problem |
 | **Evidence limitation** | It is about the capture, not about the network |
+
+## What a finding rests on
+
+Each case says whether it was **observed**, **inferred**, or **cannot be determined** in this capture, and lists the packets that show it. A click opens the packet, and one button copies the filter that shows the same packets in Wireshark.
+
+| It rests on | What it says |
+|---|---|
+| **Observed** | The fact is written in the packets listed |
+| **Inferred** | The packets fit it, and something else could look the same. An answer that never came is always inferred |
+| **Cannot be determined** | Part of the traffic is missing from this capture, or contradicts itself, and that alone could explain it |
+
+The JSON of the reports and of the command line brings the same thing for a program to read: the packets with their number in the file and their time, the address, port and protocol of each service, and the SHA-256 of the engine and the rules that gave the answer. The browser and the command line write the same JSON for the same capture, and a test compares them.
 
 ## Your own rules
 

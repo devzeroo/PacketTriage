@@ -529,3 +529,4 @@ habits('far-calls+acct-odd+admin-new+host-risk--working-day',to=near)
 files(4000,C,28*10**6); talk(100,C,'up.example.net',E1,28*10**6,9000); talk(5000,C,'up.example.net',E1,2*10**6,9000); near('stage-out--uploaded-before-reading',snap=700,fin=6000)
 habits('far-calls',calls); habits('acct-odd',sign); habits('admin-new',first); habits('stage-out',take,send); habits('peer-odd',take); habits('host-risk',calls,sign,first,take,send)
 import plant_net # the second part: local network, routers, balancers, firewalls, Windows, Linux, mail and the plant floor
+import plant_edge # and pairs around the limits that the others do not come close to

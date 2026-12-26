@@ -102,6 +102,8 @@ function text(html){
     return all.flatMap((r,i)=>{ const c=cut(r[n-1]||'',w[n-1]), pre=r.slice(0,n-1).map((v,j)=>v.padEnd(w[j])).join('  '), out=c.map((t,j)=>((j?' '.repeat(pre.length):pre)+(n>1?'  ':'')+t).trimEnd()); if(!i&&b.head) out.push(w.map(z=>'-'.repeat(z)).join('  ')); return out; }).join('\n');
   }).filter(x=>x!=='').join('\n')+'\n'; }
 function report(o,html,json,title){ const f=format(o), lang={en:'en',pt:'pt-BR',es:'es'}[I18N.lang]; write(o,f==='json'?json():f==='html'?Report.page(title,html):f==='md'?plain(Report.md(html)):f==='pdf'?Buffer.from(Pdf.from(html.replace(/→/g,'->'),{title,lang,foot:SIGN})):text(html)); }
+// the engine that is in this file, between its two marks
+const ENGINE=()=>{ const s=fs.readFileSync(__filename,'utf8'), a=s.indexOf('/*ENGINE-*/'), b=s.indexOf('/*-ENGINE*/'); return Report.engineSha(s.slice(a+11,b)); };
 const SIGN='PacketTriage '+VERSION, NOW=()=>new Date().toISOString();
 
 /* ---------- commands ---------- */
@@ -111,7 +113,7 @@ const RUN={
     for(const f of o.logs){ const l=Engine.readLog(read(f).toString('utf8'),path.basename(f)); if(!l) throw new Stop(tr('lo.no',{f})); const m=Engine.matchLog(R,l.list); logs.push({file:path.basename(f),format:l.fmt,records:l.list.length,matched:m.n,left_out:l.bad,alerts:l.list.filter(e=>e.sv).slice(0,5000).map(e=>({time_utc:I18N.iso(e.t),severity:e.sv,title:e.ti,detail:e.d,source:e.src+(e.sp?':'+e.sp:''),destination:e.dst+(e.dp?':'+e.dp:''),in_capture:e.conv>=0}))}); }
     const more=logs.map(l=>`<h2>${I18N.esc(l.file)}</h2><p>${I18N.esc(tr('lo.read',{f:l.file,n:l.records,k:l.format,m:I18N.num(l.matched)}))}</p><ul>${l.alerts.slice(0,200).map(a=>`<li>${I18N.esc(`${a.time_utc} ${a.title}: ${a.source} → ${a.destination}. ${a.detail}`)}</li>`).join('')}</ul>`).join('');
     const files=[]; if(format(o)==='json') for(const f of c.L) files.push({file:f.name,bytes:f.src.size??f.src.length,sha256:await Hash.file(f.src)});
-    report(o,Report.capture(R,{name:c.name,sign:SIGN})+more,()=>Report.captureJson(R,{at:NOW(),version:VERSION,files,logs:logs.length?logs:undefined}),tr('rp.t',{x:c.name}));
+    report(o,Report.capture(R,{name:c.name,sign:SIGN})+more,()=>Report.captureJson(R,{at:NOW(),version:VERSION,engine:ENGINE(),files,logs:logs.length?logs:undefined}),tr('rp.t',{x:c.name}));
     if(!o.failOn) return 0; const F=new Set(o.failOn), why=[], n=(l,x)=>{ if(l) why.push(l+' '+x); };
     if(F.has('broken')||F.has('attention')){ n(R.D.filter(d=>d.sev==='crit').length,'broken'); n(R.incidents.list.filter(i=>i.high).length,'with strong signs of an attack'); } if(F.has('attention')) n(R.D.filter(d=>d.sev==='warn').length,'that need attention'); if(F.has('attack')) n(R.D.filter(d=>Engine.SIG[d.sig].type==='behave').length,'of suspicious behavior');
     if(why.length&&!o.quiet) process.stderr.write(`--fail-on ${o.failOn.join(',')}: ${why.join(', ')}\n`); return why.length?1:0; },

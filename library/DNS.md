@@ -58,7 +58,8 @@ dns && ip.addr == 192.168.10.3 && !dns.response_in
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -102,6 +103,8 @@ dns.flags.rcode == 3
 ```
 
 - **It can also be:** A typing mistake, or browsers that test random names when they open.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 4 of 4 independent or real captures that have it. False alarms: 0 of 130. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -142,6 +145,9 @@ dns.flags.rcode == 2
 2  0.004  192.168.10.2:53  >  192.168.10.21:62826  answer A f.example.com → SERVFAIL
 ```
 
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
+
 **Usual causes**
 
 - Forwarder down
@@ -181,7 +187,8 @@ dns.flags.rcode == 5
 2  0.004  192.168.10.2:53  >  192.168.10.21:58709  answer A r.example.com → REFUSED
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -221,7 +228,8 @@ dns.time > 0.5
 2  0.900  192.168.10.2:53  >  192.168.10.21:57956  answer A l.example.com → 10.1.1.1
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 1, 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -265,7 +273,8 @@ dns.flags.rcode == 0 && dns.count.answers == 0
 ```
 
 - **It can also be:** A name that exists only in IPv6, or only for mail.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 2, 4, 6, 8 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -305,6 +314,9 @@ dns.flags.truncated == 1
 
 2  0.010  192.168.10.2:53  >  192.168.10.21:50555  answer A g.example.com → ok
 ```
+
+- It rests on something **inferred**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -349,7 +361,8 @@ dns.qry.name == "s.example.local"
 ```
 
 - **It can also be:** An internal and an external DNS that are different on purpose.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 4, 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -392,6 +405,8 @@ dns.flags.rcode == 3
 ```
 
 - **It can also be:** The normal effect of a list of suffixes. It only costs time.
+- It rests on something **inferred**: packets 2, 4 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -433,6 +448,8 @@ dns.qry.type == 28
 ```
 
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
+- It rests on something **inferred**: packets 3, 4 of the sample.
+- Measured: found in 1 of 1 planted capture, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -474,7 +491,8 @@ dns && ip.addr == 8.8.8.8
 ```
 
 - **It can also be:** A choice of the administrator.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 1 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -516,7 +534,8 @@ dns.qry.name == "old.example.com"
 2  0.004  192.168.10.2:53      >  192.168.10.21:52795  answer A old.example.com → NXDOMAIN
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -564,7 +583,8 @@ dns.qry.name == "app.example.local" && dns.resp.ttl <= 1
 ```
 
 - **It can also be:** Services that move an address quickly on purpose.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 2, 4, 6, 8, 10, 12 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -607,7 +627,8 @@ dns.resp.type == 41 && ip.addr == 192.168.10.2
 ```
 
 - **It can also be:** A firewall that drops large or unknown DNS messages, and not the server.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 5, 6 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -650,7 +671,8 @@ dns.qry.name == "bank.example.com"
 2  0.004  192.168.10.2:53      >  192.168.10.21:56812  answer A bank.example.com → SERVFAIL
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -694,7 +716,8 @@ dns.a == 0.0.0.0 || dns.aaaa == :: || dns.opt.ext_error.info_code in {4, 15, 16,
 ```
 
 - **It can also be:** Protection by DNS doing its job.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packet 2 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -736,7 +759,8 @@ dns.flags.opcode == 5 && dns.flags.rcode != 0
 ```
 
 - **It can also be:** The first attempt without a ticket is refused, and the next one, signed, is accepted.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 2, 4 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -783,7 +807,8 @@ dns.qry.name == "x.example.org"
 6  0.450  192.168.10.3:54335  >  192.168.10.2:53  query A x.example.org
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 

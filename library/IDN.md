@@ -52,7 +52,8 @@ ldap.resultCode != 0
 ```
 
 - When this traffic is encrypted, there is nothing to read and it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -92,7 +93,8 @@ kerberos.error_code
 2  0.010  10.20.0.80:88  >  192.168.10.21:50001  Kerberos KRB_AP_ERR_SKEW
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -133,7 +135,8 @@ kerberos.error_code
 ```
 
 - **It can also be:** One person who typed the wrong password.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -174,6 +177,9 @@ kerberos.error_code
 2  0.010  10.20.0.80:88  >  192.168.10.21:50001  Kerberos KDC_ERR_S_PRINCIPAL_UNKNOWN
 ```
 
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
+
 **Usual causes**
 
 - SPN missing or duplicated
@@ -212,6 +218,9 @@ kerberos.error_code
 
 2  0.010  10.20.0.80:88  >  192.168.10.21:50001  Kerberos KDC_ERR_ETYPE_NOSUPP
 ```
+
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -252,7 +261,8 @@ kerberos.error_code
 ```
 
 - **It can also be:** Some of these codes are part of the normal conversation of a domain.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -291,6 +301,9 @@ radius.code == 3
 
 2  0.020  10.20.0.80:1812  >  192.168.10.21:50100  RADIUS Access-Reject
 ```
+
+- It rests on something **observed**: packet 2 of the sample.
+- Measured: found in 1 of 1 planted capture, found in 1 of 1 independent or real captures that have it. False alarms: 0 of 133. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -336,7 +349,8 @@ ip.addr == 10.20.0.80 && tcp.port == 3389
 6  0.016  192.168.10.21:57481  >  10.20.0.80:3389      ACK
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packet 5 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -378,7 +392,8 @@ ssh.message_code == 20 && ip.addr == 10.20.0.80
 10  0.051  10.20.0.80:22        >  192.168.10.21:51652  PSH+ACK · 232 bytes · SSH KEXINIT
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 8, 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -426,7 +441,8 @@ ip.addr == 10.20.0.80 && tcp.port == 22 && (tcp.flags.fin == 1 || tcp.flags.rese
 ```
 
 - **It can also be:** The server limits connections on purpose, by address or by number.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 4, 10, 16 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -470,7 +486,8 @@ tacplus && ip.addr == 10.20.0.80
 12  1.005  192.168.10.21:53236  >  10.20.0.80:49  PSH+ACK · 42 bytes
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 4, 6, 12, 14 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -513,7 +530,8 @@ eap.code == 4
 10  4.100  02:11:00:00:00:01  >  02:42:c0:a8:0a:15  802.1X failure
 ```
 
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **observed**: packets 5, 10 of the sample.
+- Measured: found in 1 of 1 planted capture, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -561,7 +579,8 @@ eap.code == 1
 
 - **It can also be:** A port without 802.1X, with a computer that asks for it by default.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
@@ -609,7 +628,8 @@ dns.qry.name contains "_msdcs" && ip.addr == 192.168.10.21
 - What this sample shows changes the severity from Broken to **Attention**.
 - **It can also be:** A computer outside of the company network, such as at home without the VPN.
 - It depends on something that did not come. With only one direction in the capture, it stays quiet.
-- The tests also have a healthy look-alike, on which it must stay quiet.
+- It rests on something **inferred**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
 
 **Usual causes**
 
