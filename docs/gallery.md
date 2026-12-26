@@ -8,8 +8,8 @@ Every screen, with the example captures. [All the guides](README.md)
     <td width="50%"><img src="media/case.png" alt="A case explained"></td>
   </tr>
   <tr>
-    <td><b>Where does it break?</b> Three numbers sum up the capture, and one case says where to start. The strip follows a connection through local network, DNS, path, server and application.</td>
-    <td><b>One case at a time.</b> What to do and why first, then the evidence: how it should go, what happened here and the Wireshark filter.</td>
+    <td><b>What is wrong?</b> Four numbers sum up the capture, and the first case of the queue is where to start.</td>
+    <td><b>One case at a time.</b> What to verify first, what the packets prove and what is still a hypothesis. The causes and the evidence open below.</td>
   </tr>
   <tr>
     <td><img src="media/root-cause.png" alt="Root cause of an intrusion"></td>
@@ -49,7 +49,7 @@ Every screen, with the example captures. [All the guides](README.md)
   </tr>
   <tr>
     <td><b>Who is on the network.</b> Likely system and role, card maker, services and findings of every host that spoke.</td>
-    <td><b>Triage of an intrusion.</b> Timeline with MITRE ATT&CK, indicators, outside contacts, DNS names and TLS fingerprints.</td>
+    <td><b>Triage of an intrusion.</b> Everything on one time axis, with the time between the events, MITRE ATT&CK, indicators, outside contacts, DNS names and TLS fingerprints.</td>
   </tr>
   <tr>
     <td width="50%"><img src="media/files.png" alt="Files tab"></td>
@@ -72,15 +72,15 @@ Every screen, with the example captures. [All the guides](README.md)
     <td width="50%"><img src="media/reports.png" alt="Reports tab"></td>
   </tr>
   <tr>
-    <td><b>326 signatures.</b> What matched comes first, by severity. What did not occur, what was evaluated only in part and what could not be evaluated is one click away. Each one also says [what kind of finding it is](diagnosis.md#types-of-finding).</td>
-    <td><b>Evidence you can trace.</b> What the capture lets you conclude, SHA-256, case data, notes, and reports in HTML, PDF, JSON, Markdown and CSV.</td>
+    <td><b>326 signatures.</b> What matched comes first, by severity. The result is apart from the coverage, which says how much of the check this capture allowed. Each one also says [what kind of finding it is](diagnosis.md#types-of-finding).</td>
+    <td><b>Evidence you can trace.</b> What the capture lets you conclude, SHA-256, case data, notes, and a look at each report before it is saved.</td>
   </tr>
   <tr>
     <td width="50%"><img src="media/compare.png" alt="Compare tab"></td>
     <td width="50%"><img src="media/path.png" alt="Investigation graph, network path"></td>
   </tr>
   <tr>
-    <td><b>What did the change break?</b> Every integration, before and after, with a verdict against your limits.</td>
+    <td><b>What did the change break?</b> Every service, before and after, with a verdict against your limits.</td>
     <td><b>The network path, from the packets.</b> Which router leads out, who shares the link of the capture, and how many hops away each network is.</td>
   </tr>
   <tr>

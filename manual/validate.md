@@ -4,7 +4,7 @@ open: compare
 texts: va. bl.
 code: src/validate.js
 
-This part of [[t5]] appears below the list of integrations, when both captures are open.
+It is in [[t5]], when both captures are open. The verdict is the line at the top, and the table has each service.
 
 ## The verdict
 
@@ -15,7 +15,7 @@ This part of [[t5]] appears below the list of integrations, when both captures a
 | [[va.fail]] | [[va.faild]] |
 | [[va.nov]] | The captures do not have enough in common to say. It is not an approval |
 
-Each service shows its checks, before and after, and which one passed the limit. Rates and percentiles are used, so captures of different lengths can be compared.
+Each service shows how much of it worked and the time that got worse, before and after. Click it to see each client. Rates and percentiles are used, so captures of different lengths can be compared.
 
 ## What is measured, and the default limits
 
@@ -31,21 +31,21 @@ For the times, a change only counts when it passes **both** limits, the percenta
 
 ## Change the criteria
 
-Open [[va.crit]]:
+Click [[bd.m.crit]], below the table:
 
 - **Limits**, for each check.
 - [[va.strict]]: a service that is slower than the limit rejects the change, instead of approving it with degradation.
 - [[va.need]]: services that must be seen working after the change, even if they did not appear before. Examples: `10.20.0.15:443`, `intranet.example:443`, `*:53`.
 - [[va.map]]: servers that moved, such as `10.0.0.5 -> 10.9.0.5`.
 
-[[va.reset]] brings back the ones in the table. The limits stay in this browser. The required services and the address map do not, because they belong to one change.
+[[va.apply]] judges the captures again, and [[va.reset]] brings back the ones in the table. The limits stay in this browser. The required services and the address map do not, because they belong to one change.
 
 > [!NOTE]
 > A service that nobody used after the change cannot be judged. Write what must work in the list of required services, and use each one while you capture.
 
 ## Save the result
 
-[[va.html]], [[va.pdf]] or [[va.json]]. The report has the verdict, the limits that were used, and the reason for each service.
+Click [[bd.m.x]] and choose [[va.html]], [[va.pdf]] or [[va.json]]. The report has the verdict, the limits that were used, and the reason for each service.
 
 ## Keep a baseline
 

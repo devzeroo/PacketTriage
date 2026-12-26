@@ -97,6 +97,10 @@ const shots = process.argv[2];
       rows.length > 2 && rows.length === (await steps.count()) && rows.every((x, i) => !i || x >= rows[i - 1] - 1),
       'the map goes from left to right: ' + rows.map(Math.round),
     );
+    ok(
+      /\d/.test(await inc.locator('.tmx').innerText()),
+      'the axis has its hours, also when the file opened on another screen',
+    );
     ok((await inc.locator('.tline .tgap').count()) === rows.length - 1, 'the time between one step and the next');
     await inc.locator('.tmr').last().click();
     ok(

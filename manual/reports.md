@@ -1,7 +1,7 @@
 title: Reports
 lead: Identify the case, keep your notes, and export a report, a manifest and tables that someone else can check.
 open: reports
-texts: rx. rp. ev. ri.bad ri.other ri.big ri.edited ri.none ri.any ri.okx ri.ok lg.
+texts: rx. rp. bd.r. ev. ri.bad ri.other ri.big ri.edited ri.none ri.any ri.okx ri.ok lg.
 code: src/report.js src/pdf.js src/hash.js
 
 ![The Reports screen](tour:reports)
@@ -11,9 +11,11 @@ code: src/report.js src/pdf.js src/hash.js
 
 ## The case
 
-Fill in [[rp.num]], [[rp.who]] and [[rp.note]]. They go to every report.
+Fill in [[bd.r.case]]: [[rp.num]], [[rp.who]] and [[bd.r.note]]. They go to every report.
 
 ## The evidence file
+
+[[bd.r.src]] identifies the file. [[bd.r.more]] opens the rest.
 
 | Data | What it is for |
 |---|---|
@@ -31,7 +33,7 @@ When several files were opened as one, each one has its own hash. The original f
 - The findings, in the same order as on the screen, with evidence, causes, next steps, Wireshark filters, and [what each one rests on](diagnosis#what-it-rests-on)
 - The [quality of the evidence](evidence-quality)
 - The [incidents](incidents), with your review apart from what the packets show
-- [[rp.marks]], from the timeline and from the graph
+- [[rp.marks]], from the cases, the timeline and the graph
 - Assets, timeline and external connections
 - [[rp.log]]: what was opened, analyzed, searched, exported and shown, with the time
 
@@ -39,7 +41,12 @@ Passwords and tokens are covered.
 
 ## Export
 
-| Button | For what |
+1. Choose the [[bd.r.fmt]].
+2. Choose the [[bd.r.scope]]: [[bd.r.all]], or only the evidence that you marked with [[bd.add]] or [[tl.star]]. The second one works in the reports, in the Markdown and in the timeline. The manifest and the other tables always have everything.
+3. Click [[bd.r.go]]. It writes the file and shows its name, its size, what is inside and its SHA-256, **before anything is saved**.
+4. Click [[bd.r.save]], or [[bd.r.no]].
+
+| Format | For what |
 |---|---|
 | [[rx.html]] | To read and to send. One file, with everything inside |
 | [[rx.pdf]] | To attach to a ticket or a process |
@@ -53,7 +60,7 @@ Passwords and tokens are covered.
 
 ## Bring the notes back
 
-[[rp.back]] reads a manifest that you exported before, and puts bookmarks, notes and reviews in place. The capture has to be the same, by its SHA-256.
+[[bd.r.imp]], at the top, reads a manifest that you exported before, and puts bookmarks, notes and reviews in place. The capture has to be the same, by its SHA-256.
 
 If the manifest was changed after it was exported, or has no hash, the notes only come back when you confirm, and the activity log says so.
 

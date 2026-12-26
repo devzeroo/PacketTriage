@@ -1,7 +1,7 @@
 title: Compare two captures
-lead: One capture from when it worked and one from after the change. Which integrations broke, got slower, disappeared or are new.
+lead: One capture from when it worked and one from after the change. Which services failed, got slower, disappeared or are new.
 open: compare
-texts: cm. m. r. z. u. h. s.ip s.net s.cl s.port l0.
+texts: cm. m. r. z. u. h. s.ip s.net s.cl s.port l0. bd.m.
 code: src/compare.js
 
 ![The Compare screen, before and after a change](tour:compare)
@@ -10,16 +10,35 @@ code: src/compare.js
 
 1. Open [[t5]] and choose [[cm.ba]].
 2. Give the capture from when it worked to [[m.a]], and the one from after to [[m.b]]. [[m.swap]] changes the sides.
-3. Read the list, the worst first.
+3. Read the verdict and the table, the worst first.
 
-No captures at hand? [[m.ex]] shows a firewall replaced and an ERP moved to a new server.
+No captures at hand? The screen opens with an example: a firewall was replaced and an ERP moved to a new server. [[m.ex]] brings it back.
 
 > [!TIP]
 > A fair comparison needs the same point of the network, the same filter and the same steps on both sides. See [Before and after a change](capturing#before-and-after-a-change).
 
-## What each line says
+## The verdict
 
-A line is an integration: a client, a server and a service. Both sides are shown.
+The line below the two captures says whether the change passed, and how many services are in each state. [[bd.m.why]] has the reasons, and the services that must be looked at by hand. The limits are yours: see [Approve a change](validate).
+
+| Number | What it counts |
+|---|---|
+| [[bd.m.fail]] | Services that do not work after the change |
+| [[bd.m.degr]] | Services that work, slower or with more loss than the limit |
+| [[bd.m.pass]] | Services measured on both sides, within the limits |
+| [[bd.m.other]] | Services that are new, that did not appear after the change, or with too little traffic to measure |
+
+Click one to see only its services.
+
+## The table
+
+Each line is a service of a server, with all its clients, before and after: how many conversations worked, the first reason of the failures, and the time that changed. Search by service or address, or click the title of a column to sort. When a server moved, the line shows the old address too.
+
+At the end, [[bd.m.all]] compares the two captures as a whole.
+
+## Client by client
+
+Click a service to open it. Each part is an integration, with its clients, and both sides are drawn.
 
 | Result | Meaning |
 |---|---|
@@ -33,13 +52,9 @@ A line is an integration: a client, a server and a service. Both sides are shown
 
 [[r.gone]] is not always bad. It may have stopped, changed address, or just not been used in the second capture.
 
-Below each problem is a suggestion made from the packets, such as "the server still answers on another port, so it is up. The suspect is a missing firewall rule". When a server fails because **its own** database is unreachable, the line says that it is probably a consequence.
+Below each problem is a suggestion made from the packets, such as "the server still answers on another port, so it is up. The suspect is a missing firewall rule". When a server fails because **its own** database is unreachable, it says that it is probably a consequence.
 
-When several broken lines share a server, a network or a port, the page says it at the top. Fix that first.
-
-## By client or by service
-
-[[m.int]] shows each pair of machines. [[m.svc]] joins all the clients of the same service, which is better when the clients are not the same in the two captures. The page changes to it by itself when no client is in both.
+When several broken services share a server, a network or a port, [[bd.m.why]] says it. Fix that first.
 
 ## What changed underneath
 
@@ -53,6 +68,6 @@ When several broken lines share a server, a network or a port, the page says it 
 
 ## Go on
 
+- [[bd.m.x]] saves a report in HTML, PDF or JSON. [[m.rep]], in the same place, copies the comparison as text.
 - [[m.topo]] shows the changes in the [investigation graph](graph).
-- [[m.rep]] copies the comparison as text.
-- [Approve a change](validate) turns it into a verdict with limits.
+- [Approve a change](validate) explains the limits behind the verdict, and how to change them.

@@ -30,7 +30,7 @@ Only settings, and what you wrote yourself:
 | `pt.view` | Packets, Flow or Journey |
 | `pt.lang` | The language |
 | `pt.crit` | The limits to [approve a change](validate), without the services and addresses |
-| `pt.rules` | [Your own rules](rules) |
+| `pt.rules` | [Custom rules](rules) |
 | `pt.known` | [Your network](assets#your-network): the networks, addresses and names that you declared |
 | `pt.vt`, `pt.ai` | The keys of VirusTotal and of the AI provider. Kept only if you ask. Otherwise they go away with the tab |
 

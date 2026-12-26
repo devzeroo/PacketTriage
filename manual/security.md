@@ -1,7 +1,7 @@
 title: Security and timeline
 lead: Which machine to look at first, what happened in order, and what no signature caught.
 open: security
-texts: sc. hi. ph. tl. io. ex. be. od. dn. fp. lo. fw. ta. geo.
+texts: sc. hi. ph. tl. tm. io. ex. be. od. dn. fp. lo. fw. ta. geo.
 code: src/signs.js src/sources.js src/netflow.js
 
 > [!BETA]
@@ -21,15 +21,25 @@ A careful intruder stays below every limit. Here the weak signs of each machine 
 
 Above the list are the [correlated incidents](incidents): signs of one machine, close in time, that together resemble a known story.
 
+The signs of each machine are in the order in which they happened, with the time that passed between them. They are folded when an incident above already tells them.
+
 ## Timeline
 
 What happened, in order, with the evidence and the Wireshark filter of each event. Choose [[tl.sec]] or [[tl.all]].
+
+The same events appear twice, with the same numbers:
+
+- **On the map, time runs from left to right.** The start of each mark is when the event began, its length is how long it lasted, and its color is the severity. Click a number to go to the event.
+- **In the list, time runs from top to bottom.** Between two events is the time that passed, such as "51 s later". A longer wait has a longer line.
+
+In each event:
+
 
 - [[tl.star]] marks what matters.
 - [[tl.note]] keeps what you concluded, who confirmed it and what is missing.
 - Bookmarks and notes go to the [reports](reports).
 
-Each event shows the **MITRE ATT&CK** techniques that the behavior resembles. They help to read and to search for more. They do not prove an attack.
+Each event shows the **MITRE ATT&CK** techniques that the behavior resembles, and a line above the map opens the list of all of them. They help to read and to search for more. They do not prove an attack.
 
 ## Indicators
 

@@ -1,4 +1,4 @@
-title: Your own rules
+title: Custom rules
 lead: Turn what matters only in your network into signatures, with conditions in JSON and no code.
 open: signatures
 texts: ru.
@@ -8,7 +8,7 @@ Some things are only wrong in your network: a workstation that talks to the data
 
 ## Apply a rule
 
-1. Open [[t3]] and, at the end of the screen, [[ru.t]].
+1. Open [[t3]] and click [[ru.t]], at the top.
 2. Paste the text, choose [[ru.file]], or start with [[ru.ex]].
 3. Click [[ru.go]].
 
@@ -39,7 +39,7 @@ A rule that cannot be used is left out, and the reason is written below. The oth
 | `id` | A fixed name for the signature. Without it, it is made from `name` |
 | `severity` | `broken`, `attention` or `note`. Default: `attention` |
 | `finding_type` | {{findingTypes}}. Default: `protocol_event` |
-| `kind` | `network` or `application`, to choose the stage of the strip. Without it, the finding goes to security |
+| `kind` | `network` or `application`, to say where the problem is. Without it, the finding goes to security |
 | `count` | How many times it has to happen. See [Count](#count) |
 | `about` | What the rule looks for |
 | `text` | The title of the finding. `{src}`, `{dst}` and `{service}` are replaced |

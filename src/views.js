@@ -879,8 +879,10 @@ const PNAME = {
   stratum: 'Stratum',
 };
 for (const k of ['ex', 'be', 'od', 'dn', 'fp', 'ld', 'fw', 'io']) REDO[k] = () => security();
+let scW = 0; // the width that the maps of the time were drawn for. 0: the screen was hidden, so they are drawn again when it opens
 function security() {
   if (!R) return;
+  scW = $('scb').clientWidth;
   if (!sV || (sFor !== R && /^(hi|tl)$/.test(sV))) sV = R.risk.some((h) => h.lv > 1) ? 'hi' : 'tl';
   sFor = R;
   const U = R.hunt;

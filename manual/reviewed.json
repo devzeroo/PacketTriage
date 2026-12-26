@@ -22,12 +22,12 @@
  },
  "interface": {
   "texts": "a7f9530c647c93b0",
-  "src/app.js": "795e6def9b0ae85f",
-  "src/page.html": "c987e26888f7ca8e"
+  "src/app.js": "a06f4c5e5c2601cf",
+  "src/page.html": "927497b867f7ed00"
  },
  "traffic": {
-  "texts": "d4b8a6826293286e",
-  "src/app.js": "795e6def9b0ae85f",
+  "texts": "63a87f1fa829c225",
+  "src/app.js": "a06f4c5e5c2601cf",
   "src/follow.js": "555259758211dc9b",
   "src/verdict.js": "45223d18acdcb03d"
  },
@@ -42,11 +42,12 @@
   "src/frames.js": "6af2ff96af260675"
  },
  "diagnosis": {
-  "texts": "8417ee7fea969298",
+  "texts": "7cc649b4fb900c65",
   "src/analyze.js": "69248c49d9793c8b",
   "src/order.js": "4adaf61bfbac2a8b",
   "src/proof.js": "977f4ffe7893953f",
-  "src/finds.js": "b01dc3ec41bfd556"
+  "src/finds.js": "b01dc3ec41bfd556",
+  "src/ui-board.js": "0fdcc5b04555778d"
  },
  "root-cause": {
   "texts": "fdefdfe176e948e1",
@@ -58,11 +59,11 @@
   "src/intel.js": "23e85e56c4b342b6"
  },
  "signatures": {
-  "texts": "21bad2fb5fbb904b",
+  "texts": "67ef80c791e2dade",
   "src/sigs.js": "cbd2334c25259123"
  },
  "rules": {
-  "texts": "c6c0c646a9162e1f",
+  "texts": "e60cc81af76304a4",
   "src/rules.js": "3e44f797dff6b629"
  },
  "assets": {
@@ -73,13 +74,13 @@
   "src/sight.js": "ade6494a003f5e0b"
  },
  "security": {
-  "texts": "105d2d17f20e68e9",
+  "texts": "086d45d66d52f064",
   "src/signs.js": "b3ce097301cc4c24",
   "src/sources.js": "8048ae5451bb9cdc",
   "src/netflow.js": "509e9f112e4342af"
  },
  "incidents": {
-  "texts": "a95ac170772f5cfc",
+  "texts": "6ade643bf1065ef4",
   "src/episodes.js": "e3b8407559b06243",
   "src/story.js": "e7bdbb51eaceda7d"
  },
@@ -114,25 +115,25 @@
   "src/geo-view.js": "21bb2ec516c05426"
  },
  "compare": {
-  "texts": "8f38a66facae7832",
+  "texts": "0293cbf9ed353ec1",
   "src/compare.js": "e2e30da675fa9e3b"
  },
  "validate": {
-  "texts": "cf9dcebeb0d0c453",
+  "texts": "d2ac819c6daf3647",
   "src/validate.js": "3330b87ff80483f3"
  },
  "two-points": {
-  "texts": "15f50fb81e8d0caf",
+  "texts": "c42c09ed49a44b77",
   "src/points.js": "c6761efc152d1419"
  },
  "reports": {
-  "texts": "ae19067eac1688a2",
+  "texts": "42778feaacad2434",
   "src/report.js": "d890d4b3495aade4",
   "src/pdf.js": "39fd1b17cbc75ffe",
   "src/hash.js": "151ec583f0349991"
  },
  "evidence-quality": {
-  "texts": "686f9da9dbde6589",
+  "texts": "28ee2320caba80af",
   "src/quality.js": "968f4f923e0abc68"
  },
  "virustotal": {
@@ -170,7 +171,7 @@
  },
  "self-hosting": {
   "texts": "e3b0c44298fc1c14",
-  "build.py": "1410ac467a5df030",
+  "build.py": "49fe015774e2f9cc",
   "tools/vt-relay.js": "38d3bd010d1b63fc",
   "tools/geoip.py": "89f9d3335cc39041"
  },

@@ -18,7 +18,7 @@ It makes no connection. Everything happens on the machine where it runs.
 | `baseline` | Keeps how a capture behaves, without its packets | [Baseline](validate#keep-a-baseline) |
 | `export` | Writes a smaller capture | [Export](export) |
 | `anonymize` | Writes a capture without addresses, names and contents | [Anonymize](export#anonymize) |
-| `rules` | Checks a file of rules | [Your own rules](rules) |
+| `rules` | Checks a file of rules | [Custom rules](rules) |
 | `signatures` | Lists what is looked for | [Signatures](signatures) |
 
 ## Examples
@@ -68,7 +68,7 @@ node packettriage.js analyze capture.pcap --known network.txt
 
 | Option | What to know |
 |---|---|
-| `--rules` | [Your own rules](rules), from a file |
+| `--rules` | [Custom rules](rules), from a file |
 | `--known` | The file above. A line that is not understood stops the command, and the message has its number |
 | `--from`, `--to` | Only this part, in seconds after the first packet |
 | `--max` | Packets kept in detail. The rest is summarized |

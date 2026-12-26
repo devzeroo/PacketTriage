@@ -6,8 +6,8 @@ texts: x.ex
 ## See it work, without a capture
 
 1. Open [the app](app:traffic). It starts with an invented capture, **{{ex.company}}**: a company on the internet, with faults planted in it and one intrusion.
-2. Click [[t2]] in the menu. At the top, [[dv.start]] says what to open first and why. Below it, on the left, is the list of cases in the same order. On the right, the one that is open.
-3. Read the case from top to bottom: what happened, how sure it is, and [[dc.act]].
+2. Click [[t2]] in the menu. On the left is [[bd.queue]], and **the first one is where to start**. On the right is the case that is open.
+3. Read the case from top to bottom: what happened, [[bd.verify]], and how much the packets prove.
 4. Open [[dc.ev]] to see how it should go and what happened here, side by side.
 5. Click [[x.see]]. The [Traffic](traffic) screen shows only the conversations of that case.
 
@@ -17,7 +17,7 @@ texts: x.ex
 
 1. Click [[x.open]], at the top.
 2. Choose a `.pcap` or `.pcapng` file, or drop it on the page. It is read in your browser and stays on your computer.
-3. It opens in [[t2]], and [[dv.start]] shows what to look at first.
+3. It opens in [[t2]], with the first case to look at already open.
 
 No capture yet? This is enough for most problems. Start it, repeat what fails, and stop it with Ctrl+C:
 

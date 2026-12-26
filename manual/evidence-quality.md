@@ -4,7 +4,7 @@ open: reports
 texts: q.t q.d q.k. q.s. q.file. q.capture. q.time. q.direction. q.content. q.tcp. q.origin. qe. note.
 code: src/quality.js
 
-It is in [[t8]]. A line in [Diagnosis](diagnosis) also leads here when something limits the analysis. **It is not a grade**, and it does not say that the file is authentic.
+It is in [[t8]], [[bd.r.q]]. [[bd.lim]], in a case of [Diagnosis](diagnosis), also leads here. **It is not a grade**, and it does not say that the file is authentic.
 
 ## The seven points
 
@@ -28,7 +28,7 @@ It is in [[t8]]. A line in [Diagnosis](diagnosis) also leads here when something
 | [[q.s.not_measured]] | The capture has no way to show it |
 | [[q.s.not_applicable]] | There is no such traffic in the capture |
 
-Each point says what you **can** and **cannot** conclude, with the reasons and the numbers.
+Click a point to read what you **can** and **cannot** conclude, with the reasons and the numbers.
 
 ## Why it matters
 
@@ -43,7 +43,7 @@ Each point says what you **can** and **cannot** conclude, with the reasons and t
 
 ## Signatures evaluated in part
 
-When a [signature](signatures) depends on something that is limited, such as a missing answer, a time or a readable content, it is marked [[g1.partl]]. Its "not found" stands on a part of the traffic only.
+When a [signature](signatures) depends on something that is limited, such as a missing answer, a time or a readable content, its coverage is [[bd.c.part]]. Its "not found" stands on a part of the traffic only. [[bd.r.part]], at the end of the list, says how many there are, and [[bd.r.cov]] shows them.
 
 ## How to get a better capture
 

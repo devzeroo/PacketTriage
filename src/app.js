@@ -2286,6 +2286,7 @@ function go(t, push = true) {
   }
   $('crumb').textContent = $('t-' + t).querySelector('span').textContent;
   if (t === 'reports') reports();
+  if (t === 'security' && R && !scW) security();
   if (t === 'vt') vtTab();
   if (t === 'files' || t === 'mail' || t === 'logins') fileTab();
   if (t === 'search') searchTab();

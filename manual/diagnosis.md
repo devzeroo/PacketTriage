@@ -1,24 +1,35 @@
 title: Diagnosis
-lead: What is wrong, how sure it is, what to do now, and the packets that prove it. One case at a time.
+lead: What is wrong, how sure it is, what to verify now, and the packets behind it. One case at a time.
 open: diagnosis
-texts: d. dc. dv. v. bs. prf. ty. st. sq. ss. sv. sl. q.see q.go q.sigs tl.go x.see
-code: src/analyze.js src/order.js src/proof.js src/finds.js
+texts: d. dc. dv. v. bs. prf. ty. st. sv. sl. q.see q.go q.sigs x.see bd.an bd.case bd.d bd.cases bd.root bd.crit bd.critd bd.warn bd.warnd bd.sec bd.secd bd.rc bd.rcd bd.queue bd.total bd.of bd.find bd.all bd.empty bd.notes bd.sel bd.b. bd.verify bd.ev bd.pk bd.cv bd.inc bd.in bd.i. bd.cov bd.lim bd.nolim bd.open bd.add bd.added bd.more
+code: src/analyze.js src/order.js src/proof.js src/finds.js src/ui-board.js
 
 ![The Diagnosis screen](tour:diagnosis)
 
-Your own capture opens on this screen, at the place to start.
+Your own capture opens on this screen, with the first case to look at already open.
 
-## The summary
+## The numbers at the top
 
-At the top, three numbers answer [[d.t]]:
+| Number | What it counts |
+|---|---|
+| [[bd.crit]] | Something does not work |
+| [[bd.warn]] | It works, with a risk, a delay or a waste |
+| [[bd.sec]] | It resembles an attack, or it is an open door. [[bd.secd]] |
+| [[bd.rc]] | Cases that may have the same origin. See [Root cause](root-cause) |
 
-- **Broken**: something does not work.
-- **Deserves attention**: it works, with a risk, a delay or a waste.
-- **Signs of attack or exposure**: it resembles an attack, or it is an open door.
+Click one of the first three to see only its cases, and again to see all. The last one opens the groups.
+
+When nothing was found, the page says so together with its limit: it is only valid for what passed through the capture point.
+
+The buttons at the top right change the view: [[bd.root]] and [[dv.perf]], which has the times and the speed. See [Performance](performance). [[bd.cases]] comes back to the queue.
+
+## The case queue
+
+Each case is one problem, with all the conversations that show it. The line has the [type](#types-of-finding), the name of the [signature](signatures), the machine and the time.
 
 ### Where to start
 
-[[dv.start]] names one place to begin, says why, and gives the first thing to check. [[dv.then]] has the next two. The order is always the same:
+**Start with the first case of the queue.** The order is always the same:
 
 1. An incident with strong signs of an attack.
 2. The first cause of what is broken, because fixing it may fix the others.
@@ -26,36 +37,15 @@ At the top, three numbers answer [[d.t]]:
 4. An incident with weaker signs.
 5. The first cause of what needs attention, and then the rest.
 
-A note never comes first. The list of cases, the [reports](reports), the [command line](command-line) and the summary for [Flima AI](flima-ai) follow this same order.
+A note never comes first. The [reports](reports), the [command line](command-line) and the summary for [Flima AI](flima-ai) follow this same order.
 
-When nothing was found, the page says so together with its limit: it is only valid for what passed through the capture point. If the capture could not show everything, a line leads to the [Quality of the evidence](evidence-quality).
+### Find a case
 
-## Where it breaks
+- Type an address, the name or the code of a signature, or a word of the case.
+- [[st.6]] shows only the signs of attack or exposure. [[bd.all]] goes back.
+- Notes stay out of the queue. A link at the end of it shows them, and the search always looks in them too.
 
-The strip follows a connection, in the order in which things have to work:
-
-| Stage | The question |
-|---|---|
-| [[st.1]] | [[sq.1]] |
-| [[st.2]] | [[sq.2]] |
-| [[st.3]] | [[sq.3]] |
-| [[st.4]] | [[sq.4]] |
-| [[st.5]] | [[sq.5]] |
-| [[st.6]] | [[sq.6]] |
-
-Click a stage to see only its cases. Start from the first stage with a problem: a fault there often explains the ones after it. A stage that is not in the capture says so, instead of showing green.
-
-## Three tabs
-
-- [[dv.cases]], described here.
-- [[dv.root]], which links the cases that may have the same origin. See [Root cause](root-cause).
-- [[dv.perf]], with the times and the speed. See [Performance](performance).
-
-## The list of cases
-
-Each case is one problem, with all the conversations that show it. Order the list with [[d.bysev]], [[d.bytype]] (see [the types](#types-of-finding)) or [[d.bytime]]. By priority, the groups are what is broken, what deserves attention, security and notes, and security comes first when an incident has strong signs. A list with more than 200 cases is shown in pages.
-
-[[tl.go]] opens the [timeline](security#timeline). [[d.report]] copies the diagnosis as text, to paste in a ticket.
+A queue with more than 200 cases is shown in pages.
 
 ### Severity
 
@@ -81,46 +71,63 @@ Severity says how serious a finding is. The type says what kind of statement it 
 
 ## Inside a case
 
-![A case, with what to do and what it rests on](media:case)
+![A case, with what to verify and what it rests on](media:case)
 
-At the top are the title, what was seen in one sentence, [[d.who]], [[d.when]], [[d.sure]] and the type. [[d.sure]] opens to show what raised or lowered the confidence in this capture. See [what the levels mean](trust-but-verify#what-the-levels-of-confidence-mean).
+At the top are the type, what the case rests on, the name, the machine and the time. The box says what was seen in this capture, and what kind of statement it is.
+
+### What to verify
+
+[[bd.verify]] has the steps, in the order in which they save time. Commands are written to be copied.
 
 ### What it rests on
 
-[[bs.t]] separates what the packets show from what was concluded:
+The mark beside the type separates what the packets show from what was concluded:
 
-| It rests on | What it says |
+| Mark | What it says |
 |---|---|
-| [[bs.seen]] | The fact is written in the packets |
-| [[bs.deduced]] | The packets fit it, and something else could look the same. An answer that never came is always inferred |
-| [[bs.open]] | Part of the traffic is missing from this capture, or contradicts itself, and that alone could explain it |
+| [[bd.b.seen]] | The fact is written in the packets |
+| [[bd.b.deduced]] | The packets fit it, and something else could look the same. An answer that never came is always inferred |
+| [[bd.b.open]] | Part of the traffic is missing from this capture, or contradicts itself, and that alone could explain it |
 
-[[prf.t]] lists them by their number in the file. Click one to [open it](packets#one-packet). [[prf.copy]] shows the same packets in Wireshark. The line also says what they are worth: the fact itself, a few among many, or the ones left with no answer.
+Below the steps, a few lines sum it up:
 
-### What to do
-
-- [[d.next]]: the steps, in the order in which they save time. Commands are written to be copied.
-- [[d.cause]]: the most common comes first. They are what usually causes this problem, not what was proved here.
-- [[d.plain]]: the explanation for whoever has never seen this problem.
-- [[d.words]]: a short definition of each technical term.
-
-### Evidence in the packets
-
-- [[d.exp]] and [[d.seen]], side by side: how the exchange works when all is well, and how it was in this capture.
-- [[d.first]]: the conversations where it happened. Click one to see it, or [[d.convo]].
-- [[d.ws]]: copy it and paste it in Wireshark, over the same file.
+- [[bd.ev]]: how many packets and conversations are behind it. Click it to open them.
+- [[d.who]]: the machines that felt it, when they are not the one in the title.
+- [[bd.inc]]: the [incident](incidents) that has this case as one of its signs.
+- [[bd.in]]: how sure it is, and whether it still has to be confirmed. See [what the levels mean](trust-but-verify#what-the-levels-of-confidence-mean).
+- [[bd.cov]]: [[bd.lim]] leads to the [quality of the evidence](evidence-quality), when something in the capture weakens the conclusion.
 
 ### Buttons
 
 | Button | What it does |
 |---|---|
+| [[bd.open]] | Opens the first packet that shows it. See [Packets](packets#one-packet) |
+| [[bd.add]] | Marks the case. It goes to the bookmarks of the [reports](reports), which can also be exported with only what you marked |
+| [[dv.root]] | Appears when the case belongs to a group. See [Root cause](root-cause) |
 | [[x.see]] | Opens [Traffic](traffic) with only the conversations of this case |
-| [[xp.case]] | Writes a smaller capture. See [Export and anonymize](export) |
+| [[d.prev]], [[d.nextc]] | The arrows at the top. They follow the queue |
 | [[kn.mine]] | In a suspicious behavior. Takes you to [your network](assets#your-network), to say that this machine is a scanner, a backup, a monitor or one of administration |
 | [[b.wrong]] | Opens an issue with the name of the signature and the version. No address or packet is sent |
-| [[d.prev]], [[d.nextc]] | Follow the list |
 
-[[d.rel]] lists the cases that share machines or conversations with this one, and says when one may be the effect of another.
+### Likely causes and related cases
+
+[[bd.more]] opens to show:
+
+- [[d.cause]]: the most common comes first. They are what usually causes this problem, not what was proved here.
+- [[d.plain]]: the explanation for whoever has never seen this problem.
+- [[d.rel]]: the cases that share machines or conversations with this one. When one may be the effect of another, it says so.
+- [[d.words]]: a short definition of each technical term.
+
+### Evidence in the packets
+
+[[dc.ev]] opens to show:
+
+- [[d.exp]] and [[d.seen]], side by side: how the exchange works when all is well, and how it was in this capture.
+- [[prf.t]]: the packets by their number in the file. Click one to open it. [[prf.copy]] shows the same packets in Wireshark. The line also says what they are worth: the fact itself, a few among many, or the ones left with no answer.
+- [[d.first]]: the conversations where it happened. Click one to see it, or [[d.convo]].
+- [[d.when]] and [[d.who]].
+- [[d.sure]]: what raised or lowered the confidence in this capture.
+- [[d.ws]]: copy it and paste it in Wireshark, over the same file. [[xp.case]] writes a smaller capture. See [Export and anonymize](export).
 
 ## Is it the network or the application?
 

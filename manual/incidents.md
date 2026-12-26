@@ -1,7 +1,7 @@
 title: Correlated incidents
 lead: Signs of one machine, close in time, that together resemble a known story. A hypothesis to check, with the way to check it.
 open: security
-texts: ic. is.
+texts: ic. is. tm.
 code: src/episodes.js src/story.js
 
 Open [[t7]], [[sc.hi]]. The incidents are above the list of machines. Click [[is.open]].
@@ -28,13 +28,16 @@ The confidence never goes above **Likely**, however many signs there are. And an
 
 | Section | What it answers |
 |---|---|
-| [[is.what]] | Each step, with its packets, and whether the order is proven |
+| [[is.what]] | The signs on one time axis, from left to right. The mark starts when the sign began, and its length is how long it lasted |
+| [[tm.steps]] | The same signs with the same numbers, from top to bottom, with the time between them, the packets, and whether the order is proven |
 | [[is.need]] | What this story asks for, what is present and what was not seen |
 | [[is.also]] | A second story that fits the same signs, when there is one |
 | [[ic.alt]] | The innocent explanations, each with [[is.check]] |
 | [[is.hosts]] | The machines involved, and the role of each one |
 | [[is.first]] | What to look at first |
 | [[ic.lim]] | What in this capture weakens the conclusion |
+
+Click a number of the map to go to its step.
 
 ### Packets: fact, example or context
 

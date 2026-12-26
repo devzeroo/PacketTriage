@@ -17,7 +17,7 @@ diagnosis | Diagnosis
 root-cause | Root cause
 performance | Performance
 signatures | Signatures
-rules | Your own rules
+rules | Custom rules
 assets | Assets
 security | Security and timeline
 incidents | Correlated incidents

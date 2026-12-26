@@ -55,16 +55,16 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
 
 <table>
   <tr>
-    <td width="50%"><a href="docs/gallery.md"><img src="docs/media/diagnosis.png" alt="Diagnosis tab"></a><br><b>One place to start.</b> A strong sign of attack comes first, then the first cause of what is broken. The list, the reports and the command line follow the same order.</td>
-    <td width="50%"><a href="docs/gallery.md"><img src="docs/media/case.png" alt="A case explained"></a><br><b>One case at a time.</b> What to do and why, the packets that show it, and the Wireshark filter to check it.</td>
+    <td width="50%"><a href="docs/gallery.md"><img src="docs/media/diagnosis.png" alt="Diagnosis tab"></a><br><b>Start with the first case.</b> A strong sign of attack comes first, then the first cause of what is broken. The queue, the reports and the command line follow the same order.</td>
+    <td width="50%"><a href="docs/gallery.md"><img src="docs/media/case.png" alt="A case explained"></a><br><b>One case at a time.</b> What to verify, what the packets prove and what is still a hypothesis, and the packet that shows it.</td>
   </tr>
   <tr>
     <td width="50%"><a href="docs/gallery.md"><img src="docs/media/root-cause.png" alt="Root cause of an intrusion"></a><br><b>From the finding to the cause.</b> Each link says what supports it, what speaks against it and why the other causes lost.</td>
-    <td width="50%"><a href="docs/gallery.md"><img src="docs/media/incident.png" alt="A correlated incident"></a><br><b>Incidents.</b> The signs of one machine in order, what the story asks for and what else it can be. Synthetic traffic.</td>
+    <td width="50%"><a href="docs/gallery.md"><img src="docs/media/incident.png" alt="A correlated incident"></a><br><b>Incidents.</b> The signs of one machine on a time axis, what the story asks for and what else it can be. Synthetic traffic.</td>
   </tr>
   <tr>
     <td width="50%"><a href="docs/gallery.md"><img src="docs/media/graph.png" alt="Investigation graph"></a><br><b>Follow the evidence.</b> Networks, roles, names and findings, and the packets behind each link.</td>
-    <td width="50%"><a href="docs/gallery.md"><img src="docs/media/compare.png" alt="Compare tab"></a><br><b>What did the change break?</b> Every integration, before and after, with a verdict against your limits.</td>
+    <td width="50%"><a href="docs/gallery.md"><img src="docs/media/compare.png" alt="Compare tab"></a><br><b>What did the change break?</b> Every service, before and after, with a verdict against your limits.</td>
   </tr>
 </table>
 

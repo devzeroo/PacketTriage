@@ -19,7 +19,7 @@ code: src/decode.js src/files.js src/search.js src/logins.js src/graph.js src/so
 | [Logs](security#logs-and-flows) | 300 MB each, {{lim.logs}} records |
 | [Own rules](rules) | 500 rules |
 | [Your network](assets#your-network) | {{lim.known}} lines |
-| [List of cases](diagnosis#the-list-of-cases) | 200 on each page |
+| [List of cases](diagnosis#the-case-queue) | 200 on each page |
 | Manifest to bring back | 32 MB |
 
 ## What it does not do
