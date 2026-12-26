@@ -42,6 +42,17 @@ node tests/cli.js                   # the command line, after build.py
 node tests/same.js                  # the browser and the command line write the same JSON, after build.py (needs Playwright)
 node tests/proof-page.js             # what a finding rests on, and its packets, after build.py --app (needs Playwright)
 node tests/screens.js               # graph and map in a browser, after build.py (needs Playwright)
+node tests/boss.js                  # Boss Mode: TLS made by OpenSSL, opened, damaged and with the wrong keys
+node tests/quic.js                  # the same for QUIC and HTTP/3, made by aioquic (pip install aioquic)
+node tests/files.js                 # files put together again, compared byte by byte with what was sent
+node tests/content.js               # search, logins and e-mails, against conversations with a known answer
+node tests/app.js                   # installs a hosted copy in a browser, after build.py --app (needs Playwright)
+node tests/boss-page.js             # Boss Mode on the page, after build.py (needs Playwright)
+node tests/files-page.js            # the Files tab, after build.py --app (needs Playwright)
+node tests/content-page.js          # what a password never reaches, after build.py --app (needs Playwright)
+node tests/vt.js                    # lookup on VirusTotal, against a stand-in, after build.py --app (needs Playwright)
+node tests/ai.js                    # Flima AI, against stand-ins for the providers, after build.py --app (needs Playwright)
+node tests/links.js                 # every link between the documents opens something
 node tests/look.js                  # the CP Theme look and the way back, after build.py (needs Playwright)
 node tests/incidents-page.js         # the packets of an incident and the manifest, after build.py --app (needs Playwright)
 node tests/causes-page.js            # why each cause was chosen, on the page, after build.py --app (needs Playwright)
@@ -106,4 +117,4 @@ Run the tests. They fail if the signature does not fire, if it fires on the near
 
 ## Publish a release
 
-Change `VERSION`, describe what is new in `docs/releases/<version>.md`, commit, then `git tag v<version>` and push the tag. The workflow tests everything, checks that the tag and `VERSION` agree, builds and publishes the files with their SHA-256. A version with a hyphen, such as `1.0.0-beta`, becomes a pre-release.
+`VERSION` in `main` always holds the number of the next release, so a build of `main` is never taken for a published one. `docs/releases/<version>.md` says what is new and grows with each change. To publish, take its first line out, commit, then `git tag v<version>` and push the tag. After it, put the next number in `VERSION`. The workflow tests everything, checks that the tag and `VERSION` agree, builds and publishes the files with their SHA-256. A version with a hyphen, such as `1.0.0-beta`, becomes a pre-release.

@@ -83,7 +83,7 @@ A capture holds real content. Get permission first, and keep it as you would kee
 - **One direction.** When most conversations show only one side, the detections that depend on a missing reply stay quiet.
 - **The end of the file.** A request made in the last seconds is not counted as unanswered.
 - **Copies.** Packets that the capture recorded twice are not counted as loss.
-- **Encryption.** What is inside TLS or QUIC needs your keys, in [Boss Mode](../README.md#boss-mode).
+- **Encryption.** What is inside TLS or QUIC needs your keys, in [Boss Mode](../docs/boss-mode.md).
 - **One fault, one finding.** Many failed connections of a scan are one scan, and not hundreds of closed ports.
 - **Signs of attack are behaviors.** Backup, monitoring and administrators can look the same. Read *It can also be* before you accuse anybody.
 

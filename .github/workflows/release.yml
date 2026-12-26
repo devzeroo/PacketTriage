@@ -20,6 +20,8 @@ jobs:
         with: { python-version: "3.12" }
       - name: The tag and the version of the source must agree
         run: test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
+      - name: The notes no longer say that the version is in preparation
+        run: '! grep -q "^Not released yet" "docs/releases/$(cat VERSION).md"'
       - name: Package
         run: python3 tools/package.py release
       - name: Publish

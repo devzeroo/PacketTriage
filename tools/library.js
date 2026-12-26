@@ -147,7 +147,7 @@ A capture holds real content. Get permission first, and keep it as you would kee
 - **One direction.** When most conversations show only one side, the detections that depend on a missing reply stay quiet.
 - **The end of the file.** A request made in the last seconds is not counted as unanswered.
 - **Copies.** Packets that the capture recorded twice are not counted as loss.
-- **Encryption.** What is inside TLS or QUIC needs your keys, in [Boss Mode](../README.md#boss-mode).
+- **Encryption.** What is inside TLS or QUIC needs your keys, in [Boss Mode](../docs/boss-mode.md).
 - **One fault, one finding.** Many failed connections of a scan are one scan, and not hundreds of closed ports.
 - **Signs of attack are behaviors.** Backup, monitoring and administrators can look the same. Read *It can also be* before you accuse anybody.
 
@@ -163,6 +163,6 @@ async function main(a){
   const J=await build(all), F=pages(J); let old=0;
   for(const [f,t] of Object.entries(F)){ const p=path.join(L,f); if(a==='--check'){ if(!fs.existsSync(p)||fs.readFileSync(p,'utf8')!==t){ console.error('out of date: library/'+f+'. Run node tools/library.js'); old++; } } else fs.writeFileSync(p,t); }
   // the table of the main page says the same numbers
-  const readme=rd('README.md'); for(const t of J.types) if(!readme.includes(`| **[${t.name}](library/${t.code}.md)** | ${t.count} |`)){ console.error(`README.md: the line of ${t.name} should start with | **[${t.name}](library/${t.code}.md)** | ${t.count} |`); old++; }
+  const readme=rd('docs/what-it-finds.md'); for(const t of J.types) if(!readme.includes(`| **[${t.name}](../library/${t.code}.md)** | ${t.count} |`)){ console.error(`docs/what-it-finds.md: the line of ${t.name} should start with | **[${t.name}](../library/${t.code}.md)** | ${t.count} |`); old++; }
   console.log(`library: ${J.detections.length} detections, ${J.types.length} types${a==='--check'?old?'':', all up to date':', written'}`); return old?1:0; }
 main(process.argv[2]).then(c=>process.exit(c),e=>{ console.error(e); process.exit(1); });
