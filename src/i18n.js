@@ -11,13 +11,16 @@ const I18N=(()=>{
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
   const show=(v,f)=>v==null?'':f==='ms'?ms(v):f==='size'?size(v):f==='date'?date(v):Array.isArray(v)||v instanceof Set?list(v):typeof v==='number'?num(v):v&&v.k?tr(v.k,v.p):String(v);
   // {x} value · {x:ms} format · {n#one#many} plural · {x?if set:otherwise} condition (can be nested)
-  function fmt(t,p={},h){
-    let o='',i=0; const T=s=>h?esc(s):s, V=s=>h?'<b>'+esc(s)+'</b>':s;
+  function fmt(t,p={},h,code=false){
+    let o='',i=0; const T=s=>{ for(const c of s) if(c==='`') code=!code; return h?esc(s):s; };
+    // a value from the capture inside a command, which has a button to copy it. Whoever sent the packets chose the value, so only what a name,
+    // an address or a number needs gets in. Anything else becomes the name of the field in capitals. Outside a command, a value cannot open one
+    const V=s=>{ s=String(s); s=code?/^[\w.:/][\w.:/%-]*$/.test(s)?s:k.toUpperCase():s.replace(/`/g,"'"); return h?'<b>'+esc(s)+'</b>':s; }; let k='';
     while(i<t.length){ const a=t.indexOf('{',i); if(a<0){o+=T(t.slice(i));break} o+=T(t.slice(i,a)); let d=1,j=a+1; while(j<t.length&&d){ if(t[j]==='{')d++; else if(t[j]==='}')d--; j++; }
-      const b=t.slice(a+1,j-1), m=/^\w+/.exec(b), k=m?m[0]:'', r=b.slice(k.length), v=p[k]; i=j;
+      const b=t.slice(a+1,j-1), m=/^\w+/.exec(b); k=m?m[0]:''; const r=b.slice(k.length), v=p[k]; i=j;
       if(!r) o+=V(show(v)); else if(r[0]===':') o+=V(show(v,r.slice(1)));
       else if(r[0]==='#'){ const q=r.slice(1).split('#'), n=typeof v==='number'?v:v&&(v.size??v.length)||0; o+=V(num(n))+' '+T(n===1?q[0]:q[1]); }
-      else if(r[0]==='?'){ let c=0,x=-1; for(let q=1;q<r.length;q++){ if(r[q]==='{')c++; else if(r[q]==='}')c--; else if(r[q]===':'&&!c) x=q; } const yes=x<0?r.slice(1):r.slice(1,x), no=x<0?'':r.slice(x+1), on=Array.isArray(v)?v.length:v instanceof Set?v.size:v; o+=fmt(on?yes:no,p,h); } }
+      else if(r[0]==='?'){ let c=0,x=-1; for(let q=1;q<r.length;q++){ if(r[q]==='{')c++; else if(r[q]==='}')c--; else if(r[q]===':'&&!c) x=q; } const yes=x<0?r.slice(1):r.slice(1,x), no=x<0?'':r.slice(x+1), on=Array.isArray(v)?v.length:v instanceof Set?v.size:v; o+=fmt(on?yes:no,p,h,code); } }
     return o; }
   const tr=(k,p)=>D[k]?fmt(D[k][IX[lang]]??D[k][0],p):k;
   const trh=(k,p)=>D[k]?fmt(D[k][IX[lang]]??D[k][0],p,true):esc(k);

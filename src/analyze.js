@@ -56,7 +56,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     const P=cap.pkts, C=[], cur=new Map(), names=new Map(), macs=new Map(), dur=cap.dur;
     const mk=(proto,a,b,cp,port,p)=>{const c={id:C.length,proto,a,b,cp,port,pk:[],bytes:0,by:[0,0],t0:p.t,t1:p.t,st:'ok',why:[],nm:''}; if(p.vni!==undefined){ c.vni=p.vni; c.vt=[p.ts,p.td]; } if(p.vlan) c.vlan=p.vlan; C.push(c);return c};
     const key=(x,a,ap,b,bp)=>{const l=a+'|'+ap,r=b+'|'+bp;return x+(l<r?l+'>'+r:r+'>'+l)};
-    const side=()=>({next:null,maxT:0,lastAck:null,lastWin:-1,dup:0,data:0,retx:0,bytes:0,zero:0,fin:0,recent:[],gap:0,w:0,wn:0,wf:0,wx:0,sT:undefined,rw:0,sc:-2,edge:-1,was:-1,sh:0,shB:0,shI:0});
+    const side=()=>({next:null,maxT:0,lastAck:null,lastWin:-1,dup:0,data:0,retx:0,bytes:0,hole:0,reB:0,zero:0,fin:0,recent:[],gap:0,w:0,wn:0,wf:0,wx:0,sT:undefined,rw:0,sc:-2,edge:-1,was:-1,sh:0,shB:0,shI:0});
     let dupCap=0, dataSeg=0, retxSeg=0; const sealed=cap.boss&&cap.boss.at; // Boss Mode: how each TLS session ended
     let capLost=0; const jumped=[], tso={n:0,max:0,mss:0}, app=[], hev=[], ras=new Set(), ospf=new Map(), bfd=[], ssh=[], mine=[], tree=[], ntlm=[], simple=[], certs=[], stp=[], fhrp=new Map(), ntp=[], redir=[], bcast=new Map(), neigh=new Map(), dhcpEv=[], rloops=new Map(), l2loops=new Map(), odd=[], feat=new Set(['any']), hostHops=new Map(), hostMac=new Map();
     const near=[], sumBy=new Map(); let ce=0,bad=0,frags=0,winT=-9,win=new Map(), was=win,llm=0;
@@ -111,10 +111,11 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
         }
         const d=p.src===c.a&&p.sp===c.cp?0:1; p.dir=d;
         const S=c.s[d],O=c.s[1-d];
-        // Capture duplicate (SPAN, "-i any"): same IP ID, seq, ack and size within 5 ms
-        const sig=p.id?p.id+'/'+p.seq+'/'+p.ack+'/'+p.pl+'/'+p.fl:0;
-        if(sig&&S.recent.some(r=>r[0]===sig&&p.t-r[1]<0.005)){ if(p.ev!=='cdup') dupCap++; p.ev='cdup'; c.pk.push(i); p.c=c.id; continue; }
-        if(sig){S.recent.push([sig,p.t]); if(S.recent.length>12) S.recent.shift()}
+        // Capture duplicate (SPAN, "-i any"): same IP ID, seq, ack and size within 5 ms. IPv6 and some systems have no IP ID. Without it, a segment
+        // that comes back this soon, and that the other side did not ask for, is a copy too. Repeated ACKs may be real, so one packet accounts for one copy
+        const sig=(p.id||'-'+p.win)+'/'+p.seq+'/'+p.ack+'/'+p.pl+'/'+p.fl, k0=S.recent.findIndex(r=>r[0]===sig&&p.t-r[1]<0.005), was=k0>=0&&(p.id?1:p.pl>0||p.fl&3?O.dup<2||p.seq!==O.lastAck:c.twin>0);
+        if(was){ c.twin=(c.twin||0)+1; if(!p.id&&!p.pl&&!(p.fl&3)) S.recent.splice(k0,1); if(p.ev!=='cdup') dupCap++; p.ev='cdup'; c.pk.push(i); p.c=c.id; continue; }
+        S.recent.push([sig,p.t]); if(S.recent.length>12) S.recent.shift();
         feat.add('tcp'); if(p.pl>0) feat.add('tcpdata');
         const quiet=c.pk.length?p.t-c.t1:0; if(quiet>60&&c.pk.length){ c.gapAt=p.t; c.gapLen=quiet; c.gapRep=0; c.gapRe=0; }
         if(c.gapAt!==undefined){ if((p.fl&F.RST)&&c.gapD!==undefined&&d!==c.gapD&&c.gapDt) c.gapRst=1; if(p.pl>0&&(c.gapD===undefined||d===c.gapD)&&p.pl>1) c.gapDt=1; if(d!==(c.gapD??(c.gapD=d))&&!(p.fl&F.RST)) c.gapRep++; else if(p.pl>0) c.gapRe++; }
@@ -138,12 +139,14 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
           if(S.sc>=0){ const e=(p.ack+p.win*2**S.sc)>>>0, slack=Math.max(c.opt[d].mss||1460,2<<S.sc);
             if(S.edge>=0&&((S.edge-e)|0)>slack){ if(S.was>=0){ S.sh++; S.shB=Math.max(S.shB,(S.edge-e)|0); if(S.sh===1) S.shI=i; S.edge=e; S.was=-1; } else S.was=e; } else { S.edge=e; S.was=-1; } } }
         if(p.pl>0&&!(p.fl&F.SYN)&&!p.noseq){
-          dataSeg++; S.data++; S.bytes+=p.pl; if(S.t0===undefined) S.t0=p.t;
+          dataSeg++; S.data++; if(S.t0===undefined) S.t0=p.t; const old=S.next!==null&&lt32(p.seq,S.next)?Math.min(p.pl,(S.next-p.seq)>>>0):0; // bytes that are at or before what was already seen
           if(S.next!==null&&lt32(p.seq,S.next)){
             if(p.pl===1&&p.seq===((S.next-1)>>>0)) p.ev='ka';
             else if(S.gap&&!(O.dup>=2&&p.seq===O.lastAck&&p.t-O.lastAckT<.02)&&p.t-S.maxT<(c.rttS!==undefined?c.rttS+(c.rttC||0):.003)){ p.ev='ooo'; c.ooo=(c.ooo||0)+1; }
-            else { p.ev='retx'; S.retx++; { const w=p.t-(S.sT??p.t); const again=S.rn&&S.rsq===p.seq&&S.rw; if(O.dup<2&&w>=Math.max(.2,((c.rttS||0)+(c.rttC||0))*1.5)&&w<=(again?S.rw*3:10)){ c.rto=(c.rto||0)+1; c.rtw=(c.rtw||0)+w; if(again&&w>S.rw*1.6) c.rtb=(c.rtb||0)+1; S.rw=w; } } S.reB=(S.reB||0)+p.pl; retxSeg++; c.retx=(c.retx||0)+1; if(O.dup>=2) p.fast=1; if(p.pl>=1200) c.bigRe=(c.bigRe||0)+1; }
-          } else if(S.next!==null&&p.seq!==S.next){ S.gap=1; c.gap=(c.gap||0)+1; if(quiet>=5) jumped.push([p.t,c.id]); }
+            else { p.ev='retx'; S.retx++; { const w=p.t-(S.sT??p.t); const again=S.rn&&S.rsq===p.seq&&S.rw; if(O.dup<2&&w>=Math.max(.2,((c.rttS||0)+(c.rttC||0))*1.5)&&w<=(again?S.rw*3:10)){ c.rto=(c.rto||0)+1; c.rtw=(c.rtw||0)+w; if(again&&w>S.rw*1.6) c.rtb=(c.rtb||0)+1; S.rw=w; if(c.reqT!==undefined) c.wRe=(c.wRe||0)+w; } } retxSeg++; c.retx=(c.retx||0)+1; if(O.dup>=2) p.fast=1; if(p.pl>=1200) c.bigRe=(c.bigRe||0)+1; }
+          } else if(S.next!==null&&p.seq!==S.next){ S.gap=1; S.hole+=(p.seq-S.next)>>>0; c.gap=(c.gap||0)+1; if(quiet>=5) jumped.push([p.t,c.id]); }
+          // the volume counts each byte once. A segment sent again adds only what the capture had not seen yet
+          const fill=p.ev==='ka'?0:Math.min(S.hole,old); S.hole-=fill; S.bytes+=p.pl-old+fill; if(p.ev==='retx') S.reB+=old-fill;
           S.sT=p.t; if(p.pl>1000&&!p.ev&&!p.frag&&c.opt[1-d]&&c.opt[1-d].mss&&p.pl>2*c.opt[1-d].mss){ tso.n++; if(p.pl>tso.max){ tso.max=p.pl; tso.mss=c.opt[1-d].mss; } }
         }
         if(seg&&!p.noseq&&(S.next===null||lt32(S.next,end))){S.next=end;S.maxT=p.t}
@@ -160,10 +163,10 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
           S.lastAck=p.ack; S.lastAckT=p.t;
         }
         if(p.win===0&&!(p.fl&7)){ S.zero++; if(S.lastWin!==0){c.zw=(c.zw||0)+1; c.zwBy=d; c.zwT=p.t} p.ev='zero'; }
-        else if(S.lastWin===0&&p.win>0&&c.zwT!==undefined){ c.zwDur=(c.zwDur||0)+p.t-c.zwT; }
+        else if(S.lastWin===0&&p.win>0&&c.zwT!==undefined){ c.zwDur=(c.zwDur||0)+p.t-c.zwT; if(c.reqT!==undefined) c.wZw=(c.wZw||0)+p.t-Math.max(c.zwT,c.reqT); }
         S.lastWin=p.win; if(p.win>(S.mw||0)&&!(p.fl&F.SYN)) S.mw=p.win;
         // Response time: last client data → first server data
-        if(p.pl>0&&p.ev!=='ka'){ if(!d){ if(p.ev!=='retx'&&!p.al) {c.reqT=p.t;c.reqI=i} } else if(c.reqT!==undefined){ const th=p.t-c.reqT; c.think.push(th); p.th=th; if(th>1&&!p.ev) p.ev='slow'; if(th>(c.maxTh||0)){c.maxTh=th;c.maxThI=i} c.reqT=undefined; } }
+        if(p.pl>0&&p.ev!=='ka'){ if(!d){ if(p.ev!=='retx'&&!p.al) {c.reqT=p.t;c.reqI=i;c.wRe=c.wZw=0} } else if(c.reqT!==undefined){ const th=p.t-c.reqT; c.think.push(th); p.th=th; if(th>1&&!p.ev) p.ev='slow'; if(th>(c.maxTh||0)){c.maxTh=th;c.maxThI=i;c.inTh={rto:c.wRe,zw:c.wZw}} c.reqT=undefined; } }
         if(p.fl&F.RST){ if(!c.rst){c.rst=1;c.rstBy=d;c.rstI=i;if(c.reqT!==undefined)c.pend=p.t-c.reqT;c.rstEarly=c.saT===undefined&&c.synT!==undefined;c.finBefore=c.s[0].fin||c.s[1].fin} c.closed=1; }
         if(p.fl&F.FIN){S.fin=1; if(!d&&c.reqT!==undefined&&c.pend===undefined) c.pend=p.t-c.reqT; if(O.fin) c.closed=1}
         if(p.app) for(let m=-1;m<(p.more?p.more.length:0);m++){ const ap=m<0?p.app:p.more[m];
@@ -187,7 +190,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
         // Boss Mode opened it: the certificate and the messages of HTTP/3
         if(p.cert){ c.cert=p.cert; certs.push([c,i]); feat.add('cert'); }
         if(p.more) for(const ap of p.more){ feat.add(ap.k); if(ap.k==='tls'||ap.k==='http') said(ap,c,i,d,p); else if(ap.k==='grpc'&&ap.err&&ap.cl!==''){ app.push([ap,c,i]); p.ev=p.ev||'apperr'; }
-          if(ap.th!==undefined){ (c.think=c.think||[]).push(ap.th); p.th=Math.max(p.th||0,ap.th); if(ap.th>1&&!p.ev) p.ev='slow'; if(ap.th>(c.maxTh||0)){ c.maxTh=ap.th; c.maxThI=i; c.maxU=ap.q&&ap.q.me?ap.q.me+' '+ap.q.url:''; } } }
+          if(ap.th!==undefined){ (c.think=c.think||[]).push(ap.th); p.th=Math.max(p.th||0,ap.th); if(ap.th>1&&!p.ev) p.ev='slow'; if(ap.th>(c.maxTh||0)){ c.maxTh=ap.th; c.maxThI=i; c.inTh=null; c.maxU=ap.q&&ap.q.me?ap.q.me+' '+ap.q.url:''; } } }
         const a=p.app;
         if(a&&a.k==='dns') feat.add('dns');
         if(a&&a.k==='dns'&&c.port===53){
@@ -286,7 +289,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
       D.push({sig:id,sev:sev||s.sev,sub:sub??(c.b?byS(c):''),n:p.n,t:t??c.t0??0,on:Math.min(on??Infinity,t??c.t0??0),ws:ws&&c.proto==='UDP'&&/\bhttp\b/.test(ws)?'http3 && '+wip(c.b):ws||(c.port&&c.proto!=='ICMP'?wip(c.b)+' && '+c.proto.toLowerCase()+'.port == '+c.port:c.b?wip(c.b):'frame'),convs:new Set(a.map(c=>c.id)),p}); if(proof&&KIN.has(id)) Object.assign(D[D.length-1],proofOf(proof)); };
     const each=(a,f,g)=>{ for(const x of grp(a,f).values()) g(x,x[0]); };
     const alive=new Set(); for(const c of tcp) if(c.saT!==undefined||c.nrep>0) alive.add(c.b); for(const c of C) if(c.proto!=='TCP'&&c.pk.some(i=>P.at(i).dir===1&&P.at(i).src===c.b)) alive.add(c.b);
-    const priv=ip=>/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|127\.)/.test(ip)||/^f[cde]/i.test(ip);
+    const priv=isPriv; // one rule for the whole app
 
     // scans first: they explain many failures at once
     const scan=new Set(), scs=new Set();

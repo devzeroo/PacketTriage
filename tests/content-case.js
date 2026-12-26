@@ -11,6 +11,13 @@ function dgram(a,sp,b,dp,data,pn=17){ const h=pn===17?42:34, d=Buffer.alloc(h+da
 function talk(port,say,o={}){ const c=o.c||'10.0.0.5', s=o.s||'93.184.216.34', cp=++cport, q=[0xfffff000,5000], out=[], put=(w,fl,d)=>{ out.push(w?seg(s,port,c,cp,q[1],q[0],fl,d):seg(c,cp,s,port,q[0],q[1],fl,d)); q[w]+=d.length+(fl&3?1:0); }, E0=Buffer.alloc(0), k=o.cut||1400;
   put(0,2,E0); put(1,18,E0); put(0,16,E0); for(const [w,x] of say){ const b=B(x); for(let i=0;i<b.length;i+=k) put(w,24,b.subarray(i,i+k)); } put(1,17,E0); put(0,17,E0); put(1,16,E0); return out; }
 const HEAD=(()=>{ const h=Buffer.alloc(24); h.writeUInt32LE(0xa1b2c3d4); h.writeUInt16LE(2,4); h.writeUInt16LE(4,6); h.writeUInt32LE(65535,16); h.writeUInt32LE(1,20); return h; })(), cap=a=>new Uint8Array(C.write(HEAD,a)), wait=s=>{ clock+=s; };
+const addr=s=>s.includes(':')?Buffer.from(s.split(':').flatMap(x=>{ const v=parseInt(x,16); return [v>>8,v&255]; })):Buffer.from(s.split('.').map(Number));
+// one conversation with the clock in the hands of the test. IPv6 when the addresses are. id: IP ID of the next packet, 0 for none
+let lport=20000; function line(a,b,dp,t,o={}){ const sp=++lport, q=[1000,9000], v6=a.includes(':'), out=o.to||[]; let id=o.id===0?0:1;
+  const c={t,out,q,put(w,fl,data='',seq,ack){ const d=B(data), h=v6?40:20, x=Buffer.alloc(14+h+20+d.length), [s,e]=w?[b,a]:[a,b]; x.writeUInt16BE(v6?0x86dd:0x800,12);
+      if(v6){ x[14]=0x60; x.writeUInt16BE(20+d.length,18); x[20]=6; x[21]=64; addr(s).copy(x,22); addr(e).copy(x,38); } else { x[14]=0x45; x.writeUInt16BE(40+d.length,16); x.writeUInt16BE(id?id++:0,18); x[22]=64; x[23]=6; addr(s).copy(x,26); addr(e).copy(x,30); }
+      const p=14+h; x.writeUInt16BE(w?dp:sp,p); x.writeUInt16BE(w?sp:dp,p+2); x.writeUInt32BE((seq??q[w])>>>0,p+4); x.writeUInt32BE(fl&16?(ack??q[1-w])>>>0:0,p+8); x[p+12]=0x50; x[p+13]=fl; x.writeUInt16BE(65000,p+14); d.copy(x,p+20); if(seq===undefined) q[w]+=d.length+(fl&3?1:0); const r={t:1797000000+c.t,len:x.length,d:x}; out.push(r); return r; },
+    copy(dt=.0002){ const l=out[out.length-1]; out.push({...l,t:l.t+dt}); }, open(){ c.put(0,2); c.t+=.01; c.put(1,18); c.t+=.01; c.put(0,16); c.t+=.01; return c; }, close(){ c.t+=.01; c.put(0,17); c.t+=.01; c.put(1,17); c.t+=.01; c.put(0,16); return c; }}; return c; }
 const L=(s,w=0)=>[w,s+'\r\n'];
 // a picture: a chart with bars
 function png(w,h,rgb=[66,107,227]){
@@ -53,5 +60,5 @@ function exercise(){
   go(3,143,[L('* OK IMAP4rev1 ready',1),L('a1 LOGIN "joana.lima" "Verao@2026"'),L('a1 OK LOGIN completed',1),L('a2 SELECT INBOX'),L('a2 OK SELECT completed',1),L('a3 UID FETCH 41 (BODYSTRUCTURE BODY.PEEK[HEADER])'),[1,`* 9 FETCH (UID 41 BODYSTRUCTURE ("TEXT" "PLAIN" ("CHARSET" "utf-8") NIL NIL "8BIT" 90 3 NIL NIL NIL) ${f('BODY[HEADER]',note)})\r\n`],L('a3 OK',1),L('a4 UID FETCH 41 (BODY[1])'),[1,`* 9 FETCH (UID 41 ${f('BODY[1]',u8('Joana, o seu holerite já está no portal.\r\nA senha do arquivo são os 3 primeiros dígitos do seu CPF.\r\n'))})\r\n`],L('a4 OK',1),L('a5 LOGOUT'),L('a5 OK',1)],{c:pc(22),s:MAIL});
   return A;
 }
-module.exports={B,U,b64,L,talk,dgram,cap,png,exercise};
+module.exports={B,U,b64,L,talk,line,dgram,cap,png,exercise};
 if(require.main===module){ require('fs').writeFileSync(process.argv[2],cap(exercise())); console.log(process.argv[2]); }

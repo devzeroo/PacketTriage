@@ -68,7 +68,9 @@ ip.addr == 10.20.0.80 && tcp.port == 5432
 **What to do**
 
 1. Capture on the server: `tcpdump -ni any host 192.168.10.21 and port 5432`
-2. If the SYN arrives there, the problem is on the way back. If not, it is on the way in.
+2. If the SYN does not arrive there, the problem is on the way in.
+3. If it arrives and a SYN-ACK leaves, the problem is on the way back.
+4. If it arrives and nothing leaves, it is on the server: its firewall, a full queue or the service
 
 ---
 

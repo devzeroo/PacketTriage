@@ -11,8 +11,9 @@ const A='10.0.0.5', A2='10.0.0.6', S='10.1.0.9', DB='10.2.0.3', one=[[A,S]];
   // 1. the network and the server: the numbers decide, and a number that is missing says nothing
   let r=make(one,[['rtt-high',1,[0],{rtt:.3}],['app-slow',2,[0],{max:5}]]); ok(!r.rca.links.length&&r.h(1).a===null&&r.alt(1)==='0 contradicted ry.rtt','a round trip of 300 ms does not explain 5 s: '+r.alt(1));
   r=make(one,[['rtt-high',1,[0],{rtt:.6}],['app-slow',2,[0],{max:1.1}]]); ok(r.h(1).a===0&&r.h(1).st==='supported'&&r.codes(1,'up').includes('hy.rtt'),'600 ms of 1.1 s does: '+r.codes(1,'up'));
-  r=make(one,[['tcp-loss',1,[0],{rtw:.05}],['app-slow',2,[0],{max:6}]]); ok(r.h(1).st==='plausible'&&r.codes(1,'dn')==='hy.rton','a loss that held 50 ms weakens the link: '+r.codes(1,'dn')); r=make(one,[['tcp-loss',1,[0],{rtw:4}],['app-slow',2,[0],{max:6}]]); ok(r.h(1).st==='supported'&&r.codes(1,'up').includes('hy.rto'),'one that held 4 s supports it');
-  r=make(one,[['tcp-loss',1,[0],{rtw:0}],['app-slow',2,[0],{max:6}]]); ok(!/rto/.test(r.codes(1,'up')+r.codes(1,'dn')),'a wait that was not measured is not a zero'); r=make(one,[['tcp-zero',1,[0],{dur:.1}],['app-slow',2,[0],{max:6}]]); ok(r.codes(1,'dn')==='hy.zwn','the full receiver as well');
+  const held=(rto,zw=0)=>[[A,S,{maxTh:6,inTh:{rto,zw}}]]; // what was measured inside the longest wait of the conversation
+  r=make(held(.05),[['tcp-loss',1,[0],{rtw:9}],['app-slow',2,[0],{max:6}]]); ok(r.h(1).st==='plausible'&&r.codes(1,'dn')==='hy.rton','a loss that held 50 ms weakens the link: '+r.codes(1,'dn')); r=make(held(4),[['tcp-loss',1,[0],{rtw:4}],['app-slow',2,[0],{max:6}]]); ok(r.h(1).st==='supported'&&r.codes(1,'up').includes('hy.rto'),'one that held 4 s supports it');
+  r=make(one,[['tcp-loss',1,[0],{rtw:0}],['app-slow',2,[0],{max:6}]]); ok(!/rto/.test(r.codes(1,'up')+r.codes(1,'dn')),'a wait that was not measured is not a zero'); r=make(held(0,.1),[['tcp-zero',1,[0],{dur:9}],['app-slow',2,[0],{max:6}]]); ok(r.codes(1,'dn')==='hy.zwn','the full receiver as well');
 
   // 2. two causes with the same strength: the page says so, and says how to tell them apart
   r=make([[S,DB],[S,'10.2.0.4'],[A,S]],[['tcp-timeout',1,[0]],['tcp-refused',2,[1]],['http-500',5,[2]]]); ok(r.h(2).a===0&&r.h(2).tie===1&&r.h(2).st==='undetermined'&&r.alt(2)==='1 undetermined ry.tie','a tie: '+JSON.stringify(r.h(2))); ok(r.h(2).alt[0].tell[0]==='dt.fix','with a test');
@@ -45,8 +46,8 @@ const A='10.0.0.5', A2='10.0.0.6', S='10.1.0.9', DB='10.2.0.3', one=[[A,S]];
     if(JSON.stringify(structuredClone(H))!==JSON.stringify(H)) e+=' clone'; for(const l of ['en','pt','es']){ const [h,j]=T(r,l); if(BAD.test(h.replace(/<[^>]+>/g,' '))||BAD.test(j.replace(/"(code|schema)":"[^"]+"/g,''))||X.links.length&&!h) e+=' text '+l; } for(const h of L) seen.add(h.st); if(e) ok(false,d+'/'+f+e); }
   ok(seen.size===3,'the three states: '+[...seen]);
 
-  // 8. the example of a change that went wrong: the tie is in the report, with the test
-  { const r=await open(path.join(__dirname,'..','examples','after-change.pcap')), [h]=T(r,'en'), j=Report.causesJson(r); ok(/A tie: this capture does not decide/.test(h)&&/fix the first one/.test(h)&&/Where to capture next/.test(h),'report'); ok(j.schema==='packettriage-causes/1'&&j.effects.filter(e=>e.status==='undetermined').length===2&&j.effects.every(e=>e.cause_signature),'data');
+  // 8. the example of a change that went wrong: the other candidate is in the report, with the reason and the test
+  { const r=await open(path.join(__dirname,'..','examples','after-change.pcap')), [h]=T(r,'en'), j=Report.causesJson(r); ok(/were not open while the server used that service/.test(h)&&/fix the first one/.test(h)&&/Where to capture next/.test(h),'report'); ok(j.schema==='packettriage-causes/1'&&j.effects.filter(e=>e.status==='supported').length===4&&j.effects.every(e=>e.cause_signature),'data');
     const c=JSON.parse(Report.captureJson(r,{})); ok(c.root_cause_hypotheses.effects.length===j.effects.length,'and the command line has it'); }
   console.log(`${n-bad} of ${n} checks passed`); process.exit(bad?1:0);
 })();

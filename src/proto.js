@@ -4,7 +4,9 @@
   const hexs=(b,o,n)=>{ let s=''; for(let i=o;i<o+n;i++) s+=hex2(b[i]||0); return s; };
   // secrets in an address never reach the screen or a report
   const SECRET=/([?&;](?:[\w.-]*(?:pass(?:word|wd)?|pwd|senha|clave|token|secret|api[_-]?key|apikey|signature|sig|session(?:id)?|sid|auth|jwt|code|credential|assertion|key))=)[^&;#\s]+/gi;
-  const clean=u=>u.includes('=')?u.replace(SECRET,'$1***'):u;
+  // http://user:password@host, and what a proxy receives: CONNECT user:password@host
+  const LOGIN=/([a-z][\w+.-]*:\/\/|\bCONNECT )[^\s\/?#]+@/gi;
+  const clean=u=>{ if(u.includes('@')) u=u.replace(LOGIN,'$1***@'); return u.includes('=')?u.replace(SECRET,'$1***'):u; }, shownUrl=(me,u)=>me==='CONNECT'?clean('CONNECT '+u).slice(8):clean(u);
 
   /* DER: t tag, s start and e end of the content, n next element */
   function der(b,p,end){ if(p+2>end) return null; const t=b[p]; let l=b[p+1],s=p+2; if(l&128){ const k=l&127; if(k<1||k>4||s+k>end) return null; l=0; for(let i=0;i<k;i++) l=l*256+b[s+i]; s+=k; } return {t,s,e:Math.min(end,s+l),n:s+l}; }
@@ -71,7 +73,7 @@
   const GRPC=['OK','CANCELLED','UNKNOWN','INVALID_ARGUMENT','DEADLINE_EXCEEDED','NOT_FOUND','ALREADY_EXISTS','PERMISSION_DENIED','RESOURCE_EXHAUSTED','FAILED_PRECONDITION','ABORTED','OUT_OF_RANGE','UNIMPLEMENTED','INTERNAL','UNAVAILABLE','DATA_LOSS','UNAUTHENTICATED'];
   const h2=st=>st.h2||st.peer&&st.peer.h2;
   // the headers h of HTTP/2 or HTTP/3 as a request, and as the answer to the request q. n: which of the two
-  function asks(h,n){ const u=h[':path']||'/'; return {k:'http',...n,me:h[':method'],url:clean(u),host:(h[':authority']||h.host||'').replace(/:\d+$/,''),basic:/^Basic /i.test(h.authorization||''),au:h.authorization||h['x-auth-token']||h['x-api-key']?1:0,tk:token('\r\n'+['authorization','x-auth-token','x-api-key'].map(k=>h[k]?k+': '+h[k]+'\r\n\r\n':'').join(''),u),atk:ATTACK.test(u),grpc:/^application\/grpc/.test(h['content-type']||'')?1:0,ua:h['user-agent']||''}; }
+  function asks(h,n){ const u=h[':path']||'/'; return {k:'http',...n,me:h[':method'],url:clean(u),host:(h[':authority']||h.host||'').replace(/^.*@/,'').replace(/:\d+$/,''),basic:/^Basic /i.test(h.authorization||''),au:h.authorization||h['x-auth-token']||h['x-api-key']?1:0,tk:token('\r\n'+['authorization','x-auth-token','x-api-key'].map(k=>h[k]?k+': '+h[k]+'\r\n\r\n':'').join(''),u),atk:ATTACK.test(u),grpc:/^application\/grpc/.test(h['content-type']||'')?1:0,ua:h['user-agent']||''}; }
   function answers(h,n,q){
     if(h['grpc-status']!==undefined){ const c=+h['grpc-status']||0; return {k:'grpc',st:c,url:q?q.url:'',...(c?{code:c,err:GRPC[c]||'code '+c,cl:c===16||c===7?'auth':c===14||c===4||c===8?'down':'err'}:{})}; }
     if(h[':status']){ const s=+h[':status']; if(q&&q.grpc&&s===200) return {k:'grpc',st:0}; const r={k:'http',...n,st:s,txt:'',q:q||{},sv:h.server||''}; if(h['set-cookie']) lbCookie(r,h['set-cookie']); return r; } return null;

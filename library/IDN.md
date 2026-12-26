@@ -181,7 +181,7 @@ kerberos.error_code
 
 **What to do**
 
-1. List the SPNs: `setspn -Q */10.20.0.80:88 (kerberos)`
+1. List the SPNs: `setspn -Q */NAME`
 
 ---
 

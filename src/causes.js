@@ -3,7 +3,8 @@
      lost, what tells them apart and where to capture next. It changes no link and no finding. There is no percentage: nothing here was calibrated. */
   const HV='packettriage-causes/1';
   // numbers of both problems that support the link (+) or weaken it (-). A number that was not measured says nothing
-  const wait=k=>(a,b)=>{ const v=a.p[k==='rto'?'rtw':k==='zw'?'dur':'max'], m=b.p.max; if(!(v>0)||!(m>0)) return null; return v>=m*.4?['+','hy.'+k,{a:v,b:m}]:v<m*.1?['-','hy.'+k+'n',{a:v,b:m}]:null; };
+  // The time that somebody stood still is compared inside the longest wait, in the same conversation. The sum of all the conversations would explain any wait
+  const wait=k=>(a,b,C)=>{ let v=a.p[k==='rto'?'rtw':k==='zw'?'dur':'max'], m=b.p.max; if(!(v>0)||!(m>0)) return null; if(k!=='dns'){ let c; for(const i of b.convs) if(!c||(C[i].maxTh||0)>(c.maxTh||0)) c=C[i]; if(!c||!c.inTh||!(c.maxTh>0)) return null; v=c.inTh[k]||0; m=c.maxTh; } return v>=m*.4?['+','hy.'+k,{a:v,b:m}]:v<m*.1?['-','hy.'+k+'n',{a:v,b:m}]:null; };
   const MEASURE={'tcp-loss>app-slow':wait('rto'),'tcp-zero>app-slow':wait('zw'),'dns-slow>app-slow':wait('dns')}, FAR=(a,b)=>['+','hy.rtt',{a:a.p.rtt,b:b.p.max}]; MEASURE['rtt-high>app-slow']=MEASURE['rtt-high>db-slow']=FAR;
   // a capture that loses packets looks like these
   const LOSSY=new Set('tcp-loss tcp-ooo tcp-spur ping-loss voip-loss'.split(' '));
@@ -22,7 +23,7 @@
     // why another cause of the same problem was not the one: [reason, values, still open]
     const lost=(w,e)=>{ const W=above(w.b), A=above(e.a);
       if(W.includes(e.a)) return ['ry.before',{d:w.a}]; if(A.includes(w.b)) return ['ry.loop',{}]; if(A.includes(w.a)||A.length&&A.at(-1)===W.at(-1)) return ['ry.same',{d:W.at(-1)}];
-      if(e.sc<w.sc) return gone(e)&&!gone(w)?['ry.after',{}]:timeOnly(e)&&!timeOnly(w)?['ry.any',{}]:is(w,'rc.conv')&&!is(e,'rc.conv')?['ry.conv',{}]:D[w.b].on-D[e.a].te>60?['ry.old',{a:D[w.b].on-D[e.a].te}]:['ry.less',{}];
+      if(e.sc<w.sc) return gone(e)&&!gone(w)?['ry.after',{}]:timeOnly(e)&&!timeOnly(w)?['ry.any',{}]:is(w,'rc.conv')&&!is(e,'rc.conv')?['ry.conv',{}]:is(e,'rc.apart')&&!is(w,'rc.apart')?e.ev.find(v=>v[0]==='rc.apart'):D[w.b].on-D[e.a].te>60?['ry.old',{a:D[w.b].on-D[e.a].te}]:['ry.less',{}];
       if(e.k!==w.k) return ['ry.seq',{}];
       const t=D[e.a].on-D[w.a].on; return [t>0?'ry.tie':'ry.tie0',{a:t},1]; };
     // what to do to tell two causes of the same problem apart
@@ -31,7 +32,7 @@
     const single=c=>x.rich.has(c)&&(!c.nrep||c.nrep===c.pk.length), some=(s,f)=>{ let n=0,k=0; for(const i of s){ if(k++>=5000) break; if(f(i)) n++; } return n; };
 
     const list=[]; for(const d of D){ const w=up.get(d.id), ruled=(out.get(d.id)||[]).filter(e=>!w||e.a!==w.a).slice(0,2).map(e=>({a:e.a,st:'contradicted',why:e.why})); if(!w){ if(ruled.length) list.push({b:d.id,a:null,st:'none',up:[],dn:[],miss:[],alt:ruled,more:0}); continue; }
-      const a=D[w.a], pro=w.ev.filter(v=>v[0]!=='rc.after'&&!(clock&&v[0]==='rc.before')).map(v=>v[0]==='rc.before'&&v[1].t<1e-6?['hy.now',{}]:v), con=w.ev.filter(v=>v[0]==='rc.after'), miss=[], m=MEASURE[a.sig+'>'+d.sig]?.(a,d); if(m) (m[0]==='+'?pro:con).push(m.slice(1));
+      const a=D[w.a], pro=w.ev.filter(v=>v[0]!=='rc.after'&&v[0]!=='rc.apart'&&!(clock&&v[0]==='rc.before')).map(v=>v[0]==='rc.before'&&v[1].t<1e-6?['hy.now',{}]:v), con=w.ev.filter(v=>v[0]==='rc.after'||v[0]==='rc.apart'), miss=[], m=MEASURE[a.sig+'>'+d.sig]?.(a,d,C); if(m) (m[0]==='+'?pro:con).push(m.slice(1));
       if(is(w,'rc.conv')&&d.convs.size>1){ const n=some(d.convs,i=>a.convs.has(i)), t=Math.min(d.convs.size,5000); if(n>=t*.9) pro[pro.findIndex(v=>v[0]==='rc.conv')]=['hy.all',{n,m:t}]; else if(n<t*.5) con.push(['hy.few',{n:t-n,m:t}]); }
       const lone=some(d.convs,i=>single(C[i])); if(clock) miss.push(['hy.clock',{}]); if(lone) miss.push(['hy.lone',{n:lone,m:Math.min(d.convs.size,5000)}]); if(x.lost&&(LOSSY.has(a.sig)||ABSENT.has(a.sig))) miss.push(['hy.lost',{n:x.lost}]); if(a.conf==='c1') miss.push(['hy.weak',{}]); if(cap.cut) miss.push(['hy.cut',{n:stats.n}]);
       const seen=new Set([w.a]), alt=[]; let more=0, tie=0; for(const e of all.get(d.id)){ if(e===w||seen.has(e.a)) continue; seen.add(e.a); const [k,p,open]=lost(w,e); if(open) tie=1; if(alt.length>=3){ more++; continue; } const rival=!/^ry\.(before|loop|same)$/.test(k); alt.push({a:e.a,st:open?'undetermined':'plausible',why:[k,p],...(rival?{tell:tell(w,e)}:{})}); }

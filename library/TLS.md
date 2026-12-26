@@ -13,7 +13,7 @@ Certificates, versions, ciphers and greetings that do not finish. 14 detections.
 | [PT-TLS-005](#pt-tls-005) | TLS cut at the greeting | RST right after the Client Hello | Operational fault | Attention | Likely |
 | [PT-TLS-006](#pt-tls-006) | Expired certificate | Validity ended before the capture date | Operational fault | Broken | Certain |
 | [PT-TLS-007](#pt-tls-007) | Certificate about to expire | Validity ends within 30 days | Protocol event | Attention | Certain |
-| [PT-TLS-008](#pt-tls-008) | Self-signed certificate | Issuer equal to the owner | Security exposure | Note | Certain |
+| [PT-TLS-008](#pt-tls-008) | Certificate that issued itself (self-signed) | Issuer and owner with the same name | Security exposure | Note | Certain |
 | [PT-TLS-009](#pt-tls-009) | Old TLS version | SSL 3.0, TLS 1.0 or 1.1 | Security exposure | Note | Certain |
 | [PT-TLS-010](#pt-tls-010) | Weak cipher | RC4, 3DES, NULL or export cipher chosen | Security exposure | Attention | Certain |
 | [PT-TLS-011](#pt-tls-011) | Protocol not agreed in TLS (ALPN) | Alert no\_application\_protocol, or an answer the client did not offer | Operational fault | Broken | Certain |
@@ -317,13 +317,13 @@ tls.handshake.certificate && ip.addr == 10.20.0.80
 
 <a id="pt-tls-008"></a>
 
-### PT-TLS-008 · Self-signed certificate
+### PT-TLS-008 · Certificate that issued itself (self-signed)
 
 `tls-self` · Type of finding: **Security exposure** · Severity: **Note** · Confidence Level: **Certain** · Traffic needed: a visible certificate (TLS 1.2 or older)
 
-**Looks for.** Issuer equal to the owner.
+**Looks for.** Issuer and owner with the same name.
 
-**How it works.** The issuer and the owner of the certificate are the same. In TLS 1.3 it needs Boss Mode.
+**How it works.** The issuer and the owner written in the certificate are the same name. The signature is not checked, so a certificate of a private CA made with one name for both looks the same. In TLS 1.3 it needs Boss Mode.
 
 **Sampling.** Download [PT-TLS-008.pcap.gz](samples/PT-TLS-008.pcap.gz?raw=true) (48 packets, 3.5 kB) and open it in PacketTriage or Wireshark. To make your own: on the server, or on a mirror port (SPAN) next to it. Start before the connection opens and repeat what fails.
 
@@ -333,7 +333,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and tcp port 443'
 
 **What to expect.** With the sample, PacketTriage says:
 
-> **app.example.com.br uses a self-signed certificate** 1 connection received a certificate signed by itself.
+> **app.example.com.br presents a certificate that says it issued itself** 1 connection received a certificate whose issuer and owner are the same, which is what a self-signed one looks like. The signature itself is not checked here.
 
 In Wireshark, this filter shows 1 packet:
 

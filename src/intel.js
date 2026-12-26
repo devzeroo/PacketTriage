@@ -175,7 +175,7 @@ T1505.003|Server Software Component: Web Shell|persistence`.split('\n').map(l=>{
       if(c.rttS!==undefined&&c.rttC!==undefined){ const r=c.rttS+c.rttC; rtt.push(r); g.rtt.push(r); est.push(c.saT-c.synT+c.rttC); R[bk(c.synT)].push(r); both++; if(c.rttC<c.rttS*.25) near++; else if(c.rttS<c.rttC*.25) far++; }
       for(const w of c.think){ ttfb.push(w); g.ttfb.push(w); g.wait+=w; }
       const d=c.s[1].bytes>=c.s[0].bytes?1:0, s=c.s[d], o=c.opt[1-d], t=s.maxT-(s.t0??s.maxT);
-      if(s.bytes>=1e5&&t>.05){ const good=(s.bytes-(s.reB||0))*8/t, all=s.bytes*8/t, r=c.rttS!==undefined?c.rttS+(c.rttC||0):null, ws=c.opt[0]&&c.opt[1]&&c.opt[0].known&&c.opt[1].known?(c.opt[0].ws!==undefined&&c.opt[1].ws!==undefined?o.ws:0):null, win=ws===null||!c.s[1-d].mw?null:c.s[1-d].mw*2**Math.min(14,ws), need=r?good*r/8:null, occ=s.wn>=20&&!(s.wx>s.wn*.1)?(s.wf||0)/s.wn:null, why=win&&need&&need>=win*.7?'win':s.retx/s.data>.005?'loss':c.zw&&c.zwBy===1-d?'recv':r===null||!win?'unk':'app';
+      if(s.bytes>=1e5&&t>.05){ const good=s.bytes*8/t, all=(s.bytes+s.reB)*8/t, r=c.rttS!==undefined?c.rttS+(c.rttC||0):null, ws=c.opt[0]&&c.opt[1]&&c.opt[0].known&&c.opt[1].known?(c.opt[0].ws!==undefined&&c.opt[1].ws!==undefined?o.ws:0):null, win=ws===null||!c.s[1-d].mw?null:c.s[1-d].mw*2**Math.min(14,ws), need=r?good*r/8:null, occ=s.wn>=20&&!(s.wx>s.wn*.1)?(s.wf||0)/s.wn:null, why=win&&need&&need>=win*.7?'win':s.retx/s.data>.005?'loss':c.zw&&c.zwBy===1-d?'recv':r===null||!win?'unk':'app';
         big.push({id:c.id,d,all,good,bytes:s.bytes,t,rtt:r,re:s.data?s.retx/s.data:0,win,need,occ,lim:occ>=.5&&/^(app|unk)$/.test(why)?'win':why}); } }
     for(let i=0;i<N;i++){ S.rtt.push(R[i].length?mid(R[i]):null); S.ttfb.push(W[i].length?dist(W[i]).p95:null); }
     const serv=[...G.values()].map(g=>({k:g.k,port:g.port,proto:g.proto,n:g.n,fail:g.fail,bytes:g.bytes,data:g.data,re:g.re,zw:g.zw,wait:g.wait,cl:g.cl.size,rtt:dist(g.rtt),ttfb:dist(g.ttfb)})).sort((a,b)=>b.wait-a.wait||b.fail-a.fail||b.bytes-a.bytes);
@@ -305,12 +305,19 @@ arp-dup > ssh-hostkey : host`.split('\n');
     const at=new Map(); V.forEach((d,i)=>(at.get(d.sig)||at.set(d.sig,[]).get(d.sig)).push(i)); const goes=new Map(); for(const s of at.keys()) goes.set(s,[...at.keys()].filter(t=>RULE.has(s+'>'+t))); const nNo=new Map();
     // a cause that the numbers or the order rule out. It is kept, a few for each problem, because it answers a question that somebody would ask
     const out=(a,b,w,why)=>{ if((nNo.get(b.id)||0)>=8) return; const ia=info.get(a), ib=info.get(b); if(w.has('conv')&&shares(a.convs,b.convs).length||w.has('dep')&&shares(ia.A,ib.B).some(h=>!ia.B.has(h))||w.has('host')&&shares(ia.B,ib.B).length||w.has('client')&&shares(ia.A,ib.A).length){ nNo.set(b.id,(nNo.get(b.id)||0)+1); no.push({a:a.id,b:b.id,why}); } };
+    // a server that depends on another one: was it asking the other one while it served the requests that went wrong? n of the m that went wrong, and
+    // how many conversations with the same service went well during the whole time of the supposed cause
+    const spans=new Map(), served=()=>{ const m=new Map(); for(const c of C) if(c.port&&c.st==='ok'){ const k=c.b+'|'+c.port; (m.get(k)||m.set(k,[]).get(k)).push(c); } return m; }; let good;
+    const during=(a,b,hosts)=>{ const H=new Set(hosts), key=a.id+'|'+hosts.join(); let L=spans.get(key); if(!L){ let k=0; L=[]; for(const i of a.convs){ if(k++>5000) return null; const c=C[i]; if(H.has(c.a)) L.push([c.t0,c.t1]); } L.sort((p,q)=>p[0]-q[0]); let top=-Infinity; for(const s of L) top=s[1]=Math.max(top,s[1]); spans.set(key,L); }
+      let m=0,n=0; const sv=new Set(); for(const i of b.convs){ const c=C[i]; if(!H.has(c.b)) continue; if(++m>5000) return null; sv.add(c.b+'|'+c.port); let lo=0,hi=L.length; while(lo<hi){ const z=lo+hi>>1; L[z][0]<=c.t1+.001?lo=z+1:hi=z; } if(lo&&L[lo-1][1]>=c.t0-.05) n++; }
+      let w=0; if(!n&&m>=3){ good=good||served(); for(const k of sv) for(const c of good.get(k)||[]) if(c.t1>=a.on&&c.t0<=a.te) w++; } return {n,m,w}; };
     for(const a of V) for(const j of goes.get(a.sig).flatMap(t=>at.get(t)).sort((p,q)=>p-q)){ const b=V[j]; if(a===b) continue; const key=a.sig+'>'+b.sig, [k,w]=RULE.get(key), ia=info.get(a), ib=info.get(b);
       if(FITS[key]&&!FITS[key](a,b)){ out(a,b,w,['ry.rtt',{a:a.p.rtt,b:b.p.max}]); continue; }
       if(a.on>b.te+.001){ if(k==='c') out(a,b,w,['ry.late',{a:a.on-b.te}]); continue; } // the cause cannot start after the effect ended
       const ev=[]; let sc=0; const cv=w.has('conv')?shares(a.convs,b.convs).length:0;
       if(cv){ ev.push(['rc.conv',{n:cv}]); sc=3; }
-      if(w.has('dep')){ const m=shares(ia.A,ib.B).filter(h=>!ia.B.has(h)); if(m.length){ ev.push(['rc.dep',{x:m[0],y:a.p.svc||a.p.ip||''}]); sc=Math.max(sc,3); } }
+      if(w.has('dep')){ const m=shares(ia.A,ib.B).filter(h=>!ia.B.has(h)); if(m.length){ const s=k==='c'&&!cv?during(a,b,m):null; if(s&&!s.n&&s.m>=3&&s.w>=s.m*3){ out(a,b,w,['ry.apart',{n:s.m,g:s.w}]); continue; }
+        ev.push(['rc.dep',{x:m[0],y:a.p.svc||a.p.ip||''}]); sc=Math.max(sc,3); if(s&&s.m&&s.n<s.m/2){ ev.push(['rc.apart',{n:s.m-s.n,m:s.m}]); sc=2; } } }
       if(w.has('host')){ const m=shares(ia.B,ib.B); if(m.length){ ev.push(['rc.host',{x:m[0],n:m.length-1}]); sc=Math.max(sc,2)+(sc?1:0); } }
       if(w.has('client')){ const m=shares(ia.A,ib.A); if(m.length){ ev.push(['rc.client',{x:m[0],n:m.length-1}]); sc=Math.max(sc,2); } }
       if(!sc){ if(!w.has('any')) continue; ev.push(['rc.any']); sc=1; }

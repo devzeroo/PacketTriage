@@ -217,8 +217,10 @@ async function copy(txt,b){ const o=b.textContent; try{await navigator.clipboard
 const rich=(t,cp)=>t.split('`').map((x,i)=>i%2?`<code>${x}</code>${cp?`<button class="cpb" data-cmd="${x}">${esc(tr('x.copy'))}</button>`:''}`:x).join('');
 const stepOf=d=>Engine.SIG[d.sig].step, typeOf=d=>Engine.SIG[d.sig].type;
 function stepState(k){ const D=R.D.filter(d=>stepOf(d)===k), n=D.filter(d=>d.sev!=='info').length;
-  if(D.some(d=>d.sev==='crit')) return ['fail',tr('ss.bad',{n})]; if(n) return ['warn',tr('ss.bad',{n})]; if(D.length) return ['ok',tr('ss.note',{n:D.length})];
-  return R.sigs.some(s=>s.step===k&&s.state==='clear')?['ok',tr('ss.ok')]:['na',tr('ss.na')]; }
+  if(D.some(d=>d.sev==='crit')) return ['fail',tr('ss.bad',{n})]; if(n) return ['warn',tr('ss.bad',{n})]; 
+  // green says that it was looked at and is well. A capture that shows only a part cannot say that, and the absence of a sign of attack is not safety
+  const part=k===6||Report.limits(R).length; if(D.length) return part?['na',tr('ss.notes',{n:D.length})]:['ok',tr('ss.note',{n:D.length})];
+  return !R.sigs.some(s=>s.step===k&&s.state==='clear')?['na',tr('ss.na')]:!part?['ok',tr('ss.ok')]:['na',tr(k===6?'ss.sec':'ss.part')]; }
 // the four groups of the list. They add up to the numbers at the top
 const grpOf=d=>d.sev==='info'?'info':stepOf(d)===6?'sec':d.sev, GRP={crit:['sv.crit','fail'],warn:['sv.warn','warn'],sec:['st.6','sec'],info:['sv.info','info']};
 const inCut=d=>(!dStep||stepOf(d)===dStep)&&(!dGrp||grpOf(d)===dGrp);
@@ -226,11 +228,11 @@ const inCut=d=>(!dStep||stepOf(d)===dStep)&&(!dGrp||grpOf(d)===dGrp);
 function redraw(box,at,f){ const a=document.activeElement, v=a&&box.contains(a)?a.closest(`[${at}]`):null; f(); if(v){ const x=box.querySelector(`[${at}="${v.getAttribute(at)}"]`); if(x) x.focus({preventScroll:true}); } }
 const byGroup=()=>{ const N={crit:0,warn:0,sec:0}; for(const d of R.D) if(grpOf(d) in N) N[grpOf(d)]++; return N; };
 // the same verdict in one sentence, for the reports
-const verdictText=()=>{ const N=byGroup(); return (Object.keys(N).filter(k=>N[k]).map(k=>tr('v.'+k,{n:N[k]})).join(', ')||tr('v.none'))+'.'; };
+const verdictText=()=>{ const N=byGroup(); return (Object.keys(N).filter(k=>N[k]).map(k=>tr('v.'+k,{n:N[k]})).join(', ')).replace(/.$/,'$&.')||Report.none(R); };
 function verdict(){
   const D=R.D, N=byGroup(), any=N.crit+N.warn+N.sec, f=D[first], say=(k,n)=>{ const t=tr('v.'+k,{n}), z=nf(n); return t.startsWith(z)?t.slice(z.length).trim():t; };
-  redraw($('dvn'),'data-g',()=>{ $('dvn').innerHTML=any?Object.keys(N).filter(k=>N[k]).map(k=>`<button class="${GRP[k][1]}" data-g="${k}" aria-pressed="${dGrp===k}"><b>${nf(N[k])}</b> <span>${esc(say(k,N[k]))}</span></button>`).join(''):`<p class="big">${esc(tr('v.none'))}.</p>`; });
-  if(any){ const x=Engine.txt(f); $('dvs').innerHTML=`<h3>${esc(tr('dv.start'))}</h3><p class="big">${esc(x.t)}</p>${x.x[0]?`<p>${rich(esc(x.x[0]))}</p>`:''}<button class="pri" data-d="${first}">${esc(tr('dv.open'))}</button>`; } else $('dvs').innerHTML=`<p>${esc(tr('v.scope'))}</p>`;
+  redraw($('dvn'),'data-g',()=>{ $('dvn').innerHTML=any?Object.keys(N).filter(k=>N[k]).map(k=>`<button class="${GRP[k][1]}" data-g="${k}" aria-pressed="${dGrp===k}"><b>${nf(N[k])}</b> <span>${esc(say(k,N[k]))}</span></button>`).join(''):`<p class="big">${esc(tr(Report.limits(R).length?'v.nonep':'v.none'))}.</p>`; });
+  if(any){ const x=Engine.txt(f); $('dvs').innerHTML=`<h3>${esc(tr('dv.start'))}</h3><p class="big">${esc(x.t)}</p>${x.x[0]?`<p>${rich(esc(x.x[0]))}</p>`:''}<button class="pri" data-d="${first}">${esc(tr('dv.open'))}</button>`; } else $('dvs').innerHTML=`<p>${esc([...Report.limits(R).map(Report.reason).map(t=>t.replace(/\.$/,'')),tr('v.scope').replace(/\.$/,'')].join('. '))}.</p>`;
   redraw($('dsp'),'data-k',()=>{ $('dsp').innerHTML=[1,2,3,4,5,6].map(k=>{ const [c,t]=stepState(k); return `<button class="stp ${c}${k===5?' l':k===6?' s':''}" data-k="${k}" aria-pressed="${dStep===k}"><u aria-hidden="true">${VC[c]}</u><span><b>${esc(tr('st.'+k))}</b> <em>${esc(t)}</em><small>${esc(tr('sq.'+k))}</small></span></button>`; }).join(''); });
 }
 function caseList(){
@@ -339,9 +341,10 @@ const SHARE={read:[0,.45],run:[.45,.35],send:[.8,.2]}, SAYS={read:'x.reading',ru
 const jobs={}; async function read(at,src,say,opt){ stopJob(at); opt={...opt}; if(bmK&&!opt.shut) opt.boss=bmK; delete opt.shut; const j=jobs[at]=Job.start(src,(s,p,n)=>{ j&&(j.now=()=>say(tr(SAYS[s],{p:Math.round(p*100),n}),SHARE[s][0]+SHARE[s][1]*p),j.now()); },opt); try{ const r=await j.done; if(r){ SRCS.set(r,src); bmDone(at,src,r,opt); if(RULES.length) Engine.runRules(r,RULES); } return r&&prep(r); } finally{ if(jobs[at]===j) delete jobs[at]; } }
 const stopJob=at=>{ if(jobs[at]) jobs[at].stop(); };
 function headText(){ if(jobs.main&&jobs.main.now){ $('state').textContent=tr('x.load'); return jobs.main.now(); } if(!R) return; const c=R.cap; $('fname').textContent=name; $('meta').textContent=tr('x.meta',{n:R.stats.n,c:R.C.length,b:R.stats.bytes,d:R.stats.dur})+(c.t0>1e8?tr('x.from',{t:I18N.time(c.t0)}):'')+(exKey?tr('x.synth'):'.');
-  const n=R.notes.map(x=>tr(x[0],x[1])).concat(R.caps.filter(x=>x.sig!=='cap-tcp-offload'&&(x.sig!=='cap-snap'||x.p.n>R.P.length*.5)).map(x=>I18N.fmt(I18N.sig(x.sig).w||I18N.sig(x.sig).t,x.p))); $('notes').hidden=!n.length; $('notes').textContent=nick(n.join(' '));
+  const n=R.notes.map(x=>tr(x[0],x[1])).concat(R.caps.filter(x=>x.sig!=='cap-tcp-offload'&&(x.sig!=='cap-snap'||x.p.n>R.P.length*.5)).map(x=>I18N.fmt(I18N.sig(x.sig).t+(I18N.sig(x.sig).w?'. '+I18N.sig(x.sig).w:''),x.p))); $('notes').hidden=!n.length; $('notes').textContent=nick(n.join(' '));
   const auto=dur/50, ops=[.001,.01,.1,.5,1,2,5,10,60,300], lab=v=>I18N.num(v>=10?Math.round(v):+v.toPrecision(2),{maximumFractionDigits:5})+'×'; $('spd').innerHTML=`<option value="${auto}">${esc(tr('tr.auto',{x:lab(auto)}))}</option>`+ops.filter(v=>dur/v>2&&dur/v<36000).map(v=>`<option value="${v}">${lab(v)}</option>`).join(''); $('spd').value=String(speed); if($('spd').selectedIndex<0) $('spd').selectedIndex=0; }
 function setCap(r,nm,key){
+  settle();
   R=r; name=nm; exKey=key||''; dur=Math.max(r.stats.dur,.001); focus=null; $('q').value=hot.q||'';$('pr').value=hot.pr||'';$('sit').value=''; hot={}; speed=dur/50; dStep=0; dGrp=''; dV='cases'; dT='act'; sgC=''; sgS=r.sigs.some(s=>s.state==='hit')?'hit':'all'; { const D=r.D.filter(d=>d.sev!=='info'), S=D.filter(d=>stepOf(d)===6); dOrd=S.length>=3&&S.length>=D.length*.7?'time':'sev'; first=sel=dOrd==='time'?S.reduce((a,d)=>d.t<a.t?d:a).id:r.D.length?r.D.reduce((a,d)=>SO[d.sev]<SO[a.sev]?d:a).id:0; }
   headText(); $('ex').value=exKey; dlUI(); newCap();
   T=RM?dur:key==='office'||key==='company'?dur*.3:0; holdEnd=0; ratio=1; wn=wk=0; bucket=45; if(tab==='traffic') scrollTo(0,0); findings(); services(); signatures(); ruleView(); demoWith(key); intel(true); apply(); setPlay(!RM); badges();

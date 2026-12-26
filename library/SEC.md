@@ -88,7 +88,7 @@ Behavior that resembles an attack, and doors left open. 84 detections. [Back to 
 | [PT-SEC-080](#pt-sec-080) | Same TCP data, two contents | The same bytes of a connection sent twice with different content | Suspicious behavior | Attention | Certain |
 | [PT-SEC-081](#pt-sec-081) | Access token in plain HTTP | Bearer, API key or token in a request without encryption | Security exposure | Attention | Certain |
 | [PT-SEC-082](#pt-sec-082) | Two answers for a local name | LLMNR or NetBIOS name answered by two machines, or one machine that answers for every name | Suspicious behavior | Attention | Likely |
-| [PT-SEC-083](#pt-sec-083) | Outside server with a self-signed certificate | A public address signs its own certificate, the host accepts it, and at least two other signs agree | Correlated hypothesis | Attention | Clue |
+| [PT-SEC-083](#pt-sec-083) | Outside server with a certificate that issued itself | A public address presents a certificate with itself as the issuer, the host accepts it, and at least two other signs agree | Correlated hypothesis | Attention | Clue |
 | [PT-SEC-084](#pt-sec-084) | Many files changed on a server | 100 or more files that already existed changed within 5 minutes, in 3 or more folders, with the server confirming each one | Suspicious behavior | Attention | Clue |
 
 ---
@@ -564,7 +564,7 @@ icmp && data.len > 200
 
 **Looks for.** More than 10 MB sent, 20 times more than received. Or, as a note, the same volume in small uploads for an hour or longer, or 20 MB in one hour to five or more services.
 
-**How it works.** 10 MB or more sent from an internal host to one external name or address, and at least 20 times more than what came back. Backups do the same. As a note, it also takes 10 MB in 12 or more uploads of less than 2 MB each, for an hour or longer, and 20 MB sent in one hour to five or more services, with none of them taking more than 70%. In both, at least five times more goes out than comes back.
+**How it works.** 10 MB or more sent from an internal host to one external name or address, counting once what was sent again, and at least 20 times more than what came back. Backups do the same. As a note, it also takes 10 MB in 12 or more uploads of less than 2 MB each, for an hour or longer, and 20 MB sent in one hour to five or more services, with none of them taking more than 70%. In both, at least five times more goes out than comes back.
 
 **Sampling.** Download [PT-SEC-011.pcap.gz](samples/PT-SEC-011.pcap.gz?raw=true) (445 packets, 9.9 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture for as long as you can. Behavior only shows with time.
 
@@ -3794,11 +3794,11 @@ In Wireshark, this filter shows 2 packets:
 
 <a id="pt-sec-083"></a>
 
-### PT-SEC-083 · Outside server with a self-signed certificate
+### PT-SEC-083 · Outside server with a certificate that issued itself
 
 `cert-out` · Type of finding: **Correlated hypothesis** · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: a visible certificate (TLS 1.2 or older) · [T1573](https://attack.mitre.org/techniques/T1573/) Encrypted Channel · [T1071](https://attack.mitre.org/techniques/T1071/) Application Layer Protocol
 
-**Looks for.** A public address signs its own certificate, the host accepts it, and at least two other signs agree.
+**Looks for.** A public address presents a certificate with itself as the issuer, the host accepts it, and at least two other signs agree.
 
 **How it works.** An inside host opens TLS to a public address, and the owner and the issuer of the certificate are the same. The host accepts it: after the handshake it goes on sending data. And two or more signs agree: the server is called by its address, or by a name that is not in the certificate; the port is not one of the usual ones for TLS; no other of five or more hosts uses that server; or the host comes back three times or more, for a minute or longer. With fewer signs, only tls-self is noted. In TLS 1.3 it needs Boss Mode.
 
@@ -3810,7 +3810,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and tcp port 443'
 
 **What to expect.** With the sample, PacketTriage says:
 
-> **192.168.10.21 accepted a certificate that 198.51.100.77:443 (https) signed for itself** The certificate says localhost. Nobody confirms who this server is, and 192.168.10.21 went on. It was called by its address, with no name. It came back: 4 connections in 2 min.
+> **192.168.10.21 accepted a certificate that 198.51.100.77:443 (https) issued in its own name** The certificate says localhost. Nobody confirms who this server is, and 192.168.10.21 went on. It was called by its address, with no name. It came back: 4 connections in 2 min.
 
 In Wireshark, this filter shows 24 packets. The first 6:
 

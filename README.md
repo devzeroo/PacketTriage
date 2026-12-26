@@ -39,7 +39,7 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
 >
 > *Opening a connection is like a phone call: one side calls, the other picks up. Here the phone rang and nobody picked up.*
 >
-> **Do this now:** capture on the server with `tcpdump -ni any host 10.20.1.40 and port 5432`. If the SYN arrives there, the problem is on the way back.
+> **Do this now:** capture on the server with `tcpdump -ni any host 10.20.1.40 and port 5432`. If the SYN does not arrive there, the problem is on the way in. If it arrives and nothing leaves, it is on the server.
 
 ## Read this first
 
@@ -203,7 +203,7 @@ The [releases](https://github.com/devzeroo/PacketTriage/releases) also bring thi
 | Group | | Examples |
 |---|---:|---|
 | **[TCP connection](library/TCP.md)** | 17 | Port does not answer, connection refused, session dies after being idle, RST not sent by the server, a reset that says why, a server behind DSR that answers with its own address |
-| **[TCP performance](library/PRF.md)** | 10 | Packet loss, receiver is full, receive window that shrinks, high or unstable latency |
+| **[TCP performance](library/PRF.md)** | 10 | Retransmissions and packet loss, receiver is full, receive window that shrinks, high or unstable latency |
 | **[Packet size (MTU)](library/MTU.md)** | 5 | Packet larger than the path allows, MTU black hole |
 | **[Web and API](library/WEB.md)** | 25 | HTTP 4xx and 5xx, slow replies, redirect loops, CORS, WebSocket, proxy, page of a firewall in place of the answer, HTTP/2 and QUIC |
 | **[Databases](library/DBS.md)** | 8 | Login refused, out of connections, deadlock, lock timeout, read-only (PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, Redis) |
@@ -406,13 +406,13 @@ Each release brings the command line, and the build writes it to `dist/cli/packe
 
 ```bash
 node packettriage.js analyze capture.pcap
-node packettriage.js analyze capture.pcap --fail-on broken --format json --out result.json
+node packettriage.js analyze capture.pcap --fail-on broken,attack --format json --out result.json
 node packettriage.js validate before.pcap after.pcap --require 10.20.0.30:5432 --out acceptance.pdf
 node packettriage.js points client-side.pcap server-side.pcap
 node packettriage.js export capture.pcap --finding dns-none --anonymize --out share.pcap
 ```
 
-The exit code says how it ended, so it fits in a script or a pipeline. `--help` lists everything.
+The exit code says how it ended, so it fits in a script or a pipeline. `--fail-on broken` fails for something broken or for a machine with strong signs of an attack, and `attack` fails for any suspicious behavior. `--help` lists everything.
 
 ## Your capture stays with you
 
@@ -421,7 +421,7 @@ The exit code says how it ended, so it fits in a script or a pipeline. `--help` 
 - **What stays in the browser** is your settings: language, theme, limits and rules. Never a capture, an address, a note or a key of [Boss Mode](#boss-mode).
 - **The browser enforces it.** The built page ships with a Content Security Policy that forbids every outgoing connection (`connect-src 'none'`) and pins each script by hash. The lookup on VirusTotal and Flima AI each run in a separate page with its own policy. Open the developer tools, Network tab, and check.
 - **Nothing is loaded from third parties.** Fonts are embedded, and the app has no analytics. The presentation pages of packettriage.com, which never see a capture, count visits without cookies.
-- **Passwords found in a capture are not displayed.** PacketTriage only says that they are exposed. The one exception is yours to make: in traffic opened with Boss Mode they are covered, and you can choose to show them.
+- **Passwords found in a capture are covered.** They show only when you ask: with a click in the Credentials tab, or with the box that uncovers the contents of a conversation. Reports, exported lists and Flima AI always get them covered. The packets keep them, so an exported PCAP does too, unless you anonymize it.
 
 The link to report a wrong diagnosis fills in the name of the signature and the version. It never includes addresses or packets.
 
@@ -497,6 +497,7 @@ node tests/run.js          # every signature fires on its fault and stays quiet 
 node tools/library.js --check   # the library of detections agrees with the app and its samples
 node tests/intel.js        # assets, performance, root cause, hunting and indicators
 node tests/causes.js       # why each root cause was chosen, ties, causes ruled out and where to capture next
+node tests/trust.js        # what the app may say: copies, coincidences, commands, passwords and half captures
 node tests/incidents.js    # correlated incidents: which signs make a story and which do not
 node tests/quality.js      # quality of the evidence, and what is evaluated only in part
 node tests/readers.js      # packets, export, anonymizer, validation, two points, rules and logs
@@ -508,7 +509,7 @@ python3 build.py --app && node tests/app.js   # installs a hosted copy in a brow
 node tests/boss.js         # Boss Mode: TLS made by OpenSSL, opened, damaged and with the wrong keys
 node tests/quic.js         # the same for QUIC and HTTP/3, made by aioquic (pip install aioquic)
 node tests/files.js        # files put together again, compared byte by byte with what was sent
-node tests/incidents-page.js && node tests/quality-page.js && node tests/causes-page.js   # incidents, quality and root cause in a browser (after build.py --app)
+node tests/incidents-page.js && node tests/quality-page.js && node tests/causes-page.js && node tests/trust-page.js   # incidents, quality, root cause and limits in a browser (after build.py --app)
 node tests/files-page.js   # the Files tab in a browser (after build.py --app)
 node tests/content.js      # search, logins and e-mails, against conversations with a known answer
 node tests/content-page.js # the same in a browser: what a password never reaches (after build.py --app)

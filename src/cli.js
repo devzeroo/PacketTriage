@@ -26,7 +26,10 @@ analyze, export, baseline, anonymize
   --max N                 packets kept in detail (default ${Engine.MAXPK.toLocaleString('en')}). The rest is summarized
 analyze
   --logs FILE             Zeek logs or Suricata EVE of the same period (repeat for more files)
-  --fail-on broken|attention   exit with 1 when something of this severity, or worse, is found
+  --fail-on LIST          exit with 1 when one of these is found, separated by commas:
+                            broken      something broken, or a machine with strong signs of an attack
+                            attention   the same, and what needs attention
+                            attack      any suspicious behavior, even a single sign
 validate
   --criteria FILE         JSON with the limits, as exported by "validate --print-criteria"
   --require HOST:PORT     a service that must work after the change (repeat for more)
@@ -62,7 +65,7 @@ function options(argv){
   }
   for(const k of ['from','to','max']) if(o[k]!==undefined){ const n=Number(o[k]); if(o[k]===''||!Number.isFinite(n)||n<0) throw new Stop(`--${k} needs a number`); o[k]=n; }
   if(o.lang&&!['en','pt','es'].includes(o.lang)) throw new Stop('--lang is en, pt or es');
-  if(o.failOn&&!['broken','attention'].includes(o.failOn)) throw new Stop('--fail-on is broken or attention');
+  if(o.failOn!==undefined){ o.failOn=o.failOn.split(',').map(x=>x.trim()); if(!o.failOn.every(x=>['broken','attention','attack'].includes(x))) throw new Stop('--fail-on takes broken, attention and attack, separated by commas'); }
   if(o.max!==undefined&&!(o.max>=1)) throw new Stop('--max needs at least 1');
   if(o.from!==undefined&&o.to!==undefined&&o.to<=o.from) throw new Stop('--to must be after --from');
   o.used=used; return o;
@@ -109,7 +112,9 @@ const RUN={
     const more=logs.map(l=>`<h2>${I18N.esc(l.file)}</h2><p>${I18N.esc(tr('lo.read',{f:l.file,n:l.records,k:l.format,m:I18N.num(l.matched)}))}</p><ul>${l.alerts.slice(0,200).map(a=>`<li>${I18N.esc(`${a.time_utc} ${a.title}: ${a.source} → ${a.destination}. ${a.detail}`)}</li>`).join('')}</ul>`).join('');
     const files=[]; if(format(o)==='json') for(const f of c.L) files.push({file:f.name,bytes:f.src.size??f.src.length,sha256:await Hash.file(f.src)});
     report(o,Report.capture(R,{name:c.name,sign:SIGN})+more,()=>Report.captureJson(R,{at:NOW(),version:VERSION,files,logs:logs.length?logs:undefined}),tr('rp.t',{x:c.name}));
-    return o.failOn&&R.D.some(d=>d.sev==='crit'||o.failOn==='attention'&&d.sev==='warn')?1:0; },
+    if(!o.failOn) return 0; const F=new Set(o.failOn), why=[], n=(l,x)=>{ if(l) why.push(l+' '+x); };
+    if(F.has('broken')||F.has('attention')){ n(R.D.filter(d=>d.sev==='crit').length,'broken'); n(R.incidents.list.filter(i=>i.high).length,'with strong signs of an attack'); } if(F.has('attention')) n(R.D.filter(d=>d.sev==='warn').length,'that need attention'); if(F.has('attack')) n(R.D.filter(d=>Engine.SIG[d.sig].type==='behave').length,'of suspicious behavior');
+    if(why.length&&!o.quiet) process.stderr.write(`--fail-on ${o.failOn.join(',')}: ${why.join(', ')}\n`); return why.length?1:0; },
   async validate(o){
     if(o.printCriteria){ write(o,JSON.stringify(Engine.criteria(),null,2)+'\n'); return 0; } need(o,2,2); format(o);
     let crit={}; if(o.criteria){ try{ crit=JSON.parse(read(o.criteria).toString('utf8')); }catch(e){ if(e instanceof Stop) throw e; throw new Stop(`${o.criteria}: ${e.message}`); } if(!crit||typeof crit!=='object'||Array.isArray(crit)) throw new Stop(`${o.criteria}: not a criteria file`); }

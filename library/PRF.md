@@ -6,7 +6,7 @@ Connections that work, but slowly: loss, delay and full receivers. 10 detections
 
 | Code | Detection | Looks for | Type of finding | Severity | Confidence Level |
 |---|---|---|---|---|---|
-| [PT-PRF-001](#pt-prf-001) | Packet loss | More than 1% of segments retransmitted in a conversation | Performance anomaly | Broken | Certain |
+| [PT-PRF-001](#pt-prf-001) | Retransmissions (packet loss) | More than 1% of segments retransmitted in a conversation, the usual sign of packet loss | Performance anomaly | Broken | Certain |
 | [PT-PRF-002](#pt-prf-002) | Same data resent, never confirmed | Three or more resends of the same segment with no ACK | Operational fault | Broken | Certain |
 | [PT-PRF-003](#pt-prf-003) | Packets out of order | More than 1% of segments out of order | Performance anomaly | Attention | Certain |
 | [PT-PRF-004](#pt-prf-004) | Needless retransmission | Data resent after it was confirmed | Performance anomaly | Note | Certain |
@@ -21,13 +21,13 @@ Connections that work, but slowly: loss, delay and full receivers. 10 detections
 
 <a id="pt-prf-001"></a>
 
-### PT-PRF-001 · Packet loss
+### PT-PRF-001 · Retransmissions (packet loss)
 
 `tcp-loss` · Type of finding: **Performance anomaly** · Severity: **Broken** · Confidence Level: **Certain** · Traffic needed: TCP
 
-**Looks for.** More than 1% of segments retransmitted in a conversation.
+**Looks for.** More than 1% of segments retransmitted in a conversation, the usual sign of packet loss.
 
-**How it works.** At least 3 retransmitted segments, and more than 1% of the data segments of the conversation. Copies made by the capture, segments that only arrived late and resends that were not needed do not count. The level is Broken above 3% and Attention below. It also tells how many times the sender had to stop until its timer ran out: 200 ms or more without sending, with no sign of a missing piece from the other side.
+**How it works.** At least 3 retransmitted segments, and more than 1% of the data segments of the conversation. Copies made by the capture, segments that only arrived late and resends that were not needed do not count. In IPv6, and where there is no IP ID, a segment that comes back in less than 5 ms without being asked for is a copy. The level is Broken above 3% and Attention below. It also tells how many times the sender had to stop until its timer ran out: 200 ms or more without sending, with no sign of a missing piece from the other side.
 
 **Sampling.** Download [PT-PRF-001.pcap.gz](samples/PT-PRF-001.pcap.gz?raw=true) (398 packets, 34 kB) and open it in PacketTriage or Wireshark. To make your own: on the client and, if you can, on the server at the same time. Comparing the two files shows where the packets stop. Start before the connection opens, repeat what fails, and wait a few seconds before you stop.
 
@@ -37,7 +37,7 @@ tcpdump -ni IFACE -s 0 -w sample.pcap 'host SERVER and tcp port PORT'
 
 **What to expect.** With the sample, PacketTriage says:
 
-> **Packets are being lost with 10.20.0.80:87** 8 retransmissions in 174 data segments (4.6%). The loss is in data coming from the server.
+> **Data has to be sent again with 10.20.0.80:87** 8 retransmissions in 174 data segments (4.6%), in data coming from the server. The usual reason is packets lost on the path. Confirmations that got lost or came late cause it too.
 
 In Wireshark, this filter shows 8 packets. The first 6:
 
@@ -52,6 +52,7 @@ ip.addr == 10.20.0.80 && tcp.port == 87 && tcp.analysis.retransmission
 264  0.738  10.20.0.80:87  >  192.168.10.21:55219  ACK · 1,448 bytes
 ```
 
+- **It can also be:** Confirmations that got lost or came late. The capture shows that data was sent again, not where it was lost.
 - The tests also have a healthy look-alike, on which it must stay quiet.
 
 **Usual causes**
@@ -241,7 +242,7 @@ tcp.analysis.zero_window && ip.addr == 10.20.0.80
 **What to do**
 
 1. Check CPU, disk and the application on 10.20.0.80 at that time
-2. The network is not at fault here
+2. The receiver itself announces this, so look there before the network
 
 ---
 

@@ -97,7 +97,9 @@ $('pf').onclick=e=>{ const h=e.target.closest('[data-host]'), c=e.target.closest
 const CASES=new Map(), SRCS=new WeakMap(); let K=null, dirty=false, engSha='';
 const log=(k,p)=>{ if(K) K.log.push({t:new Date().toISOString(),k,p}); if(tab==='reports') reports(); };
 const dKey=d=>'d:'+d.sig+'|'+d.sub, mark=k=>K.marks.get(k)||{star:0,note:''};
-function setMark(k,x,t,title){ const o={...mark(k),...x,t,title}; if(o.star||o.note||o.st) K.marks.set(k,o); else K.marks.delete(k); dirty=K.marks.size>0; badgeR(); }
+function setMark(k,x,t,title){ const o={...mark(k),...x,t,title}; if(o.star||o.note||o.st) K.marks.set(k,o); else K.marks.delete(k); dirty=[...CASES.values()].some(k=>k.marks.size||k.num||k.who||k.note); badgeR(); }
+// what is being typed belongs to the capture on the screen: it is kept there before another one takes its place
+function settle(){ const x=document.activeElement; if(x&&x.matches('#rn,#rw,#rt,[data-note],[data-rn]')) x.blur(); }
 const badgeR=()=>{ $('bR').textContent=K&&K.marks.size||''; };
 const VERS=()=>({sigs:Engine.SIGS.length,sha:engSha=engSha||Hash.text(document.getElementById('jE').textContent+['en','pt','es'].map(l=>JSON.stringify(I18N.S[l])).join(''))});
 async function evidence(){ // runs after each analysis
@@ -206,7 +208,7 @@ function manifest(){
   // the file can prove by itself that it was not edited: hash of this same text without the last field
   const body=JSON.stringify(m,null,2); return body.slice(0,-2)+',\n  "manifest_sha256": "'+Hash.text(body)+'"\n}\n';
 }
-const mdReport=()=>'# '+tr('rp.t',{x:name})+'\n\n'+$('meta').textContent+'\n\n**'+verdictText()+'**\n\n'+R.D.map((d,i)=>{const x=Engine.txt(d);return `## ${i+1}. [${tr('sv.'+d.sev)}] ${x.t}\n\n- ${tr('rp.n')}: ${nf(d.n)}, ${sec(d.t)}\n- ${tr('rp.e')}: ${x.w}\n- ${tr('ty.t')}: ${tr('ty.'+typeOf(d))}\n- ${tr('rp.k')}: ${[tr(d.conf),...x.up,...x.dn].join('. ')}\n- ${tr('d.cause')}: ${x.c.join('; ')}\n- ${tr('d.next')}: ${x.x.join('; ')}\n- ${tr('d.ws')}: \`${d.ws}\`\n`}).join('\n')+(t=>t?'\n## '+tr('rc.t')+'\n\n'+Report.md(t):'')(Report.causes(R,sec))+(R.incidents.list.length?'\n## '+tr('ic.t')+'\n\n'+Report.md(Report.incidents(R,sec,incRev)):'')+'\n## '+tr('q.t')+'\n\n'+Report.md(Report.quality(R))+crMd()+SIGN();
+const mdReport=()=>'# '+Report.mdText(tr('rp.t',{x:name}))+'\n\n'+Report.mdText($('meta').textContent)+'\n\n**'+Report.mdText(verdictText())+'**\n\n'+R.D.map((d,i)=>{const x=Engine.txt(d), T=t=>Report.mdText(t,1);return `## ${i+1}. [${tr('sv.'+d.sev)}] ${T(x.t)}\n\n- ${tr('rp.n')}: ${nf(d.n)}, ${sec(d.t)}\n- ${tr('rp.e')}: ${T(x.w)}\n- ${tr('ty.t')}: ${tr('ty.'+typeOf(d))}\n- ${tr('rp.k')}: ${T([tr(d.conf),...x.up,...x.dn].join('. '))}\n- ${tr('d.cause')}: ${T(x.c.join('; '))}\n- ${tr('d.next')}: ${T(x.x.join('; '))}\n- ${tr('d.ws')}: ${Report.mdCode(d.ws)}\n`}).join('\n')+(t=>t?'\n## '+tr('rc.t')+'\n\n'+Report.md(t):'')(Report.causes(R,sec))+(R.incidents.list.length?'\n## '+tr('ic.t')+'\n\n'+Report.md(Report.incidents(R,sec,incRev)):'')+'\n## '+tr('q.t')+'\n\n'+Report.md(Report.quality(R))+crMd()+SIGN();
 function htmlReport(){
   const T=(h,r)=>r.length?`<table><thead><tr>${h.map(x=>`<th>${esc(tr(x))}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'', S=(k,b)=>b?`<section><h2>${esc(tr(k))}</h2>${b}</section>`:'', E=events(true);
   const dl=a=>'<dl>'+a.filter(x=>x[1]).map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')+'</dl>', V=VERS();

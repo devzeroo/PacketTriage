@@ -73,7 +73,8 @@ how: Five or more small connections from one client to the same address and port
 also: A server that was taken out on purpose, for maintenance.
 
 PT-PRF-001 tcp-loss
-how: At least 3 retransmitted segments, and more than 1% of the data segments of the conversation. Copies made by the capture, segments that only arrived late and resends that were not needed do not count. The level is Broken above 3% and Attention below. It also tells how many times the sender had to stop until its timer ran out: 200 ms or more without sending, with no sign of a missing piece from the other side.
+how: At least 3 retransmitted segments, and more than 1% of the data segments of the conversation. Copies made by the capture, segments that only arrived late and resends that were not needed do not count. In IPv6, and where there is no IP ID, a segment that comes back in less than 5 ms without being asked for is a copy. The level is Broken above 3% and Attention below. It also tells how many times the sender had to stop until its timer ran out: 200 ms or more without sending, with no sign of a missing piece from the other side.
+also: Confirmations that got lost or came late. The capture shows that data was sent again, not where it was lost.
 
 PT-PRF-002 tcp-stuck
 how: The same segment is sent again three or more times and never confirmed. When it is a full-size segment and other data was sent too, the finding is "MTU black hole" instead.
@@ -390,7 +391,7 @@ PT-TLS-007 tls-soon
 how: The certificate ends within 30 days of the date of the capture. In TLS 1.3 it needs Boss Mode.
 
 PT-TLS-008 tls-self
-how: The issuer and the owner of the certificate are the same. In TLS 1.3 it needs Boss Mode.
+how: The issuer and the owner written in the certificate are the same name. The signature is not checked, so a certificate of a private CA made with one name for both looks the same. In TLS 1.3 it needs Boss Mode.
 also: Equipment and internal services are born with a certificate like this.
 
 PT-TLS-009 tls-old
@@ -848,7 +849,7 @@ how: Twenty or more pings to an external address, with more than 200 bytes of co
 also: A person who tests the MTU with large pings, or monitoring.
 
 PT-SEC-011 exfil
-how: 10 MB or more sent from an internal host to one external name or address, and at least 20 times more than what came back. Backups do the same. As a note, it also takes 10 MB in 12 or more uploads of less than 2 MB each, for an hour or longer, and 20 MB sent in one hour to five or more services, with none of them taking more than 70%. In both, at least five times more goes out than comes back.
+how: 10 MB or more sent from an internal host to one external name or address, counting once what was sent again, and at least 20 times more than what came back. Backups do the same. As a note, it also takes 10 MB in 12 or more uploads of less than 2 MB each, for an hour or longer, and 20 MB sent in one hour to five or more services, with none of them taking more than 70%. In both, at least five times more goes out than comes back.
 also: Backup in the cloud, a video call or a large file sent to a customer.
 
 PT-SEC-012 lateral
