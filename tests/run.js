@@ -5,6 +5,7 @@ const ids=Engine.SIGS.map(s=>s.id), par=t=>[...new Set([...t.matchAll(/\{(\w+)/g
   // 1. the three catalogs describe the same signatures with the same parameters
   for(const l of ['en','pt','es']) for(const id of ids){ const a=I18N.S.en[id],b=I18N.S[l][id]; ok(a&&b,l+' missing '+id); if(a&&b) for(const k of ['t','w','c','x']) ok(par([].concat(a[k]).join(' '))===par([].concat(b[k]).join(' ')),`${l} ${id}.${k}: different parameters`); }
   for(const [k,v] of Object.entries(I18N.D)) ok(v.length===3&&v.every(x=>typeof x==='string'),'text '+k+' needs three languages');
+  ok(!I18N.twice.length,'the same key names two texts: '+I18N.twice);
   // 2. every signature fires on its planted capture, and the clean one stays clean
   const dir=path.join(__dirname,'captures'), seen=new Set(); let n=0;
   for(const f of fs.readdirSync(dir)){ const id=f.replace(/\.pcap(ng)?$/,'').replace(/--.*/,'').replace('route-loop2','route-loop').replace(/^db-auth-.*/,'db-auth'), r=await open(path.join(dir,f)), hit=r.sigs.filter(s=>s.state==='hit').map(s=>s.id);

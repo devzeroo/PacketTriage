@@ -1,7 +1,7 @@
 /* Languages: English (default), Brazilian Portuguese and Spanish. All text goes through tr() or fmt(). */
 const I18N=(()=>{
   let lang='en'; const LOC={en:'en-US',pt:'pt-BR',es:'es-ES'}, IX={en:0,pt:1,es:2}, D={};
-  const add=o=>Object.assign(D,o), num=(n,o)=>n.toLocaleString(LOC[lang],o);
+  const twice=[], add=o=>{ for(const k in o) if(k in D) twice.push(k); return Object.assign(D,o); }, num=(n,o)=>n.toLocaleString(LOC[lang],o);
   const fix=(n,d)=>num(n,{minimumFractionDigits:d,maximumFractionDigits:d});
   const ms=s=>s==null?'–':s<.001?fix(s*1e6,0)+' µs':s<1?fix(s*1000,s<.01?1:0)+' ms':s<120?fix(s,s<10?2:1)+' s':fix(s/60,0)+' min';
   const size=b=>b<1000?num(b)+' B':b<1e6?fix(b/1e3,1)+' kB':b<1e9?fix(b/1e6,1)+' MB':fix(b/1e9,2)+' GB';
@@ -26,7 +26,7 @@ const I18N=(()=>{
   const split=l=>{ const o=['']; let c=false; for(const x of l){ if(x==='`')c=!c; if(x==='|'&&!c) o.push(''); else o[o.length-1]+=x; } return o; };
   const load=(lg,txt)=>{ const m=S[lg]={}; for(const l of txt.split('\n')) if(l.trim()){ const [id,n,look,t,w,c,x]=split(l); m[id]={n,look,t,w,c:(c||'').split(';;'),x:(x||'').split(';;')}; } };
   const sig=id=>(S[lang]&&S[lang][id])||(S.en&&S.en[id])||{n:id,look:'',t:id,w:'',c:[],x:[]};
-  return {add,tr,trh,fmt,num,fix,ms,size,date,time,iso,list,esc,load,sig,S,D,get lang(){return lang},set lang(v){ if(IX[v]!==undefined) lang=v; },get locale(){return LOC[lang]}};
+  return {add,twice,tr,trh,fmt,num,fix,ms,size,date,time,iso,list,esc,load,sig,S,D,get lang(){return lang},set lang(v){ if(IX[v]!==undefined) lang=v; },get locale(){return LOC[lang]}};
 })();
 const tr=I18N.tr;
 I18N.add({

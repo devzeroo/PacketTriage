@@ -187,7 +187,7 @@ const uptoK=(a,t)=>{let i=0;while(i<a.length&&a[i][0]<=t)i++;return i}; let k4at
 function hud(now,force){
   hudAt=now; if(!R) return;
   let tot=0,on=0; const cn={}; for(const k in tally){ tot+=tally[k].length; on+=cn[k]=upto(tally[k],T); } for(const k in cn){ $('q-'+k).textContent=nf(cn[k]); $('b-'+k).style.width=cn[k]/Math.max(1,tot)*100+'%'; $('b-'+k).hidden=!cn[k]; }
-  if(force||now-k4at>400){ k4at=now; $('kt').textContent=tr('q.t',{a:on,n:tot}); for(const b of document.querySelectorAll('#kq button')) b.setAttribute('aria-pressed',$('sit').value===b.dataset.s);
+  if(force||now-k4at>400){ k4at=now; $('kt').textContent=tr('q.far',{a:on,n:tot}); for(const b of document.querySelectorAll('#kq button')) b.setAttribute('aria-pressed',$('sit').value===b.dataset.s);
     const w=slowT[uptoK(slowT,T)-1], c=w&&R.C[w[2]]; $('f2').innerHTML=w?trh('q.wait',{t:w[1],w:c?ipt(c.b,c.port):''}):''; $('f3').innerHTML=agg.seg?trh('q.re',{p:I18N.fix(agg.re/agg.seg*100,1)+'%'}):'';
     const m=new Map(); let b=null; for(const c of R.C) if(vis[c.id]&&c.st==='fail'&&c.ft<=T&&c.port){const v=(m.get(c.port)||0)+1;m.set(c.port,v);if(!b||v>b[1])b=[c.port,v]} $('f1').innerHTML=b?trh('q.port',{p:b[0]+(svc(b[0])?' ('+svc(b[0])+')':'')}):''; }
   const upd=r=>{ r.q.textContent=r.n?nf(r.n):''; const on=playing?now-r.at<3500:r.n>0, cl=view==='flow'?'rw'+(r.ew>r.n*.1?' '+r.es:''):'rw'+(on?' on':'')+(r.s?' '+r.s:'')+(now-r.hit<450&&playing?' hit':''); if(r.el.className!==cl) r.el.className=cl; };
