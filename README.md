@@ -227,12 +227,12 @@ The case and the notes live only in the open page: export before you close it. E
 
 ## Files that crossed the network
 
-The **Files** tab puts together again the files that crossed the network, from HTTP, HTTP/2, FTP and the attachments of e-mail sent over SMTP, and from inside TLS and HTTP/3 when [Boss Mode](#boss-mode) opened it. The list shows the name, the real type, the size, who sent it to whom, when, and the SHA-256. A program that came as a picture is pointed out.
+The **Files** tab puts together again the files that crossed the network, from HTTP, HTTP/2, FTP, TFTP, Windows shares (SMB 1, 2 and 3) and the attachments of e-mail (SMTP, POP3 and IMAP), and from inside TLS and HTTP/3 when [Boss Mode](#boss-mode) opened it. Objects of S3 and of compatible storage, which go over HTTP, are put together even when they are sent or downloaded in pieces at the same time. The list shows the name, the real type, the size, who sent it to whom, when, and the SHA-256. A program that came as a picture is pointed out.
 
 - **Download** one by one, or the ones you mark in a `.zip`, which has the list inside. The password `infected` keeps a dangerous file from being opened by accident. Without it, programs and scripts get `.bin` at the end of the name.
 - **Check on VirusTotal** the ones you mark. Only the SHA-256 is sent, never the file.
 - **Incomplete files are said.** When packets are missing, there is no hash and no download, because a wrong hash would look like an answer.
-- **It does not read** files copied over SMB (Windows shares) or HTTP/3.
+- **It does not read** Windows shares with encryption (SMB 3), which Boss Mode does not open. The tab says when there is one.
 
 ## Investigation graph and global traffic
 

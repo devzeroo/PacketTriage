@@ -305,7 +305,7 @@ const Engine = (() => {
     let pk; const at={i:no,t:ts-cap.t0,len:ol};
     try{ pk=frame(at,u8,o,o+cl,lt); }catch(e){ if(STRICT) throw e; pk=at.src?at:null; LE=0; }
     cap.lts.add(lt);
-    if(cap.lean){ cap.lean.at=no; if(pk&&pk.src&&LE&&(pk.proto==='TCP'||BOSS&&pk.proto==='UDP')&&(!cap.only||cap.only.has(pk.src+':'+pk.sp+'>'+pk.dst+':'+pk.dp))) try{ (pk.proto==='TCP'?stream:quic)(cap,pk,u8,LD,LE); }catch(e){ if(STRICT) throw e; } return no<(cap.until||Infinity); } // only the files are wanted: nothing of the packets is kept
+    if(cap.lean){ cap.lean.at=no; if(pk&&pk.src&&LE&&(pk.proto==='TCP'||pk.proto==='UDP')&&(!cap.only||cap.only.has(pk.src+':'+pk.sp+'>'+pk.dst+':'+pk.dp))) try{ if(pk.proto==='TCP') stream(cap,pk,u8,LD,LE); else if(!cap.lean.udp(pk,u8,LD,LE)&&BOSS) quic(cap,pk,u8,LD,LE); }catch(e){ if(STRICT) throw e; } return no<(cap.until||Infinity); } // only the files are wanted: nothing of the packets is kept
     if(!pk||!pk.src){ cap.skip++; return true; }
     pk=cap.pkts.push(pk); if(pk.proto==='TCP'&&LE) try{ stream(cap,pk,u8,LD,LE); }catch(e){ if(STRICT) throw e; }
     if(BOSS&&pk.proto==='UDP'&&LE) try{ quic(cap,pk,u8,LD,LE); }catch(e){ if(STRICT) throw e; }
