@@ -297,7 +297,7 @@ const Engine = (() => {
   }
   function add(cap,u8,o,cl,ol,ts,lt,pos,ifx){
     const no=++cap.no; if(!cap.pkts.fits()||cap.heap>cap.mem) cap.max=Math.min(cap.max,cap.pkts.length); // no memory left: the rest is summarized
-    if(cap.pkts.length>=cap.max||cap.to!==undefined&&(cap.z0??=ts,ts-cap.z0<cap.from||ts-cap.z0>=cap.to)) return cap.peek?false:rest(cap,no,u8,o,cl,ol,ts,lt);
+    if(cap.pkts.length>=cap.max||cap.to!==undefined&&(cap.z0??=ts,ts-cap.z0<cap.from||ts-cap.z0>=cap.to)) return cap.peek?false:cap.lean?cap.no<(cap.until||Infinity):rest(cap,no,u8,o,cl,ol,ts,lt);
     if(cap.t0===null) cap.t0=ts;
     if(!(cap.t1>ts)) cap.t1=ts;
     if(cl<ol) cap.snap++;
@@ -305,6 +305,7 @@ const Engine = (() => {
     let pk; const at={i:no,t:ts-cap.t0,len:ol};
     try{ pk=frame(at,u8,o,o+cl,lt); }catch(e){ if(STRICT) throw e; pk=at.src?at:null; LE=0; }
     cap.lts.add(lt);
+    if(cap.lean){ cap.lean.at=no; if(pk&&pk.src&&LE&&(pk.proto==='TCP'||BOSS&&pk.proto==='UDP')&&(!cap.only||cap.only.has(pk.src+':'+pk.sp+'>'+pk.dst+':'+pk.dp))) try{ (pk.proto==='TCP'?stream:quic)(cap,pk,u8,LD,LE); }catch(e){ if(STRICT) throw e; } return no<(cap.until||Infinity); } // only the files are wanted: nothing of the packets is kept
     if(!pk||!pk.src){ cap.skip++; return true; }
     pk=cap.pkts.push(pk); if(pk.proto==='TCP'&&LE) try{ stream(cap,pk,u8,LD,LE); }catch(e){ if(STRICT) throw e; }
     if(BOSS&&pk.proto==='UDP'&&LE) try{ quic(cap,pk,u8,LD,LE); }catch(e){ if(STRICT) throw e; }
@@ -361,7 +362,7 @@ const Engine = (() => {
       sec0=dv.getUint32(o,le);
       if(!add(cap,u8,o+16,cl,Math.max(ol,cl),sec0+dv.getUint32(o+4,le)/div,lt,r.base+o,ix)) break;
       o+=16+cl;
-      if(prog&&cap.no%20000===0){prog(r.part());await tick()}
+      if(prog&&cap.no%20000===0){prog(r.part());await(cap.lean?cap.lean.flush():tick())}
     }
     if(r.cut) cap.trunc=true; if(r.stop) r.stop(); return cap;
   }
@@ -396,7 +397,7 @@ const Engine = (() => {
       }
       else if(ty===10&&bl>=20&&dv.getUint32(o+8,le)===0x544c534b&&!cap.peek){ const s=new TextDecoder().decode(u8.subarray(o+16,Math.min(e,o+16+dv.getUint32(o+12,le)))); cap.dsb=(cap.dsb||'')+s+'\n'; if(BOSS&&BOSS.own) readKeys(s,BOSS); } // the keys of TLS, kept inside the file (Decryption Secrets Block)
       o+=bl;
-      if(prog&&++n%20000===0){prog(r.part());await tick()}
+      if(prog&&++n%20000===0){prog(r.part());await(cap.lean?cap.lean.flush():tick())}
     }
     if(r.cut) cap.trunc=true; if(r.stop) r.stop(); return cap;
   }
@@ -436,6 +437,7 @@ const Engine = (() => {
     return cap;
   }
   function finish(cap){
+    if(cap.lean){ drain(cap); cap.fl=null; bossEnd(cap); return cap; }
     cap.flows=flowsOf(); delete cap.seen; delete cap.heap; delete cap.mem;
     drain(cap); cap.fl=null; bossEnd(cap); for(const f of cap.files){ f.at=f.at.slice(0,f.n); f.ifp=cap.ifu.size>1?f.ifp.slice(0,f.n):null; } total(cap);
     if(!cap.pkts.length){ if(cap.more) throw new Error('err.window'); const l=[...cap.lts]; throw Object.assign(new Error(l.length?'err.link':'err.none'),{p:{l:l.join(', ')}}); }

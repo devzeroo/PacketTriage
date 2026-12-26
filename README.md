@@ -225,6 +225,15 @@ Below it, **performance**: round trip, connection setup, first byte and DNS at P
 
 The case and the notes live only in the open page: export before you close it. Evidence mode improves traceability. It does not replace the formal procedures of chain of custody.
 
+## Files that crossed the network
+
+The **Files** tab puts together again the files that crossed the network, from HTTP, HTTP/2, FTP and the attachments of e-mail sent over SMTP, and from inside TLS and HTTP/3 when [Boss Mode](#boss-mode) opened it. The list shows the name, the real type, the size, who sent it to whom, when, and the SHA-256. A program that came as a picture is pointed out.
+
+- **Download** one by one, or the ones you mark in a `.zip`, which has the list inside. The password `infected` keeps a dangerous file from being opened by accident. Without it, programs and scripts get `.bin` at the end of the name.
+- **Check on VirusTotal** the ones you mark. Only the SHA-256 is sent, never the file.
+- **Incomplete files are said.** When packets are missing, there is no hash and no download, because a wrong hash would look like an answer.
+- **It does not read** files copied over SMB (Windows shares) or HTTP/3.
+
 ## Investigation graph and global traffic
 
 **Investigation graph.** It has three views:
@@ -269,7 +278,7 @@ Click **+ Flima AI**, at the bottom of the menu, choose Claude, OpenAI or DeepSe
 
 Click **+ VirusTotal**, at the bottom of the menu, and save an API key of yours. That turns on the **VirusTotal Analysis** tab, which is gray until then. It lists the public addresses and domain names of the capture, the ones worth checking first at the top, each with its reason. Mark what you want to check. Private addresses and internal names are never listed.
 
-- **What leaves:** the addresses and names that you mark, and your key. Never the capture. A name can reveal a customer, so look at the list first.
+- **What leaves:** the addresses, names and SHA-256 of [files](#files-that-crossed-the-network) that you mark, and your key. Never the capture or a file. A name can reveal a customer, so look at the list first.
 - **How:** VirusTotal does not answer pages directly, so each question passes through the server that hosts the app, which hands it over and records nothing. The app still cannot connect to anything: a small page apart, `vt/`, loaded only when you click, does the asking. The file opened from the disk uses the server of packettriage.com.
 - **Your key** stays in this browser, or only until the tab closes, and can be deleted. The app reads its limits and keeps to the pace: 4 questions per minute with a free key, which [cannot be used in commercial products or services](https://docs.virustotal.com/reference/public-vs-premium-api).
 - **To host it yourself:** `node tools/vt-relay.js` serves `dist/` with the lookup working, and the file also says how to add it to another server in Node.js. Without it, everything else works.
@@ -400,8 +409,8 @@ The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so
 | `src/report.js`, `src/pdf.js` | Reports, the same for the page and the command line, and the PDF writer |
 | `src/cli.js`, `src/app/` | Command line, and what makes a hosted copy installable |
 | `src/catalog/` | Titles, evidence, causes and next steps in three languages |
-| `src/app.js`, `src/views.js`, `src/tools.js`, `src/graph-view.js`, `src/graph-iso.js`, `src/geo-view.js`, `src/pane.js`, `src/vt.js`, `src/ai.js`, `src/page.html`, `src/skin.css` | The page |
-| `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.js`, `src/ui-map.js`, `src/ui-vt.js`, `src/ui-ai.js` | The texts of the page |
+| `src/app.js`, `src/views.js`, `src/tools.js`, `src/graph-view.js`, `src/graph-iso.js`, `src/geo-view.js`, `src/pane.js`, `src/vt.js`, `src/ai.js`, `src/files-view.js`, `src/page.html`, `src/skin.css` | The page |
+| `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.js`, `src/ui-map.js`, `src/ui-vt.js`, `src/ui-ai.js`, `src/ui-files.js` | The texts of the page |
 | `examples/` | The four example captures and the scripts that generate them |
 | `tests/` | Planted faults, near misses, damaged files, real captures and the runners |
 
@@ -434,6 +443,8 @@ node tests/real.js         # downloads 42 public captures and checks them
 python3 build.py --app && node tests/app.js   # installs a hosted copy in a browser (needs Playwright)
 node tests/boss.js         # Boss Mode: TLS made by OpenSSL, opened, damaged and with the wrong keys
 node tests/quic.js         # the same for QUIC and HTTP/3, made by aioquic (pip install aioquic)
+node tests/files.js        # files put together again, compared byte by byte with what was sent
+node tests/files-page.js   # the Files tab in a browser (after build.py --app)
 node tests/vt.js           # lookup on VirusTotal, against a stand-in (after build.py --app)
 node tests/ai.js           # Flima AI, against stand-ins for the providers (after build.py --app)
 node tests/boss-page.js    # Boss Mode in a browser (after build.py)

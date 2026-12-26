@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-/* Hands questions about addresses and domains to VirusTotal, which does not answer pages directly. No dependencies, Node.js 18 or newer.
+/* Hands questions about addresses, domains and file hashes to VirusTotal, which does not answer pages directly. No dependencies, Node.js 18 or newer.
      node tools/vt-relay.js [folder] [port]     serves the folder of python3 build.py --app (dist) at http://localhost:8787, with the lookup working
      const relay=require('./vt-relay.js')       in the server of a hosted copy: relay(req,res,path), with what comes after vt/api/
    There is one address, vt/api/ask. The key and the question come in the headers x-apikey and x-ask, because servers and hosting companies keep
-   a record of the addresses. It only reads, only three kinds of question: quotas, ip_addresses/<address> and domains/<name>. It writes nothing down. */
+   a record of the addresses. It only reads, only four kinds of question: quotas, ip_addresses/<address>, domains/<name> and files/<SHA-256>. It writes nothing down. */
 const VT='https://www.virustotal.com/api/v3/', net=require('net');
 const NAME=/^(?=.{4,253}$)([a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$/;
 const num=v=>Number.isFinite(+v)?Math.max(0,Math.trunc(+v)):0;
@@ -16,7 +16,7 @@ async function relay(req,res,path,base=VT){
   if(path!=='ask') return say(404,{error:'path'}); if(req.method!=='POST') return say(405,{error:'method'}); req.resume(); const from=req.headers['sec-fetch-site']; if(from&&from!=='same-origin') return say(403,{error:'origin'}); // only the page beside it
   const key=String(req.headers['x-apikey']||''); if(!/^[0-9a-f]{64}$/.test(key)) return say(401,{error:'key'});
   let p; const ask=String(req.headers['x-ask']||''); try{ p=decodeURIComponent(ask).split('/'); }catch{ return say(400,{error:'address'}); }
-  const url=ask==='quotas'?'users/'+key+'/overall_quotas':p.length===2&&(p[0]==='ip_addresses'&&net.isIP(p[1])||p[0]==='domains'&&NAME.test(p[1]))?p[0]+'/'+encodeURIComponent(p[1]):''; if(!url) return say(400,{error:'address'});
+  const url=ask==='quotas'?'users/'+key+'/overall_quotas':p.length===2&&(p[0]==='ip_addresses'&&net.isIP(p[1])||p[0]==='domains'&&NAME.test(p[1])||p[0]==='files'&&/^[0-9a-f]{64}$/.test(p[1]))?p[0]+'/'+encodeURIComponent(p[1]):''; if(!url) return say(400,{error:'address'});
   try{ const r=await fetch(base+url,{headers:{'x-apikey':key,accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(20000)});
     if((r.status===404||r.status===400)&&ask!=='quotas') return say(200,{none:true}); if(!r.ok) return say(r.status>=400&&r.status<600?r.status:502,{error:'virustotal'}); const j=await r.json(); say(200,ask==='quotas'?quotas(j):verdict(j)); }catch{ if(!res.headersSent) say(502,{error:'virustotal'}); }
 }

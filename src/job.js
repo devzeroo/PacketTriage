@@ -26,6 +26,7 @@ const Job=(()=>{
   function serve(){
     let go=null; const next=()=>new Promise(r=>go=r); let free=AHEAD;
     onmessage=async e=>{
+      if(e.data.files){ try{ postMessage({k:'files',v:await files(e.data.files,p=>postMessage({k:'say',p}))}); }catch(x){ postMessage({k:'err',m:String(x&&x.message||x)}); } return; }
       if(e.data.hash!==undefined){ try{ postMessage({k:'sha',v:await Hash.file(e.data.hash,p=>postMessage({k:'say',p}))}); }catch(x){ postMessage({k:'err',m:String(x&&x.message||x)}); } return; }
       if(e.data.table){ const t=Engine.readTable(e.data.table); postMessage({k:'table',t},t?[t.s.buffer,t.e.buffer,t.w.buffer]:[]); return; }
       if(e.data.ack){ free++; if(go){ const g=go; go=null; g(); } return; }
@@ -39,10 +40,15 @@ const Job=(()=>{
   // page side: {done: promise of the result, or of null when canceled; stop()}
   let url=''; const code=()=>url=url||URL.createObjectURL(new Blob([['jI','jU','jE','jJ'].map(i=>document.getElementById(i).textContent).join('\n')+'\nJob.serve();'],{type:'text/javascript'}));
   // SHA-256 of the file exactly as it was opened, in its own worker: {done: promise of the hash, or of null when canceled; stop()}
-  function hash(src,say){
+  const hash=(src,say)=>ask({hash:src},'sha',say,(p,over)=>Hash.file(src,p,over));
+  // the files that crossed (files.js): the list, or the content of the ones in want
+  const files=(q,say)=>q.want?Engine.takeFiles(q.src,q.opt,q.want,q.zip,say):Engine.filesOf(q.src,q.opt,say);
+  const start2=(q,say)=>ask({files:q},'files',say,p=>files(q,p));
+  // one question to a worker. here: the same work in the page, when the browser refuses one
+  function ask(q,k,say,inPage){
     let w=null, over=false, end=null; const quit=()=>{ over=true; if(w){ w.terminate(); w=null; } };
-    const done=new Promise((ok,no)=>{ end=v=>{ quit(); ok(v); }; const here=()=>{ w=null; Hash.file(src,p=>say&&say(p),()=>over).then(v=>{ if(!over) end(v); },e=>{ if(!over){ quit(); no(e); } }); };
-      try{ w=new Worker(code()); let up=false; w.onerror=e=>{ if(over) return; e.preventDefault(); if(up){ quit(); no(new Error('worker')); } else here(); }; w.onmessage=e=>{ const m=e.data; if(over) return; if(m.k==='up'){ up=true; w.postMessage({hash:src}); } else if(m.k==='say') say&&say(m.p); else if(m.k==='sha') end(m.v); else { quit(); no(new Error(m.m)); } }; }catch{ here(); } });
+    const done=new Promise((ok,no)=>{ end=v=>{ quit(); ok(v); }; const here=()=>{ w=null; inPage(p=>say&&say(p),()=>over).then(v=>{ if(!over) end(v); },e=>{ if(!over){ quit(); no(e); } }); };
+      try{ w=new Worker(code()); let up=false; w.onerror=e=>{ if(over) return; e.preventDefault(); if(up){ quit(); no(new Error('worker')); } else here(); }; w.onmessage=e=>{ const m=e.data; if(over) return; if(m.k==='up'){ up=true; w.postMessage(q); } else if(m.k==='say') say&&say(m.p); else if(m.k===k) end(m.v); else { quit(); no(new Error(m.m)); } }; }catch{ here(); } });
     return {done,stop:()=>{ if(!over) end(null); }};
   }
   function start(src,say,opt){
@@ -64,5 +70,5 @@ const Job=(()=>{
   }
   // a table of address ranges can have a million lines: it is read in a worker, and here only if the browser refuses one
   const table=u8=>new Promise(ok=>{ let w=null, up=false; const here=()=>{ if(w) w.terminate(); w=null; ok(Engine.readTable(u8)); }; try{ w=new Worker(code()); w.onerror=e=>{ e.preventDefault(); if(up){ w.terminate(); ok(null); } else here(); }; w.onmessage=e=>{ if(e.data.k==='up'){ up=true; w.postMessage({table:u8}); } else { w.terminate(); ok(e.data.k==='table'?e.data.t:null); } }; }catch{ here(); } });
-  return {pack,unpacker,run,serve,start,hash,table};
+  return {pack,unpacker,run,serve,start,hash,files:start2,table};
 })();

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>PacketTriage: VirusTotal</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <!--HEAD-->
-</head><body><p>This page is part of <a href="../">PacketTriage</a>. It asks VirusTotal about the addresses that a person marked in the app, and does nothing by itself.</p>
+</head><body><p>This page is part of <a href="../">PacketTriage</a>. It asks VirusTotal about the addresses and the file hashes that a person marked in the app, and does nothing by itself.</p>
 <script>
 /* The only part of PacketTriage that talks to a server, and only to its own (tools/vt-relay.js). It is loaded inside the app when the person asks
-   for a check. It receives the key and the marked addresses, never the capture, and saves nothing. */
+   for a check. It receives the key, the marked addresses and the SHA-256 of the marked files, never the capture or a file, and saves nothing. */
 const boss=window.parent; let to='', busy=false;
 const tell=m=>boss.postMessage(m,to), nap=ms=>new Promise(ok=>setTimeout(ok,ms));
 async function get(ask,key){ const c=new AbortController(), t=setTimeout(()=>c.abort(),30000); try{ const r=await fetch('api/ask',{method:'POST',headers:{'x-apikey':key,'x-ask':ask}, // in the headers, because servers write addresses down
@@ -17,7 +17,7 @@ async function run(key,pace,list){
   let at=[], full=0, slow=0;
   for(let i=0;i<list.length;){ const o=list[i];
     if(min){ at=at.filter(t=>Date.now()-t<60500); if(at.length>=min){ await pause(60500-(Date.now()-at[at.length-min])); continue; } }
-    at.push(Date.now()); tell({k:'now',v:o.v}); const r=await get((o.k==='ip'?'ip_addresses/':'domains/')+encodeURIComponent(o.v),key);
+    at.push(Date.now()); tell({k:'now',v:o.v}); const r=await get((o.k==='ip'?'ip_addresses/':o.k==='file'?'files/':'domains/')+encodeURIComponent(o.v),key);
     if(r.s===200&&r.j){ full=slow=0; i++; tell({...r.j,k:'got',v:o.v}); }
     else if(r.s===429){ if(++full>1) return {e:'quota'}; min=4; tell({k:'quota',min,day:0,used:0}); await pause(61000); at=[]; } // faster than the key allows: goes on at the pace of the free one
     else if((r.s===503||r.s===504||r.s===502)&&++slow<3) await pause(5000);
@@ -26,6 +26,6 @@ async function run(key,pace,list){
 }
 // only PacketTriage may ask: a page of this same address, or a copy opened from the disk
 addEventListener('message',async e=>{ const d=e.data, disk=e.origin==='null'||e.origin==='file://'; if(boss===window||e.source!==boss||(e.origin!==location.origin&&!disk)||!d||d.k!=='ask'||busy||!Array.isArray(d.list)||!/^[0-9a-f]{64}$/.test(d.key)) return; busy=true; to=disk?'*':e.origin;
-  const list=d.list.slice(0,500).filter(o=>o&&/^(ip|dom)$/.test(o.k)&&typeof o.v==='string'&&/^[\w.:-]{1,253}$/.test(o.v)); tell({k:'end',...await run(d.key,d.pace,list)}); busy=false; });
+  const list=d.list.slice(0,500).filter(o=>o&&/^(ip|dom|file)$/.test(o.k)&&typeof o.v==='string'&&/^[\w.:-]{1,253}$/.test(o.v)&&(o.k!=='file'||/^[0-9a-f]{64}$/.test(o.v))); tell({k:'end',...await run(d.key,d.pace,list)}); busy=false; });
 if(boss!==window) boss.postMessage({k:'ready'},'*');
 </script></body></html>

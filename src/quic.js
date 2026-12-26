@@ -25,7 +25,7 @@
   const qpk=()=>({t:[],b:0,n:0,z:0,m:0,max:null,wait:[]}); // table of QPACK: entries, how many left it, how many came in, size, capacity, largest capacity allowed, blocks that wait
   function qnew(v,dc,pk,x){
     const o={s:'half',v:0x304,cs:0,up:0,dn:0,ok:0,bad:0,q:qver(v),cn:++BOSS.qn}, end=()=>({cx:null,peer:null,quic:1,dec:1,hs:0,hm:null,hp:null,hn:0,rd:null,cl:0,top:[-1,-1,-1],seen:[new Set(),new Set(),new Set()],crypto:[0,1,2].map(()=>({nx:0,h:[],hb:0})),lv:0,st:new Map(),done:new Set(),qp:qpk(),miss:0}), a=end(), b=end();
-    a.peer=b; b.peer=a; a.cx={o}; a.sp=b.dp=pk.sp; a.dp=b.sp=pk.dp; BOSS.at.set(pk.i,o); return {o,v,dc,first:new Map(),e:[a,b],K:new Map(),ap:[null,null],rq:new Map(),step:0};
+    a.peer=b; b.peer=a; a.cx={o}; a.sp=b.dp=pk.sp; a.dp=b.sp=pk.dp; BOSS.at.set(pk.i,o); return {o,v,dc,net:[],first:new Map(),e:[a,b],K:new Map(),ap:[null,null],rq:new Map(),step:0};
   }
   const qini=(N,v)=>{ let k=N.first.get(v); if(!k) N.first.set(v,k=qfirst(v,unhex(N.dc))); return k; };
   const QSEC=[null,['ce','ce'],['ch','sh'],['c0','s0']]; // secrets of 0-RTT, handshake and data
@@ -33,16 +33,17 @@
   const qwait=(Q,pk,b,s,e)=>{ if(Q.wait.length<QWAIT&&(Q.cx||Q.n<=QWAIT)&&BOSS.qw<POOL){ Q.wait.push([pk,b.slice(s,e)]); BOSS.qw+=e-s; } };
   const qtake=Q=>{ const w=Q.wait; Q.wait=[]; for(const x of w) BOSS.qw-=x[1].length; return w; };
 
+  const qnet=(N,pk)=>{ const a=pk.src+':'+pk.sp, b=pk.dst+':'+pk.dp; N.net.push(a+'>'+b,b+'>'+a); }, lean=()=>BOSS.cap&&BOSS.cap.lean; // lean: files.js is putting the files together
   function quic(cap,pk,b,o,end){
     if(end-o<21||!(b[o]&0xc0)) return; const M=BOSS.qm||(BOSS.qn=BOSS.qb=BOSS.qw=0,BOSS.cid=new Map(),BOSS.cidl=new Set(),BOSS.qm=new Map()), x=pk.src+':'+pk.sp, y=pk.dst+':'+pk.dp, k=x<y?x+'>'+y:y+'>'+x, long=b[o]&128, v=long?u32(b,o+1):0; let Q=M.get(k);
     if(!Q){ const web=pk.app&&pk.app.k==='quic'; if(long?!SALT(v)&&!web:!web&&!BOSS.cid.size) return; // on any port, when the version says that it is QUIC
       let to=null; if(!long) for(const l of BOSS.cidl) if(o+1+l<=end&&(to=BOSS.cid.get(hexs(b,o+1,l)))) break; if(!long&&!to&&!web) return;
       if(M.size>=FLOWS){ let i=0; for(const [z,q] of M){ qdrop(q); M.delete(z); if(++i>=FLOWS/4) break; } }
-      Q={a:null,cx:null,o:null,wait:[],n:0,i:pk.i,no:0}; M.set(k,Q); if(to){ const N=to[0]; Q.a=to[1]?x:y; Q.cx=N; Q.o={...N.o,up:0,dn:0,ok:0,bad:0}; BOSS.at.set(pk.i,Q.o); } } // the client changed its address, and the connection goes on
+      Q={a:null,cx:null,o:null,wait:[],n:0,i:pk.i,no:0}; M.set(k,Q); if(to){ const N=to[0]; Q.a=to[1]?x:y; Q.cx=N; Q.o={...N.o,up:0,dn:0,ok:0,bad:0}; BOSS.at.set(pk.i,Q.o); qnet(N,pk); } } // the client changed its address, and the connection goes on
     Q.n++; if(!pk.app&&(Q.cx||long&&SALT(v))) pk.app=parseQUIC(b,o,end); let p=o; while(p<end&&b[p]&0xc0) p=qpacket(cap,Q,pk,x,b,p,end);
     while(Q.cx&&Q.wait.length&&Q.at!==Q.cx.step+'/'+Q.cx.o.cn){ Q.at=Q.cx.step+'/'+Q.cx.o.cn; for(const [q,z] of qtake(Q)) qpacket(cap,Q,q,q.src+':'+q.sp,z,0,z.length); } // what came before its key
     if(!Q.cx&&Q.n===QWAIT) qtake(Q); // the start is not in the capture
-    if(BOSS.qb>POOL) for(const q of M.values()) if(q.cx) for(const E of q.cx.e) for(const S of E.st.values()) qsettle(q,q.cx,S);
+    if(BOSS.qb>(lean()?POOL*4:POOL)) for(const q of M.values()) if(q.cx) for(const E of q.cx.e) for(const S of E.st.values()) qsettle(q,q.cx,S);
   }
   // One packet of the datagram, from s. Answers where the next one starts
   function qpacket(cap,Q,pk,x,b,s,end){
@@ -57,7 +58,7 @@
     if(!ty){
       if(N&&d){ if(!N.e[0].cx.cr){ qwait(Q,pk,b,s,e); return e; } go(qini(N,v)[1],N.e[1].top[0]); }
       else { const mine=N&&(N.dc===dc||(BOSS.cid.get(dc)||[])[0]===N); if(mine) go(qini(N,v)[0],N.e[0].top[0]);
-        else { const K=qfirst(v,b.slice(s+6,s+6+dl)); if(go(K[0],-1)){ N=Q.cx=qnew(v,dc,pk); N.first.set(v,K); Q.a=x; Q.o=N.o; Q.at=''; } else if(N) go(qini(N,v)[0],N.e[0].top[0]); else { qwait(Q,pk,b,s,e); return e; } } } }
+        else { const K=qfirst(v,b.slice(s+6,s+6+dl)); if(go(K[0],-1)){ N=Q.cx=qnew(v,dc,pk); qnet(N,pk); N.first.set(v,K); Q.a=x; Q.o=N.o; Q.at=''; } else if(N) go(qini(N,v)[0],N.e[0].top[0]); else { qwait(Q,pk,b,s,e); return e; } } } }
     else { if(!N||!N.e[0].cx.su&&N.o.s==='half'){ qwait(Q,pk,b,s,e); return e; } if(N.o.s!=='open') return e; if(ty===1) d=0; const E=N.e[d], K=qkeyOf(N,ty,d,v); if(!K) return e; if(go(K,E.top[ty===1?2:1])) Q.o.ok++; else Q.o.bad++; }
     if(!t) return e; const E=N.e[d], sp=ty===1?2:ty?1:0; if(d&&N.v!==v){ N.v=v; N.o.q=Q.o.q=qver(v); } if(sl!==E.cl||!E.named){ E.cl=sl; E.named=1; if(sl) qcid(N,d,hexs(b,sa,sl)); } if(!sp){ if(!d) N.ct=pk.t; else if(N.o.rt===undefined&&pk.t>N.ct) N.o.rt=pk.t-N.ct; } if(qnewer(E,sp,h.no)) qframes(cap,Q,N,d,sp,t,pk); return e; // rt: from the hello of the client to the one of the server
   }
@@ -96,11 +97,11 @@
   }
   function qstream(Q,N,d,id,at,x,fin,pk){
     const E=N.e[d]; if(E.done.has(id)) return; let S=E.st.get(id); if(!S) E.st.set(id,S={id,d,nx:0,h:[],hb:0,end:-1,left:0,ft:-1,lt:0}); if(fin) S.end=at+x.length;
-    const nx=S.nx; if(x.length) qput(S,at,x,pk,(z,q)=>qread(Q,N,S,z,q)); if(S.nx>nx) S.lt=pk.t; if(S.hb>QHOLD||S.h.length>QHOLDN) qsettle(Q,N,S,1); if(S.end>=0&&S.nx>=S.end) qshut(Q,N,S);
+    const nx=S.nx; if(x.length) qput(S,at,x,pk,(z,q)=>qread(Q,N,S,z,q)); if(S.nx>nx) S.lt=pk.t; if(S.hb>QHOLD*(lean()?8:1)||S.h.length>QHOLDN*(lean()?8:1)) qsettle(Q,N,S,1); if(S.end>=0&&S.nx>=S.end) qshut(Q,N,S);
   }
-  function qshut(Q,N,S){ qsettle(Q,N,S); const E=N.e[S.d]; E.st.delete(S.id); E.done.add(S.id); if(S.d&&!E.qp.wait.length) N.rq.delete(S.id); }
+  function qshut(Q,N,S){ qsettle(Q,N,S); const F=lean(); if(F) F.h3end(S,S.end>=0&&S.nx>=S.end&&!S.dead&&!S.left&&!S.buf); const E=N.e[S.d]; E.st.delete(S.id); E.done.add(S.id); if(S.d&&!E.qp.wait.length) N.rq.delete(S.id); }
   // a piece is not coming: inside the body of a message it can be passed over, and anywhere else the stream can no longer be followed
-  function qsettle(Q,N,S,once){ while(S.h.length){ const g=S.h[0][0]-S.nx; if(!S.dead&&S.left>=g&&!S.buf){ S.left-=g; if(S.m&&!S.ft){ S.m.size+=g; S.m.hole=1; } } else S.dead=1; S.nx+=g; const [a,y,q]=S.h.shift(); S.hb-=y.length; BOSS.qb-=y.length; qput(S,a,y,q,(z,w)=>qread(Q,N,S,z,w)); if(once) return; } }
+  function qsettle(Q,N,S,once){ while(S.h.length){ const g=S.h[0][0]-S.nx; if(!S.dead&&S.left>=g&&!S.buf){ S.left-=g; if(!S.ft){ if(S.m){ S.m.size+=g; S.m.hole=1; } const F=lean(); if(F) F.h3hole(S); } } else S.dead=1; S.nx+=g; const [a,y,q]=S.h.shift(); S.hb-=y.length; BOSS.qb-=y.length; qput(S,a,y,q,(z,w)=>qread(Q,N,S,z,w)); if(once) return; } }
 
   /* what a stream says. HTTP/3 in almost every case; anything else is only counted, and shown as it came */
   const isH3=N=>{ if(N.h3===undefined){ const cx=N.e[0].cx, a=cx.x&&cx.x.get(16), p=cx.al||(a?ascii(a,3,3+a[2],20):''); if(!cx.al) return !p||p.startsWith('h3'); N.h3=p.startsWith('h3'); } return N.h3; };
@@ -119,9 +120,10 @@
         else { if(!S.m) S.m=qmsg(S,pk); const w={}, h=qfields(E.qp,z,w); if(h) qheads(N,S,h,pk); else if(E.qp.wait.length<1000) E.qp.wait.push([S,z.slice(),pk,w]); } }
     }catch(y){ if(y!==0) throw y; S.buf=x.slice(o); if(S.buf.length>QHEAD+16){ S.buf=null; S.dead=1; } }
   }
-  function qpart(S,x,pk){ if(BOSS.out) qbody(S.m||(S.m=qmsg(S,pk)),x); if(S.d&&!S.mz){ S.mz=(S.z||'')+latin(x,0,Math.min(2,x.length)); if(S.mz.length<2){ S.z=S.mz; S.mz=''; } else if(S.mz.startsWith('MZ')&&S.a&&S.a.st===200) S.a.exe=1; } }
+  function qpart(S,x,pk){ const F=lean(); if(F) return F.h3body(S,x,pk); if(BOSS.out) qbody(S.m||(S.m=qmsg(S,pk)),x); if(S.d&&!S.mz){ S.mz=(S.z||'')+latin(x,0,Math.min(2,x.length)); if(S.mz.length<2){ S.z=S.mz; S.mz=''; } else if(S.mz.startsWith('MZ')&&S.a&&S.a.st===200) S.a.exe=1; } }
   const PROG=/\.(exe|dll|msi|scr|ps1|hta|vbs|bat|jar)(\?|$)/i;
   function qheads(N,S,L,pk){
+    const F=lean(); if(F) return F.h3head(N,S,L,pk);
     const h=Object.fromEntries([...L].reverse()), rq=N.rq.get(S.id);
     if(BOSS.out){ const first=h[':method']?h[':method']+' '+(h[':path']||''):h[':status']; if(first&&S.m.line) S.m=qmsg(S,pk); if(first) S.m.line=first; if(h[':authority']) S.m.head.push(['host',h[':authority']]); S.m.head.push(...L.filter(y=>y[0][0]!==':')); }
     if(h[':method']){ const a=asks(h,{h3:1}); if(N.rq.size>5000) N.rq.clear(); N.rq.set(S.id,{a,S}); give(pk,a,1,N.e[0]); return; }
@@ -151,6 +153,6 @@
   }
   function qretry(N,T,last){ if(!T.wait.length) return; const L=T.wait; T.wait=[]; for(const x of L){ const h=qfields(T,x[1],x[3],last); if(h) qheads(N,x[0],h,x[2]); else T.wait.push(x); } }
 
-  function qdrop(Q){ const N=Q.cx; qtake(Q); if(!N) return; for(const E of N.e){ for(const S of E.st.values()) qsettle(Q,N,S); } for(const E of N.e) qretry(N,E.qp,1); }
+  function qdrop(Q){ const N=Q.cx; qtake(Q); if(!N) return; for(const E of N.e){ for(const S of E.st.values()) qsettle(Q,N,S); } for(const E of N.e) qretry(N,E.qp,1); const F=lean(); if(F) for(const E of N.e) for(const S of E.st.values()) F.h3end(S,0); }
   // the capture ended
   function quicEnd(){ if(!BOSS||!BOSS.qm) return; for(const Q of BOSS.qm.values()){ qdrop(Q); if(!Q.cx&&(Q.no||Q.n>2)) BOSS.at.set(Q.i,{s:Q.no?'qver':'mid',v:0,cs:0,up:0,dn:0,ok:0,bad:0,q:'?'}); } BOSS.qm=BOSS.cid=null; }

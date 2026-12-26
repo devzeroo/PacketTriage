@@ -15,4 +15,11 @@ for x in ('first','second'): # the same two addresses and ports, one connection 
 q=Quic(t,'10.0.0.5',W,'keys.example.com')
 for n in range(4): q.ask('GET','/k%d'%n,200,b'{}'); q.e[n&1].request_key_update() # each side asks for new keys
 q.end(); t+=2; random.seed(4); write(TO,'quic-kinds')
+# files: whole, compressed, in pieces, sent in a form, across a change of address, and before the headers that describe them
+import gzip, hashlib, json as js; R=random.Random(6); EXE=b'MZ\x90\0'+R.randbytes(60000); PDF=b'%PDF-1.7\n'+R.randbytes(30000); o='application/octet-stream'
+q=Quic(t,'10.0.0.5',W,'files.example.com'); q.ask('GET','/a/setup.exe',200,EXE,ct=o); q.ask('GET','/packed.exe',200,gzip.compress(EXE),ct=o,rh=[('content-encoding','gzip')])
+for a,b in ((0,20000),(20000,45000),(45000,len(EXE))): q.ask('GET','/pieces.exe',206,EXE[a:b],ct=o,hd=[('range',f'bytes={a}-{b-1}')],rh=[('content-range',f'bytes {a}-{b-1}/{len(EXE)}')])
+q.ask('POST','/up',201,b'{}',up=b'--b0\r\nContent-Disposition: form-data; name="f"; filename="plan.pdf"\r\nContent-Type: application/pdf\r\n\r\n'+PDF+b'\r\n--b0--\r\n',hd=[('content-type','multipart/form-data; boundary=b0')]); q.move('10.0.7.7'); q.ask('GET','/moved.pdf',200,PDF,ct='application/pdf')
+i=q.e[0].get_next_available_stream_id(); q.h[0].send_headers(i,[(b':method',b'GET'),(b':scheme',b'https'),(b':authority',b'files.example.com'),(b':path',b'/half.exe')],True); q.run(); q.h[1].send_headers(i,[(b':status',b'200'),(b'content-length',b'%d'%len(EXE))]); q.h[1].send_data(i,EXE[:30000],False); q.run(); t+=9 # and one that never ends
+write(TO,'quic-files'); (pathlib.Path(TO)/'quic-files.json').write_text(js.dumps({'exe':hashlib.sha256(EXE).hexdigest(),'pdf':hashlib.sha256(PDF).hexdigest()}))
 Quic(t,'10.0.0.5',W,'other.example.com'); gen.OUT[:]=[(a,b[:43]+b'\xff\0\0\x1b'+b[47:],n) if b[42]&128 else (a,b,n) for a,b,n in gen.OUT]; write(TO,'quic-other') # an old draft

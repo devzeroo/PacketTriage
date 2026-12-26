@@ -21,7 +21,7 @@ jobs:
       - name: Test
         run: node tests/run.js && node tests/intel.js && node tests/readers.js && node tests/map.js
       - name: Cut, reordered and damaged captures
-        run: node tests/streams.js && node tests/fuzz.js 5000 && node tests/boss.js && node tests/quic.js
+        run: node tests/streams.js && node tests/fuzz.js 5000 && node tests/boss.js && node tests/quic.js && node tests/files.js
       - name: Real captures from public test suites
         run: node tests/real.js
       - name: Build a hosted copy and install it in a browser
@@ -33,6 +33,7 @@ jobs:
           node tests/vt.js
           node tests/ai.js
           node tests/boss-page.js
+          node tests/files-page.js
           node tests/screens.js
           node tests/look.js
       - name: Build

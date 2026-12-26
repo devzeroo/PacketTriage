@@ -17,10 +17,11 @@ function vtList(){
   const out=[...L.values()].sort((a,b)=>b.s-a.s||b.n-a.n).slice(0,500); for(const o of out){ o.p=o.s>=40?3:o.s>=12?2:1; if(!o.why.size) o.why.set(...(o.n?['vol',{n:o.n}]:['seen',{}])); } return out;
 }
 const vtSug=()=>{ const l=vtL.filter(o=>!VT.has(o.v)), a=l.filter(o=>o.p>1).slice(0,20); vtSel.clear(); for(const o of a.length?a:l.slice(0,4)) vtSel.add(o.v); };
-const vtBad=o=>o.mal+o.sus, vtText=o=>o.none?tr('vt.unk'):vtBad(o)?tr('vt.hit',{m:vtBad(o),n:o.all}):tr('vt.none'), vtGui=o=>'https://www.virustotal.com/gui/'+(o.k==='ip'?'ip-address/':'domain/')+encodeURIComponent(o.v);
+const vtBad=o=>o.mal+o.sus, vtText=o=>o.none?tr('vt.unk'):vtBad(o)?tr('vt.hit',{m:vtBad(o),n:o.all}):tr('vt.none'), vtGui=o=>'https://www.virustotal.com/gui/'+(o.k==='file'?'file/':o.k==='ip'?'ip-address/':'domain/')+encodeURIComponent(o.v);
 const vtOne=v=>{ const o=VT.get(v); return o?`<b class="vt ${o.mal>2?'fail':vtBad(o)?'warn':'mut'}">${esc(vtText(o))}</b>`:'<span class="mut">–</span>'; }, vtWhy=o=>[...o.why].map(([w,p])=>tr('vt.w.'+w,p)).join('; ');
 const VTCOL=()=>[[''],['vt.h.p',o=>vtL.indexOf(o),1],['vt.h.v',o=>o.v],['vt.h.w',vtWhy],['vt.h.r',o=>{ const a=VT.get(o.v); return a?a.none?-1:vtBad(a):null; },-1],['vt.h.e',o=>(VT.get(o.v)||{who:[]}).who.join(', ')],['vt.h.a',o=>(VT.get(o.v)||{}).at||null,-1],['']];
 function vtTab(){
+  if(tab==='files') fileTab();
   { const t=$('t-vt'), on=!!vtKey(); t.setAttribute('aria-disabled',!on); t.title=on?'':tr('vt.off'); if(!on){ t.setAttribute('aria-selected',false); t.tabIndex=-1; } } $('vtk').textContent=tr(vtKey()?'vt.on':'vt.add'); $('vtk').classList.toggle('on',!!vtKey()); if(tab!=='vt') return; if(!R) return; if(vtFor!==R||vtTab.io!==ioH){ vtL=vtList(); if(vtFor!==R) vtSug(); vtFor=R; vtTab.io=ioH; }
   const n=vtSel.size, q=vtQ; $('vtc').textContent=tr('vt.go',{n}); $('vtc').disabled=!n||!!vtJob; $('vts').hidden=!vtJob; $('vtbar').hidden=!vtL.length;
   $('vtq').textContent=[q?q.min===4?tr('vt.q.free'):q.min?tr('vt.q.min',{n:q.min}):tr('vt.q.paid'):'',q&&q.day?tr('vt.q.left',{u:q.used,a:q.day}):'',!vtJob&&n>4&&(!q||q.min===4)&&$('vtp').value!=='fast'?tr('vt.eta',{m:Math.ceil(n/4)}):''].filter(Boolean).join(' ');
@@ -31,19 +32,21 @@ REDO.vt=()=>vtTab();
 $('vtt').onchange=e=>{ const v=e.target.dataset.vt; if(v===undefined) return; if(e.target.checked) vtSel.add(v); else vtSel.delete(v); vtTab(); const x=$('vtt').querySelector(`[data-vt="${CSS.escape(v)}"]`); if(x) x.focus({preventScroll:true}); };
 $('vtsug').onclick=()=>{ vtSug(); vtTab(); }; $('vtclr').onclick=()=>{ vtSel.clear(); vtTab(); }; $('vtp').onchange=()=>vtTab();
 // the key
-function vtKeyBox(){ const k=vtKey(); $('vki').value=k; $('vke').hidden=true; $('vkd').hidden=!k; let kept=true; try{ kept=!k||!!localStorage.getItem('pt.vt'); }catch{} $('vkk').checked=kept; $('vkr').textContent=tr('vt.keyr',{h:vtUrl().host}); if(!$('vkb').open) $('vkb').showModal(); $('vki').focus(); }
+let vtBack=false; // the key was asked for in another tab, and the person goes back there
+function vtKeyBox(back){ vtBack=back===true; const k=vtKey(); $('vki').value=k; $('vke').hidden=true; $('vkd').hidden=!k; let kept=true; try{ kept=!k||!!localStorage.getItem('pt.vt'); }catch{} $('vkk').checked=kept; $('vkr').textContent=tr('vt.keyr',{h:vtUrl().host}); if(!$('vkb').open) $('vkb').showModal(); $('vki').focus(); }
 const vtDrop=()=>{ vtKey.mem=''; for(const s of ['localStorage','sessionStorage']) try{ window[s].removeItem('pt.vt'); }catch{} vtQ=null; };
 $('vtk').onclick=vtKeyBox; $('vkx').onclick=()=>$('vkb').close(); $('vkd').onclick=()=>{ vtEnd('vt.halt'); vtDrop(); $('vki').value=''; $('vkb').close(); const i=TABS.indexOf('vt'); if(tab==='vt') go('reports'); if(i>=0) TABS.splice(i,1); vtTab(); };
-$('vkf').onsubmit=e=>{ e.preventDefault(); const k=$('vki').value.trim().toLowerCase(); if(!/^[0-9a-f]{64}$/.test(k)){ $('vke').hidden=false; return; } vtDrop(); try{ window[$('vkk').checked?'localStorage':'sessionStorage'].setItem('pt.vt',k); }catch{ vtKey.mem=k; } vtSay=null; if(!TABS.includes('vt')) TABS.push('vt'); $('vkb').close(); go('vt'); };
+$('vkf').onsubmit=e=>{ e.preventDefault(); const k=$('vki').value.trim().toLowerCase(); if(!/^[0-9a-f]{64}$/.test(k)){ $('vke').hidden=false; return; } vtDrop(); try{ window[$('vkk').checked?'localStorage':'sessionStorage'].setItem('pt.vt',k); }catch{ vtKey.mem=k; } vtSay=null; if(!TABS.includes('vt')) TABS.push('vt'); $('vkb').close(); go(vtBack?tab:'vt'); };
 $('vtlk').onclick=()=>vtKey()?go('vt'):vtKeyBox();
 // the check
-function vtEnd(k,p){ if(!vtJob) return; const j=vtJob; vtJob=null; clearTimeout(j.dead); if(vtF){ vtF.remove(); vtF=null; } vtSay=[k,p||{n:j.n,m:j.m}]; if(j.n) log('lg.vt',{n:j.n,m:j.m}); vtTab(); }
+function vtEnd(k,p){ if(!vtJob) return; const j=vtJob; vtJob=null; clearTimeout(j.dead); if(vtF){ vtF.remove(); vtF=null; } vtSay=[k,p||{n:j.n,m:j.m}]; vtSay.files=j.files; if(j.n) log('lg.vt',{n:j.n,m:j.m}); vtTab(); }
 $('vts').onclick=()=>vtEnd('vt.halt');
-$('vtc').onclick=()=>{ const key=vtKey(); if(vtJob||!key||!vtSel.size) return; const list=vtL.filter(o=>vtSel.has(o.v)).map(o=>({k:o.k,v:o.v})); if(!list.length) return; vtAt=vtUrl(); vtJob={list,n:0,m:0,dead:setTimeout(()=>vtEnd('vt.e.net'),15000)}; vtSay=['vt.first',{}]; vtF=document.createElement('iframe'); vtF.hidden=true; vtF.referrerPolicy='no-referrer'; vtF.src=vtAt.href; document.body.append(vtF); vtTab(); };
+$('vtc').onclick=()=>vtRun(vtL.filter(o=>vtSel.has(o.v)).map(o=>({k:o.k,v:o.v})));
+function vtRun(list,files){ if(vtJob||!vtKey()||!list.length) return; vtAt=vtUrl(); vtJob={list,files,n:0,m:0,dead:setTimeout(()=>vtEnd('vt.e.net'),15000)}; vtSay=['vt.first',{}]; vtF=document.createElement('iframe'); vtF.hidden=true; vtF.referrerPolicy='no-referrer'; vtF.src=vtAt.href; document.body.append(vtF); vtTab(); }
 addEventListener('message',e=>{ const d=e.data, j=vtJob; if(!j||!vtF||e.source!==vtF.contentWindow||e.origin!==vtAt.origin||!d) return; const n=x=>Math.max(0,Math.trunc(+x)||0);
   if(d.k==='ready'){ clearTimeout(j.dead); vtF.contentWindow.postMessage({k:'ask',key:vtKey(),pace:$('vtp').value,list:j.list},vtAt.origin); }
   else if(d.k==='quota') vtQ={min:n(d.min),day:n(d.day),used:n(d.used)};
   else if(d.k==='now') vtSay=['vt.ask',{v:String(d.v),n:j.n,t:j.list.length}]; else if(d.k==='wait') vtSay=['vt.wait',{s:n(d.s),n:j.n,t:j.list.length}];
   else if(d.k==='got'){ const q=j.list.find(o=>o.v===d.v); if(!q) return; const o={k:q.k,v:q.v,none:!!d.none,mal:n(d.mal),sus:n(d.sus),all:n(d.all),at:n(d.at),who:(Array.isArray(d.who)?d.who:[]).slice(0,8).map(s=>String(s).slice(0,80)),t:new Date().toISOString()}; VT.set(q.v,o); vtSel.delete(q.v); j.n++; if(vtBad(o)) j.m++; if(vtQ&&vtQ.day) vtQ.used++; }
-  else if(d.k==='end') return vtEnd(d.e?'vt.e.'+(/^(key|quota|net)$/.test(d.e)?d.e:'other'):'vt.done',d.e?{c:n(d.c),x:tr('vt.on')}:null);
+  else if(d.k==='end'&&!d.e&&j.files&&!j.n) return vtEnd('vt.e.old'); else if(d.k==='end') return vtEnd(d.e?'vt.e.'+(/^(key|quota|net)$/.test(d.e)?d.e:'other'):'vt.done',d.e?{c:n(d.c),x:tr('vt.on')}:null);
   vtTab(); });

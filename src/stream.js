@@ -88,7 +88,7 @@
   }
   // in-order bytes b[o..end) of pk, out of len on the wire
   function feed(cap,st,b,o,end,len,pk){
-    st.nx=(st.nx+len)>>>0; let miss=len-(end-o);
+    st.nx=(st.nx+len)>>>0; let miss=len-(end-o); if(cap.lean){ if(o<end) cap.lean.bytes(st,b,o,end,pk); if(miss>0) cap.lean.gap(st,miss); }
     if(st.skip){ const k=Math.min(st.skip,end-o); st.skip-=k; o+=k; }
     if(o<end){
       let own=pk;
@@ -112,26 +112,28 @@
   function answer(cap,st){ if(st&&st.wait!=null&&(!st.peer||((st.peer.nx-st.wait)|0)>=0)){ st.wait=null; release(cap,st); } }
   function release(cap,st){ if(st.wait!=null) return; while(st.h&&st.h.length){ const x=st.h[0], q=(x.s-st.nx)|0; if(q>0) return; st.h.shift(); st.hb-=x.b.length; cap.sb-=x.b.length; if(q+x.len>0) feed(cap,st,x.b,Math.min(-q,x.b.length),x.b.length,x.len+q,x.pk); } }
   // a segment never came: continue from the next one
-  function jump(cap,st,nx){ partial(cap,st); st.skip=st.chunk=st.hs=0; st.sync=0; st.lost=1; st.nx=nx; cap.holes++; }
+  function jump(cap,st,nx){ if(cap.lean) cap.lean.gap(st,st.dec?Infinity:(nx-st.nx)>>>0); partial(cap,st); st.skip=st.chunk=st.hs=0; st.sync=0; st.lost=1; st.nx=nx; cap.holes++; }
   function settle(cap,st){ if(st.wait!=null){ st.wait=null; release(cap,st); } while(st.h&&st.h.length){ jump(cap,st,st.h[0].s); release(cap,st); } partial(cap,st); if(st.in) settle(cap,st.in); }
-  function drain(cap){ if(!cap.fl) return; for(const st of cap.fl.values()) settle(cap,st); }
+  // the files of the capture (files.js) also need to know where each direction ended, and if that was seen
+  function bye(cap,st){ settle(cap,st); if(!cap.lean) return; const whole=st.fin!==undefined&&((st.nx-st.fin)|0)>=0; if(st.in) cap.lean.close(st.in,whole,st.fi); cap.lean.close(st,whole,st.fi); }
+  function drain(cap){ if(!cap.fl) return; for(const st of cap.fl.values()) bye(cap,st); }
 
   function stream(cap,pk,b,d,end){
-    const M=cap.fl||(cap.sb=cap.holes=0,cap.fl=new Map()), syn=pk.fl&2; if(!syn&&!(pk.pl>0)) return;
-    const k=pk.src+':'+pk.sp+'>'+pk.dst+':'+pk.dp; let st=M.get(k);
-    if(!st||syn){ if(st) settle(cap,st); else if(M.size>=FLOWS){ let i=0; for(const [x,s] of M){ settle(cap,s); if(s.peer) s.peer.peer=null; M.delete(x); if(++i>=FLOWS/4) break; } }
-      st=flow(pk,syn?1:0); if(syn) st.nx=(pk.seq+1)>>>0; const p=M.get(pk.dst+':'+pk.dp+'>'+pk.src+':'+pk.sp); if(p){ st.peer=p; p.peer=st; } M.set(k,st); }
+    const M=cap.fl||(cap.sb=cap.holes=0,cap.fl=new Map()), syn=pk.fl&2; if(!syn&&!(pk.pl>0)&&!(cap.lean&&pk.fl&1)) return;
+    const k=pk.src+':'+pk.sp+'>'+pk.dst+':'+pk.dp; let st=M.get(k); if(cap.lean&&pk.fl&1&&!syn){ if(st&&st.fin===undefined){ st.fin=(pk.seq+pk.pl)>>>0; st.fi=pk.i; } if(!(pk.pl>0)) return; }
+    if(!st||syn){ if(st) bye(cap,st); else if(M.size>=FLOWS){ let i=0; for(const [x,s] of M){ bye(cap,s); if(s.peer) s.peer.peer=null; M.delete(x); if(++i>=FLOWS/4) break; } }
+      st=flow(pk,syn?1:0); if(syn) st.nx=(pk.seq+1)>>>0; const p=M.get(pk.dst+':'+pk.dp+'>'+pk.src+':'+pk.sp); if(p){ st.peer=p; p.peer=st; } if(cap.lean&&pk.fl&1){ st.fin=(pk.seq+pk.pl)>>>0; st.fi=pk.i; } M.set(k,st); }
     if(!(pk.pl>0)) return;
     let len=pk.pl, q=syn?0:(pk.seq-st.nx)|0; d=Math.min(d,end);
     if(q<-NEAR||q>NEAR&&q>st.skip){ settle(cap,st); jump(cap,st,pk.seq); q=0; }
     if(q<0){ if(q+len<=0) len=0; else { d=Math.min(end,d-q); len+=q; q=0; } } // already seen, whole or in part
-    if(len&&q>0&&st.skip>=q+len&&!(st.h&&st.h.length)){ st.skip-=q; st.nx=pk.seq; q=0; } // hole in the middle of something not read
+    if(len&&q>0&&!cap.lean&&st.skip>=q+len&&!(st.h&&st.h.length)){ st.skip-=q; st.nx=pk.seq; q=0; } // hole in the middle of something not read
     if(BOSS&&len&&!q&&st.wait==null&&early(st,pk,b,d,end)) st.wait=pk.ack;
     if(len&&!q&&st.wait==null){ feed(cap,st,b,d,end,len,pk); release(cap,st); if(BOSS) answer(cap,st.peer); }
     else if(len){ const h=st.h=st.h||[]; let i=h.length; while(i&&((h[i-1].s-pk.seq)|0)>0) i--;
       if(!(i&&h[i-1].s===pk.seq&&h[i-1].len>=len)){ const x=b.slice(d,end); h.splice(i,0,{s:pk.seq,b:x,len,pk}); st.hb+=x.length; cap.sb+=x.length; }
       if(st.wait!=null){ if(h.length>AWAIT){ st.wait=null; release(cap,st); } }
-      else if(h.length>HOLDN||st.hb>HOLD){ jump(cap,st,h[0].s); release(cap,st); } }
-    if(cap.sb>POOL) for(const s of M.values()) settle(cap,s);
+      else if(cap.lean?h.length>16384||st.hb>POOL/2:h.length>HOLDN||st.hb>HOLD){ jump(cap,st,h[0].s); release(cap,st); } }
+    if(cap.sb>(cap.lean?POOL*4:POOL)) for(const s of M.values()) settle(cap,s);
     if(!pk.app){ const g=KIND[pk.sp]||KIND[pk.dp]; if(g&&!(b[d]===22&&b[d+1]===3)) pk.app=g; }
   }
