@@ -70,6 +70,12 @@ PacketTriage is the step **before the deep dive** in Wireshark. It reads the who
 
 Every screen is in the [gallery](docs/gallery.md).
 
+## Documentation
+
+**[packettriage.com/docs](https://packettriage.com/docs/)** explains every screen, option and limit. The source is in [`manual/`](manual/), and the tests fail when the app changes and the manual does not.
+
+**Trust, but verify.** PacketTriage is in beta. It supports your analysis, it does not replace it: [how to verify a finding](https://packettriage.com/docs/trust-but-verify.html).
+
 ## Quick start
 
 **In the browser.** Go to [packettriage.com](https://packettriage.com) and click **Launch app**. The page itself reads your capture, which is never uploaded.

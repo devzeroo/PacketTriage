@@ -111,6 +111,43 @@ Lists that complete the picture, in `src/analyze.js`: `ABSENT`, if the signature
 
 Run the tests. They fail if the signature does not fire, if it fires on the near miss, if a language is missing, if a limit moved, if the library is out of date, or if the clean capture starts to raise alarms. When you change a number in a detector, `node tools/limits.js` says whether a test notices it on both sides. It takes some minutes.
 
+
+## Keep the documentation true
+
+[packettriage.com/docs](https://packettriage.com/docs/) comes from `manual/`. **A change in the app and the change in its page go in the same pull request**, and the tests make sure of it:
+
+```bash
+node tools/manual.js --check
+```
+
+It fails, and says which page and why, when:
+
+- a screen, a button, a text, an option of the command line, a field of the rules or something that the browser keeps has no page;
+- a text or a file that a page describes changed since a person last read that page;
+- a link, an image or a name of a button does not exist;
+- `manual/manual.json` was not written again.
+
+To fix it:
+
+1. Read the page that it names, in `manual/`, and correct what is not true any more. Often nothing changes.
+2. `node tools/manual.js --reviewed PAGE` says that you read it.
+3. `node tools/manual.js` writes `manual/manual.json`, which is what the site shows.
+
+A page is Markdown, with a few additions. The first lines say what it describes: `title`, `lead`, `open` (the screen of the app), `texts` (the keys of the texts, or how they start) and `code` (the files). A new page also needs a line in `manual/index.txt`.
+
+| Write | To get |
+|---|---|
+| `[[x.open]]` | The text of a button as it is in the app, in English. It changes with the app |
+| `{{maxPackets}}` | A number that comes from the code. The names are in `tools/manual.js` |
+| `> [!TIP]` | A box: `BETA`, `TIP`, `WARNING` or `NOTE` |
+
+A link goes to another page, to a screen of the app, to the site or to a file of the repository. An image comes from `docs/media/`, or is a screen of the tour of the site:
+
+```
+[text](diagnosis#severity)   [text](app:graph)   [text](site:contact.html)   [text](repo:LICENSE)
+![caption](media:case)       ![caption](tour:traffic)
+```
+
 ## What makes a good signature
 
 - It proves something with packets. If a healthy network can look the same, lower the certainty and say so in the causes.

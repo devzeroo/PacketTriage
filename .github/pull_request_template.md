@@ -3,6 +3,7 @@
 ## How it was tested
 
 - [ ] `node tests/run.js` passes
+- [ ] `node tools/manual.js --check` passes, and the pages it named were read again
 - [ ] New or changed text exists in English, Portuguese and Spanish
 - [ ] No capture or address from a real network is included
 
