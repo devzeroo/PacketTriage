@@ -528,7 +528,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     for(const c of C){ for(const l of [c.tx,c.ec]) if(l) for(const x of l) x.c=null; if(c.s) c.s[0].recent=c.s[1].recent=null; } // the result holds no loops, so it can travel between threads
     if(cap.boss) delete cap.boss.at;
     const stats={dataSeg,retxSeg,dupCap,oneway,dur,n:P.length,bytes:P.bytes}, X={P,C,D,names,macs,hostMac,neigh,stats,lost:lost?capLost:0};
-    const hl=hosts(X), pf=perf(X), rc=rca({...X,cap,caps,rich:new Set(rich),point:pf.point}), incidents=episodesOf({...X,cap,leap,risk,rca:rc,hosts:hl});
+    const hl=hosts(X), pf=perf(X), rc=rca({...X,cap,caps,rich:new Set(rich),point:pf.point}), incidents=episodesOf({...X,cap,leap,risk,sigs,rca:rc,hosts:hl});
     return {cap,P,C,D,names,notes,caps,svcs,sigs,quality,feat,macs,neigh,hostHops,hostMac,onPath:[...new Set(icmpErr.filter(e=>e[0].app.m==='ttl').map(e=>e[0].src))],stats,risk,incidents,hosts:hl,perf:pf,rca:rc,hunt:hunt(X)};
   }
 
