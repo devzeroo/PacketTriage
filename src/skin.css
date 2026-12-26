@@ -1053,6 +1053,9 @@ textarea {
   overflow-wrap: anywhere;
   min-width: 130px;
 }
+.tb tr[data-host] td:first-child {
+  min-width: 150px;
+}
 .tb tr[data-host],
 .tb tr[data-c] {
   cursor: pointer;
@@ -5726,6 +5729,9 @@ body.ov #bmdz {
 @media (max-width: 600px) {
   #top {
     right: 10px;
+  }
+  #br span {
+    margin-top: 12px; /* below the buttons of the corner */
   }
   #br .bt em {
     max-width: 200px;
