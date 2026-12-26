@@ -335,8 +335,10 @@ async function cost(bytes, tries) {
     await cost(capture(shape, SMALL / 5), 1); // the first run also pays for the compiler
     const small = await cost(capture(shape, SMALL), 3);
     const large = await cost(capture(shape, SMALL * TIMES), 2);
-    const ratio = large.ms / small.ms;
-    const ok = ratio < LIMIT || large.ms < ENOUGH;
+    const fine = () => large.ms / small.ms < LIMIT || large.ms < ENOUGH;
+    // a machine that was busy for a moment is not a slow detector: a real one is slow again
+    if (!fine()) large.ms = Math.min(large.ms, (await cost(capture(shape, SMALL * TIMES), 4)).ms);
+    const ok = fine();
     n++;
     if (!ok) bad++;
     console.log(

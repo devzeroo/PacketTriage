@@ -21,15 +21,21 @@ flowchart LR
 
 The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so the page keeps responding while a large file is analyzed, and you can cancel at any time. An error message split between packets, repeated or out of order is put back together before it is read. A damaged record is skipped, and the page says so. Detectors only produce **data**: which signature, which conversations, which numbers. The text is applied when the screen is drawn, so switching languages does not analyze the file again.
 
+[Reading the source](source.md) explains how the files fit together and what the short names mean.
+
 | Path | What is in it |
 |---|---|
+| `src/parts.json` | The list of the source files, in order. The build, the tests and the linter read it |
 | `src/decode.js` | File formats, link to transport layers, application protocols |
 | `src/packets.js` | The packets kept in detail, in columns outside the memory limit of objects |
 | `src/stream.js` | Reassembly of TCP streams, with limits per message, per flow and in total |
 | `src/job.js` | The analysis in a Web Worker, with progress and cancel |
 | `src/sigs.js` | One line per signature: stage, group, severity, traffic needed, certainty, explanation, type of finding |
 | `src/lan.js`, `src/serv.js` | Protocols of the local network, of routers and of servers: VLAN, LACP, OSPF, IS-IS, BGP, SSH, syslog, RPC, equipment |
-| `src/analyze.js`, `src/finds.js` | TCP state machine, verdict of each conversation, detectors |
+| `src/analyze.js` | The analysis as a list of steps, from the first packet to the result |
+| `src/follow.js`, `src/verdict.js` | TCP state machine, and the verdict of each conversation |
+| `src/finds.js`, `src/find-*.js` | Detectors, by subject: path, app, LAN, routing, servers, attack, malware |
+| `src/proof.js`, `src/certainty.js` | The packets that show each finding, and how sure it is |
 | `src/signs.js` | Weak signs of an intrusion and the hosts to investigate |
 | `src/episodes.js`, `src/story.js` | Correlated incidents: which signs of one host make a story, what it asks for, the order and the machines |
 | `src/order.js` | Where to start: the one order of the screens, the reports and the command line |
@@ -47,7 +53,7 @@ The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so
 | `src/report.js`, `src/pdf.js` | Reports, the same for the page and the command line, and the PDF writer |
 | `src/cli.js`, `src/app/` | Command line, and what makes a hosted copy installable |
 | `src/catalog/` | Titles, evidence, causes and next steps in three languages |
-| `src/app.js`, `src/views.js`, `src/tools.js`, `src/graph-view.js`, `src/graph-iso.js`, `src/geo-view.js`, `src/pane.js`, `src/vt.js`, `src/ai.js`, `src/files-view.js`, `src/content-view.js`, `src/page.html`, `src/skin.css` | The page |
+| `src/app.js`, `src/views.js`, `src/tools.js`, `src/graph-view.js`, `src/graph-iso.js`, `src/geo-view.js`, `src/pane.js`, `src/vt.js`, `src/ai.js`, `src/files-view.js`, `src/content-view.js`, `src/start.js`, `src/page.html`, `src/skin.css` | The page |
 | `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.js`, `src/ui-map.js`, `src/ui-vt.js`, `src/ui-ai.js`, `src/ui-files.js`, `src/ui-content.js` | The texts of the page |
 | `examples/` | The four example captures and the scripts that generate them |
 | `library/`, `tools/library.js` | The [library of detections](../library/README.md): codes, how each one works, samples and what to expect, and the script that writes its pages |

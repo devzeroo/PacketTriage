@@ -3,7 +3,7 @@
 // a password does not leave by another door, and half a capture does not get a clean bill.
 const fs = require('fs');
 const path = require('path');
-const { I18N, Engine, part } = require('./load.js');
+const { I18N, Engine, part, read, PARTS } = require('./load.js');
 const { B, b64, talk, cap, line } = require('./content-case.js');
 let bad = 0;
 let n = 0;
@@ -240,7 +240,8 @@ const big = 'x'.repeat(1400);
     [true, true, true, false, true, false, true, true, true, false],
     'inside',
   );
-  ok(!/192\\\.168/.test(S('analyze.js') + S('finds.js') + S('signs.js')), 'and nowhere else in the engine');
+  const more = PARTS.engine.filter((f) => /192\\\.168/.test(read(f)));
+  eq(more, ['intel.js'], 'and nowhere else in the engine');
   {
     const c = line('100.64.0.5', '93.184.216.34', 443, 0).open();
     for (let i = 0; i < 8000; i++) {

@@ -260,10 +260,12 @@ async function build(all) {
   const acc = fs.existsSync(path.join(L, 'accuracy.json')) ? JSON.parse(rd('library/accuracy.json')).detections : {}; // written by tools/accuracy.js
   const near = new Set(
     [
-      ...(rd('tests/plant.py') + rd('tests/plant_net.py')).matchAll(/near\('([^']+?)(?:--[^']*)?'|NEAR\+'([^']+?)--/g),
+      ...(rd('tests/plant.py') + rd('tests/plant_net.py')).matchAll(
+        /near\(\s*'([^']+?)(?:--[^']*)?'|NEAR \+ '([^']+?)--/g,
+      ),
     ].flatMap((m) => (m[1] || m[2]).split('+')),
   );
-  const ABSENT = new Set(/ABSENT=new Set\('([^']+)'/.exec(rd('src/analyze.js'))[1].split(' '));
+  const ABSENT = new Set(/ABSENT = new Set\(\s*'([^']+)'/.exec(rd('src/analyze.js'))[1].split(' '));
   const IX = new Map(
     rd('library/samples/index.txt')
       .trim()

@@ -63,6 +63,8 @@ node tests/quality-page.js           # the quality of the evidence and the signa
 
 The engine must stay free of runtime dependencies and must never open a network connection.
 
+Before you change the engine, read [Reading the source](docs/source.md): it says where each thing is and what the short names mean.
+
 ## Add a signature
 
 Suppose you want `dns-foo`.
@@ -78,7 +80,7 @@ Suppose you want `dns-foo`.
    | explanation | a key of `LEARN` in `src/i18n.js` |
    | type | `event`, `fault`, `perf`, `expose`, `behave`, `hypo` or `limit`, explained at the top of the file |
 
-2. **`src/analyze.js`** or **`src/finds.js`**: find the conversations and call `F_('dns-foo', conversations, {parameters})`. Send data only, never text.
+2. **`src/find-*.js`**, the file of its subject: find the conversations and call `F_('dns-foo', conversations, {parameters})`. Send data only, never text.
 
 3. **`src/catalog/en.txt`, `pt.txt`, `es.txt`**: one line in each, with the fields separated by `|`:
 

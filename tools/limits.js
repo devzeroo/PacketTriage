@@ -11,9 +11,9 @@ const ROOT = path.join(__dirname, '..');
 const T = path.join(ROOT, 'tests');
 const S = path.join(ROOT, 'src');
 const KNOWN = path.join(T, 'limits.txt');
-const { make, Engine } = require(path.join(T, 'load.js'));
+const { make, Engine, PARTS } = require(path.join(T, 'load.js'));
 const edges = require(path.join(T, 'edges.js'));
-const FILES = ['analyze.js', 'finds.js', 'signs.js'];
+const FILES = PARTS.engine.filter((f) => /^(follow|verdict|certainty|analyze|finds|find-\w+|signs)\.js$/.test(f));
 const STEP = 1.5;
 const text = Object.fromEntries(FILES.map((f) => [f, fs.readFileSync(path.join(S, f), 'utf8')]));
 // not a limit of a detection: how much is kept in memory, the first digit of an HTTP status, bits, ports, and the size of what is shown
@@ -51,25 +51,27 @@ function from(c, at) {
 function limits() {
   const out = [];
   for (const f of FILES) {
+    const lines = text[f].split('\n');
+    const code = lines.map((l) => (/^\s*(\/\*|\*)/.test(l) ? ' '.repeat(l.length) : blank(l))).join('\n'); // same length, with no words
     let off = 0;
-    text[f].split('\n').forEach((l, n) => {
-      const code = blank(l);
-      if (!/^\s*(\/\*|\*)/.test(l)) {
-        for (const m of code.matchAll(/([\w.\])]+)\s*(>=|<=|>|<)\s*(\d*\.?\d+(?:e\d+)?)(?![\w.])/g)) {
-          const v = +m[3];
-          if (!v || (v === 1 && /length|size/.test(m[1])) || SKIP(m[1], v)) continue;
-          const op = m.index + m[1].length + /^\s*/.exec(m[0].slice(m[1].length))[0].length;
-          out.push({
-            f,
-            lhs: off + from(code, m.index + m[1].length),
-            end: off + m.index + m[1].length,
-            at: off + m.index + m[0].length - m[3].length,
-            len: m[3].length,
-            v,
-            what: l.slice(Math.max(0, m.index - 50), op + m[2].length + m[3].length + 10).trim(),
-            line: n + 1,
-          });
-        }
+    let inside = '';
+    lines.forEach((l, n) => {
+      inside = /^(?:async )?function (\w+)/.exec(l)?.[1] || inside;
+      const here = code.slice(off, off + l.length);
+      for (const m of here.matchAll(/([\w.\])]+)\s*(>=|<=|>|<)\s*(\d*\.?\d+(?:e\d+)?)(?![\w.])/g)) {
+        const v = +m[3];
+        if (!v || (v === 1 && /length|size/.test(m[1])) || SKIP(m[1], v)) continue;
+        const last = m.index + m[0].length;
+        out.push({
+          f,
+          lhs: from(code, off + m.index + m[1].length),
+          end: off + m.index + m[1].length,
+          at: off + last - m[3].length,
+          len: m[3].length,
+          v,
+          what: inside + ': ' + l.slice(Math.max(0, m.index - 50), last + 10).trim(),
+          line: n + 1,
+        });
       }
       off += l.length + 1;
     });

@@ -14,6 +14,7 @@ What each part of PacketTriage does, and how far it can be trusted. The app has 
 | [Command line](command-line.md) | The same engine and the same reports, for scripts and pipelines. |
 | [Install and host](install.md) | In the browser, from the disk, from the source or on your own site. |
 | [How it works](how-it-works.md) | The engine, the files of the source and the example captures. |
+| [Reading the source](source.md) | How the files fit together, the way of a capture, and what the short names mean. |
 | [What it finds](what-it-finds.md) | 326 signatures in 19 groups. |
 | [Gallery](gallery.md) | Every screen, with the example captures. |
 | [Library of detections](../library/README.md) | Each signature with its code, how it works, a sample and what to expect |
