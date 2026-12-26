@@ -167,6 +167,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
         if(p.fl&F.RST){ if(!c.rst){c.rst=1;c.rstBy=d;c.rstI=i;if(c.reqT!==undefined)c.pend=p.t-c.reqT;c.rstEarly=c.saT===undefined&&c.synT!==undefined;c.finBefore=c.s[0].fin||c.s[1].fin} c.closed=1; }
         if(p.fl&F.FIN){S.fin=1; if(!d&&c.reqT!==undefined&&c.pend===undefined) c.pend=p.t-c.reqT; if(O.fin) c.closed=1}
         if(p.app) for(let m=-1;m<(p.more?p.more.length:0);m++){ const ap=m<0?p.app:p.more[m];
+          if(ap.enc===1&&ap.k==='smb'){ c.hid=1; continue; } // SMB 3 that nobody else can read: there is no SMB to evaluate in it
           feat.add(ap.k); if(KNOW.has(ap.k)) know(ap,c,i,d,p);
           if(ap.k==='tls'||ap.k==='http') said(ap,c,i,d,p);
           else if(ap.k==='dns'){ if(ap.qr) for(const ip of ap.ans) if(ap.q&&!names.has(ip)) names.set(ip,ap.q); }
@@ -518,7 +519,8 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     if(cap.trunc) cn('cap-cut',{n:P.length}); if(cap.snap>P.length*.02) cn('cap-snap',{n:cap.snap}); if(cap.back&&(cap.back.n>=3||cap.back.max>1)) cn('cap-time-back',{...cap.back,i:String(cap.back.i)}); if(cap.ng&&cap.ng.n) cn('cap-ng-meta',{n:cap.ng.n,how:Object.keys(cap.ng.k).map(k=>({k:'ng.'+k})),at:String(cap.ng.at[0])});
     if(leap) cn('cap-clock-jump',{n:leap.n,gap:leap.g,at:leap.a,i:leap.i}); if(tso.n>=3) cn('cap-tcp-offload',tso);
     const notes=[]; if(still.length) notes.push(['note.hole',{n:still.length,g:still[0].g,at:still[0].a,f:still[0].f}]); if(sealed&&[...sealed.values()].some(o=>o.s==='open')){ const L=C.filter(c=>c.tk); notes.push(['bm.note',{n:L.filter(c=>c.tk.s==='open').length,m:L.length}]); } if(cap.cut) notes.push(['note.limit',{n:P.length}]); if(cap.skip) notes.push(['note.skip',{n:cap.skip}]); if(cap.dmg) notes.push(['note.dmg',{n:cap.dmg}]); if(cap.text) notes.push(['note.text']); if(cap.nots) notes.push(['note.nots']);
-    const sigs=SIGS.map(s=>{ const h=bySig.get(s.id)||[], cp=caps.filter(x=>x.sig===s.id); return {...s,hits:h.map(d=>d.id),caps:cp,...(h.length||cp.length?{state:'hit'}:!feat.has(s.need)?{state:'na'}:blind[s.id]?{state:'na',why:blind[s.id]}:ABSENT.has(s.id)&&(oneway||dur<3)?{state:'na',why:oneway?'k.oneway':'k.short'}:{state:'clear'})}; });
+    const boxes=C.filter(c=>c.tk), {quality,partOf}=qualityOf({cap,C,D,tcp,rich,caps,feat,capLost,lost,still,n:P.length,opened:boxes.some(c=>c.tk.s==='open')&&{n:boxes.filter(c=>c.tk.s==='open').length,m:boxes.length}});
+    const sigs=SIGS.map(s=>{ const h=bySig.get(s.id)||[], cp=caps.filter(x=>x.sig===s.id); return {...s,hits:h.map(d=>d.id),caps:cp,...(h.length||cp.length?{state:'hit'}:!feat.has(s.need)?{state:'na'}:blind[s.id]?{state:'na',why:blind[s.id]}:ABSENT.has(s.id)&&(oneway||dur<3)?{state:'na',why:oneway?'k.oneway':'k.short'}:{state:'clear'})}; }); for(const s of sigs) if(s.state!=='na'){ const w=partOf(s); if(w.length) s.part=w; }
 
     /* ---- network or application ---- */
     const svcs=[]; each(tcp.filter(c=>c.rttS!==undefined&&c.think.length),byS,(a,c)=>{ svcs.push({ip:c.b,port:c.port,nm:c.nm||names.get(c.b)||'',n:a.length,rtt:med(a.map(x=>x.rttS+(x.rttC||0))),think:med(a.flatMap(x=>x.think)),worst:most(a.map(x=>x.maxTh||0)),convs:new Set(a.map(x=>x.id))}); });
@@ -527,7 +529,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     if(cap.boss) delete cap.boss.at;
     const stats={dataSeg,retxSeg,dupCap,oneway,dur,n:P.length,bytes:P.bytes}, X={P,C,D,names,macs,hostMac,neigh,stats,lost:lost?capLost:0};
     const hl=hosts(X), rc=rca(X), incidents=episodesOf({...X,cap,leap,risk,rca:rc,hosts:hl});
-    return {cap,P,C,D,names,notes,caps,svcs,sigs,feat,macs,neigh,hostHops,hostMac,onPath:[...new Set(icmpErr.filter(e=>e[0].app.m==='ttl').map(e=>e[0].src))],stats,risk,incidents,hosts:hl,perf:perf(X),rca:rc,hunt:hunt(X)};
+    return {cap,P,C,D,names,notes,caps,svcs,sigs,quality,feat,macs,neigh,hostHops,hostMac,onPath:[...new Set(icmpErr.filter(e=>e[0].app.m==='ttl').map(e=>e[0].src))],stats,risk,incidents,hosts:hl,perf:perf(X),rca:rc,hunt:hunt(X)};
   }
 
   // packet event → class (fail, warn, slow or mute)

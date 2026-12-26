@@ -29,7 +29,7 @@
       for(const [k,a] of G){ let L=a.sort((x,y)=>x.t0-y.t0); if(u.within>0){ let best=[],s=0; for(let e=0;e<L.length;e++){ while(L[e].t0-L[s].t0>u.within) s++; if(e-s+1>best.length) best=L.slice(s,e+1); } L=best; } const ds=u.distinct?new Set(L.flatMap(c=>{ const v=RF[u.distinct](c,R.P,R.cap.t0); return Array.isArray(v)?v:[v]; })):null, n=ds?ds.size:L.length; if(n<u.min) continue;
         const c=L[0], cl=[...new Set(L.map(x=>x.a))], d={id:R.D.length,sig:u.id,sub:k,sev:u.sev,rule:1,convs:new Set(L.map(x=>x.id)),n:L.length,t:c.t0,on:c.t0,te:Math.max(...L.slice(0,5000).map(x=>x.t1)),conf:'c3',up:[],dn:[],rel:[],ws:[(c.b.includes(':')?'ipv6':'ip')+'.addr == '+(u.by==='src'?c.a:c.b),c.port&&u.by!=='src'&&['TCP','UDP'].includes(c.proto)?c.proto.toLowerCase()+'.port == '+c.port:''].filter(Boolean).join(' && '),p:{ip:c.b,port:c.port,src:u.by==='dst'||u.by==='service'?cl:c.a,dst:c.b,service:c.b+(c.port?':'+c.port:''),sub:k.replace(/^(\S+) (\S+)$/,'$1 → $2'),clients:cl,cl0:c.a,n,count:L.length,names:[...new Set(L.map(x=>x.nm).filter(Boolean))]}};
         hits.push(d.id); R.D.push(d); for(const h of R.hosts.list) if(h.ip===c.b||cl.includes(h.ip)) h.f.push(d.id); }
-      R.sigs.push({...SIG[u.id],hits,caps:[],state:hits.length?'hit':'clear'}); }
+      R.sigs.push({...SIG[u.id],hits,caps:[],state:hits.length?'hit':'clear',...(R.cap.cut?{part:[['k.part']]}:{})}); }
     return R;
   }
   const W1={en:'Your rule matched {count#conversation#conversations}, from {clients}.',pt:'A sua regra encontrou {count#conversa#conversas}, a partir de {clients}.',es:'Su regla encontró {count#conversación#conversaciones}, desde {clients}.'}, tr1=(l,u)=>W1[l]||W1.en;

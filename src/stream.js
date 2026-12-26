@@ -21,7 +21,7 @@
     if(c>=20&&c<=24){ if(n<5){ if(n<2||b[o+1]===3) return more(); } else if(b[o+1]===3&&b[o+2]<=4){ const l=u16(b,o+3); if(l<=18432) return is(5+l,c===22||c===21||BOSS?5+l:0); } }
     if(c>=65&&c<=90){ const h=latin(b,o,Math.min(end,o+8)), m=METH.find(x=>h.startsWith(x)||x.startsWith(h)); if(m){ if(n<m.length) return more(); return http(st,b,o,end,m); } }
     if(c===255&&(sp===179||dp===179)){ if(n<19) return more(); const l=u16(b,o+16); return b[o+15]===255&&l>=19&&l<=4096?is(l,l):0; }
-    if(sp===445||dp===445||sp===139||dp===139){ if(c===0){ if(n<8) return more(); if(b[o+5]===83&&b[o+6]===77&&b[o+7]===66) is(4+u24(b,o+1),b[o+4]===0xfd?0:1200); } else if(c>=0x81&&c<=0x85){ if(n<4) return more(); is(4+u24(b,o+1),0); } return; }
+    if(sp===445||dp===445||sp===139||dp===139){ if(c===0){ if(n<8) return more(); if(b[o+5]===83&&b[o+6]===77&&b[o+7]===66) is(4+u24(b,o+1),b[o+4]===0xfd?24:1200); } else if(c>=0x81&&c<=0x85){ if(n<4) return more(); is(4+u24(b,o+1),0); } return; }
     if(c===83&&n<=4&&(sp===22||dp===22)&&'SSH-'.startsWith(latin(b,o,end))) return more();
     if(c===83&&n>4&&b[o+1]===83&&b[o+2]===72&&b[o+3]===45){ const e=nl(b,o,Math.min(end,o+300)); if(e<0) return n<300?more():0; st.ssh=1; return is(e-o,e-o); }
     if(st.ssh&&!st.kx){ if(n<6) return more(); const l=u32(b,o); if(b[o+5]===20&&l<35000){ if(n>=4+l) st.kx=1; return is(4+l,4+l); } }

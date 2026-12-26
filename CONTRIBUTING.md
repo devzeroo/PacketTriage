@@ -21,6 +21,7 @@ python3 tests/plant.py
 node tests/run.js
 node tests/intel.js
 node tests/incidents.js
+node tests/quality.js
 node tests/readers.js
 node tests/map.js                   # investigation graph, GeoIP and the sums of the map
 node tests/streams.js
@@ -30,6 +31,7 @@ node tests/cli.js                   # the command line, after build.py
 node tests/screens.js               # graph and map in a browser, after build.py (needs Playwright)
 node tests/look.js                  # the Cyber Punk look and the way back, after build.py (needs Playwright)
 node tests/incidents-page.js         # the packets of an incident and the manifest, after build.py --app (needs Playwright)
+node tests/quality-page.js           # the quality of the evidence and the signatures evaluated in part, after build.py --app (needs Playwright)
 ```
 
 The engine must stay free of runtime dependencies and must never open a network connection.

@@ -133,6 +133,7 @@ const Engine = (() => {
     if(b[d]===123&&(find(b,d,end,'"mining.subscribe"',200)>=0||find(b,d,end,'"mining.authorize"',300)>=0||find(b,d,end,'"mining.notify"',200)>=0)) return {k:'mine'};
     if((sp===445||sp===139||dp===445||dp===139)&&n>=20&&b[d+5]===0x53&&b[d+6]===0x4d&&b[d+7]===0x42){
       if(b[d+4]===0xff) return {k:'smb',v:1,neg:b[d+8]===0x72?1:0};
+      if(b[d+4]===0xfd) return {k:'smb',v:3,enc:1};
       if(b[d+4]===0xfe){ const cmd=b[d+16]|b[d+17]<<8,rsp=b[d+20]&1,st=(b[d+12]|b[d+13]<<8|b[d+14]<<16|b[d+15]<<24)>>>0,r={k:'smb',v:2,cmd};
         smbMore(pk,b,d+4,end,cmd,rsp,st,r); smbFiles(pk,b,d+4,end,r); if(rsp&&NTS[st]){r.cl=NTS[st][0];r.err=NTS[st][1]} if(!rsp&&cmd===1&&find(b,d+68,end,'NTLMSSP',400)>=0) { r.ntlm=1; const z=ntlmssp(b,d+68,end); if(z&&!z.anon){ r.v1=z.v1; r.user=z.user; } }
         if(!rsp&&cmd===3&&d+76<end){ const o2=b[d+4+64+4]|b[d+4+64+5]<<8,l=b[d+4+64+6]|b[d+4+64+7]<<8,p=utf16(b,d+4+o2,Math.min(end,d+4+o2+l),120); if(p) r.path=p; if(/\\(ADMIN\$|[A-Z]\$)$/i.test(p)) r.adm=p.split('\\').pop(); }
@@ -328,6 +329,7 @@ const Engine = (() => {
     cap.lts.add(lt);
     if(cap.lean){ cap.lean.at=no; if(cap.lean.raw&&!(pk&&pk.src&&(pk.proto==='TCP'||pk.proto==='UDP'))) cap.lean.raw(pk||at,u8,o,o+cl); if(pk&&pk.src&&LE&&(pk.proto==='TCP'||pk.proto==='UDP')&&(!cap.only||cap.only.has(pk.src+':'+pk.sp+'>'+pk.dst+':'+pk.dp))) try{ if(pk.proto==='TCP') stream(cap,pk,u8,LD,LE); else if(!cap.lean.udp(pk,u8,LD,LE)&&BOSS) quic(cap,pk,u8,LD,LE); }catch(e){ if(STRICT) throw e; } return no<(cap.until||Infinity); } // only the files are wanted: nothing of the packets is kept
     if(!pk||!pk.src){ cap.skip++; return true; }
+    if(cl<ol&&(pk.proto==='TCP'||pk.dp===53||pk.sp===53)){ const k=PORTS[pk.dp]?pk.dp:PORTS[pk.sp]?pk.sp:Math.min(pk.sp,pk.dp), m=cap.snaps||(cap.snaps={}); m[k]=(m[k]||0)+1; } // where the packets saved in part are
     pk=cap.pkts.push(pk); if(pk.proto==='TCP'&&LE) try{ stream(cap,pk,u8,LD,LE); }catch(e){ if(STRICT) throw e; }
     if(BOSS&&pk.proto==='UDP'&&LE) try{ quic(cap,pk,u8,LD,LE); }catch(e){ if(STRICT) throw e; }
     weigh(cap,pk);
@@ -415,6 +417,8 @@ const Engine = (() => {
       } else if(ty===2&&bl>=32){ // the old Packet Block
         const fi=dv.getUint16(o+8,le), f=ifs[fi], cl=dv.getUint32(o+20,le); record(f,cl,dv.getUint32(o+24,le),e,o);
         if(f&&o+28+cl<=e){ const ts=(dv.getUint32(o+12,le)*4294967296+dv.getUint32(o+16,le))/f.res+f.off; if(!add(cap,u8,o+28,cl,Math.max(cl,dv.getUint32(o+24,le)),ts,f.lt,r.base+o,ib+fi)) break; clock(cap,ib+fi,ts,1/f.res); } else cap.dmg++;
+      } else if(ty===5&&bl>=24&&!cap.lean&&!cap.peek){ // what the device that captured counted: packets dropped by the interface and by the system. The last block of an interface is the total
+        const fi=ib+dv.getUint32(o+8,le); let p=o+20, n=0; while(p+4<=e){ const c=dv.getUint16(p,le),l=dv.getUint16(p+2,le); if(c===0||p+4+l>e) break; if((c===5||c===7)&&l===8){ const v=Number(dv.getBigUint64(p+4,le)); if(v<1e15) n+=v; } p+=4+((l+3)&~3); } (cap.drops||(cap.drops={}))[fi]=n;
       } else if(ty===3&&bl>=16&&ifs[0]){
         const ol=dv.getUint32(o+8,le), cl=Math.min(ol,bl-16,ifs[0].snap||1e9); cap.nots=true;
         if(!add(cap,u8,o+12,cl,ol,cap.no*1e-3,ifs[0].lt,r.base+o,ib)) break;
