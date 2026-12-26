@@ -81,7 +81,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
     // what TLS and HTTP say, over TCP or inside QUIC
     const said=(ap,c,i,d,p)=>{
       if(ap.k==='tls'){ if(ap.m==='ch'){c.ch=1;c.chI=i;c.ja3=ap.ja3;c.ja4=ap.ja4;c.al=ap.al; if(ap.sni){c.nm=c.sni=ap.sni; if(!names.has(c.b)) names.set(c.b,ap.sni)}} else if(ap.m==='sh'){c.sh=1;c.tlsv=ap.ver;c.cs=ap.cs;c.al1=ap.al} else if(ap.a==='unrecognized_name'&&ap.lvl===1) sniw.push([c,i]); else if(ap.lvl===2){alerts.push([c,i,ap]);p.ev=p.ev||'alert'} }
-      else if(ap.me){ c.req=ap; c.url=c.url||ap.me+' '+ap.url; if(ap.host){c.nm=c.nm||ap.host; if(!names.has(c.b)&&!/^[\d.]+$/.test(ap.host)&&ap.me!=='CONNECT') names.set(c.b,ap.host)} if(ap.basic&&!ap.dec) c.basic=i; if(ap.tk&&!ap.dec&&!ap.h3) (c.tok=c.tok||[]).length<1000&&c.tok.push([ap.tk,i]); if(ap.form&&!ap.dec) (c.form=c.form||[]).push(i); if(ap.atk) (c.atk=c.atk||[]).push(i); if(ap.ntlm&&!ap.dec) ntlm.push([c,i]); if(!d&&TLSP.has(c.port)&&ap.me!=='CONNECT'&&!ap.dec) c.mix=1; c.httpq=(c.httpq||0)+1; if(!ap.h3&&PROG.test(ap.url)) c.exeq=i; }
+      else if(ap.me){ c.req=ap; c.url=c.url||ap.me+' '+ap.url; if(ap.host){ if(!/^[\d.]+$|^\[/.test(ap.host)||ap.host===c.b) c.nm=c.nm||ap.host; if(!names.has(c.b)&&!/^[\d.]+$/.test(ap.host)&&ap.me!=='CONNECT') names.set(c.b,ap.host)} if(ap.basic&&!ap.dec) c.basic=i; if(ap.tk&&!ap.dec&&!ap.h3) (c.tok=c.tok||[]).length<1000&&c.tok.push([ap.tk,i]); if(ap.form&&!ap.dec) (c.form=c.form||[]).push(i); if(ap.atk) (c.atk=c.atk||[]).push(i); if(ap.ntlm&&!ap.dec) ntlm.push([c,i]); if(!d&&TLSP.has(c.port)&&ap.me!=='CONNECT'&&!ap.dec) c.mix=1; c.httpq=(c.httpq||0)+1; if(!ap.h3&&PROG.test(ap.url)) c.exeq=i; }
       else { if(c.ch&&!ap.dec) c.mix=1; const q=ap.q||c.req||{}; hev.push([c,i,ap.st,q]); if(ap.exe||c.exeq!==undefined&&ap.st===200&&!notProgram(ap.hd||'',q.url||'')) (c.exe=c.exe||[]).push(c.exeq??i); c.exeq=undefined; if(ap.st>=300&&ap.st<400&&ap.st!==304) { c.rd=(c.rd||0)+1; c.rdT=p.t; } else if(ap.st<300){ c.rd2=1; if(ap.st>=200) landed.set(c.a+'|'+c.b,p.t); } if(ap.st>=500) p.ev=p.ev||'http5'; else if(ap.st>=400&&ap.st!==404) p.ev=p.ev||'http4'; } };
     for(let i=0;i<P.length;i++){
       const p=P.at(i); p.ev=''; let c; if(prog&&i%50000===0) prog(i/P.length);
@@ -252,7 +252,7 @@ upd-fail icmp-filter fw-log tcp-timeout dns-none proxy-deny`.split('\n').map(l=>
       if(mtu) fail(c,'w.mtu');
       const sk=c.s.findIndex(s=>s.rn>=3); if(sk>=0&&!mtu&&!c.gapAt){ const q=c.s[sk]; c.stuck={d:sk,n:q.rn,pl:q.rpl,i:q.ri}; fail(c,'w.stuck',{n:q.rn}); T.stuck.push(c); }
       if(c.gapAt!==undefined&&!c.gapRep&&(c.gapRst||c.gapRe>=2)) { warn(c,'w.idle',{t:c.gapLen}); T.idle.push(c); }
-      if(c.sas&&!c.cliAck&&!c.rst&&dur-c.saT>3){ warn(c,'w.half'); T.half.push(c); }
+      if(c.sas&&c.synT!==undefined&&!c.cliAck&&!c.rst&&dur-c.saT>3){ warn(c,'w.half'); T.half.push(c); }
       if((c.kaMax||0)>=3&&!(c.gapAt!==undefined&&!c.gapRep)){ warn(c,'w.ka'); T.kad.push(c); }
       if(!c.stuck&&!mtu&&!c.gapAt&&c.saT!==undefined&&!ONEW.has(c.port)&&c.reqT!==undefined&&((c.pend||0)>=3||(c.pend===undefined&&!c.rst&&dur-c.reqT>8&&c.httpq))&&!(c.rst&&c.rstBy===1)&&!(c.ch&&!c.sh)){ warn(c,'w.nores'); T.nores.push(c); }
       if(!cutHello&&c.rst&&c.rstBy===1&&c.saT!==undefined&&c.ttl[1]!==null&&P.at(c.rstI).ttl!=null&&hop(P.at(c.rstI).ttl)!==hop(c.ttl[1])){ warn(c,'w.rstttl'); T.rstttl.push(c); }

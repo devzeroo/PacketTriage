@@ -8,6 +8,7 @@ async function get({k,f,sha:h}){ const p=path.join(keep,h.slice(0,16)); if(fs.ex
 (async()=>{ let quiet=0;
   const files=[]; for(let i=0;i<list.length;i+=8) files.push(...await Promise.all(list.slice(i,i+8).map(get)));
   for(const [i,x] of list.entries()){ const r=Engine.analyze(await Engine.decode(new Uint8Array(files[i]),null,true)), hit=r.D.map(d=>d.sig);
-    if(x.want==='-'){ quiet++; ok(!hit.length,`${x.f}: healthy, and yet ${hit}`); } else for(const s of x.want.split(' ')) ok(hit.includes(s),`${x.f}: expected ${s}, got ${hit}`); }
+    const want=x.want.split(/ \+ | /).filter(s=>s!=='-'); if(!want.length) quiet++;
+    for(const s of want) ok(hit.includes(s),`${x.f}: expected ${s}, got ${hit}`); for(const s of new Set(hit)) ok(want.includes(s),`${x.f}: ${s} was not expected`); }
   console.log(`${list.length-quiet} real captures with a known fault, ${quiet} healthy: ${bad?bad+' failures':'all good'}`); process.exit(bad?1:0);
 })().catch(e=>{ console.error('FAIL',e.message); process.exit(1); });
