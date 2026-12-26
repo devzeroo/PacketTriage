@@ -144,7 +144,7 @@ th .so,.tb th .so{all:unset;box-sizing:border-box;cursor:pointer;display:inline-
 #akb{width:min(560px,calc(100vw - 24px));padding:20px 22px;color:var(--ink);background:var(--pan);border:1px solid var(--line);max-height:calc(100dvh - 24px);overflow:auto}#akb::backdrop{background:#0009}#akf{display:grid;gap:12px}#akf p{margin:0}#akf a{color:var(--link)}#akp{justify-self:start}#aki{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--l2);border-radius:5px;padding:0 10px;min-height:40px;font-family:var(--mono)}
 @media(max-width:850px){.aiw{height:max(460px,calc(100dvh - 90px))}.aih{padding:10px 12px}.aipm{margin-left:0;width:100%}.aipm select{flex:1;min-width:0}.aiwh,#aiq{grid-template-columns:minmax(0,1fr)}#aiq button{min-height:42px}#ail,#air{padding:14px 12px}#aif{padding:8px 12px 10px}.aim1{grid-template-columns:minmax(0,1fr)}.aim1 .aiav{display:none}.aim1>:last-child{grid-column:1}#ail .mut[role=status]{padding-left:0}.aiu{max-width:90%}}
 .rail-keys{border-top:1px solid var(--line);padding:14px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.rail-keys button{min-width:0;min-height:34px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:none;color:var(--ink);font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}.rail-keys button:hover{border-color:var(--pri);background:var(--pan2)}#bmk{grid-column:1/-1}.rail-keys button.on{border-color:var(--ok);color:var(--ok)}
-@media(max-width:850px){.rail-bottom{display:block;margin:0;padding:8px 0 0}.rail-links{display:none}.rail-keys{border:0;padding:0;grid-template-columns:repeat(2,minmax(0,150px))}.rail-keys button{min-height:40px}}
+@media(max-width:850px){.rail-keys{border:0;padding:0;margin:12px 0 8px;width:100%}.rail-keys button{min-height:40px}}
 /* Diagnosis: the verdict, then one part at a time */
 #p-diagnosis,#p-signatures{--sec:var(--warn);--r:10px}.sec{--c:var(--warn)}
 #dv{padding:20px 22px 12px;border-radius:var(--r,10px)}.dvg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:center}#dvh{font-size:13px;font-weight:550;color:var(--mut);letter-spacing:0}
@@ -228,3 +228,22 @@ button.thb.thb{all:unset;cursor:zoom-in;flex:none;display:inline-block;vertical-
 .irw{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:grid;gap:8px;justify-items:start}.irw .seg{flex-wrap:wrap}.irw textarea{width:100%;max-width:640px;min-height:52px}.irw .hint{margin:0}.irv{font-size:11px;padding:1px 8px;border-radius:4px;border:1px solid var(--l3)}
 @media(max-width:1100px){.isp{grid-template-columns:minmax(0,1fr);gap:18px}}
 @media(max-width:600px){.hiv ol li{grid-template-columns:minmax(0,1fr);gap:2px}}
+/* a phone: the name, the language and the theme share one line, and the capture takes two */
+@media(max-width:850px){
+  body{position:relative}
+  #top{position:absolute;top:12px;right:14px;z-index:3;min-height:0;gap:8px}
+  #top .top-title,#loc span{display:none}
+  #file{gap:6px 8px;padding:10px 12px}
+  #file .eyebrow{display:none}
+  #file #meta{margin-top:2px}
+}
+@media(max-width:600px){
+  #top{right:10px}
+  #br .bt em{max-width:200px}
+  #file #exd{order:9;flex:1 1 100%;min-height:26px;border:0;background:none;color:var(--link);text-align:left;padding:0}
+  #file #open{flex:1 1 auto;order:2}
+  #dvs .then{line-height:1.7}
+}
+@media(max-width:370px){#loc{display:none}#br .bt em{max-width:160px}}
+#dvs .then{grid-column:1/-1;margin-top:6px;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12.5px}#dvs .then .lk{text-align:left}
+#dl .sh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px}#dl .sh p{margin:0;font-size:12px}

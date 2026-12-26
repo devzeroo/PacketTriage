@@ -34,7 +34,15 @@
   function idb(lt,snap,res,off=0){ const o=[], bin=Math.log2(res), r=Number.isInteger(bin)?128|bin:Math.round(Math.log10(res)); o.push(opt16(9,1),new Uint8Array([r,0,0,0])); if(off){ const b=new Uint8Array(8); new DataView(b.buffer).setBigInt64(0,BigInt(off),true); o.push(opt16(14,8),b); } o.push(u32s([0])); const n=20+o.reduce((s,x)=>s+x.length,0); return [u32s([1,n,lt,snap]),...o,u32s([n])]; }
   function epb(ix,hi,lo,b,ol){ const n=32+((b.length+3)&~3); return [u32s([6,n,ix,hi,lo,b.length,ol]),b,new Uint8Array(n-32-b.length),u32s([n])]; }
   const pbar=async(prog,n,all)=>{ if(prog&&n%5000===0){ prog(n/all); await tick(); } };
-  function sink(){ const L=[]; let buf=[], n=0; const flush=()=>{ if(buf.length){ L.push(new Blob(buf)); buf=[]; n=0; } }; return {put(...a){ for(const x of a){ buf.push(x.slice()); n+=x.length; } if(n>8<<20) flush(); },end(type){ flush(); return new Blob(L,{type}); }}; } // the browser may keep a Blob on disk
+  // The file being written, in pages: a Blob made of hundreds of thousands of small pieces takes seconds to read back. The browser may keep a Blob on disk
+  function sink(){
+    const SIZE=4<<20, done=[]; let page=new Uint8Array(SIZE), used=0;
+    const flush=()=>{ if(used) done.push(new Blob([page.subarray(0,used)])); used=0; };
+    return {
+      put(...parts){ for(const x of parts){ if(used+x.length>SIZE) flush(); if(x.length>SIZE) done.push(new Blob([x])); else { page.set(x,used); used+=x.length; } } },
+      end(type){ flush(); page=null; return new Blob(done,{type}); }
+    };
+  }
   const PCAPT='application/vnd.tcpdump.pcap', NGT='application/x-pcapng';
   async function cut(src,cap,want,prog){
     if(!cap.files.length||!want.length) return null; const by=cap.files.map(()=>[]); for(const i of want) by[fileOf(cap,i)].push(i);

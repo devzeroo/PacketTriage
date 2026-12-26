@@ -210,7 +210,7 @@ bar.onpointerdown=e=>{bar.setPointerCapture(e.pointerId);at(e);bar.onpointermove
 bar.onkeydown=e=>{const k={ArrowRight:.02,ArrowLeft:-.02,PageUp:.1,PageDown:-.1}[e.key]; if(k){holdEnd=0;seek(T+k*dur);e.preventDefault()} if(e.key==='Home'){seek(0);e.preventDefault()} if(e.key==='End'){seek(dur);e.preventDefault()}};
 
 /* ---------- diagnosis ---------- */
-let sel=0, first=0, dStep=0, dGrp='', dOrd='sev', dV='cases', dT='act';
+let sel=0, dStep=0, dGrp='', dOrd='sev', dV='cases', dT='act';
 const VC={fail:'✕',warn:'!',ok:'✓',na:'–'};
 async function copy(txt,b){ const o=b.textContent; try{await navigator.clipboard.writeText(txt);b.textContent=tr('x.copied')}catch{b.textContent=tr('x.nocopy')} setTimeout(()=>b.textContent=o,1600); }
 // `command` becomes code with a copy button
@@ -222,28 +222,47 @@ function stepState(k){ const D=R.D.filter(d=>stepOf(d)===k), n=D.filter(d=>d.sev
   const part=k===6||Report.limits(R).length; if(D.length) return part?['na',tr('ss.notes',{n:D.length})]:['ok',tr('ss.note',{n:D.length})];
   return !R.sigs.some(s=>s.step===k&&s.state==='clear')?['na',tr('ss.na')]:!part?['ok',tr('ss.ok')]:['na',tr(k===6?'ss.sec':'ss.part')]; }
 // the four groups of the list. They add up to the numbers at the top
-const grpOf=d=>d.sev==='info'?'info':stepOf(d)===6?'sec':d.sev, GRP={crit:['sv.crit','fail'],warn:['sv.warn','warn'],sec:['st.6','sec'],info:['sv.info','info']};
+const grpOf=Engine.groupOf, GRP={crit:['sv.crit','fail'],warn:['sv.warn','warn'],sec:['st.6','sec'],info:['sv.info','info']};
 const inCut=d=>(!dStep||stepOf(d)===dStep)&&(!dGrp||grpOf(d)===dGrp);
 // draws again and keeps the keyboard where it was
 function redraw(box,at,f){ const a=document.activeElement, v=a&&box.contains(a)?a.closest(`[${at}]`):null; f(); if(v){ const x=box.querySelector(`[${at}="${v.getAttribute(at)}"]`); if(x) x.focus({preventScroll:true}); } }
-const byGroup=()=>{ const N={crit:0,warn:0,sec:0}; for(const d of R.D) if(grpOf(d) in N) N[grpOf(d)]++; return N; };
+const byGroup=()=>{ const N=Object.fromEntries(R.priority.groups.filter(k=>k!=='info').map(k=>[k,0])); for(const d of R.D) if(grpOf(d) in N) N[grpOf(d)]++; return N; };
 // the same verdict in one sentence, for the reports
 const verdictText=()=>{ const N=byGroup(); return (Object.keys(N).filter(k=>N[k]).map(k=>tr('v.'+k,{n:N[k]})).join(', ')).replace(/.$/,'$&.')||Report.none(R); };
+// one place to start, in words: what it is, why it comes first, the first thing to check and what its button opens
+function startText(s){
+  if(s.k==='incident'){ const e=R.incidents.list[s.i]; return {title:Report.startTitle(R,s),why:Report.incHead(e,sec)+'.',check:Report.firstOf(R,e).map(f=>f.x)[0]||'',open:`data-ins="${s.i}"`,label:tr('is.open')}; }
+  const x=Engine.txt(R.D[s.d]), base={title:x.t,why:'',check:x.x[0]||'',open:`data-d="${s.d}"`,label:tr('dv.open')}; if(s.k!=='cause') return base;
+  const t=R.rca.trees[s.i], after=R.rca.links.some(l=>l.k==='s'&&l.a===t.root); return {...base,why:tr(after?'dv.after':'dv.cause',{n:t.ids.length-1})};
+}
+// opens an incident in the Security tab
+function openIncident(i){ go('security'); sV='hi'; sFor=iFor=R; iAt=i; security(); const x=$('scb').querySelector(`[data-inc="${i}"]`); if(x) x.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'}); }
 function verdict(){
-  const D=R.D, N=byGroup(), any=N.crit+N.warn+N.sec, f=D[first], say=(k,n)=>{ const t=tr('v.'+k,{n}), z=nf(n); return t.startsWith(z)?t.slice(z.length).trim():t; };
+  const N=byGroup(), any=N.crit+N.warn+N.sec, say=(k,n)=>{ const t=tr('v.'+k,{n}), z=nf(n); return t.startsWith(z)?t.slice(z.length).trim():t; };
   redraw($('dvn'),'data-g',()=>{ $('dvn').innerHTML=any?Object.keys(N).filter(k=>N[k]).map(k=>`<button class="${GRP[k][1]}" data-g="${k}" aria-pressed="${dGrp===k}"><b>${nf(N[k])}</b> <span>${esc(say(k,N[k]))}</span></button>`).join(''):`<p class="big">${esc(tr(Report.limits(R).length?'v.nonep':'v.none'))}.</p>`; });
-  if(any){ const x=Engine.txt(f); $('dvs').innerHTML=`<h3>${esc(tr('dv.start'))}</h3><p class="big">${esc(x.t)}</p>${x.x[0]?`<p>${rich(esc(x.x[0]))}</p>`:''}<button class="pri" data-d="${first}">${esc(tr('dv.open'))}</button>`; } else $('dvs').innerHTML=`<p>${esc([...Report.limits(R).map(Report.reason).map(t=>t.replace(/\.$/,'')),tr('v.scope').replace(/\.$/,'')].join('. '))}.</p>`;
+  if(any){ const [s,...rest]=R.priority.starts.slice(0,3).map(startText); $('dvs').innerHTML=`<h3>${esc(tr('dv.start'))}</h3><p class="big">${esc(s.title)}</p>${s.why?`<p>${esc(s.why)}</p>`:''}${s.check?`<p>${rich(esc(s.check))}</p>`:''}<button class="pri" ${s.open}>${esc(s.label)}</button>${rest.length?`<p class="then"><b>${esc(tr('dv.then'))}</b> ${rest.map(x=>`<button class="lk" ${x.open}>${esc(x.title)}</button>`).join(' ')}</p>`:''}`; } else $('dvs').innerHTML=`<p>${esc([...Report.limits(R).map(Report.reason).map(t=>t.replace(/\.$/,'')),tr('v.scope').replace(/\.$/,'')].join('. '))}.</p>`;
   redraw($('dsp'),'data-k',()=>{ $('dsp').innerHTML=[1,2,3,4,5,6].map(k=>{ const [c,t]=stepState(k); return `<button class="stp ${c}${k===5?' l':k===6?' s':''}" data-k="${k}" aria-pressed="${dStep===k}"><u aria-hidden="true">${VC[c]}</u><span><b>${esc(tr('st.'+k))}</b> <em>${esc(t)}</em><small>${esc(tr('sq.'+k))}</small></span></button>`; }).join(''); });
 }
+// the cases in the order they are shown: one order for the whole app (src/order.js), or by type or time when the person asks. A long list has pages
+const PAGE=200; let dL=[], dPage=-1;
+function caseOrder(){
+  const D=R.priority.order.map(i=>R.D[i]).filter(inCut); if(dOrd==='time') return D.sort((a,b)=>a.t-b.t).map(d=>({d}));
+  const [keys,of,head]=dOrd==='type'?[Object.keys(Engine.TYPES),typeOf,k=>['ty','ty.'+k,tr('ty.'+k+'.d')]]:[R.priority.groups,grpOf,k=>[GRP[k][1],GRP[k][0],'']];
+  return keys.flatMap(k=>{ const L=D.filter(d=>of(d)===k); return L.map(d=>({d,head:head(k),n:L.length})); });
+}
 function caseList(){
-  const D=R.D.filter(inCut); if(dOrd==='time') D.sort((a,b)=>a.t-b.t); else D.sort((a,b)=>SO[a.sev]-SO[b.sev]);
+  const L=caseOrder(); dL=L.map(x=>x.d.id); const at=dL.indexOf(sel), pages=Math.ceil(L.length/PAGE); if(dPage<0||dPage>=pages) dPage=at<0?0:Math.floor(at/PAGE);
   for(const b of document.querySelectorAll('#dlh [data-o]')) b.setAttribute('aria-pressed',b.dataset.o===dOrd);
   const cut=dStep?tr('st.'+dStep):dGrp?tr(GRP[dGrp][0]):''; $('dfx').hidden=!cut; $('dfx').textContent=cut+' ✕'; $('dfx').title=tr('d.all'); $('dfx').setAttribute('aria-label',cut+'. '+tr('d.all')); $('rep').hidden=!R.D.length; $('dg').hidden=!R.D.length;
   const row=d=>`<button class="ci ${d.sev}" data-d="${d.id}" ${d.id===sel?'aria-current="true"':''}><i title="${esc(tr('sv.'+d.sev))}"></i><span><b>${esc(Engine.txt(d).t)}</b><small>${esc(tr('st.'+stepOf(d))+(dOrd==='type'?'':' · '+tr('ty.'+typeOf(d))))}</small></span><time>${esc(sec(d.t))}</time></button>`;
-  redraw($('dl'),'data-d',()=>{ $('dl').innerHTML=(dOrd==='time'?D.map(row).join(''):dOrd==='type'?Object.keys(Engine.TYPES).map(k=>{ const L=D.filter(d=>typeOf(d)===k); return L.length?`<h3 class="ty" title="${esc(tr('ty.'+k+'.d'))}">${esc(tr('ty.'+k))}<span>${nf(L.length)}</span></h3>${L.map(row).join('')}`:''; }).join(''):Object.keys(GRP).map(k=>{ const L=D.filter(d=>grpOf(d)===k); return L.length?`<h3 class="${GRP[k][1]}">${esc(tr(GRP[k][0]))}<span>${nf(L.length)}</span></h3>${L.map(row).join('')}`:''; }).join(''))||`<p class="sh mut">${esc(tr('ss.ok'))}</p>`; });
+  const from=dPage*PAGE, show=L.slice(from,from+PAGE), title=(x,i)=>!x.head||i&&show[i-1].head[1]===x.head[1]?'':`<h3 class="${x.head[0]}" ${x.head[2]?`title="${esc(x.head[2])}"`:''}>${esc(tr(x.head[1]))}<span>${nf(x.n)}</span></h3>`;
+  const turn=(to,k)=>`<button data-page="${to}">${esc(tr(k,{n:PAGE}))}</button>`, where=pages>1?`<p class="mut">${esc(tr('d.page',{a:from+1,b:from+show.length,n:L.length}))}</p>`:'';
+  redraw($('dl'),'data-d',()=>{ $('dl').innerHTML=(dPage?`<div class="sh">${where}${turn(dPage-1,'d.pagep')}</div>`:'')+show.map((x,i)=>title(x,i)+row(x.d)).join('')+(dPage<pages-1?`<div class="sh">${where}${turn(dPage+1,'d.pagen')}</div>`:'')||`<p class="sh mut">${esc(tr('ss.ok'))}</p>`; });
 }
+// the page that has the open case
+const pageOfCase=()=>{ dPage=-1; };
 // the cases in the order of the list, for the arrows of the case
-const listed=()=>[...$('dl').querySelectorAll('.ci')].map(b=>+b.dataset.d);
+const listed=()=>dL;
 // what each part of the diagnosis has to show
 function views(){
   const V=[['cases',R.D.filter(d=>d.sev!=='info').length],['root',R.rca.trees.length],['perf','']].filter(v=>v[0]==='cases'?R.D.length:(v[0]==='root'?!$('rc').hidden:!$('sv').hidden||!$('pf').hidden)); if(!V.some(v=>v[0]===dV)) dV=V.length?V[0][0]:'cases';
@@ -260,7 +279,7 @@ function seen(d){ // real excerpt of the capture that shows the case
   return `<h3>${esc(tr('d.seen'))}</h3><div class="hd"><span>${esc(c.a)}</span><span>${esc(c.b)}${c.port?':'+c.port:''}</span></div>${arrows(c,from,n)}${last&&last.ev==='drop'?`<div class="no">✕ ${esc(tr('d.noans'))}</div>`:''}<button class="lk" data-lad="${c.id}">${esc(tr('d.convo'))}</button>`;
 }
 function times(D){ const T0=new Set(); for(const d of D){ let k=0; for(const id of d.convs){ if(k>300) break; const c=R.C[id],k0=k; for(const i of c.pk) if(evs(R.P.at(i))&&k++<300) T0.add(R.P.at(i).t); if(k===k0){T0.add(c.ft);k++} } if(!k) T0.add(d.t); } return [...T0]; }
-const strip=a=>a.map(t=>`<i style="left:${Math.min(99.4,t/dur*100).toFixed(2)}%"></i>`).join('');
+const strip=a=>[...new Set(a.map(t=>Math.min(99.4,t/dur*100).toFixed(1)))].map(x=>`<i style="left:${x}%"></i>`).join('');
 const upLink=d=>{ const l=R.rca.links.find(x=>x.b===d.id), a=mitre(d.sig), h=Report.causeOf(R,d.id); return (l?`<p class="upl">${esc(tr(l.k==='s'?'rc.aft':l.c===2&&!h.tie?'rc.of':'rc.may'))} <button class="lk" data-d="${l.a}">${esc(ttl(l.a))}</button></p>`:'')+(h?`<details class="hy upl"><summary>${esc(tr(!l?'hy.ruled':l.k==='s'?'hy.step':'hy.why'))}</summary>${whyCause(h)}</details>`:'')+(a?`<p class="atts">${a}</p>`:''); };
 function caseCard(){
   const d=R.D[sel]; if(!d){ $('dc').innerHTML=''; return; }
@@ -287,15 +306,17 @@ ${x.up.length||x.dn.length?`<section><h3>${esc(tr('d.sure'))}</h3><p>${esc(tr(d.
 <footer><a class="lk" target="_blank" rel="noopener" href="${REPO}/issues/new?template=wrong-diagnosis.yml&signature=${d.sig}&version=${VERSION}&title=${encodeURIComponent('['+d.sig+'] ')}">${esc(tr('b.wrong'))}</a><p class="hint">${esc(tr('b.wrongd'))}</p></footer>`;
 }
 function findings(){ verdict(); caseList(); caseCard(); }
-function openCase(i,scroll=true){ sel=+i; if(!inCut(R.D[sel])){ dStep=0; dGrp=''; } dV='cases'; views(); verdict(); caseList(); caseCard();
+function openCase(i,scroll=true){ sel=+i; if(!inCut(R.D[sel])){ dStep=0; dGrp=''; } dV='cases'; pageOfCase(); views(); verdict(); caseList(); caseCard();
   const c=document.querySelector('.ci[aria-current]'), l=$('dlb'); if(c&&l.scrollHeight>l.clientHeight){ const y=c.getBoundingClientRect(), z=l.getBoundingClientRect(), top=z.top+$('dlh').offsetHeight+34; if(y.top<top) l.scrollTop-=top-y.top; else if(y.bottom>z.bottom) l.scrollTop+=y.bottom-z.bottom+8; }
   if(scroll) $('dc').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'}); }
 // a number or a stage at the top: only its cases, starting from the first one
-function cutTo(k,g){ dStep=k; dGrp=g; dV='cases'; views(); caseList(); const L=listed(); if(L.length&&(k||g)) sel=L[0]; findings(); }
+function cutTo(k,g){ dStep=k; dGrp=g; dV='cases'; views(); caseList(); const L=listed(); if(L.length&&(k||g)) sel=L[0]; pageOfCase(); findings(); }
 $('dsp').onclick=e=>{ const b=e.target.closest('.stp'); if(b) cutTo(dStep===+b.dataset.k?0:+b.dataset.k,''); }; $('dvn').onclick=e=>{ const b=e.target.closest('[data-g]'); if(b) cutTo(0,dGrp===b.dataset.g?'':b.dataset.g); }; $('dfx').onclick=()=>cutTo(0,'');
 $('dtb').onclick=e=>{ const b=e.target.closest('[data-v]'); if(b){ dV=b.dataset.v; views(); } };
-$('dlh').onclick=e=>{const b=e.target.closest('[data-o]'); if(b){dOrd=b.dataset.o;caseList();caseCard()}};
-$('dl').onclick=$('dvs').onclick=e=>{const b=e.target.closest('[data-d]'); if(b) openCase(b.dataset.d,innerWidth<=1000||e.currentTarget.id==='dvs')};
+$('dlh').onclick=e=>{const b=e.target.closest('[data-o]'); if(b){dOrd=b.dataset.o;pageOfCase();caseList();caseCard()}};
+$('dl').onclick=$('dvs').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.page){ dPage=+b.dataset.page; caseList(); const l=$('dlb'); if(l.scrollHeight>l.clientHeight) l.scrollTop=0; else l.scrollIntoView({block:'start'}); const x=$('dl').querySelector('.ci'); if(x) x.focus({preventScroll:true}); }
+  else if(b.dataset.ins) openIncident(+b.dataset.ins); else if(b.dataset.d) openCase(b.dataset.d,innerWidth<=1000||e.currentTarget.id==='dvs'); };
 $('dc').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const d=R.D[sel]; if(b.id==='dbk') $('dlb').scrollIntoView(); else if(b.dataset.t2) redraw($('dc'),'data-t2',()=>{ dT=b.dataset.t2; caseCard(); }); else if(b.dataset.go!==undefined){ const up=b===b.parentNode.firstChild; openCase(b.dataset.go,false); const B=$('dc').querySelectorAll('.pn button'), x=B[up?0:1]; if(x) (x.disabled?B[up?1:0]:x).focus({preventScroll:true}); } else if(b.dataset.cmd!==undefined) copy(b.dataset.cmd,b); else if(b.dataset.ws!==undefined) copy(d.ws,b); else if(b.dataset.pk) packetCard(+b.dataset.pk); else if(b.dataset.pf!==undefined) copy('frame.number in {'+d.proof.i.map(i=>Engine.refOf(R.cap,R.P,i).no).join(', ')+'}',b); else if(b.dataset.xp!==undefined) exportBox({t:()=>Engine.txt(d).t,convs:d.convs}); else if(b.dataset.lad) ladder(R.C[b.dataset.lad]); else if(b.dataset.d) openCase(b.dataset.d); else if(b.dataset.see!==undefined) seeCase(d); };
 const seeCase=d=>setFocus(()=>Engine.txt(d).t,d.convs,d.t);
 function setFocus(t,set,when){ focus={t,set}; $('q').value='';$('pr').value='';$('sit').value=''; T=Math.max(0,when-dur*.01); holdEnd=0; go('traffic'); apply(); if(!RM) setPlay(true); $('lt').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}); }
@@ -346,7 +367,7 @@ function headText(){ if(jobs.main&&jobs.main.now){ $('state').textContent=tr('x.
   const auto=dur/50, ops=[.001,.01,.1,.5,1,2,5,10,60,300], lab=v=>I18N.num(v>=10?Math.round(v):+v.toPrecision(2),{maximumFractionDigits:5})+'×'; $('spd').innerHTML=`<option value="${auto}">${esc(tr('tr.auto',{x:lab(auto)}))}</option>`+ops.filter(v=>dur/v>2&&dur/v<36000).map(v=>`<option value="${v}">${lab(v)}</option>`).join(''); $('spd').value=String(speed); if($('spd').selectedIndex<0) $('spd').selectedIndex=0; }
 function setCap(r,nm,key){
   settle();
-  R=r; name=nm; exKey=key||''; dur=Math.max(r.stats.dur,.001); focus=null; $('q').value=hot.q||'';$('pr').value=hot.pr||'';$('sit').value=''; hot={}; speed=dur/50; dStep=0; dGrp=''; dV='cases'; dT='act'; sgC=''; sgS=r.sigs.some(s=>s.state==='hit')?'hit':'all'; { const D=r.D.filter(d=>d.sev!=='info'), S=D.filter(d=>stepOf(d)===6); dOrd=S.length>=3&&S.length>=D.length*.7?'time':'sev'; first=sel=dOrd==='time'?S.reduce((a,d)=>d.t<a.t?d:a).id:r.D.length?r.D.reduce((a,d)=>SO[d.sev]<SO[a.sev]?d:a).id:0; }
+  R=r; name=nm; exKey=key||''; dur=Math.max(r.stats.dur,.001); focus=null; $('q').value=hot.q||'';$('pr').value=hot.pr||'';$('sit').value=''; hot={}; speed=dur/50; dStep=0; dGrp=''; dV='cases'; dT='act'; sgC=''; sgMore=new Map(); sgS=r.sigs.some(s=>s.state==='hit')?'hit':'all'; dOrd='sev'; pageOfCase(); sel=r.priority.starts.length?r.priority.starts[0].d:r.priority.order[0]??0;
   headText(); $('ex').value=exKey; dlUI(); newCap();
   T=RM?dur:key==='office'||key==='company'?dur*.3:0; holdEnd=0; ratio=1; wn=wk=0; bucket=45; if(tab==='traffic') scrollTo(0,0); findings(); services(); signatures(); ruleView(); demoWith(key); intel(true); apply(); setPlay(!RM); badges();
 }
@@ -357,9 +378,11 @@ async function tryLoad(u8,nm,key,opt){ $('err').hidden=true; $('state').textCont
   try{ bar(0,true); $('meta').textContent=nm; const r=await read('main',u8,(t,p)=>{ $('meta').textContent=nm+'. '+t; bar(p,true); },opt); if(me!==loadNo) return false; if(!r){ back(); return false; } bar(0,false); setCap(r,nm,key); return true; }
   catch(e){ console.warn(e); if(me!==loadNo) return false; back(); $('err').textContent=nice(e); $('err').hidden=false; if(!$('od').open)$('od').showModal(); return false; } }
 let loadNo=0; $('stop').onclick=()=>{ $('open').focus(); stopJob('main'); };
-async function fromFile(L){ L=await bmSort([...L||[]]); const f=L[0]; if(L.length>1?await tryLoad(L.map(f=>({src:f,name:f.name})),tr('mf.n',{n:L.length})):f&&await tryLoad(f,f.name)){ cB={name,R}; if(cA&&cA.demo) cA=null; if(cA||cB) compareView(); } }
+// a capture of the person opens in the Diagnosis, at the place to start. Who chose another screen, such as the graph, stays there
+async function openHere(...a){ const ok=await tryLoad(...a); if(ok&&tab==='traffic'){ go('diagnosis'); scrollTo(0,0); } return ok; }
+async function fromFile(L){ L=await bmSort([...L||[]]); const f=L[0]; if(L.length>1?await openHere(L.map(f=>({src:f,name:f.name})),tr('mf.n',{n:L.length})):f&&await openHere(f,f.name)){ cB={name,R}; if(cA&&cA.demo) cA=null; if(cA||cB) compareView(); } }
 $('open').onclick=()=>{$('err').hidden=true;$('od').showModal()}; $('tocx').onclick=()=>$('cx').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}); $('ocl').onclick=()=>$('od').close(); $('pick').onclick=()=>$('filei').click();
-$('filei').onchange=e=>{const L=[...e.target.files]; e.target.value=''; fromFile(L)}; $('txgo').onclick=()=>tryLoad(new TextEncoder().encode($('tx').value.padEnd(24)),'tcpdump');
+$('filei').onchange=e=>{const L=[...e.target.files]; e.target.value=''; fromFile(L)}; $('txgo').onclick=()=>openHere(new TextEncoder().encode($('tx').value.padEnd(24)),'tcpdump');
 $('ex').onchange=e=>{const k=e.target.value; if(k) tryLoad(raw(k),FN[k],k)}; $('exd').onclick=async e=>{const b=e.target; save(FN[exKey],new Blob([await gunzip(raw(exKey))],{type:'application/vnd.tcpdump.pcap'}),b,'x.dl')};
 let dg=0; const unov=()=>{dg=0;document.body.classList.remove('ov');$('drop').classList.remove('ov')}; addEventListener('dragenter',e=>{e.preventDefault();dg++;document.body.classList.add('ov');$('drop').classList.add('ov')}); addEventListener('dragleave',()=>{if(--dg<=0)unov()}); addEventListener('dragover',e=>e.preventDefault()); addEventListener('drop',e=>{e.preventDefault();unov();fromFile(e.dataTransfer.files)});
 
@@ -369,8 +392,8 @@ const modeBtn=()=>{ const b=$('mode'), t=tr(MODE==='light'?'x.dark':'x.light'); 
 const relook=()=>{ look(); pal(); $('notes').textContent=nick($('notes').textContent); dots=[]; fdots=[]; texts(); bmTab(); aiTabV(); $('crumb').textContent=$('t-'+tab).querySelector('span').textContent; if(R){ drawHist(); draw(performance.now()); } Inv.paint(); Atlas.paint(); };
 $('mode').onclick=()=>{ MODE=MODE==='light'?'dark':'light'; try{localStorage.setItem('pt.mode',MODE)}catch{} relook(); };
 $('cyb').onclick=()=>{ CYB=!CYB; try{ if(CYB) localStorage.setItem('pt.skin','cyber'); else localStorage.removeItem('pt.skin'); }catch{} relook(); if(!CYB) return tear(); document.fonts.load('500 12px "Chakra Petch"').then(()=>{ Inv.paint(); Atlas.paint(); Run.play(tear); }); };
-// on a phone there is no side menu: the button goes to the end of the page
-const small=matchMedia('(max-width:850px)'), cybAt=()=>document.querySelector(small.matches?'main>footer':'.rail-links').append($('cyb')); small.onchange=cybAt; cybAt();
+// on a phone there is no side menu: its buttons go to the end of the page, and the capture is closer to the top
+const small=matchMedia('(max-width:850px)'), keysBox=document.querySelector('.rail-keys'), cybAt=()=>{ const end=document.querySelector('main>footer'); if(small.matches) end.append(keysBox,$('cyb')); else { document.querySelector('.rail-links').append($('cyb')); document.querySelector('.rail-bottom').prepend(keysBox); } }; small.onchange=cybAt; cybAt();
 // bands of color that cross the screen while the look changes
 function tear(){ if(RM) return; const d=document.createElement('div'); d.className='cytear'; for(let i=0;i<16;i++){ const b=document.createElement('i'); b.style.cssText=`top:${Math.random()*100}%;height:${2+Math.random()**2*70}px;background:${['#fcee0a','#22dcff','#ff2a6d','#060509'][i%4]};animation-delay:${Math.random()*.12}s;opacity:.9`; d.append(b); } document.body.append(d); setTimeout(()=>d.remove(),600); }
 let qt; $('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(apply,180)}; $('pr').onchange=$('sit').onchange=()=>apply();
@@ -405,15 +428,17 @@ function signatures(){
     :cats.map(([c,l,k])=>{ const v=V.filter(s=>s.cat===c), h=v.filter(s=>s.state==='hit'), o=v.filter(s=>s.state!=='hit'), a=o.filter(s=>s.state==='clear').length, b=o.length-a; return v.length?`<section><h3>${esc(tr('c.'+c))}<span>${esc(k?tr('g1.of',{k,n:l.length}):tr('g1.zero',{n:l.length}))}</span></h3>${h.map(s=>hit(s)).join('')}${!o.length?'':sgS!=='all'?rest(o):`<details class="sgd" ${q||sgC?'open':''}><summary>${esc([a&&tr('g1.clearn',{n:a}),b&&tr('g1.nan',{n:b})].filter(Boolean).join(' · '))}</summary>${rest(o)}</details>`}</section>`:''; }).join(''));
 }
 const SO={crit:0,warn:1,info:2};
+// how many findings of each signature are drawn. The person asks for more
+let sgMore=new Map(); const SGN=50;
 function hit(s,cat){
-  const D=s.hits.map(i=>R.D[i]), n=D.reduce((a,d)=>a+d.n,0), sev=sigSev(s);
-  return `<details class="sgh ${sev}"><summary><i title="${esc(tr('sv.'+sev))}"></i><span><b>${esc(s.x.n)}</b><small>${esc(s.x.look)}</small></span><span class="gc">${cat?esc(tr('c.'+s.cat)):''}</span><span class="strip">${D.length?strip(times(D)):''}</span><span class="q">${n?nf(n)+'×':''}</span></summary>${D.map(d=>{const x=Engine.txt(d);return `<div class="hr"><p>${esc(x.t)}<span>${esc(tr('ty.'+s.type))}. ${esc(x.w)}</span></p>${d.convs.size?`<button data-see="${d.id}">${esc(tr('x.see'))}</button>`:''}<button data-dx="${d.id}">${esc(tr('g1.dx'))}</button></div>`}).join('')}${s.caps.map(c=>`<div class="hr"><p>${esc(I18N.fmt(s.x.t,c.p))}<span>${esc(I18N.fmt(s.x.w,c.p))}</span></p></div>`).join('')}${s.part?`<div class="hr"><p><span>${esc(tr('g1.partl')+'. '+partWhy(s))}</span></p></div>`:''}</details>`;
+  const D=s.hits.map(i=>R.D[i]), n=D.reduce((a,d)=>a+d.n,0), sev=sigSev(s), max=sgMore.get(s.id)||SGN;
+  return `<details class="sgh ${sev}" ${max>SGN?'open':''}><summary><i title="${esc(tr('sv.'+sev))}"></i><span><b>${esc(s.x.n)}</b><small>${esc(s.x.look)}</small></span><span class="gc">${cat?esc(tr('c.'+s.cat)):''}</span><span class="strip">${D.length?strip(times(D)):''}</span><span class="q">${n?nf(n)+'×':''}</span></summary>${D.slice(0,max).map(d=>{const x=Engine.txt(d);return `<div class="hr"><p>${esc(x.t)}<span>${esc(tr('ty.'+s.type))}. ${esc(x.w)}</span></p>${d.convs.size?`<button data-see="${d.id}">${esc(tr('x.see'))}</button>`:''}<button data-dx="${d.id}">${esc(tr('g1.dx'))}</button></div>`}).join('')}${D.length>max?`<div class="sh"><p class="mut">${esc(tr('d.page',{a:1,b:max,n:D.length}))}</p><button data-sgn="${s.id}">${esc(tr('x.more'))}</button></div>`:''}${s.caps.map(c=>`<div class="hr"><p>${esc(I18N.fmt(s.x.t,c.p))}<span>${esc(I18N.fmt(s.x.w,c.p))}</span></p></div>`).join('')}${s.part?`<div class="hr"><p><span>${esc(tr('g1.partl')+'. '+partWhy(s))}</span></p></div>`:''}</details>`;
 }
 const sgSet=k=>{ sgS=k; signatures(); };
 $('sgb').onclick=e=>{ const b=e.target.closest('button'); if(b) sgSet(b.dataset.s); }; $('sgc').onclick=e=>{ const b=e.target.closest('button'); if(b){ sgC=b.dataset.c; if(sgC&&sgS==='hit'&&!R.sigs.some(s=>s.cat===sgC&&s.state==='hit')) sgS='all'; signatures(); } };
 { let was=''; $('sgq').oninput=()=>{ const q=$('sgq').value.trim(); if(q&&!was){ was=sgS; sgS='all'; } else if(!q&&was){ sgS=was; was=''; } signatures(); }; }
 $('sgr').onclick=()=>{ $('rudt').open=true; $('ru').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}); $('rux').focus({preventScroll:true}); };
-$('sgl').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if('evq' in b.dataset){ go('reports'); $('evq').scrollIntoView(); } else if(b.dataset.s) sgSet(b.dataset.s); else if(b.dataset.see) seeCase(R.D[b.dataset.see]); else { go('diagnosis'); openCase(b.dataset.dx); } };
+$('sgl').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if('evq' in b.dataset){ go('reports'); $('evq').scrollIntoView(); } else if(b.dataset.s) sgSet(b.dataset.s); else if(b.dataset.sgn){ sgMore.set(b.dataset.sgn,(sgMore.get(b.dataset.sgn)||SGN)+200); signatures(); } else if(b.dataset.see) seeCase(R.D[b.dataset.see]); else { go('diagnosis'); openCase(b.dataset.dx); } };
 
 let dl=null;
 async function save(filename,blob,b,k){ if(dl){ try{await dl.save({filename,data:blob})}catch{b.textContent=tr('x.nodl');setTimeout(()=>b.textContent=tr(k),1800)} } else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); } }

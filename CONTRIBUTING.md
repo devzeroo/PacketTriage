@@ -25,6 +25,7 @@ node tests/quality.js
 node tests/causes.js
 node tests/trust.js                 # what the app may say, and what it may not
 node tests/detections.js            # scans, two points, losses of the capture, tunnels and incidents with two stories
+node tests/order.js                 # one order of priority for the screens, the reports and the command line
 node tests/edges.js                 # both sides of each number in tests/edges.txt: with one more it speaks, with one less it is quiet
 node tests/proof.js                 # each finding points at the packets that show it, compared with tshark when it is installed
 node tests/second.js                # 72 captures of an independent reviewer, and what the app still gets wrong in them
@@ -32,6 +33,7 @@ node tests/readers.js
 node tests/map.js                   # investigation graph, GeoIP and the sums of the map
 node tests/streams.js
 node tests/fuzz.js
+node tests/speed.js                 # 14 shapes of traffic, small and four times larger: the time may not explode
 node tests/real.js                  # downloads public captures
 node tools/accuracy.js --check      # library/ACCURACY.md says what was measured, after real.js
 node tests/cli.js                   # the command line, after build.py
@@ -42,6 +44,7 @@ node tests/look.js                  # the CP Theme look and the way back, after 
 node tests/incidents-page.js         # the packets of an incident and the manifest, after build.py --app (needs Playwright)
 node tests/causes-page.js            # why each cause was chosen, on the page, after build.py --app (needs Playwright)
 node tests/trust-page.js            # half a capture, notes, commands and Markdown on the page, after build.py --app (needs Playwright)
+node tests/order-page.js            # where to start, and a list with thousands of cases, after build.py --app (needs Playwright)
 node tests/quality-page.js           # the quality of the evidence and the signatures evaluated in part, after build.py --app (needs Playwright)
 ```
 

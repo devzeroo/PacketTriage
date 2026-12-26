@@ -20,8 +20,9 @@ const aiTab=(all,n,columns,row)=>({shown:Math.min(n,all.length),total:all.length
 function aiData(o){
   const S=st=>R.sigs.filter(s=>s.state===st).map(s=>s.id).join(' '), F=i=>'F'+(i+1), X={};
   X.capture={packets:R.stats.n,conversations:R.C.length,bytes:R.stats.bytes,duration_s:aiN(R.stats.dur),first_packet_utc:R.cap.t0>1e8?I18N.iso(R.cap.t0):null,limits:R.notes.map(n=>tr(n[0],n[1]))};
-  X.findings={shown:Math.min(100,R.D.length),total:R.D.length,list:R.D.slice(0,100).map((d,i)=>{ const x=Engine.txt(d); return {id:F(i),signature:d.sig,severity:{crit:'broken',warn:'attention',info:'note'}[d.sev],confidence:conf(d.conf),basis:Report.BASIS[d.basis],title:x.t,evidence:x.w,for:x.up,against:x.dn,possible_causes:x.c,next_steps:x.x,occurrences:d.n,conversations:[...d.convs].slice(0,4).map(i=>'C'+i),first_s:aiN(d.on),last_s:aiN(d.te??d.on),wireshark_filter:d.ws,mitre_attack:Engine.attack(d.sig).map(t=>t.id+' '+t.name)}; })};
-  // the hosts whose signs add up, with the signs in order. Weak signs matter here, and the order of the list above is by severity
+  X.start_here=R.priority.starts.slice(0,3).map(s=>({kind:s.k,title:Report.startTitle(R,s),finding:F(s.d)}));
+  X.findings={shown:Math.min(100,R.D.length),total:R.D.length,list:Report.inOrder(R).slice(0,100).map(d=>{ const x=Engine.txt(d); return {id:F(d.id),signature:d.sig,severity:{crit:'broken',warn:'attention',info:'note'}[d.sev],confidence:conf(d.conf),basis:Report.BASIS[d.basis],title:x.t,evidence:x.w,for:x.up,against:x.dn,possible_causes:x.c,next_steps:x.x,occurrences:d.n,conversations:[...d.convs].slice(0,4).map(i=>'C'+i),first_s:aiN(d.on),last_s:aiN(d.te??d.on),wireshark_filter:d.ws,mitre_attack:Engine.attack(d.sig).map(t=>t.id+' '+t.name)}; })};
+  // the hosts whose signs add up, with the signs in order. Weak signs matter here, and the list above has its own order
   X.hosts_to_investigate=R.risk.slice(0,12).map(h=>({host:h.ip,name:hostName(h.ip),level:['','low','medium','high'][h.lv],attack_steps:h.steps.map(k=>I18N.D['ph.'+k][0]),signs:h.s.slice(0,12).map(s=>({finding:F(s.d),first_s:aiN(s.t)}))}));
   X.root_causes=R.rca.trees.slice(0,20).map(t=>({first:F(t.root),then:t.ids.filter(i=>i!==t.root).map(F),clients:t.cl,services:t.sv}));
   X.signatures={checked_and_absent:S('clear'),not_evaluated_for_lack_of_traffic:S('na')};
