@@ -55,15 +55,11 @@ const shots = process.argv[2];
     p.on('console', (m) => m.type() === 'error' && err.push(m.text()));
     await p.addInitScript((l) => localStorage.setItem('pt.lang', l), l);
     await p.goto(`http://localhost:${port}/`);
-    await p.waitForFunction(() => /packets|pacotes|paquetes/.test(document.querySelector('#meta').textContent));
-    const was = await p.innerText('#meta');
+    // the file has the same name as the example that is open: only the list of examples tells which of the two is on the screen
+    const example = (v) => p.waitForFunction((v) => document.querySelector('#ex').value === v, v);
+    await example('company');
     await p.setInputFiles('#filei', EX);
-    await p.waitForFunction(
-      (w) =>
-        /^company/.test(document.querySelector('#fname').textContent) &&
-        document.querySelector('#meta').textContent !== w,
-      was,
-    );
+    await example('');
     await p.evaluate(() => document.querySelector('#t-reports').click());
     await p.locator('.ql').first().waitFor();
     return p;
