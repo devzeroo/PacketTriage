@@ -90,7 +90,7 @@ Suppose you want `dns-foo`.
 
    `{srv}` inserts a value, `{t:ms}` formats it, `{n#query#queries}` makes the plural, and `{x?if set:otherwise}` chooses a text. Put the most common cause first, and use backticks for commands.
 
-4. **`tests/plant.py`** or **`tests/plant_net.py`**: build a small capture with the fault and finish with `case('dns-foo')`. Then build the closest healthy situation you can think of and finish with `near('dns-foo--why-it-is-healthy')`.
+4. **`tests/plant.py`**, **`tests/plant_net.py`** or **`tests/plant_hidden.py`**: build a small capture with the fault and finish with `case('dns-foo')`. Then build the closest healthy situation you can think of and finish with `near('dns-foo--why-it-is-healthy')`.
 
 5. **`library/detections.txt`**: the entry in the [library](library/README.md), with the next free number of its type. A code never changes and is never used again: a signature that leaves the app keeps its entry, with `retired: reason`.
 

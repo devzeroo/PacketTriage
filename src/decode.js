@@ -1062,6 +1062,9 @@ function l4(pk, b, o, end, proto, iplen) {
     pk.ack = u32(b, o + 8);
     pk.fl = b[o + 13] & 63;
     pk.win = u16(b, o + 14);
+    // what should be empty: the three reserved bits, and the urgent pointer of a packet that is not urgent
+    const hx = ((b[o + 12] & 14) << 15) | (pk.fl & 32 ? 0 : u16(b, o + 18));
+    if (hx) pk.hx = hx;
     const h = (b[o + 12] >> 4) * 4;
     pk.pl = Math.max(0, iplen - h);
     if (pk.fl & 2) {

@@ -45,7 +45,7 @@ The confidence of a signature is only a starting point. The capture changes it:
 - Who was at the keyboard, or why something was done.
 - What was inside encrypted traffic, unless you [give the keys](boss-mode).
 - That a file is authentic, or that nobody changed it. See [Quality of the evidence](evidence-quality).
-- That an attack did not happen. A careful intruder, a slow DNS tunnel or a single long connection can pass unnoticed.
+- That an attack did not happen. A careful intruder, a slow DNS tunnel, encrypted data in a header or a single long connection can pass unnoticed.
 
 ## Using it in an investigation
 

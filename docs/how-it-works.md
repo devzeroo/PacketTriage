@@ -7,7 +7,7 @@ flowchart LR
   A[pcap, pcapng, gz<br>or tcpdump text] --> B[decode.js<br>packets and protocols]
   B --> S[stream.js<br>TCP streams put back in order]
   S --> C[analyze.js<br>conversations and TCP state]
-  C --> D[326 signatures<br>data only]
+  C --> D[330 signatures<br>data only]
   D --> E[catalog<br>en · pt · es]
   C --> I[intel.js<br>assets, root cause, hunting]
   C --> M[graph.js, geo.js<br>investigation graph, map]

@@ -40,4 +40,5 @@ The bytes are read again from your file at that moment. If the file was moved or
 
 - **Checksum incorrect** is common in packets sent by the same machine that captured. The network card fills it in after the capture. It is not an error of the network.
 - **Captured 96 of 1514 bytes** means that the capture was made with a size limit. Use `-s 0`. See [Make a good capture](capturing).
+- **Reserved bits** and **urgent pointer** only appear when they are not zero, which is rare. A program can hide data there, and old systems leave garbage in them. See `PT-SEC-087` in the [library](site:library.html).
 - **Window** is shown with its scale only when the opening of the connection is in the capture.

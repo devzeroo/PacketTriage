@@ -6,8 +6,8 @@ Every detection was measured on captures where the answer is known. This page is
 
 | Captures | How many | Right | What they are |
 |---|---:|---:|---|
-| Planted faults | 433 | 433 of 433 found | One fault each, made by `tests/plant.py` |
-| Near misses | 310 | 429 of 429 quiet | Almost the fault, and yet healthy. Made by the same program |
+| Planted faults | 449 | 449 of 449 found | One fault each, made by `tests/plant.py` |
+| Near misses | 323 | 442 of 442 quiet | Almost the fault, and yet healthy. Made by the same program |
 | Independent, with a fault | 40 | 52 of 58 found | Made by a reviewer who did not look at the ones above |
 | Independent, healthy | 32 | 22 of 32 with no false alarm | Healthy traffic, chosen because it looks odd |
 | Real, public | 62 | 98 of 98 found | From the tests of Zeek, tcpdump, Wireshark and nDPI. 12 of them are healthy |
@@ -18,7 +18,7 @@ The independent captures also have facts that are true and are not a fault, such
 
 - **The planted captures are synthetic, and they were made together with the detections.** That all of them are found says that nothing broke, not how the app does on your network.
 - **The engine was corrected with the independent and the real captures at hand.** They are not a blind test any more. What was still wrong stays in the two lists below.
-- **106 of the 326 detections were tried on independent or real captures.** The others only have the planted ones and the near misses: the column is empty.
+- **106 of the 330 detections were tried on independent or real captures.** The others only have the planted ones and the near misses: the column is empty.
 - **No false alarm in 134 captures is not zero.** It means, with 95% of confidence, less than 2.2% of the captures like these. Most of them do not even have the traffic that the detection reads.
 - **Real networks are larger.** A day of a whole company has more chances of a false alarm than a capture of a minute.
 
@@ -371,6 +371,10 @@ The independent captures also have facts that are true and are not a fault, such
 | [PT-SEC-082](SEC.md#pt-sec-082) | Two answers for a local name | 4 of 4 | 3 of 3 |  | 0 of 134 |
 | [PT-SEC-083](SEC.md#pt-sec-083) | Outside server with a certificate that issued itself | 3 of 3 | 4 of 4 |  | 0 of 134 |
 | [PT-SEC-084](SEC.md#pt-sec-084) | Many files changed on a server | 3 of 3 | 7 of 7 |  | 0 of 134 |
+| [PT-SEC-085](SEC.md#pt-sec-085) | Text hidden in the TCP sequence number | 7 of 7 | 4 of 4 |  | 0 of 134 |
+| [PT-SEC-086](SEC.md#pt-sec-086) | Text hidden in the IP identification | 5 of 5 | 4 of 4 |  | 0 of 134 |
+| [PT-SEC-087](SEC.md#pt-sec-087) | TCP fields that should be empty | 2 of 2 | 4 of 4 |  | 0 of 134 |
+| [PT-SEC-088](SEC.md#pt-sec-088) | Knock of the SYNful Knock backdoor | 2 of 2 | 1 of 1 |  | 0 of 134 |
 | [PT-CAP-001](CAP.md#pt-cap-001) | Direct return in use | 1 of 1 | 1 of 1 |  | 0 of 134 |
 | [PT-CAP-002](CAP.md#pt-cap-002) | Only one direction captured | 2 of 2 | 2 of 2 |  | 0 of 134 |
 | [PT-CAP-003](CAP.md#pt-cap-003) | Duplicate packets from the capture | 1 of 1 | 1 of 1 | 4 of 4 | 0 of 130 |

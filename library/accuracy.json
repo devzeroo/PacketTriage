@@ -1,4 +1,4 @@
-{"total":{"planted":433,"near":310,"second":72,"faults":40,"healthy":32,"healthy_wrong":10,"real":62,"real_healthy":12,"labelled":134},
+{"total":{"planted":449,"near":323,"second":72,"faults":40,"healthy":32,"healthy_wrong":10,"real":62,"real_healthy":12,"labelled":134},
 "detections":{
 "tcp-timeout":{"planted":[1,1],"near":[3,3],"outside":[1,1],"real":[0,0],"false":[],"missed":[],"quiet":[133,133]},
 "tcp-host":{"planted":[1,1],"near":[2,2],"outside":[0,0],"real":[0,0],"false":[],"missed":[],"quiet":[134,134]},
@@ -141,6 +141,10 @@
 "dns-tun":{"planted":[1,1],"near":[3,3],"outside":[0,1],"real":[0,0],"false":[],"missed":[{"file":"tests/second/F56-dnstun-short.pcap.gz","what":"a tunnel over DNS with short names, 22 characters"}],"quiet":[133,133]},
 "dns-dga":{"planted":[1,1],"near":[1,1],"outside":[0,0],"real":[0,0],"false":[],"missed":[],"quiet":[134,134]},
 "icmp-tun":{"planted":[2,2],"near":[3,3],"outside":[0,0],"real":[0,0],"false":[],"missed":[],"quiet":[134,134]},
+"isn-text":{"planted":[7,7],"near":[4,4],"outside":[0,0],"real":[0,0],"false":[],"missed":[],"quiet":[134,134]},
+"ipid-text":{"planted":[5,5],"near":[4,4],"outside":[0,0],"real":[0,0],"false":[],"missed":[],"quiet":[134,134]},
+"tcp-rsvd":{"planted":[2,2],"near":[4,4],"outside":[0,0],"real":[0,0],"false":[],"missed":[],"quiet":[134,134]},
+"synful":{"planted":[2,2],"near":[1,1],"outside":[0,0],"real":[0,0],"false":[],"missed":[],"quiet":[134,134]},
 "exfil":{"planted":[9,9],"near":[14,14],"outside":[3,3],"real":[0,0],"false":[{"file":"tests/second/H22-drive.pcap.gz","what":"12 MB saved in a cloud drive"},{"file":"tests/second/H32-itadmin.pcap.gz","what":"the day of a person of IT: remote agent, cloud drive, and five servers"}],"missed":[],"quiet":[129,131]},
 "lateral":{"planted":[1,1],"near":[1,1],"outside":[1,1],"real":[0,0],"false":[{"file":"tests/second/H06-wkst.pcap.gz","what":"a workstation, its two domain controllers and three file servers"},{"file":"tests/second/H32-itadmin.pcap.gz","what":"the day of a person of IT: remote agent, cloud drive, and five servers"},{"file":"tests/second/H33-itscript.pcap.gz","what":"the same person, with 12 SSH sessions made by a script"}],"missed":[],"quiet":[130,133]},
 "smb-admin":{"planted":[1,1],"near":[1,1],"outside":[0,0],"real":[2,2],"false":[],"missed":[],"quiet":[132,132]},

@@ -6,7 +6,7 @@
        start   no packet was singled out. These only open the conversations
      Detectors that read messages hand over their packets (show, in F_). For the others, PICK says how to find them in the conversations of the finding. */
 const SETS = new Set(
-  'scan-host scan-port scan-flag arp-scan syn-flood brute login-won beacon far-calls lateral admin-new mail-fan icmp-tun exfil odd-up smb-out stage-out peer-odd host-risk lb-probe http-noka http-loop dns-tun dns-dga dns-amp dns-port dns-loop voip-jit tcp-empty l2-storm bgp-flap fw-ha zerologon smb-mass-write smb-ransom web-scan web-brute krb-spray ntlm-spray'.split(
+  'scan-host scan-port scan-flag arp-scan syn-flood brute login-won beacon far-calls lateral admin-new mail-fan icmp-tun isn-text ipid-text tcp-rsvd exfil odd-up smb-out stage-out peer-odd host-risk lb-probe http-noka http-loop dns-tun dns-dga dns-amp dns-port dns-loop voip-jit tcp-empty l2-storm bgp-flap fw-ha zerologon smb-mass-write smb-ransom web-scan web-brute krb-spray ntlm-spray'.split(
     ' ',
   ),
 );

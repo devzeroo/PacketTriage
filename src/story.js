@@ -1,7 +1,7 @@
 /* ---------- an incident, explained ----------
      episodesOf() puts the signs of one host together. This says what the story asks for and what the capture has of it, how sure the order is,
      which machines took part, and what to check first. It chooses no story and changes neither the confidence nor the priority. */
-const CALLS = ['beacon', 'far-calls', 'cert-out', 'raw-ip', 'dns-tun', 'icmp-tun', 'rev-shell'];
+const CALLS = ['beacon', 'far-calls', 'cert-out', 'raw-ip', 'dns-tun', 'icmp-tun', 'isn-text', 'rev-shell'];
 const RUNS = ['win-svc', 'win-task', 'wmi-exec', 'winrm-ps'];
 const SENDS = ['exfil', 'odd-up'];
 const ledTo = (e) => /^(cred|move|entry|c2)$/.test(e.k);

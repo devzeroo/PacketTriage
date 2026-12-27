@@ -149,6 +149,10 @@ beacon 6 sec warn tcp 1 malw behave
 dns-tun 6 sec warn dns 1 malw behave
 dns-dga 6 sec warn dns 2 malw behave
 icmp-tun 6 sec warn ping 1 malw behave
+isn-text 6 sec warn tcp 2 malw behave
+ipid-text 6 sec info ip 1 malw behave
+tcp-rsvd 6 sec warn tcp 1 malw behave
+synful 6 sec crit tcp 2 malw behave
 exfil 6 sec warn tcp 1 malw behave
 lateral 6 sec warn tcp 1 malw behave
 smb-admin 6 sec warn smb 2 malw behave

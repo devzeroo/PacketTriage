@@ -1,7 +1,7 @@
 title: Diagnosis
 lead: What is wrong, how sure it is, what to verify now, and the packets behind it. One case at a time.
 open: diagnosis
-texts: d. dc. dv. v. bs. prf. ty. st. sv. sl. q.see q.go q.sigs x.see bd.an bd.case bd.d bd.cases bd.root bd.crit bd.critd bd.warn bd.warnd bd.sec bd.secd bd.rc bd.rcd bd.queue bd.total bd.of bd.find bd.all bd.empty bd.notes bd.sel bd.b. bd.verify bd.ev bd.pk bd.cv bd.inc bd.in bd.i. bd.cov bd.lim bd.nolim bd.open bd.add bd.added bd.more
+texts: d. dc. dv. v. bs. prf. ty. st. sv. sl. q.see q.go q.sigs x.see bd.an bd.case bd.d bd.cases bd.root bd.crit bd.critd bd.warn bd.warnd bd.sec bd.secd bd.rc bd.rcd bd.queue bd.total bd.of bd.find bd.all bd.empty bd.notes bd.sel bd.b. bd.verify bd.ev bd.pk bd.cv bd.inc bd.in bd.i. bd.cov bd.lim bd.nolim bd.open bd.add bd.added bd.more hd.
 code: src/analyze.js src/order.js src/proof.js src/finds.js src/ui-board.js
 
 ![The Diagnosis screen](tour:diagnosis)
@@ -78,6 +78,15 @@ At the top are the type, what the case rests on, the name, the machine and the t
 ### What to verify
 
 [[bd.verify]] has the steps, in the order in which they save time. Commands are written to be copied.
+
+### Text hidden in the headers
+
+Two signatures find letters in numbers that should mean nothing: `PT-SEC-085`, in the first sequence number of TCP, and `PT-SEC-086`, in the identification of IP. Their cases have one more part, [[hd.t]].
+
+- It starts covered, because it may be a password. [[cr.show]] uncovers it, [[cr.hide]] covers it again, and opening another case covers it too. The activity log of the [reports](reports) says that it was shown.
+- [[hd.s]] appears when the letters were in hexadecimal, Base64 or ROT, such as ROT13. It is the most likely reading, and not a certainty. The case says which one it was.
+- [[hd.raw]] has the letters with nothing changed, up to 4,000 of them. When they look like Base64 and what is inside does not read as text, it may have been encrypted before.
+- Reports, the command line and Flima AI say that there is a text, how long it is and how it was written. They do not receive the text.
 
 ### What it rests on
 

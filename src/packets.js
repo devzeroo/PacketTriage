@@ -38,6 +38,7 @@ const LAZY = {
   opt: Uint32Array,
   th: Float64Array,
   dscp: Uint8Array,
+  hx: Uint32Array,
 };
 // bits of h: what is true of the packet, and which numbers it has (a zero is not the same as nothing)
 const BIT = { ce: 1, bad: 2, frag: 4, al: 8, l2: 16, v6: 32, tf: 64, noseq: 128, fast: 256 };
@@ -59,7 +60,7 @@ const SYNOPT = ['mss', 'ws', 'sack', 'hopt', 'oo'];
 const RARE = ['more', 'cert', 'f6', 'q2'];
 const TEXT = ['src', 'dst', 'sm', 'dm'];
 const TEXT2 = ['ts', 'td'];
-const PLUS = ['vlan', 'vni', 'et', 'rs', 'dscp'];
+const PLUS = ['vlan', 'vni', 'et', 'rs', 'dscp', 'hx'];
 const PKEYS = [
   'i',
   't',
@@ -171,6 +172,10 @@ class Packet {
   }
   get dscp() {
     const a = this.s.dscp;
+    return a && a[this.n] ? a[this.n] - 1 : undefined;
+  }
+  get hx() {
+    const a = this.s.hx;
     return a && a[this.n] ? a[this.n] - 1 : undefined;
   }
   get et() {
@@ -335,6 +340,7 @@ class Packets {
   opt = null;
   th = null;
   dscp = null;
+  hx = null;
   constructor() {
     this.length = 0;
     this.room = 0;

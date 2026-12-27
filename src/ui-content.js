@@ -188,6 +188,14 @@ I18N.add({
   'cr.show': ['Show', 'Mostrar', 'Mostrar'],
   'cr.hide': ['Cover', 'Cobrir', 'Cubrir'],
   'cr.cov': ['covered', 'coberta', 'cubierta'],
+  'hd.t': ['What the letters say', 'O que as letras dizem', 'Lo que dicen las letras'],
+  'hd.s': ['Probable text', 'Texto provável', 'Texto probable'],
+  'hd.raw': ['As it crossed the network', 'Como passou pela rede', 'Como pasó por la red'],
+  'hd.care': [
+    'It may be a password, so it starts covered. Reports and Flima AI do not receive it.',
+    'Pode ser uma senha, por isso começa coberto. Os relatórios e o Flima AI não recebem este texto.',
+    'Puede ser una contraseña, por eso empieza cubierto. Los informes y Flima AI no reciben este texto.',
+  ],
   'cr.pw0': ['empty', 'vazia', 'vacía'],
   'cr.nopw': ['did not cross, only a proof of it', 'não passou, só uma prova dela', 'no pasó, solo una prueba de ella'],
   'cr.nou': ['user not told', 'usuário não informado', 'usuario no informado'],
@@ -346,6 +354,11 @@ I18N.add({
     'Search in the content of the packets: {n#occurrence#occurrences}',
     'Busca no conteúdo dos pacotes: {n#ocorrência#ocorrências}',
     'Búsqueda en el contenido de los paquetes: {n#aparición#apariciones}',
+  ],
+  'lg.hdseen': [
+    'Hidden text shown on the screen: {x}',
+    'Texto escondido mostrado na tela: {x}',
+    'Texto oculto mostrado en la pantalla: {x}',
   ],
   'lg.pwseen': [
     'Password shown on the screen: {p}, {x}',

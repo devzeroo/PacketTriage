@@ -23,7 +23,7 @@ The files of a group share their names, as if they were one file. `npm run lint`
 | Read the file, packet by packet | `decode.js`, with `stream.js` for what arrives in pieces, `proto.js`, `lan.js` and `serv.js` for the protocols, and `boss.js` and `quic.js` for what the keys open | `cap`, with the packets in `cap.pkts` |
 | Follow each conversation | `follow.js` | `x`: the conversations and everything that was heard about the network |
 | Decide what happened to each one | `verdict.js` | `c.st` and `c.why`, and the lists `T.timeout`, `T.refused` and others |
-| Look for problems | `find-path.js`, `find-app.js`, `find-lan.js`, `find-routing.js`, `find-servers.js`, `find-attack.js`, `find-malice.js`, `signs.js` | `D`, the findings |
+| Look for problems | `find-path.js`, `find-app.js`, `find-lan.js`, `find-routing.js`, `find-servers.js`, `find-attack.js`, `find-hidden.js`, `find-malice.js`, `signs.js` | `D`, the findings |
 | Say how sure each one is, and what cannot be answered | `proof.js`, `certainty.js`, `quality.js`, `sight.js`, `known.js` | `d.conf`, `d.up`, `d.dn`, `R.quality` |
 | Put them together | `intel.js`, `causes.js`, `episodes.js`, `story.js`, `order.js` | `R.rca`, `R.incidents`, `R.priority` |
 
@@ -62,6 +62,7 @@ Text and numbers are in columns, in `packets.js`, because six million objects wo
 | `p.seq`, `p.ack`, `p.win`, `p.fl` | Sequence, confirmation, window and flags of TCP |
 | `p.mss`, `p.ws`, `p.sack` | Options of the opening |
 | `p.ttl`, `p.id` | Hops left, and number of the IP packet |
+| `p.hx` | What should be empty in TCP and is not: the reserved bits, from bit 16, and the urgent pointer of a packet with no URG flag |
 | `p.vlan`, `p.vni`, `p.ts`, `p.td` | VLAN, number of the tunnel, and the two ends of the tunnel |
 | `p.app`, `p.more` | The message that it carries, and the others when there is more than one. `p.app.k` says the protocol |
 | `p.ev` | What the app saw in it: `retx`, `synre`, `dupack`, `zero`, `slow`, `cdup` (a copy made by the capture) and others |

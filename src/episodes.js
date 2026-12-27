@@ -11,7 +11,7 @@ const KIN = new Map(
     scan: 'scan-host scan-port scan-flag arp-scan web-scan',
     login: 'brute ntlm-spray krb-spray web-brute login-won acct-odd',
     ticket: 'krb-roast krb-asrep',
-    tunnel: 'dns-tun icmp-tun',
+    tunnel: 'dns-tun icmp-tun isn-text',
     names: 'dns-dga',
     file: 'exe-http odd-file',
     spread: 'lateral',
@@ -71,7 +71,7 @@ function shown(e, D, C, P) {
 const has = (o, l) => o.filter((e) => l.includes(e.sig));
 const MOVE = 'smb-admin win-svc win-task wmi-exec lateral reg-save acct-new admin-new'.split(' ');
 const GUESS = ['brute', 'ntlm-spray', 'krb-spray', 'web-brute'];
-const BACK = ['rev-shell', 'beacon', 'far-calls', 'cert-out', 'dns-tun', 'icmp-tun', 'exe-http', 'raw-ip'];
+const BACK = ['rev-shell', 'beacon', 'far-calls', 'cert-out', 'dns-tun', 'icmp-tun', 'isn-text', 'exe-http', 'raw-ip'];
 const STORY = [
   [
     'wipe',

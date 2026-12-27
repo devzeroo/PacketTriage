@@ -181,6 +181,11 @@ ike-prop.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 2 of 38: cri
 ip-ecn.pcap | proof 10 of 15: info c3 | cut 10 of 51: info c3
 ip-frag.pcap | talks 2 of 2: info c3 | proof 20 of 45: info c3 | cut 20 of 81: info c3
 ip-sum.pcap | proof 3 of 5: warn c2 | cut 3 of 41: warn c2
+ipid-text--base64.pcap | talks 1 of 1: info c1 | proof 12 of 56: info c1 | cut 12 of 92: info c1
+ipid-text--hexadecimal.pcap | talks 1 of 1: info c1 | proof 12 of 40: info c1 | cut 12 of 76: info c1
+ipid-text--one-letter-at-a-time.pcap | talks 1 of 1: info c1 | proof 12 of 40: info c1 | cut 12 of 76: info c1
+ipid-text--rot13.pcap | talks 1 of 1: info c1 | proof 12 of 42: info c1 | cut 12 of 78: info c1
+ipid-text.pcap | talks 1 of 1: info c1 | proof 12 of 42: info c1 | cut 12 of 78: info c1
 iscsi-login.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 5 of 45: crit c3
 isis-auth.pcap | talks 2 of 2: crit c3 | proof 4 of 6: crit c3 | cut 2 of 42: crit c3
 isis-dup.pcap | talks 2 of 2: crit c3 | proof 4 of 6: crit c3 | cut 2 of 42: crit c3
@@ -190,6 +195,13 @@ isis-mtu--just-above-8-bytes.pcap | talks 2 of 2: crit c2 | proof 4 of 6: crit c
 isis-mtu.pcap | talks 2 of 2: crit c2 | proof 4 of 6: crit c2 | cut 2 of 42: crit c2
 isis-oneway.pcap | talks 2 of 2: crit c2 | proof 9 of 10: crit c2 | cut 8 of 46: crit c2 | pace .....####################
 isis-over.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 1 of 37: info c3
+isn-text--base64.pcap | talks 5 of 28: warn c2 | cut 9 of 92: warn c2
+isn-text--encrypted-and-then-base64.pcap | talks 5 of 20: warn c2 | cut 9 of 76: warn c2
+isn-text--hexadecimal.pcap | talks 5 of 20: warn c2 | cut 9 of 76: warn c2
+isn-text--in-the-answers.pcap | talks 5 of 21: warn c2 | cut 10 of 78: warn c2
+isn-text--one-letter-at-a-time.pcap | talks 5 of 30: warn c2 | cut 9 of 96: warn c2
+isn-text--rot13.pcap | talks 5 of 21: warn c2 | cut 9 of 78: warn c2
+isn-text.pcap | talks 5 of 21: warn c2 | cut 9 of 78: warn c2
 k8s-dns.pcap | talks 1 of 2: warn c1 to warn c2 | cut 2 of 40: warn c1 to warn c2
 kafka-auth.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 6 of 46: crit c3
 kafka-broker.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 6 of 46: crit c3
@@ -343,6 +355,8 @@ svc-open--docker.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of
 svc-open.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 6 of 46: warn c3
 syn-flood--just-above-100-from-three-addresses.pcap | talks 100 of 120: crit c2 | cut 241 of 276: crit c2 | pace ......###################
 syn-flood.pcap | talks 20 of 60: crit c2 | cut 121 of 156: crit c2 | pace ......###################
+synful--only-the-knock.pcap | talks 1 of 1: warn c2 | proof 1 of 1: warn c2 | cut 1 of 39: warn c2
+synful.pcap | talks 1 of 1: crit c2 | proof 1 of 2: warn c2 to crit c2 | cut 1 of 39: warn c2 to crit c2
 syslog-err.pcap | talks 1 of 1: info c3 | proof 1 of 1: info c3 | cut 1 of 37: info c3
 tacacs-drop.pcap | talks 2 of 2: crit c2 | proof 4 of 4: crit c2 | cut 14 of 52: crit c2
 tcp-backlog.pcap | talks 3 of 4: crit c2 | proof 8 of 12: crit c2 | cut 27 of 72: crit c2
@@ -370,6 +384,8 @@ tcp-refused.pcap | talks 1 of 1: crit c3 | proof 1 of 1: crit c3 | cut 2 of 38: 
 tcp-reset.pcap | talks 1 of 1: warn c3 | proof 1 of 1: warn c3 | cut 5 of 41: warn c3
 tcp-reuse.pcap | talks 1 of 1: warn c3 | proof 2 of 3: warn c3 | cut 2 of 48: warn c3
 tcp-rst-ttl.pcap | talks 1 of 1: warn c1 | proof 1 of 1: warn c1 | cut 8 of 44: warn c1
+tcp-rsvd--reserved-bits.pcap | talks 1 of 1: warn c1 | proof 5 of 20: warn c1 | cut 12 of 82: warn c1
+tcp-rsvd.pcap | talks 1 of 1: warn c1 | proof 5 of 20: warn c1 | cut 12 of 82: warn c1
 tcp-spur.pcap | talks 1 of 1: info c3 | proof 5 of 8: info c3 | cut 80 of 170: info c3
 tcp-stuck.pcap | talks 1 of 1: crit c3 | proof 3 of 4: crit c3 | cut 10 of 47: crit c3 | pace ######################...
 tcp-synretry.pcap | talks 1 of 1: warn c3 | proof 4 of 4: warn c3 | cut 4 of 47: warn c3

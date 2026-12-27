@@ -44,6 +44,8 @@ The case, the notes, the bookmarks, the review of incidents, your indicators, th
 
 Passwords found in a capture are covered until you click. Reports, lists and Flima AI always get them covered. **An exported PCAP carries them**, unless you [anonymize it](export#anonymize).
 
+A [text hidden in the headers](diagnosis#text-hidden-in-the-headers) may be a password too. It starts covered, and reports and Flima AI do not receive it. An exported PCAP carries it, **also when anonymized**, because the numbers of the headers are kept.
+
 ## Reporting a problem
 
 The link to report a wrong diagnosis fills in the name of the signature and the version. Never attach a capture of a real network to an issue. For a security problem in PacketTriage itself, follow the [security policy](repo:SECURITY.md).

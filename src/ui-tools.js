@@ -43,6 +43,8 @@ I18N.add({
   'pk.seq': ['Sequence number', 'Número de sequência', 'Número de secuencia'],
   'pk.ack': ['Acknowledgment', 'Confirmação', 'Confirmación'],
   'pk.win': ['Window', 'Janela', 'Ventana'],
+  'pk.rsv': ['Reserved bits', 'Bits reservados', 'Bits reservados'],
+  'pk.urg': ['Urgent pointer', 'Ponteiro de urgência', 'Puntero urgente'],
   'pk.mss': ['MSS', 'MSS', 'MSS'],
   'pk.ws': ['Window scale', 'Escala da janela', 'Escala de la ventana'],
   'pk.sackp': ['Selective acknowledgment', 'Confirmação seletiva', 'Confirmación selectiva'],

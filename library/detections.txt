@@ -1152,6 +1152,26 @@ how: In SMB 2 and 3, each question of the host is paired with the answer of the 
 also: Synchronization, a backup being restored, a profile saved at logoff, or a program that changes many documents.
 when: Capture on the file server, from before the files are opened.
 
+PT-SEC-085 isn-text
+how: The first sequence number of each connection from one host to another is read as four bytes. Five or more connections in a row whose bytes are all letters, numbers or signs, with at least three different numbers in the high half, and that do not grow like a counter. Zeros may fill the end, for programs that send one letter at a time. The same number again is a copy and does not count, and one number that is not text ends the row. The SYN-ACK counts too, in the other direction. The app then looks for hexadecimal, Base64 and ROT (all 25 turns), up to three layers, and shows the most likely text, covered until you ask for it. Data that was encrypted and not turned into letters looks random, and is not found.
+also: A test tool that writes a fixed text in the number, or a corrupted capture.
+when: Capture the host for as long as you can, with the start of the connections: only the SYN and the SYN-ACK carry this number.
+
+PT-SEC-086 ipid-text
+how: The identification of each IPv4 packet from one host to another is read as two bytes. Twelve or more packets in a row whose bytes are all letters, numbers or signs, with six or more different values. Many systems use a counter there, and a counter also goes by numbers that look like letters: a row that climbs in small steps, in either order of the bytes, or that sits in few groups, does not count. It is a note, because this field is free and each system fills it in its own way. IPv6 does not have it.
+also: A system with an unusual way to choose this number. Read the text: only one that makes sense deserves attention.
+when: Capture next to the host. A router that translates addresses may change this number.
+
+PT-SEC-087 tcp-rsvd
+how: Five or more packets from one host to another with one of the three reserved bits of TCP on, or with an urgent pointer and no URG flag, and three or more different values. A single value does not count, because it is usually a defect and carries nothing. The marks of congestion (ECE, CWR and AE) are not reserved, and do not count.
+also: Old systems, such as Windows 2000 and XP, leave garbage in the urgent pointer of the SYN. A device on the way or a corrupted capture can fill these fields too.
+when: Capture next to the host and, if you can, on the other side of the network at the same time. It tells who fills the fields.
+
+PT-SEC-088 synful
+how: SYNful Knock is a backdoor in the image of some Cisco routers. It wakes up with a SYN whose sequence number is exactly 0xC123D ahead of the acknowledgment number, on port 80. One packet like that is enough, on any port. By chance, it is one in four billion. When the SYN-ACK comes back with the acknowledgment 0xC123E ahead of the sequence, the router answered as only the backdoor does, and the finding is Broken. Without it, somebody only knocked, and it is Attention.
+also: A scanner of your own team that looks for this backdoor, or the projects that scan the whole Internet for it.
+when: Capture on the side of the router that faces the Internet.
+
 PT-CAP-001 dsr-on
 how: The same packets are seen again on the way from the balancer to the servers, and the virtual address never answers in this capture. The missing replies of that address are not reported as a failure.
 

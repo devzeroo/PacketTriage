@@ -37,7 +37,7 @@ When several files were opened as one, each one has its own hash. The original f
 - Assets, timeline and external connections
 - [[rp.log]]: what was opened, analyzed, searched, exported and shown, with the time
 
-Passwords and tokens are covered.
+Passwords and tokens are covered. A [text hidden in the headers](diagnosis#text-hidden-in-the-headers) does not enter.
 
 ## Export
 

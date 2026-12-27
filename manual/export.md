@@ -33,7 +33,7 @@ Choose [[xp.anon]] to write a copy that can be shown to others.
 |---|---|
 | IP and MAC addresses, always by the same substitute | Which addresses are private and which are public, and which are close to each other |
 | Names of machines, domains, users and accounts | Sizes and times |
-| The content of the messages | Ports, flags, sequence numbers, options |
+| The content of the messages | Ports, flags, sequence numbers, identification of IP, options |
 | | Error codes of the protocols |
 
 The substitutes are random. The same address gets the same substitute in every file that you export while the page is open, so two captures anonymized one after the other can still be compared.
@@ -48,6 +48,8 @@ After writing, PacketTriage **analyzes the copy** and says how many findings it 
 > Keep this table to yourself. It undoes the anonymization.
 
 ### Look before you send
+
+Sequence numbers and the identification of IP are kept, so a [text hidden in them](diagnosis#text-hidden-in-the-headers) stays in the copy.
 
 Open the copy and look at it before you share it. Who talked to whom, when and how much is still there, and that alone can say something about your network. The anonymizer erases what it does not know, but no tool can promise that nothing is left.
 

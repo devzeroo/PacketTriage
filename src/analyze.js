@@ -46,6 +46,9 @@ peer-odd stage-out exfil lateral smb-admin far-calls
 dns-dga beacon exe-http miner
 dns-tun beacon exfil
 icmp-tun beacon exfil
+isn-text ipid-text tcp-rsvd beacon far-calls exfil
+ipid-text isn-text tcp-rsvd beacon far-calls exfil
+tcp-rsvd isn-text ipid-text beacon far-calls
 exfil dns-tun exe-http smb-admin lateral far-calls acct-odd admin-new
 exe-http beacon dns-dga
 lateral smb-admin scan-host arp-scan brute beacon exe-http
@@ -243,6 +246,7 @@ function analyze(cap, prog) {
   findOdd(x);
   findSent(x);
   findClear(x);
+  findHidden(x);
   findDirectory(x);
   findFiles(x);
   finds(x);

@@ -356,6 +356,46 @@ fs.writeFileSync(EX, C.cap(C.exercise()));
       }
       ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'fits a phone: ' + t);
     }
+    // a text hidden in the headers: covered until a click, and in nothing that leaves the page
+    {
+      const h = await start({ h: 1000 });
+      await open(h, path.join(__dirname, 'captures', 'isn-text--base64.pcap'), '^isn-text');
+      const pick = async (q) => {
+        await tab(h, 'diagnosis');
+        await h.fill('#dq', q);
+        await h.locator('#dl .ci').first().click();
+      };
+      await pick('PT-SEC-085');
+      const box = h.locator('#dc .hdn');
+      const says = /quick brown fox/;
+      const raw = /ZXhlcmNpc2U6/;
+      const quiet = (t, m) => ok(!says.test(t) && !raw.test(t), m + ' has the hidden text');
+      quiet(await h.content(), 'the page before a click');
+      await shot(h, 'hidden-covered');
+      await box.locator('[data-hd]').click();
+      ok(says.test(await box.innerText()) && raw.test(await box.innerText()), 'the text, and how it crossed');
+      ok(/look like Base64/.test(await h.innerText('#dc')), 'how it was written');
+      await shot(h, 'hidden-shown');
+      await tab(h, 'reports');
+      const L = {};
+      for (const k of ['html', 'json', 'md', 'time', 'hosts']) L[k] = (await keep(await save(h, k)))[1].toString();
+      ok(/Text hidden in the TCP|may be hiding text/.test(L.html), 'the report has the finding');
+      await h.click('#aik');
+      await h.click('#akp [data-p=claude]');
+      await h.fill('#aki', 'sk-ant-test-0123456789abcdefghij');
+      await h.click('#akf .pri');
+      await tab(h, 'ai');
+      await h.evaluate(() => (document.querySelector('#aisee').open = true));
+      await h.waitForFunction(() => document.querySelector('#aipre').textContent.length > 500);
+      L.ai = await h.evaluate(() => document.querySelector('#aipre').textContent);
+      ok(/isn-text/.test(L.ai), 'and so does the summary for Flima AI');
+      for (const k in L) quiet(L[k], k);
+      await pick('PT-TCP');
+      ok(!(await box.count()), 'another case has no such part');
+      await pick('PT-SEC-085');
+      quiet(await box.innerText(), 'the case, opened again');
+      await h.context().close();
+    }
     ok(
       out.every((u) => u.startsWith(`http://localhost:${port}/`) || /^(blob|data):/.test(u)),
       'nothing leaves: ' + out.filter((u) => !u.startsWith('http://localhost') && !/^(blob|data):/.test(u)).slice(0, 3),

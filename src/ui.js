@@ -75,9 +75,9 @@ I18N.add({
   ],
   'a.q3': ['What does it find?', 'O que ele encontra?', '¿Qué encuentra?'],
   'a.a3': [
-    '326 signatures: refused or dropped connections, packet loss, MTU, DNS, DHCP, TLS certificates, slow applications, databases, login, voice, VLAN, routing, load balancers, firewalls, and signs of attack such as scans, C2 beaconing and DNS tunnels.',
-    '326 assinaturas: conexões recusadas ou descartadas, perda de pacotes, MTU, DNS, DHCP, certificados TLS, aplicações lentas, bancos, login, voz, VLAN, roteamento, balanceadores, firewalls e sinais de ataque, como varredura, comunicação com C2 e túnel por DNS.',
-    '326 firmas: conexiones rechazadas o descartadas, pérdida de paquetes, MTU, DNS, DHCP, certificados TLS, aplicaciones lentas, bases de datos, inicio de sesión, voz, VLAN, enrutamiento, balanceadores, firewalls y señales de ataque, como escaneos, comunicación con C2 y túneles por DNS.',
+    '330 signatures: refused or dropped connections, packet loss, MTU, DNS, DHCP, TLS certificates, slow applications, databases, login, voice, VLAN, routing, load balancers, firewalls, and signs of attack such as scans, C2 beaconing and DNS tunnels.',
+    '330 assinaturas: conexões recusadas ou descartadas, perda de pacotes, MTU, DNS, DHCP, certificados TLS, aplicações lentas, bancos, login, voz, VLAN, roteamento, balanceadores, firewalls e sinais de ataque, como varredura, comunicação com C2 e túnel por DNS.',
+    '330 firmas: conexiones rechazadas o descartadas, pérdida de paquetes, MTU, DNS, DHCP, certificados TLS, aplicaciones lentas, bases de datos, inicio de sesión, voz, VLAN, enrutamiento, balanceadores, firewalls y señales de ataque, como escaneos, comunicación con C2 y túneles por DNS.',
   ],
   'a.q4': [
     'Can it see inside encrypted traffic?',

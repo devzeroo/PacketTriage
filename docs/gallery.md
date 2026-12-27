@@ -72,7 +72,7 @@ Every screen, with the example captures. [All the guides](README.md)
     <td width="50%"><img src="media/reports.png" alt="Reports tab"></td>
   </tr>
   <tr>
-    <td><b>326 signatures.</b> What matched comes first, by severity. The result is apart from the coverage, which says how much of the check this capture allowed. Each one also says [what kind of finding it is](diagnosis.md#types-of-finding).</td>
+    <td><b>330 signatures.</b> What matched comes first, by severity. The result is apart from the coverage, which says how much of the check this capture allowed. Each one also says [what kind of finding it is](diagnosis.md#types-of-finding).</td>
     <td><b>Evidence you can trace.</b> What the capture lets you conclude, SHA-256, case data, notes, and a look at each report before it is saved.</td>
   </tr>
   <tr>

@@ -484,7 +484,9 @@ function dissect(b, lt, ol = b.length) {
         hx(fl & 255, 2),
       );
       f('pk.win', u16(b, o + 14), 'tcp.window_size_value', o + 14, 2);
+      if (b[o + 12] & 14) f('pk.rsv', (b[o + 12] >> 1) & 7, 'tcp.flags.res', o + 12, 1, '');
       chk(o + 16, sm(), 'tcp.checksum');
+      if (u16(b, o + 18)) f('pk.urg', u16(b, o + 18), 'tcp.urgent_pointer', o + 18, 2);
       for (let q = o + 20; q < Math.min(o + h, e);) {
         const t = b[q];
         if (!t) break;

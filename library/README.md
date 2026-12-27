@@ -2,7 +2,7 @@
 
 # Library of detections
 
-Everything PacketTriage knows how to find: 326 detections of 19 types. Each one has a permanent code, how it works, a sample to try and what to expect. The same library is on the site, with search: [packettriage.com/library.html](https://packettriage.com/library.html).
+Everything PacketTriage knows how to find: 330 detections of 19 types. Each one has a permanent code, how it works, a sample to try and what to expect. The same library is on the site, with search: [packettriage.com/library.html](https://packettriage.com/library.html).
 
 It follows the main branch, which is what runs on [the site](https://packettriage.com/app/). A release can have fewer detections.
 
@@ -27,7 +27,7 @@ It follows the main branch, which is what runs on [the site](https://packettriag
 | [**CLD**](CLD.md) | [Cloud and containers](CLD.md) | 7 | Kubernetes, gRPC, VXLAN and Geneve. |
 | [**VPN**](VPN.md) | [VPN](VPN.md) | 4 | IKE and IPsec. |
 | [**OTN**](OTN.md) | [Industrial networks](OTN.md) | 13 | Modbus, DNP3, S7comm, BACnet, EtherNet/IP, IEC 104, OPC UA and PROFINET. |
-| [**SEC**](SEC.md) | [Security and forensics](SEC.md) | 84 | Behavior that resembles an attack, and doors left open. |
+| [**SEC**](SEC.md) | [Security and forensics](SEC.md) | 88 | Behavior that resembles an attack, and doors left open. |
 | [**CAP**](CAP.md) | [Capture quality](CAP.md) | 10 | What the capture itself cannot prove, because of how it was made. |
 
 ## How to read a code
@@ -45,7 +45,7 @@ It follows the main branch, which is what runs on [the site](https://packettriag
 | **Operational fault** | Something does not work. | 166 |
 | **Performance anomaly** | It works, but slowly or with waste. | 25 |
 | **Correlated hypothesis** | A conclusion that joins several signs. None of them proves it alone. | 5 |
-| **Suspicious behavior** | It resembles an attack or misuse. The packets do not show the purpose. | 51 |
+| **Suspicious behavior** | It resembles an attack or misuse. The packets do not show the purpose. | 55 |
 | **Security exposure** | A door that is open or weak. It does not say that anyone used it. | 30 |
 | **Protocol event** | Something the protocol recorded. Alone, it is not a problem. | 39 |
 | **Evidence limitation** | It is about the capture, not about the network. | 10 |

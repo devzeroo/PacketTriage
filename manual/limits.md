@@ -35,6 +35,7 @@ code: src/decode.js src/files.js src/search.js src/logins.js src/graph.js src/so
 
 - Calls to a command server with irregular intervals, or one single long connection.
 - DNS over HTTPS, and very slow DNS tunnels.
+- Data hidden in the headers that was encrypted and not turned into letters, because it looks like any random number. Also a channel in the time between the packets, or one letter now and then among normal connections.
 - An attack that uses only valid logins, from the usual machines.
 - Anything that did not pass through the capture point.
 - Protocols that it does not know. They appear in [Traffic](traffic), without a diagnosis.

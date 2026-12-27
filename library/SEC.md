@@ -2,7 +2,7 @@
 
 # SEC · Security and forensics
 
-Behavior that resembles an attack, and doors left open. 84 detections. [Back to the library](README.md)
+Behavior that resembles an attack, and doors left open. 88 detections. [Back to the library](README.md)
 
 | Code | Detection | Looks for | Type of finding | Severity | Confidence Level |
 |---|---|---|---|---|---|
@@ -90,6 +90,10 @@ Behavior that resembles an attack, and doors left open. 84 detections. [Back to 
 | [PT-SEC-082](#pt-sec-082) | Two answers for a local name | LLMNR or NetBIOS name answered by two machines, or one machine that answers for every name | Suspicious behavior | Attention | Likely |
 | [PT-SEC-083](#pt-sec-083) | Outside server with a certificate that issued itself | A public address presents a certificate with itself as the issuer, the host accepts it, and at least two other signs agree | Correlated hypothesis | Attention | Clue |
 | [PT-SEC-084](#pt-sec-084) | Many files changed on a server | 100 or more files that already existed changed within 5 minutes, in 3 or more folders, with the server confirming each one | Suspicious behavior | Attention | Clue |
+| [PT-SEC-085](#pt-sec-085) | Text hidden in the TCP sequence number | Five or more connections in a row whose first number is made of letters | Suspicious behavior | Attention | Likely |
+| [PT-SEC-086](#pt-sec-086) | Text hidden in the IP identification | Twelve or more packets in a row whose number is made of letters, and is not a counter | Suspicious behavior | Note | Clue |
+| [PT-SEC-087](#pt-sec-087) | TCP fields that should be empty | Five or more packets with reserved bits, or an urgent pointer with no URG flag, and values that change | Suspicious behavior | Attention | Clue |
+| [PT-SEC-088](#pt-sec-088) | Knock of the SYNful Knock backdoor | A SYN whose sequence and acknowledgment are exactly 0xC123D apart | Suspicious behavior | Broken | Likely |
 
 ---
 
@@ -3987,3 +3991,197 @@ smb2.cmd in {9, 17} && ip.addr == 192.168.10.21
 1. Ask the owner of 192.168.10.21 which program did this
 2. Open two or three of the files and see if they are still readable
 3. If nobody recognizes it, take 192.168.10.21 off the network and stop the backup jobs
+
+---
+
+<a id="pt-sec-085"></a>
+
+### PT-SEC-085 · Text hidden in the TCP sequence number
+
+`isn-text` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Likely** · Traffic needed: TCP · [T1095](https://attack.mitre.org/techniques/T1095/) Non-Application Layer Protocol · [T1001](https://attack.mitre.org/techniques/T1001/) Data Obfuscation
+
+**Looks for.** Five or more connections in a row whose first number is made of letters.
+
+**How it works.** The first sequence number of each connection from one host to another is read as four bytes. Five or more connections in a row whose bytes are all letters, numbers or signs, with at least three different numbers in the high half, and that do not grow like a counter. Zeros may fill the end, for programs that send one letter at a time. The same number again is a copy and does not count, and one number that is not text ends the row. The SYN-ACK counts too, in the other direction. The app then looks for hexadecimal, Base64 and ROT (all 25 turns), up to three layers, and shows the most likely text, covered until you ask for it. Data that was encrypted and not turned into letters looks random, and is not found.
+
+**Sampling.** Download [PT-SEC-085.pcap.gz](samples/PT-SEC-085.pcap.gz?raw=true) (78 packets, 3.1 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture the host for as long as you can, with the start of the connections: only the SYN and the SYN-ACK carry this number.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap 'host SUSPECT and tcp'
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **192.168.10.21 may be hiding text in connections to 203.0.113.99** The first sequence number of 21 connections should be random, and spells 84 characters.
+
+In Wireshark, this filter shows 21 packets. The first 6:
+
+```text
+ip.src == 192.168.10.21 && ip.dst == 203.0.113.99 && tcp.flags.syn == 1
+
+ 1   0.000  192.168.10.21:61094  >  203.0.113.99:443  SYN
+ 3   2.000  192.168.10.21:63972  >  203.0.113.99:443  SYN
+ 5   4.000  192.168.10.21:57598  >  203.0.113.99:443  SYN
+ 7   6.000  192.168.10.21:58852  >  203.0.113.99:443  SYN
+ 9   8.000  192.168.10.21:60022  >  203.0.113.99:443  SYN
+11  10.000  192.168.10.21:60962  >  203.0.113.99:443  SYN
+```
+
+- **It can also be:** A test tool that writes a fixed text in the number, or a corrupted capture.
+- It rests on something **inferred**: packets 1, 3, 5, 7, 9, 11 and others of the sample.
+- Measured: found in 7 of 7 planted captures, quiet in 4 of 4 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
+
+**Usual causes**
+
+- A program that takes data out in the header, a letter or a few at a time (covert channel)
+- A test tool that chooses the number by itself
+
+**What to do**
+
+1. Find the process in 192.168.10.21 that opens these connections
+2. Read the covered text in the case, and treat it as leaked if it is yours
+3. Block 203.0.113.99 until you know what it is
+
+---
+
+<a id="pt-sec-086"></a>
+
+### PT-SEC-086 · Text hidden in the IP identification
+
+`ipid-text` · Type of finding: **Suspicious behavior** · Severity: **Note** · Confidence Level: **Clue** · Traffic needed: IP · [T1095](https://attack.mitre.org/techniques/T1095/) Non-Application Layer Protocol · [T1001](https://attack.mitre.org/techniques/T1001/) Data Obfuscation
+
+**Looks for.** Twelve or more packets in a row whose number is made of letters, and is not a counter.
+
+**How it works.** The identification of each IPv4 packet from one host to another is read as two bytes. Twelve or more packets in a row whose bytes are all letters, numbers or signs, with six or more different values. Many systems use a counter there, and a counter also goes by numbers that look like letters: a row that climbs in small steps, in either order of the bytes, or that sits in few groups, does not count. It is a note, because this field is free and each system fills it in its own way. IPv6 does not have it.
+
+**Sampling.** Download [PT-SEC-086.pcap.gz](samples/PT-SEC-086.pcap.gz?raw=true) (78 packets, 2.6 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture next to the host. A router that translates addresses may change this number.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap 'host SUSPECT'
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **The packets from 192.168.10.21 to 203.0.113.99 may carry hidden text** The identification of 42 packets spells 84 characters, and does not grow like a counter.
+
+In Wireshark, this filter shows 42 packets. The first 6:
+
+```text
+ip.src == 192.168.10.21 && ip.dst == 203.0.113.99
+
+1  0.000  192.168.10.21:40123  >  203.0.113.99:5000  UDP · 9 bytes
+2  0.500  192.168.10.21:40123  >  203.0.113.99:5000  UDP · 9 bytes
+3  1.000  192.168.10.21:40123  >  203.0.113.99:5000  UDP · 9 bytes
+4  1.500  192.168.10.21:40123  >  203.0.113.99:5000  UDP · 9 bytes
+5  2.000  192.168.10.21:40123  >  203.0.113.99:5000  UDP · 9 bytes
+6  2.500  192.168.10.21:40123  >  203.0.113.99:5000  UDP · 9 bytes
+```
+
+- **It can also be:** A system with an unusual way to choose this number. Read the text: only one that makes sense deserves attention.
+- It rests on something **inferred**: packets 1, 2, 3, 4, 5, 6 and others of the sample.
+- Measured: found in 5 of 5 planted captures, quiet in 4 of 4 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
+
+**Usual causes**
+
+- A system that chooses this number in an unusual way
+- A program that takes data out in the header (covert channel)
+
+**What to do**
+
+1. Read the covered text in the case: only a text that makes sense deserves attention
+2. If it does, find the process in 192.168.10.21 that sends these packets
+
+---
+
+<a id="pt-sec-087"></a>
+
+### PT-SEC-087 · TCP fields that should be empty
+
+`tcp-rsvd` · Type of finding: **Suspicious behavior** · Severity: **Attention** · Confidence Level: **Clue** · Traffic needed: TCP · [T1095](https://attack.mitre.org/techniques/T1095/) Non-Application Layer Protocol · [T1001](https://attack.mitre.org/techniques/T1001/) Data Obfuscation
+
+**Looks for.** Five or more packets with reserved bits, or an urgent pointer with no URG flag, and values that change.
+
+**How it works.** Five or more packets from one host to another with one of the three reserved bits of TCP on, or with an urgent pointer and no URG flag, and three or more different values. A single value does not count, because it is usually a defect and carries nothing. The marks of congestion (ECE, CWR and AE) are not reserved, and do not count.
+
+**Sampling.** Download [PT-SEC-087.pcap.gz](samples/PT-SEC-087.pcap.gz?raw=true) (82 packets, 3.0 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture next to the host and, if you can, on the other side of the network at the same time. It tells who fills the fields.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap 'host SUSPECT and tcp'
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **192.168.10.21 fills fields of TCP that should be empty, towards 203.0.113.99** 20 packets with 19 different values, 20 of them with an urgent pointer and no URG flag.
+
+In Wireshark, this filter shows 20 packets. The first 6:
+
+```text
+ip.src == 192.168.10.21 && ip.dst == 203.0.113.99 && ((tcp.flags.urg == 0 && tcp.urgent_pointer > 0) || tcp.flags & 0xe00)
+
+ 4  0.230  192.168.10.21:55126  >  203.0.113.99:80  PSH+ACK · 4 bytes
+ 6  0.460  192.168.10.21:55126  >  203.0.113.99:80  PSH+ACK · 4 bytes
+ 8  0.690  192.168.10.21:55126  >  203.0.113.99:80  PSH+ACK · 4 bytes
+10  0.920  192.168.10.21:55126  >  203.0.113.99:80  PSH+ACK · 4 bytes
+12  1.150  192.168.10.21:55126  >  203.0.113.99:80  PSH+ACK · 4 bytes
+14  1.380  192.168.10.21:55126  >  203.0.113.99:80  PSH+ACK · 4 bytes
+```
+
+- **It can also be:** Old systems, such as Windows 2000 and XP, leave garbage in the urgent pointer of the SYN. A device on the way or a corrupted capture can fill these fields too.
+- It rests on something **inferred**: packets 4, 6, 8, 10, 12, 14 and others of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 4 of 4 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
+
+**Usual causes**
+
+- A device on the way, a network card or an old system that writes garbage there
+- A program that carries data in these fields (covert channel)
+
+**What to do**
+
+1. Capture next to 192.168.10.21: if the fields are empty there, a device on the way fills them
+2. If they leave 192.168.10.21 like this, find the process that sends the packets
+
+---
+
+<a id="pt-sec-088"></a>
+
+### PT-SEC-088 · Knock of the SYNful Knock backdoor
+
+`synful` · Type of finding: **Suspicious behavior** · Severity: **Broken** · Confidence Level: **Likely** · Traffic needed: TCP · [T1205](https://attack.mitre.org/techniques/T1205/) Traffic Signaling
+
+**Looks for.** A SYN whose sequence and acknowledgment are exactly 0xC123D apart.
+
+**How it works.** SYNful Knock is a backdoor in the image of some Cisco routers. It wakes up with a SYN whose sequence number is exactly 0xC123D ahead of the acknowledgment number, on port 80. One packet like that is enough, on any port. By chance, it is one in four billion. When the SYN-ACK comes back with the acknowledgment 0xC123E ahead of the sequence, the router answered as only the backdoor does, and the finding is Broken. Without it, somebody only knocked, and it is Attention.
+
+**Sampling.** Download [PT-SEC-088.pcap.gz](samples/PT-SEC-088.pcap.gz?raw=true) (39 packets, 2.3 kB) and open it in PacketTriage or Wireshark. To make your own: on the host involved, or on a mirror port (SPAN) that sees all of its traffic. Capture on the side of the router that faces the Internet.
+
+```bash
+tcpdump -ni IFACE -s 0 -w sample.pcap 'host ROUTER and tcp'
+```
+
+**What to expect.** With the sample, PacketTriage says:
+
+> **203.0.113.1 answers like a router with the SYNful Knock backdoor** 1 SYN with the difference of 0xC123D that wakes up this backdoor of Cisco routers. The reply came with 0xC123E, as only the backdoor does.
+
+In Wireshark, this filter shows 3 packets:
+
+```text
+ip.addr == 203.0.113.1 && tcp.port == 80
+
+1  0.000  198.51.100.66:56511  >  203.0.113.1:80       SYN
+2  0.030  203.0.113.1:80       >  198.51.100.66:56511  SYN+ACK
+3  0.060  198.51.100.66:56511  >  203.0.113.1:80       ACK
+```
+
+- **It can also be:** A scanner of your own team that looks for this backdoor, or the projects that scan the whole Internet for it.
+- It rests on something **inferred**: packets 1, 2 of the sample.
+- Measured: found in 2 of 2 planted captures, quiet in 1 of 1 healthy look-alikes, and never tried outside the captures made for it. False alarms: 0 of 134. [What this means](ACCURACY.md).
+
+**Usual causes**
+
+- A Cisco router with a changed IOS image
+- A scanner of your own team
+
+**What to do**
+
+1. Take 203.0.113.1 off the internet, and compare its IOS image with the one from Cisco (`verify /md5`)
+2. If the image is not the original, install a clean one and change every password of the router

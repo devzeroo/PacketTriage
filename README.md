@@ -11,7 +11,7 @@
 [![CI](https://github.com/devzeroo/PacketTriage/actions/workflows/ci.yml/badge.svg)](https://github.com/devzeroo/PacketTriage/actions/workflows/ci.yml)
 [![Status](https://img.shields.io/badge/status-beta-F59E0B?style=flat-square)](#read-this-first)
 [![License](https://img.shields.io/badge/license-AGPL%203.0-0891B2?style=flat-square)](LICENSE)
-[![Signatures](https://img.shields.io/badge/signatures-326-31C277?style=flat-square)](#what-it-finds)
+[![Signatures](https://img.shields.io/badge/signatures-330-31C277?style=flat-square)](#what-it-finds)
 [![Languages](https://img.shields.io/badge/UI-English%20%C2%B7%20Portugu%C3%AAs%20%C2%B7%20Espa%C3%B1ol-8B5CF6?style=flat-square)](CONTRIBUTING.md)
 [![No upload](https://img.shields.io/badge/your%20capture-never%20uploaded-3F63F0?style=flat-square)](#your-capture-stays-with-you)
 
@@ -109,7 +109,7 @@ More in [Install and host](docs/install.md).
 
 ## What it finds
 
-**326 signatures in 19 groups**: TCP connection and performance, MTU, web and API, databases, identity and login, files and storage, mail and messaging, voice, TLS, DNS, routing, local network, DHCP, time and SNMP, cloud and containers, VPN, industrial networks, security and forensics, and the quality of the capture itself.
+**330 signatures in 19 groups**: TCP connection and performance, MTU, web and API, databases, identity and login, files and storage, mail and messaging, voice, TLS, DNS, routing, local network, DHCP, time and SNMP, cloud and containers, VPN, industrial networks, security and forensics, and the quality of the capture itself.
 
 - **[Examples from each group](docs/what-it-finds.md)**
 - **[Library of detections](library/README.md)**: each one with a permanent code, how it works, a sample to download and what to expect
@@ -158,6 +158,8 @@ Pull requests need the [Contributor License Agreement](CLA.md): you keep the own
 **Does it look inside tunnels?** Yes, when they are not encrypted: VXLAN, Geneve, GRE, IP inside IP, 6in4, the header of IPsec AH, and ERSPAN, which is how Cisco sends a mirror port to another network. The conversation inside is analyzed like any other. IPsec ESP and WireGuard stay closed.
 
 **Will it catch every C2 channel or DNS tunnel?** No. Beaconing with a lot of jitter, a single long-lived connection, DNS over HTTPS and very slow tunnels can go unnoticed.
+
+**Can it find data hidden in the headers?** In part. It reads the first sequence number of TCP and the identification of IP as text, also in Base64, hexadecimal or ROT, and points out fields of TCP that should be empty. Data that was encrypted and not turned into letters looks like any random number, and is not found. The same goes for a channel in the time between the packets.
 
 **How large a capture can it open?** There is no limit on file size, because the file is read in parts. The detailed analysis covers **6 million packets**. In a test in Chrome, a 3.9 GB capture with 6 million packets opened in about a minute and a half, with a peak of 2.7 GB of memory, and the page kept working meanwhile. A capture with more than about a million conversations, such as a flood or a wide scan, reaches the memory limit of the browser earlier. What is beyond the limit is counted and summarized, with the services that failed, and you can pick any other part of the file to analyze in detail.
 

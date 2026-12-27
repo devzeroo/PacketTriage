@@ -9,7 +9,7 @@
   "engine": [
     "decode.js", "packets.js", "stream.js", "boss.js", "quic.js", "files.js", "logins.js", "search.js", "proto.js", "lan.js",
     "serv.js", "netflow.js", "frames.js", "anon.js", "sigs.js", "intel.js", "signs.js", "episodes.js", "proof.js", "story.js",
-    "causes.js", "sight.js", "quality.js", "known.js", "order.js", "lookup.js", "finds.js", "find-path.js", "find-app.js", "find-lan.js", "find-routing.js", "find-servers.js", "find-attack.js", "find-malice.js", "sources.js", "geo.js", "graph.js",
+    "causes.js", "sight.js", "quality.js", "known.js", "order.js", "lookup.js", "finds.js", "find-path.js", "find-app.js", "find-lan.js", "find-routing.js", "find-servers.js", "find-attack.js", "find-hidden.js", "find-malice.js", "sources.js", "geo.js", "graph.js",
     "rules.js", "follow.js", "verdict.js", "certainty.js", "analyze.js", "compare.js", "validate.js", "points.js"
   ],
   "engine_gives": [

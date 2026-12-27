@@ -12,5 +12,6 @@ ignore = ["E731", "E741", "B007", "B023", "B905"]
 # the captures are written with the helpers of plant.py and of examples/gen.py, imported whole
 "tests/*.py" = ["F403", "F405"]
 "tests/plant_edge.py" = ["F403", "F405", "F821"]
+"tests/plant_hidden.py" = ["F403", "F405", "F821"]
 "examples/*.py" = ["F403", "F405"]
 "dataset/*.py" = ["F403", "F405", "B018"]

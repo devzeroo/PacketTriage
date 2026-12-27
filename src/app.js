@@ -1302,6 +1302,7 @@ let dGrp = '';
 let dQ = '';
 let dNotes = false;
 let dV = 'cases';
+let bared = null; // the finding whose hidden text the person uncovered. Another one starts covered
 let dOpen = new Set(); // parts of the case that the person opened, kept from one case to the next
 async function copy(txt, b) {
   const o = b.textContent;
@@ -1539,8 +1540,17 @@ const upLink = (d) => {
     (a ? `<p class="atts">${a}</p>` : '')
   );
 };
+/** The letters found in the headers, covered until a click: they may be a password. */
+function hiddenText(d) {
+  if (!d.hid) return '';
+  const on = bared === d;
+  const { s, raw } = d.hid;
+  const line = (k, v) => `<p class="mut">${esc(tr(k))}</p><pre class="hdt">${esc(v)}</pre>`;
+  return `<section class="hdn"><h3>${esc(tr('hd.t'))}</h3>${on ? line(d.p.how && !d.p.shut ? 'hd.s' : 'hd.raw', s) + (s === raw || d.p.shut ? '' : line('hd.raw', raw)) : `<span class="pwl" aria-label="${esc(tr('cr.cov'))}">${DOTS}</span>`} <button class="lk" data-hd aria-pressed="${on}">${esc(tr(on ? 'cr.hide' : 'cr.show'))}</button><p class="hint">${esc(tr('hd.care'))}</p></section>`;
+}
 function caseCard() {
   const d = R.D[sel];
+  if (bared !== d) bared = null;
   if (!d) {
     $('dc').innerHTML = '';
     return;
@@ -1580,7 +1590,7 @@ function caseCard() {
 <p class="tgs">${tag('c', tr('ty.' + s.type))}${tag(d.basis === 'deduced' ? 'n' : '', tr('bd.b.' + d.basis))}</p>
 <h2 class="h">${esc(sigName(d))}</h2><p class="at">${esc([host, sec(a) + (b - a > 1 ? ' – ' + sec(b) : '')].filter(Boolean).join(' · '))}</p>
 <div class="bnt note"><p><b>${esc(Engine.txt(d).t)}</b></p><p class="w">${x.w}</p><p>${esc(tr('ty.' + s.type + '.d'))}</p></div>
-${d.known ? `<p class="bnt">${esc(x.dn.at(-1))}. <button class="lk" data-kn="">${esc(tr('kn.see'))}</button></p>` : ''}${x.x.length ? `<section class="nx"><h3>${esc(tr('bd.verify'))}</h3>${x.x.map((t) => `<p>${rich(esc(t), 1)}</p>`).join('')}</section>` : ''}
+${d.known ? `<p class="bnt">${esc(x.dn.at(-1))}. <button class="lk" data-kn="">${esc(tr('kn.see'))}</button></p>` : ''}${hiddenText(d)}${x.x.length ? `<section class="nx"><h3>${esc(tr('bd.verify'))}</h3>${x.x.map((t) => `<p>${rich(esc(t), 1)}</p>`).join('')}</section>` : ''}
 <dl class="bkv">${proof.length ? kv('bd.ev', `<button class="lk" data-open="ev">${esc(proof.join(' · '))}</button>`) : ''}${cl.length && !cl.includes(host) ? kv('d.who', esc(cl[0]) + (cl.length > 1 ? ` <small>${esc(tr('d.more', { n: cl.length - 1 }))}</small>` : '')) : ''}${inc < 0 ? '' : kv('bd.inc', `<button class="lk" data-ins="${inc}">${esc(Report.startTitle(R, { k: 'incident', i: inc }))}</button>`)}${kv('bd.in', esc(tr(d.conf).split(':')[0] + ', ' + tr('bd.i.' + d.basis)))}${kv('bd.cov', part ? `<button class="lk" data-evq>${esc(tr('bd.lim'))}</button>` : esc(tr('bd.nolim')))}</dl>
 <div class="acts">${bs.refs.length ? `<button class="pri" data-pk="${bs.refs[0].i}">${esc(tr('bd.open'))}</button>` : ''}<button data-star></button>${tree ? `<button data-rc="${tree.root}">${esc(tr('dv.root'))}</button>` : ''}${d.convs.size ? `<button data-see>${esc(tr('x.see'))}</button>` : ''}</div>
 ${box(
@@ -1733,6 +1743,11 @@ $('dc').onclick = (e) => {
     setMark(dKey(d), { star: on ? 1 : 0 }, d.t, t);
     log(on ? 'lg.star' : 'lg.unstar', { x: t });
     security();
+  } else if (b.dataset.hd !== undefined) {
+    bared = bared === d ? null : d;
+    if (bared) log('lg.hdseen', { x: Engine.txt(d).t });
+    caseCard();
+    $('dc').querySelector('[data-hd]').focus({ preventScroll: true });
   } else if (b.dataset.ins) openIncident(+b.dataset.ins);
   else if (b.dataset.rc) {
     part('root');
