@@ -114,6 +114,7 @@ More in [Install and host](docs/install.md).
 - **[Examples from each group](docs/what-it-finds.md)**
 - **[Library of detections](library/README.md)**: each one with a permanent code, how it works, a sample to download and what to expect
 - **[How often it is right](library/ACCURACY.md)**: the numbers of each signature, with the false alarms and the misses
+- **[PCAP Dataset](https://packettriage.com/dataset.html)**: 100 captures to download, each with a case, questions and answers, for training and for testing tools. Their source is in [dataset](dataset/README.md)
 
 ## Your capture stays with you
 

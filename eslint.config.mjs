@@ -172,7 +172,10 @@ export default [
   },
   { files: ['src/cli.js'], languageOptions: { globals: { ...globals.node, ...packaged, VERSION: 'readonly' } } },
   { files: ['src/app/*.js'], languageOptions: { globals: globals.serviceworker } },
-  { files: ['tests/*.js', 'tools/*.js'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
+  {
+    files: ['tests/*.js', 'dataset/*.js', 'tools/*.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
   { files: ['tools/ai-demo.js'], languageOptions: { globals: packaged }, rules: { 'no-unused-vars': 'off' } },
   { files: ['tests/load.js'], rules: { 'no-new-func': 'off' } },
 ];

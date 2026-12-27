@@ -20,7 +20,7 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npm run lint
           pip install ruff==0.17.8
-          ruff format --check build.py tests tools examples && ruff check build.py tests tools examples
+          ruff format --check build.py tests tools examples dataset && ruff check build.py tests tools examples dataset
       - run: pip install scapy cryptography aioquic==1.10.0
       - name: Plant the faults and the near misses
         run: python3 tests/plant.py
