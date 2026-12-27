@@ -57,7 +57,7 @@ Every screen, with the example captures. [All the guides](README.md)
   </tr>
   <tr>
     <td><b>Files that crossed the network.</b> Real type, size and SHA-256 of each one, with a preview of pictures, to download alone or in a .zip with a password.</td>
-    <td><b>Search inside the packets.</b> Text, patterns and bytes, even when they are cut between two packets, compressed or attached to an e-mail.</td>
+    <td><b>Search inside the packets.</b> Text, patterns and bytes, even when they are cut between two packets, compressed or attached to an e-mail. <b>Strings</b> lists every text of the capture.</td>
   </tr>
   <tr>
     <td width="50%"><img src="media/emails.png" alt="E-mails tab"></td>

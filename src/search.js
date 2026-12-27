@@ -94,6 +94,138 @@ function needle(q) {
 }
 const W1252 = new TextDecoder('windows-1252');
 
+/* Everything that can be read in a capture, one channel for each direction of a conversation or content that was opened on the way (files.js).
+     H: {chan(info, via), feed(c, b, o, e, pk, last), finish(c), dns: 1 to write the names of DNS with dots}. EAR: who also listens for logins */
+function channels(H, EAR = null) {
+  const { chan, feed, finish } = H;
+  let blind = 0;
+  const info = (st, pk, x) => {
+    const a = pk.src + (pk.sp ? ':' + pk.sp : '');
+    const b = pk.dst + (pk.dp ? ':' + pk.dp : '');
+    return {
+      key: (a < b ? a + '>' + b : b + '>' + a) + pk.proto,
+      pk: { i: pk.i, t: pk.t },
+      x: {
+        p: pk.proto || '',
+        a: pk.src || '',
+        ap: pk.sp || 0,
+        b: pk.dst || '',
+        bp: pk.dp || 0,
+        tls: st && st.dec ? 1 : 0,
+        ...x,
+      },
+    };
+  };
+  // names of DNS come with the size of each piece where the dots should be
+  const dotted = (b, o, e) => {
+    const r = b.slice(o, e);
+    for (let i = 12; i < r.length;) {
+      const l = r[i];
+      let k = 1;
+      if (l < 1 || l > 63 || i + l >= r.length) {
+        i++;
+        continue;
+      }
+      while (k <= l && r[i + k] > 32 && r[i + k] < 127) k++;
+      if (k <= l) {
+        i++;
+        continue;
+      }
+      r[i] = 46;
+      i += l + 1;
+    }
+    return r;
+  };
+  const F2 = collector(null, EAR, {
+    begin(f, st, pk, up, p) {
+      const x = up ? pk : { ...pk };
+      f.hx = chan(info(p === 'h3' ? { dec: 1 } : st, x), f.enc ? 'zip' : p === 'http' ? 'body' : 'h2');
+      if (f.enc) f.hx.from = { i: pk.i, t: pk.t };
+    },
+    body(f, b, o, e, pk) {
+      feed(f.hx, b, o, e, pk || f.hx.from);
+    },
+    seam(f) {
+      const c = f.hx;
+      (c.seams = c.seams || []).push(c.at + (c.b ? c.b.length : 0));
+    },
+    end(f) {
+      if (f.hx) {
+        if (f.enc && (f.cut || f.shutz || f.big)) blind++;
+        finish(f.hx);
+        f.hx = null;
+      }
+    },
+    heads(st, L, pk) {
+      const u = txt8(L.map((x) => x[0] + ': ' + x[1]).join('\r\n') + '\r\n');
+      feed(chan(info(st, pk), 'head'), u, 0, u.length, pk, 1);
+    },
+    whole(u, pk, st, via) {
+      if (u.length) feed(chan(info(st, pk), via), u, 0, u.length, pk, 1);
+    },
+    letter(b, g, pk, st) {
+      const s = [...g]
+        .filter(([k, v]) => /=\?[^?]+\?[bq]\?/i.test(v))
+        .map(([k, v]) => k + ': ' + words(v))
+        .join('\r\n');
+      if (s) this.whole(txt8(s), pk, st, 'mail');
+      const see = () => {};
+      see.leaf = (u, enc) => {
+        if (enc === 'base64' || enc === 'quoted-printable') this.whole(u, pk, st, 'mail');
+      };
+      mime(b, 0, b.length, see);
+    },
+  });
+  return {
+    set at(v) {
+      F2.at = v;
+    },
+    h3head: F2.h3head,
+    h3body: F2.h3body,
+    h3hole: F2.h3hole,
+    h3end: F2.h3end,
+    bytes(st, b, o, e, pk) {
+      F2.bytes(st, b, o, e, pk);
+      const x = st.fx;
+      if (x && x.k === 'h2' && !x.off) return;
+      if (!st.hc) st.hc = chan(info(st, pk), 'raw');
+      feed(st.hc, b, o, e, pk);
+    },
+    gap(st, n) {
+      F2.gap(st, n);
+      if (st.hc) {
+        finish(st.hc);
+        st.hc = null;
+      }
+    },
+    close(st, whole, i) {
+      F2.close(st, whole, i);
+      if (st.hc) {
+        finish(st.hc);
+        st.hc = null;
+      }
+    },
+    udp(pk, b, o, e) {
+      const dns = H.dns && [pk.sp, pk.dp].some((p) => p === 53 || p === 5353 || p === 5355);
+      const u = dns ? dotted(b, o, e) : b;
+      const s = dns ? 0 : o;
+      feed(chan(info(null, pk), dns ? 'dns' : 'raw'), u, s, s + e - o, pk, 1);
+      return F2.udp(pk, b, o, e);
+    },
+    // a packet that is not TCP or UDP: all of it
+    raw(pk, b, o, e) {
+      feed(chan(info(null, pk), 'raw'), b, o, e, pk, 1);
+    },
+    // for who reads only a part of the bytes (strings.js): the channel of a stream, and a packet that is encrypted
+    fresh: (st, pk) => chan(info(st, pk), 'raw'),
+    closed: F2.udp,
+    wait: () => F2.flush(),
+    flush: () => F2.flush(),
+    over: (cap) => F2.end(cap),
+    blind: () => blind,
+  };
+}
+
 function looker(q, see) {
   const N = needle(q);
   const re = N.re;
@@ -128,7 +260,6 @@ function looker(q, see) {
   let W = new Uint8Array(1 << 17);
   let hits = [];
   let n = 0;
-  let blind = 0;
   const PAIRS = new Set();
   // c: one direction of a conversation, or one content. at: how many bytes came before what is kept in c.b. pk: which packet brought each piece
   const chan = (info, via) => ({ info, via, b: null, at: 0, pk: [], done: 0, open: null, seams: null });
@@ -236,126 +367,11 @@ function looker(q, see) {
     if (re && c.b) feed(c, NONE, 0, 0, null, 1);
     c.b = null;
   };
-  const info = (st, pk, x) => {
-    const a = pk.src + (pk.sp ? ':' + pk.sp : '');
-    const b = pk.dst + (pk.dp ? ':' + pk.dp : '');
-    return {
-      key: (a < b ? a + '>' + b : b + '>' + a) + pk.proto,
-      pk: { i: pk.i, t: pk.t },
-      x: {
-        p: pk.proto || '',
-        a: pk.src || '',
-        ap: pk.sp || 0,
-        b: pk.dst || '',
-        bp: pk.dp || 0,
-        tls: st && st.dec ? 1 : 0,
-        ...x,
-      },
-    };
-  };
-  // names of DNS come with the size of each piece where the dots should be
-  const dotted = (b, o, e) => {
-    const r = b.slice(o, e);
-    for (let i = 12; i < r.length;) {
-      const l = r[i];
-      let k = 1;
-      if (l < 1 || l > 63 || i + l >= r.length) {
-        i++;
-        continue;
-      }
-      while (k <= l && r[i + k] > 32 && r[i + k] < 127) k++;
-      if (k <= l) {
-        i++;
-        continue;
-      }
-      r[i] = 46;
-      i += l + 1;
-    }
-    return r;
-  };
-  const F2 = collector(null, null, {
-    begin(f, st, pk, up, p) {
-      const x = up ? pk : { ...pk };
-      f.hx = chan(info(p === 'h3' ? { dec: 1 } : st, x), f.enc ? 'zip' : p === 'http' ? 'body' : 'h2');
-      if (f.enc) f.hx.from = { i: pk.i, t: pk.t };
-    },
-    body(f, b, o, e, pk) {
-      feed(f.hx, b, o, e, pk || f.hx.from);
-    },
-    seam(f) {
-      const c = f.hx;
-      (c.seams = c.seams || []).push(c.at + (c.b ? c.b.length : 0));
-    },
-    end(f) {
-      if (f.hx) {
-        if (f.enc && (f.cut || f.shutz || f.big)) blind++;
-        finish(f.hx);
-        f.hx = null;
-      }
-    },
-    heads(st, L, pk) {
-      const u = txt8(L.map((x) => x[0] + ': ' + x[1]).join('\r\n') + '\r\n');
-      feed(chan(info(st, pk), 'head'), u, 0, u.length, pk, 1);
-    },
-    whole(u, pk, st, via) {
-      if (u.length) feed(chan(info(st, pk), via), u, 0, u.length, pk, 1);
-    },
-    letter(b, g, pk, st) {
-      const s = [...g]
-        .filter(([k, v]) => /=\?[^?]+\?[bq]\?/i.test(v))
-        .map(([k, v]) => k + ': ' + words(v))
-        .join('\r\n');
-      if (s) this.whole(txt8(s), pk, st, 'mail');
-      const see = () => {};
-      see.leaf = (u, enc) => {
-        if (enc === 'base64' || enc === 'quoted-printable') this.whole(u, pk, st, 'mail');
-      };
-      mime(b, 0, b.length, see);
-    },
-  });
-  const text = q.mode !== 'hex';
-  return {
-    set at(v) {
-      F2.at = v;
-    },
-    h3head: F2.h3head,
-    h3body: F2.h3body,
-    h3hole: F2.h3hole,
-    h3end: F2.h3end,
-    bytes(st, b, o, e, pk) {
-      F2.bytes(st, b, o, e, pk);
-      const x = st.fx;
-      if (x && x.k === 'h2' && !x.off) return;
-      if (!st.hc) st.hc = chan(info(st, pk), 'raw');
-      feed(st.hc, b, o, e, pk);
-    },
-    gap(st, n) {
-      F2.gap(st, n);
-      if (st.hc) {
-        finish(st.hc);
-        st.hc = null;
-      }
-    },
-    close(st, whole, i) {
-      F2.close(st, whole, i);
-      if (st.hc) {
-        finish(st.hc);
-        st.hc = null;
-      }
-    },
-    udp(pk, b, o, e) {
-      const dns = text && [pk.sp, pk.dp].some((p) => p === 53 || p === 5353 || p === 5355);
-      const u = dns ? dotted(b, o, e) : b;
-      const s = dns ? 0 : o;
-      feed(chan(info(null, pk), dns ? 'dns' : 'raw'), u, s, s + e - o, pk, 1);
-      return F2.udp(pk, b, o, e);
-    },
-    // a packet that is not TCP or UDP: all of it
-    raw(pk, b, o, e) {
-      feed(chan(info(null, pk), 'raw'), b, o, e, pk, 1);
-    },
+  const F2 = channels({ chan, feed, finish, dns: q.mode !== 'hex' });
+  // the reading asks this object for each thing; what is written here comes before what channels does
+  return Object.assign(F2, {
     async flush() {
-      await F2.flush();
+      await F2.wait();
       if (see && hits.length) {
         const L = hits;
         hits = [];
@@ -363,11 +379,11 @@ function looker(q, see) {
       } else if (see) see(null, n);
     },
     async end(cap) {
-      await F2.end(cap);
+      await F2.over(cap);
       await this.flush();
-      return { n, convs: PAIRS.size, blind, max: SMAX };
+      return { n, convs: PAIRS.size, blind: F2.blind(), max: SMAX };
     },
-  };
+  });
   // bytes as something that can be read. In hex, also as numbers
   function shown(h) {
     const w = h.how === 'utf16';

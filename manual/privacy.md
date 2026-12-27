@@ -42,7 +42,7 @@ The case, the notes, the bookmarks, the review of incidents, your indicators, th
 
 ## Passwords
 
-Passwords found in a capture are covered until you click. Reports, lists and Flima AI always get them covered. **An exported PCAP carries them**, unless you [anonymize it](export#anonymize).
+Passwords found in a capture are covered until you click. Reports, lists and Flima AI always get them covered. In [Strings](search#strings), not every password can be recognized, so take care with that list. **An exported PCAP carries them**, unless you [anonymize it](export#anonymize).
 
 ## Reporting a problem
 

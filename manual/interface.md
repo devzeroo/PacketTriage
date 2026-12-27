@@ -8,7 +8,7 @@ code: src/app.js src/page.html
 | Group | Screens |
 |---|---|
 | **Analysis workspace** | [Traffic](traffic), [Diagnosis](diagnosis), [Signatures](signatures), [Assets](assets), [Security and timeline](security) |
-| **Content** | [Search](search), [Files](files), [E-mails](emails), [Credentials](credentials) |
+| **Content** | [Search](search), with the [Strings](search#strings) of the capture, [Files](files), [E-mails](emails), [Credentials](credentials) |
 | **Visual intelligence** | [Investigation graph](graph), [Global traffic](global-traffic) |
 | **Case & evidence** | [Compare](compare), [Reports](reports) |
 | **Integrations** | [VirusTotal Analysis](virustotal), [Ask Flima AI](flima-ai), [Boss Mode](boss-mode). Gray until you give a key |

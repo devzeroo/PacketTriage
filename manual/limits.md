@@ -1,6 +1,6 @@
 title: Limits
 lead: What PacketTriage does not do, and the numbers where each part stops. When a limit is reached, the page says so.
-code: src/decode.js src/files.js src/search.js src/logins.js src/graph.js src/sources.js src/known.js
+code: src/decode.js src/files.js src/search.js src/strings.js src/logins.js src/graph.js src/sources.js src/known.js
 
 ## Numbers
 
@@ -9,9 +9,10 @@ code: src/decode.js src/files.js src/search.js src/logins.js src/graph.js src/so
 | Size of the file | None. It is read in parts |
 | Packets analyzed in detail | {{maxPackets}} at a time. The rest is counted, and you can choose another part |
 | Conversations | About a million, by the memory of the browser |
-| Automatic reading of content (files, e-mails, credentials) | Captures up to 200 MB. Above it, click the button |
+| Automatic reading of content (files, e-mails, credentials, strings) | Captures up to 200 MB. Above it, click the button |
 | [Files](files) | {{lim.files}} in the list, 2 GB per download |
 | [Search](search) | {{lim.search}} results |
+| [Strings](search#strings) | {{lim.texts}} different texts with a kind and {{lim.others}} others. {{lim.long}} characters of each |
 | [E-mails](emails) and [Credentials](credentials) | {{lim.mail}} of each |
 | [Graph](graph) | 1,000 entities and 5,000 relationships drawn. The files export all that the filters select |
 | [Map](global-traffic) | The 150 strongest flows drawn |

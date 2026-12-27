@@ -64,6 +64,14 @@ const Job = (() => {
         }
         return;
       }
+      if (e.data.strings) {
+        try {
+          postMessage({ k: 'strings', v: await strings(e.data.strings, (p) => postMessage({ k: 'say', p })) });
+        } catch (x) {
+          postMessage({ k: 'err', m: String((x && x.message) || x) });
+        }
+        return;
+      }
       if (e.data.hash !== undefined) {
         try {
           postMessage({ k: 'sha', v: await Hash.file(e.data.hash, (p) => postMessage({ k: 'say', p })) });
@@ -128,6 +136,9 @@ const Job = (() => {
       (L, n) => say({ L, n }),
     );
   const start3 = (q, say) => ask({ search: q }, 'found', say, (p) => search(q, p));
+  // every text of the capture (strings.js)
+  const strings = (q, say) => Engine.stringsIn(q.src, q.opt, say);
+  const start4 = (q, say) => ask({ strings: q }, 'strings', say, (p) => strings(q, p));
   // one question to a worker. here: the same work in the page, when the browser refuses one
   function ask(q, k, say, inPage) {
     let w = null;
@@ -320,5 +331,5 @@ const Job = (() => {
         here();
       }
     });
-  return { pack, unpacker, run, serve, start, hash, files: start2, search: start3, table };
+  return { pack, unpacker, run, serve, start, hash, files: start2, search: start3, strings: start4, table };
 })();

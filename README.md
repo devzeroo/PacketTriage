@@ -100,7 +100,7 @@ More in [Install and host](docs/install.md).
 |---|---|
 | **[Diagnosis](docs/diagnosis.md)** | What is wrong, in plain language, where to start, the probable cause, how certain it is and what each finding rests on. You can add your own rules, and declare the networks and the tools of your company |
 | **[Assets and evidence](docs/evidence.md)** | Every machine that spoke and what the capture let the app verify about it, machines to investigate, incidents, timeline with MITRE ATT&CK, indicators, and reports with SHA-256 |
-| **[Files, search and e-mails](docs/content.md)** | Files that crossed the network, words and bytes inside the packets, messages and logins in the clear, smaller and anonymized copies |
+| **[Files, search and e-mails](docs/content.md)** | Files that crossed the network, words and bytes inside the packets, every text of the capture, messages and logins in the clear, smaller and anonymized copies |
 | **[Graph and map](docs/graph-and-map.md)** | Who talks to whom, by network and by role, and countries and operators without internet |
 | **[Before and after](docs/compare.md)** | What a change broke, a verdict for approval, baselines, and loss between two capture points |
 | **[Boss Mode](docs/boss-mode.md)** | The analysis made again with TLS and HTTP/3 open, using your keys |
@@ -123,7 +123,7 @@ More in [Install and host](docs/install.md).
 - **What stays in the browser** is your settings: language, theme, limits, rules, and the networks and tools that you declare. Never a capture, a note or a key of [Boss Mode](docs/boss-mode.md).
 - **The browser enforces it.** The built page ships with a Content Security Policy that forbids every outgoing connection (`connect-src 'none'`) and pins each script by hash. The lookup on VirusTotal and Flima AI each run in a separate page with its own policy. Open the developer tools, Network tab, and check.
 - **Nothing is loaded from third parties.** Fonts are embedded, and the app has no analytics. The presentation pages of packettriage.com, which never see a capture, count visits without cookies.
-- **Passwords found in a capture are covered.** They show only when you ask: with a click in the Credentials tab, or with the box that uncovers the contents of a conversation. Reports, exported lists and Flima AI always get them covered. The packets keep them, so an exported PCAP does too, unless you anonymize it.
+- **Passwords found in a capture are covered.** They show only when you ask: with a click in the Credentials tab or in the list of strings, or with the box that uncovers the contents of a conversation. Reports, exported lists and Flima AI always get them covered. In the list of strings, not every password can be recognized. The packets keep them, so an exported PCAP does too, unless you anonymize it.
 
 The link to report a wrong diagnosis fills in the name of the signature and the version. It never includes addresses or packets.
 

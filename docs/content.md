@@ -15,6 +15,8 @@ The **Files** tab puts together again the files that crossed the network, from H
 
 The **Search** tab looks for a word, a pattern or bytes in hexadecimal in the content of the packets, not only in names and addresses: a document number, a user name, `cmd.exe`, `4d 5a 90 00`. It also finds what a plain search misses: text cut between two packets, compressed web answers, attachments of e-mail and what [Boss Mode](boss-mode.md) opened. Each result shows the text around it, the time, the conversation and a button for the packet. A capture of several GB is read again from the disk, with a progress bar and a button to stop. Up to 5,000 results are listed.
 
+**Strings**, in the same tab, is for when you do not know what to look for. It lists every text that can be read in the capture, as the command `strings` does with a file, and also what came compressed, cut between two packets, in UTF-16 or in base64. Each text appears once, with how many times it crossed, who sent it to whom and a button for the packet. Filter by kind (passwords and keys, commands, web addresses, files and others), by a part of the text, by machine or port and by protocol. What looks like a password, a key or a cookie is covered until you click, and always covered in the exported list. Not every secret can be recognized. The list never goes to Flima AI or to the reports.
+
 ## E-mails and logins in the clear
 
 - **E-mails** shows the messages that crossed SMTP, POP3 and IMAP: sender, recipient, subject, text and attachments. They are shown as plain text. No link can be clicked and nothing is loaded from the internet, and the page says when a link shows one address and goes to another.

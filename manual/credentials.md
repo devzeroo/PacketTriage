@@ -28,6 +28,7 @@ It only appears when you click [[cr.show]], one line at a time, and the activity
 |---|---|
 | On the screen | Covered until you click |
 | In reports and in [[cr.csv]] | Always covered |
+| In [Strings](search#strings) | Covered until you click, and covered in its .csv |
 | In [Flima AI](flima-ai) | Never sent |
 | In an exported PCAP | **It is there**, because it is in the packets. [Anonymize](export#anonymize) to remove it |
 
