@@ -3631,6 +3631,105 @@ mark {
 #crtb .flac {
   white-space: nowrap;
 }
+/* Strings */
+#srw {
+  justify-self: start;
+}
+#srw button {
+  min-height: 36px;
+  padding: 0 18px;
+  font-size: 13px;
+}
+#xsk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 0 17px 13px;
+}
+#xsk button {
+  min-height: 32px;
+  padding: 0 11px;
+  font-size: 12.5px;
+  border-radius: 16px;
+}
+#xsk button b {
+  margin-left: 4px;
+  font-weight: 600;
+  color: var(--mut);
+}
+#xsk button[aria-pressed='true'] {
+  background: var(--tcp);
+  border-color: var(--tcp);
+  color: var(--pan);
+}
+#xsk button[aria-pressed='true'] b {
+  color: inherit;
+}
+#xsq,
+#xsh {
+  font-size: 13px;
+}
+#xsh {
+  flex: 0 1 220px;
+}
+#xsq {
+  flex: 1 1 240px;
+}
+.xsl {
+  font-size: 12.5px;
+  white-space: nowrap;
+  color: var(--ink2);
+}
+#xsn {
+  margin: 0;
+  padding: 0 17px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#xscvt {
+  font: 600 12.5px var(--mono);
+  overflow-wrap: anywhere;
+}
+.xsx .mono {
+  color: var(--ink);
+}
+.xsx small {
+  margin-top: 3px;
+}
+.xsd {
+  display: block;
+  margin-top: 5px;
+  padding-left: 9px;
+  border-left: 2px solid var(--ok);
+}
+.xsd b {
+  font-weight: 600;
+  color: var(--mut);
+}
+.xsg .tg {
+  display: inline-block;
+  margin: 1px 0;
+}
+.xsc {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+}
+#xstb .flac {
+  white-space: nowrap;
+}
+#xstb td .lk {
+  font-size: 12px;
+  color: var(--link);
+}
+#xscare {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
 #crn {
   margin: 0;
   padding: 0 17px 12px;

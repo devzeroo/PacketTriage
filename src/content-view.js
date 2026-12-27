@@ -110,6 +110,7 @@ function ctDraw() {
     $('crq').value = $('mlq').value = '';
     if (srJob) srJob.stop();
     srJob = srRes = srSay = null;
+    xsReset();
     for (const u of ctUrls.values()) URL.revokeObjectURL(u);
     ctUrls.clear();
   }
@@ -707,6 +708,8 @@ const srVia = (h) =>
     .join(' · ');
 function searchTab() {
   if (!R) return;
+  stringTab();
+  if (xsOn) return;
   const text = !R.cap.files.length;
   const j = srJob;
   const x = srRes;

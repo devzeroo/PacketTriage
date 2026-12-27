@@ -56,7 +56,7 @@ glossary | Glossary
 apart: w. i. e. p. n. l. c. o. l0. none client server andmore up. fw.ha fw.log fw.neigh t. ta. os. lb. lg. rp.n rp.e rp.k rp.c rp.t a.
 
 # Files of the program that no page has to follow. What they show is in the texts and in the buttons, which are checked
-apart-code: src/app.js src/start.js src/views.js src/tools.js src/pane.js src/runner.js src/world.js src/i18n.js src/ui.js src/ui-ai.js src/ui-boss.js src/ui-content.js src/ui-files.js src/ui-intel.js src/ui-map.js src/ui-tools.js src/ui-vt.js
+apart-code: src/app.js src/start.js src/views.js src/tools.js src/pane.js src/runner.js src/world.js src/i18n.js src/ui.js src/ui-ai.js src/ui-boss.js src/ui-content.js src/ui-files.js src/ui-intel.js src/ui-map.js src/ui-strings.js src/ui-tools.js src/ui-vt.js
 
 # Readers of protocols. What they find reaches the person as a signature, and tools/library.js --check asks for its entry in the library
 apart-code: src/lan.js src/serv.js src/proto.js src/stream.js src/twin.js src/lookup.js src/find-path.js src/find-app.js src/find-lan.js src/find-routing.js src/find-servers.js src/find-attack.js src/find-hidden.js src/find-malice.js

@@ -219,11 +219,19 @@ footer{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--mut);
 <section class="pan" aria-labelledby="rmt"><div class="sh"><div><h2 id="rmt" data-t="rp.marks"></h2></div></div><div id="rm"></div></section>
 <section class="pan" aria-labelledby="rlt"><div class="sh"><h2 id="rlt" data-t="rp.log"></h2></div><ol class="alog" id="rl"></ol></section></div>
 <div class="tp" id="p-search" role="tabpanel" aria-labelledby="t-search" hidden>
-<section class="pan" aria-labelledby="srht"><div class="sh"><div><h2 id="srht" data-t="sr.t"></h2><p class="mut" data-t="sr.d"></p></div></div>
+<div class="seg" id="srw" role="group" data-a="xs.view"><button data-v="find" data-t="xs.v.find"></button><button data-v="strings" data-t="xs.v.strings"></button></div>
+<section class="pan" id="srb" aria-labelledby="srht"><div class="sh"><div><h2 id="srht" data-t="sr.t"></h2><p class="mut" data-t="sr.d"></p></div></div>
 <form id="srf" class="fbar"><div class="seg" role="group" id="srm" data-a="sr.mode"><button type="button" data-m="text" data-t="sr.m.text"></button><button type="button" data-m="hex" data-t="sr.m.hex"></button><button type="button" data-m="re" data-t="sr.m.re"></button></div><input id="srq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="1000" data-a="sr.t"><label class="op" id="srcsl"><input id="srcs" type="checkbox"><span data-t="sr.cs"></span></label><button id="srgo" class="pri" data-t="sr.go"></button></form>
 <p id="srhint" class="hint in2"></p>
 <div id="srp" class="ctp2" hidden><p id="srpt" role="status"></p><div id="srpb" class="pg" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-a="x.prog"><i></i></div><button id="srx" type="button" data-t="x.stop"></button></div>
-<p id="srs" role="status"></p><div id="sract" class="fbar" hidden><button id="srsee" data-t="sr.see"></button><button id="srcsv" data-t="sr.csv"></button></div><div id="srtb"></div><div id="srtl"></div></section></div>
+<p id="srs" role="status"></p><div id="sract" class="fbar" hidden><button id="srsee" data-t="sr.see"></button><button id="srcsv" data-t="sr.csv"></button></div><div id="srtb"></div><div id="srtl"></div></section>
+<section class="pan" id="xs" aria-labelledby="xst" hidden><div class="sh"><div><h2 id="xst" data-t="xs.t"></h2><p class="mut" data-t="xs.d"></p></div></div>
+<div id="xsw" class="fbar ctln" hidden></div>
+<div id="xsp" class="ctp2" hidden><p id="xspt" role="status"></p><div id="xspb" class="pg" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-a="x.prog"><i></i></div><button id="xsx" type="button" data-t="x.stop"></button></div>
+<div id="xsbd" hidden><div id="xsk" role="group" data-a="xs.k"></div>
+<div class="fbar"><input id="xsq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-a="xs.q" data-p="xs.q"><input id="xsh" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" data-a="xs.host" data-p="xs.host"><select id="xspr" data-a="f.proto"></select><label class="xsl"><span data-t="xs.min"></span> <select id="xsm"><option>4</option><option>6</option><option>8</option><option>12</option><option>20</option><option>40</option><option>80</option></select></label><button id="xscsv" data-t="sr.csv"></button></div>
+<div id="xscv" class="fbar" hidden><span id="xscvt"></span><button id="xscvx" data-t="xs.clear"></button></div>
+<p id="xsn" role="status"></p><p id="xsnz" class="hint in2" data-t="xs.noise" hidden></p><div id="xstb"></div><div id="xsft"></div><p class="hint in2" id="xscare" data-t="xs.care"></p><div id="xstl"></div></div></section></div>
 
 <div class="tp" id="p-files" role="tabpanel" aria-labelledby="t-files" hidden>
 <section class="pan" aria-labelledby="flht"><div class="sh"><div><h2 id="flht" data-t="fl.tab"></h2><p class="mut" data-t="fl.d"></p></div></div>

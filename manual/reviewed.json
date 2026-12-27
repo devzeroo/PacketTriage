@@ -17,13 +17,13 @@
  "opening-captures": {
   "texts": "639e1c50b5a22194",
   "src/decode.js": "b04a83a106517155",
-  "src/job.js": "c78c2647aaf4e3fd",
+  "src/job.js": "3e72bd06b13fcefc",
   "src/netflow.js": "509e9f112e4342af"
  },
  "interface": {
   "texts": "0a81d367ee852f22",
   "src/app.js": "e1aebb654c22252f",
-  "src/page.html": "9bedde26a43fc30e"
+  "src/page.html": "7954f8687bb3bd35"
  },
  "traffic": {
   "texts": "63a87f1fa829c225",
@@ -85,8 +85,10 @@
   "src/story.js": "8e4868962e3adc88"
  },
  "search": {
-  "texts": "55f3f6947ddca52b",
-  "src/search.js": "f7db07205ea839ff"
+  "texts": "82e13f41691c4cdf",
+  "src/search.js": "d0e050917598bf92",
+  "src/strings.js": "6dc400a6b1551879",
+  "src/strings-view.js": "cdb53355a0f8debf"
  },
  "files": {
   "texts": "7f34b78b4369baf9",
@@ -96,12 +98,12 @@
  "emails": {
   "texts": "ead286f73d05257e",
   "src/logins.js": "c6e8d55b2872922d",
-  "src/content-view.js": "cc3f5d21ca27f26f"
+  "src/content-view.js": "35baec3ec41eeb5b"
  },
  "credentials": {
   "texts": "6894a954b5acb4db",
   "src/logins.js": "c6e8d55b2872922d",
-  "src/content-view.js": "cc3f5d21ca27f26f"
+  "src/content-view.js": "35baec3ec41eeb5b"
  },
  "graph": {
   "texts": "04481ec90d940e18",
@@ -127,7 +129,7 @@
   "src/points.js": "c6761efc152d1419"
  },
  "reports": {
-  "texts": "9deed401470be902",
+  "texts": "62c64b0c7f883ecc",
   "src/report.js": "d890d4b3495aade4",
   "src/pdf.js": "39fd1b17cbc75ffe",
   "src/hash.js": "151ec583f0349991"
@@ -163,7 +165,8 @@
   "texts": "e3b0c44298fc1c14",
   "src/decode.js": "b04a83a106517155",
   "src/files.js": "02a55c7cb53c5654",
-  "src/search.js": "f7db07205ea839ff",
+  "src/search.js": "d0e050917598bf92",
+  "src/strings.js": "6dc400a6b1551879",
   "src/logins.js": "c6e8d55b2872922d",
   "src/graph.js": "ea38c02dbd901513",
   "src/sources.js": "8048ae5451bb9cdc",

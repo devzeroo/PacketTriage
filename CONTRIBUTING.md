@@ -46,10 +46,12 @@ node tests/boss.js                  # Boss Mode: TLS made by OpenSSL, opened, da
 node tests/quic.js                  # the same for QUIC and HTTP/3, made by aioquic (pip install aioquic)
 node tests/files.js                 # files put together again, compared byte by byte with what was sent
 node tests/content.js               # search, logins and e-mails, against conversations with a known answer
+node tests/strings.js               # every text of the capture, and what must stay covered
 node tests/app.js                   # installs a hosted copy in a browser, after build.py --app (needs Playwright)
 node tests/boss-page.js             # Boss Mode on the page, after build.py (needs Playwright)
 node tests/files-page.js            # the Files tab, after build.py --app (needs Playwright)
 node tests/content-page.js          # what a password never reaches, after build.py --app (needs Playwright)
+node tests/strings-page.js          # the list of texts on the page, after build.py --app (needs Playwright)
 node tests/vt.js                    # lookup on VirusTotal, against a stand-in, after build.py --app (needs Playwright)
 node tests/ai.js                    # Flima AI, against stand-ins for the providers, after build.py --app (needs Playwright)
 node tests/links.js                 # every link between the documents opens something

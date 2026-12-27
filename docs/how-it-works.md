@@ -48,13 +48,14 @@ The engine is plain JavaScript with no dependencies. It runs in a Web Worker, so
 | `src/graph.js`, `src/geo.js`, `src/world.js` | Investigation graph, network path, sums by country and operator, shapes of the countries ([Natural Earth](https://www.naturalearthdata.com/), made by `tools/world.py`) |
 | `src/hash.js`, `src/oui.txt` | SHA-256 in pieces, table of network card makers |
 | `src/compare.js`, `src/validate.js`, `src/points.js` | Comparison of two captures, verdict of a change and baselines, two capture points |
+| `src/files.js`, `src/search.js`, `src/strings.js`, `src/logins.js` | Files put together again, search in the content, every text of the capture, logins and e-mails |
 | `src/frames.js`, `src/anon.js` | Fields and bytes of a packet, export and the anonymizer |
 | `src/rules.js`, `src/sources.js`, `src/netflow.js` | Your own rules, logs of Zeek and Suricata, GeoIP tables, NetFlow and IPFIX |
 | `src/report.js`, `src/pdf.js` | Reports, the same for the page and the command line, and the PDF writer |
 | `src/cli.js`, `src/app/` | Command line, and what makes a hosted copy installable |
 | `src/catalog/` | Titles, evidence, causes and next steps in three languages |
-| `src/app.js`, `src/views.js`, `src/tools.js`, `src/graph-view.js`, `src/graph-iso.js`, `src/geo-view.js`, `src/pane.js`, `src/vt.js`, `src/ai.js`, `src/files-view.js`, `src/content-view.js`, `src/start.js`, `src/page.html`, `src/skin.css` | The page |
-| `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.js`, `src/ui-map.js`, `src/ui-vt.js`, `src/ui-ai.js`, `src/ui-files.js`, `src/ui-content.js` | The texts of the page |
+| `src/app.js`, `src/views.js`, `src/tools.js`, `src/graph-view.js`, `src/graph-iso.js`, `src/geo-view.js`, `src/pane.js`, `src/vt.js`, `src/ai.js`, `src/files-view.js`, `src/content-view.js`, `src/strings-view.js`, `src/start.js`, `src/page.html`, `src/skin.css` | The page |
+| `src/ui.js`, `src/ui-intel.js`, `src/ui-tools.js`, `src/ui-map.js`, `src/ui-vt.js`, `src/ui-ai.js`, `src/ui-files.js`, `src/ui-content.js`, `src/ui-strings.js` | The texts of the page |
 | `examples/` | The four example captures and the scripts that generate them |
 | `library/`, `tools/library.js` | The [library of detections](../library/README.md): codes, how each one works, samples and what to expect, and the script that writes its pages |
 | `tests/` | Planted faults, near misses, damaged files, real captures and the runners |
